@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ฌาปนกิจสงเคราะห์ 4 ตำบล · v63 ออนไลน์</title>
+<title>ฌาปนกิจสงเคราะห์ 4 ตำบล · v65 ออนไลน์</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -312,6 +312,14 @@ canvas.sig{touch-action:none;cursor:crosshair;background:linear-gradient(#fff,#f
 
 #dw img[src^="data:image/svg"]{max-height:130px;object-fit:contain;background:#fff}
 .gl .ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--ln)}.gl .ck i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--ok);flex:none}.gl .ck.no i{background:var(--bad)}.gl .ck.w i{background:var(--warn);color:#1A1206}
+
+/* v64 polish */
+@media (pointer:coarse){button,.btn,select,input,textarea{min-height:44px}}
+@media (max-width:820px){input,select,textarea{font-size:16px!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+#v64net{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);opacity:0;pointer-events:none;z-index:9999;padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;background:var(--sf3);color:var(--tx);border:1px solid var(--ln2);box-shadow:var(--sh);transition:.3s}
+#v64net.on{transform:translate(-50%,0);opacity:1}#v64net.off{background:var(--bad);color:#fff;border-color:transparent}#v64net.ok{background:var(--ok);color:#06241b;border-color:transparent}
+@media print{.bg,#v64net,nav,aside,header,.sfoot,.toast,#toasts{display:none!important}body{background:#fff!important;color:#000!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="/config.js"></script></head>
 <body>
@@ -321,7 +329,7 @@ canvas.sig{touch-action:none;cursor:crosshair;background:linear-gradient(#fff,#f
   <div class="lart">
     <div class="embers" id="embers"></div>
     <svg class="flame" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF6A00"/><stop offset=".55" stop-color="#FFB020"/><stop offset="1" stop-color="#FFE9A8"/></linearGradient></defs><path d="M32 4c9 12 3 17 8 22 4 4 8 2 8-4 6 8 8 15 8 21 0 12-11 19-24 19S8 55 8 43c0-13 12-20 16-30 2-5 5-7 8-9z" fill="url(#fg)"/><path d="M32 34c4 5 6 8 6 12a6 6 0 11-12 0c0-4 2-7 6-12z" fill="#FFF3D0" opacity=".9"/></svg>
-    <h1>ฌาปนกิจสงเคราะห์<br><span>4 ตำบล · v61 รวมสมบูรณ์</span></h1>
+    <h1>ฌาปนกิจสงเคราะห์<br><span>4 ตำบล · v65</span></h1>
     <div class="row wrap"><span class="b90">เงินช่วยเหลือ 90,000 บาท / ราย</span><span class="pill p-mag">สแกนบัตรประชาชนรับสมัคร</span></div>
     <div class="lstats" id="lstats"></div>
     <ul class="lpts">
@@ -339,7 +347,7 @@ canvas.sig{touch-action:none;cursor:crosshair;background:linear-gradient(#fff,#f
     </div>
     <form id="staffForm" data-form="staffLogin">
       <div class="field"><label>อีเมลบัญชีเจ้าหน้าที่</label><input class="input" type="email" name="u" autocomplete="username" placeholder="name@example.com" required></div>
-      <div class="field"><label>รหัสผ่าน</label><input class="input" type="password" name="p" autocomplete="current-password" placeholder="รหัสผ่านบัญชี Supabase" required></div>
+      <div class="field"><label>รหัสผ่าน</label><input class="input" type="password" name="p" minlength="6" autocomplete="current-password" placeholder="รหัสผ่านบัญชี Supabase" required></div>
       <p class="xs fa" style="margin-top:10px">ใช้บัญชีส่วนตัวที่ผู้ดูแลระบบสร้างให้ · ไม่ใช้บัญชีร่วมกัน · ระบบไม่บันทึกรหัสผ่าน</p><div id="lmsg"></div><button class="btn primary block" style="margin-top:15px" type="submit">เข้าสู่ระบบ</button>
     </form>
     <form id="memberForm" data-form="memberLogin" hidden>
@@ -832,7 +840,7 @@ async function runOCR(){
   }catch(e){if(ocrJob!==job)return;W.ocrState='failed';W.ocrError=e.message==='ออฟไลน์'?'อุปกรณ์ออฟไลน์ — กรอกจากรูปที่แสดงด้านซ้ายได้ทันที':'อ่านอักษรอัตโนมัติไม่สำเร็จ ('+e.message+') — กรอกจากรูปได้เลย ระบบแสดงรูปบัตรไว้ข้างฟอร์มแล้ว';renderWiz()}}
 /* ===== intake wizard ===== */
 let W=null;
-const blank=()=>({idc:'',prefix:'นาย',first:'',last:'',dob:'',phone:'',tambon:TAMBON[0],moo:1,addr:'',agent:'',funds:['F1'],health:{},couple:false,consent:false,notes:'',beneficiaries:[{name:'',rel:'บุตร',phone:'',idc:'',age:''}],fee:{amount:S.settings.entry,paid:false,date:iso(NOW),method:'เงินสด'}});
+const blank=()=>({idc:'',prefix:'นาย',first:'',last:'',dob:'',phone:'',tambon:TAMBON[0],moo:1,addr:'',agent:'',funds:['F1'],health:{},couple:false,consent:false,readAck:false,readAckAt:'',notes:'',beneficiaries:[{name:'',rel:'บุตร',phone:'',idc:'',age:''}],fee:{amount:S.settings.entry,paid:false,date:iso(NOW),method:'เงินสด'}});
 function demoPerson(){
   const r=rng(Date.now()%999983),pk=a=>a[Math.floor(r()*a.length)];
   const MF=['สมชาย','บุญเลิศ','วิรัตน์','คำปัน','ธนกร'],FF=['บัวเรียน','ลำพึง','จันทร์ทา','สายทอง','วิไล'],LN=['ใจซื่อ','บุญมา','แสงดาว','ดอนไพร','ทรัพย์เพิ่ม'];
@@ -852,7 +860,7 @@ function syncW(){if(W&&$('#wizFields'))collect()}
 function collect(){
   const d=W.data;$$('#wizFields [data-w]').forEach(el=>{const k=el.dataset.w;d[k]=k==='moo'?(Number(el.value)||1):el.value.trim()});
   d.beneficiaries=readBenes();d.funds=$$('[data-wf=funds]:checked').map(e=>e.value);d.health={};$$('[data-wf=health]:checked').forEach(e=>d.health[e.value]=true);
-  const cp=$('[data-wf=couple]'),cs=$('[data-wf=consent]');d.couple=!!(cp&&cp.checked);d.consent=!!(cs&&cs.checked);
+  const cp=$('[data-wf=couple]'),cs=$('[data-wf=consent]');d.couple=!!(cp&&cp.checked);d.consent=!!(cs&&cs.checked);const ra=$('[data-wf=readAck]');if(ra){d.readAck=ra.checked;if(!ra.checked)d.readAckAt=''}
   $$('[data-wfee]').forEach(el=>{const k=el.dataset.wfee;d.fee[k]=k==='amount'?(Number(el.value)||0):k==='paid'?el.value==='1':el.value});
   const aa=$('[data-wauto]');if(aa)W.auto=aa.checked;return d}
 function renderWiz(skipSync){
@@ -923,6 +931,7 @@ function renderWiz(skipSync){
       '<div class="field" style="margin:0"><label>วิธี</label><select class="input" data-wfee="method" data-onchange="wizFee">'+METHOD.map(x=>'<option'+(d.fee.method===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'+
       '<label class="chk'+(d.couple?' on':'')+'" style="margin-top:10px"><input type="checkbox" data-wf="couple"'+(d.couple?' checked':'')+' data-onchange="wizCouple"> สมัครพร้อมคู่สมรส</label></div>'+
       '<label class="chk'+(d.consent?' on':'')+'"><input type="checkbox" data-wf="consent"'+(d.consent?' checked':'')+' data-onchange="wizConsent"> ผู้สมัครยินยอมให้เก็บ ใช้ เปิดเผยข้อมูลส่วนบุคคลและรูปบัตรเพื่อการดำเนินงานกองทุนตาม PDPA <b>*</b></label>'+
+      '<label class="chk'+(d.readAck?' on':'')+'" style="margin-top:8px"><input type="checkbox" data-wf="readAck"'+(d.readAck?' checked':'')+' data-onchange="wizRead"> ข้าพเจ้าได้อ่านข้อมูลในใบสมัครทั้งหมดครบถ้วนและถูกต้องแล้ว ขอลงลายมือชื่อรับรองด้านล่าง <b>*</b></label>'+
       (can('app.decide')?'<label class="chk'+(W.auto?' on':'')+'" style="margin-top:8px"><input type="checkbox" data-wauto'+(W.auto?' checked':'')+' data-onchange="wizAuto"> อนุมัติเป็นสมาชิกทันทีหลังยื่น (สิทธิ์ประธาน)</label>':'')+
       '</div></div><input type="file" id="wizFile" accept="image/*" hidden data-onchange="wizFile"><input type="file" id="wizDocFile" accept="image/*,application/pdf" hidden data-onchange="wizDocFile">';
     foot='<span class="sm fa grow">'+(W.editId?'แก้ไขใบสมัคร '+(IDX.a.get(W.editId)||{no:''}).no:W.cloneId?'ยื่นใหม่จากใบเดิม':'ใบสมัครใหม่')+'</span><button class="btn ghost" data-act="wizBack">เลือกวิธีใหม่</button><button class="btn" data-act="wizDraft">'+ic('doc')+' บันทึกฉบับร่าง</button><button class="btn primary" data-act="wizSubmit">'+ic('check')+' ยื่นใบสมัคร</button><button class="btn ok" data-act="wizNext">'+ic('scan')+' ยื่น + สแกนรายต่อไป</button>';
@@ -1333,15 +1342,15 @@ V.settings=function(){
     body='<div class="row" style="margin-bottom:11px"><button class="btn primary s" data-act="fundNew">'+ic('plus')+' เพิ่มกองทุน</button></div><div class="tw"><table class="t"><thead><tr><th>ชื่อกองทุน</th><th>ตำบล</th><th class="num">ยกมา</th><th class="num">คงเหลือ</th><th>สถานะ</th><th></th></tr></thead><tbody>'+
      S.funds.map(f=>'<tr><td>'+esc(f.name)+'</td><td class="sm">'+esc(f.tambon)+'</td><td class="num">'+money0(f.opening)+'</td><td class="num">'+money0(fstat(f).bal)+'</td><td><span class="pill '+(f.active?'p-ok':'p-mute')+'">'+(f.active?'ใช้งาน':'ปิด')+'</span></td><td class="nw"><button class="btn t" data-act="fundEdit" data-id="'+f.id+'">'+ic('edit')+'</button> <button class="btn t danger" data-act="fundDel" data-id="'+f.id+'">'+ic('trash')+'</button></td></tr>').join('')+'</tbody></table></div>';
   } else if(t==='users'){
-    body='<div class="bn info">บัญชีเจ้าหน้าที่ใช้ Supabase Auth แยกคนละบัญชี ไม่ใช้บัญชีในเครื่องนี้</div><p class="sm fa">ไปที่ Supabase Dashboard → Authentication → Users เพื่อสร้างบัญชี แล้วกำหนด app_role ใน app_metadata ด้วย SQL จากหน้าเชื่อม Supabase</p><button class="btn primary s" data-act="nav" data-page="cloud">เปิดการตั้งค่าฐานข้อมูลกลาง</button>';
+    body=v65Users();
   } else {
     const kb=(JSON.stringify(S).length/1024).toFixed(0),imgs=S.apps.filter(a=>a.card&&a.card.dataUrl).length+sum(S.apps,a=>a.docs.filter(d=>d.dataUrl).length);
     body='<div class="sect" style="border-color:var(--gold)"><h4>'+ic('shield')+' ตรวจความสมบูรณ์ของระบบ</h4><p class="sm mu">รันชุดทดสอบจริง 20 ข้อ: โครงสร้างข้อมูล · เลขบัตร · สายบันทึก Audit · ทุกหน้าเรนเดอร์ได้ · ทุกปุ่มมีตัวจัดการ · ไม่มี id ซ้ำ · การบันทึก/อ่านข้อมูล</p><button class="btn primary" data-act="selfTest">'+ic('check')+' รันตรวจระบบตอนนี้</button></div>'+
      '<div class="grid g2"><div class="sect"><h4>'+ic('down')+' สำรองข้อมูล</h4><p class="sm mu">ส่งออกทั้งระบบเป็น JSON (สมาชิก ใบสมัคร รูปบัตร การเงิน เคลม audit)</p><button class="btn primary" data-act="backupExport">'+ic('down')+' ดาวน์โหลดไฟล์สำรอง</button></div>'+
      '<div class="sect"><h4>'+ic('up')+' กู้คืนจากไฟล์</h4><p class="sm mu">ตรวจ schema/เวอร์ชันก่อนนำเข้า และเลิกทำได้</p><input class="input" type="file" accept="application/json" data-onchange="importFile"></div>'+
-     '<div class="sect"><h4>'+ic('cloud')+' พื้นที่จัดเก็บ</h4><div class="pr"><i style="width:'+Math.min(100,kb/5120*100)+'%"></i></div><p class="sm mu" style="margin-top:8px">~'+kb+' กิโลไบต์ / ~5,120 กิโลไบต์ · สมาชิก '+S.members.length+' · ใบสมัคร '+S.apps.length+' · รูปที่เก็บ '+imgs+' ไฟล์ · audit '+S.audit.length+'</p></div>'+
+     '<div class="sect"><h4>'+ic('cloud')+' พื้นที่จัดเก็บ</h4><div class="pr"><i id="v65bar" style="width:0%"></i></div><p class="sm mu" id="v65st" style="margin-top:8px">กำลังตรวจพื้นที่จริง…</p><p class="sm mu">สมาชิก '+S.members.length+' · ใบสมัคร '+S.apps.length+' · รูปที่เก็บ '+imgs+' ไฟล์ · audit '+S.audit.length+'</p></div>'+
      '<div class="sect" style="border-color:var(--bad)"><h4 style="color:var(--bad)">'+ic('alert')+' เขตอันตราย</h4><p class="sm mu">ล้างข้อมูลทั้งหมดแล้วสร้างชุดสาธิตใหม่ (เลิกทำได้ 1 ครั้ง)</p><button class="btn danger" data-act="resetDemo">'+ic('trash')+' รีเซ็ตเป็นข้อมูลสาธิต</button></div></div>'+
-     '<div class="sect"><h4>'+ic('gap')+' เวอร์ชันและ schema</h4><dl class="kv sm"><dt>เวอร์ชันระบบ</dt><dd class="mono">v52 (schema '+S.version+')</dd><dt>สร้างเมื่อ</dt><dd>'+thT(S.createdAt)+'</dd><dt>การย้ายข้อมูล</dt><dd>พบข้อมูล v50/v51 จะแปลงโครงและย้ายใบสมัครเข้าคลังอัตโนมัติ</dd></dl></div>';
+     '<div class="sect"><h4>'+ic('gap')+' เวอร์ชันและ schema</h4><dl class="kv sm"><dt>เวอร์ชันระบบ</dt><dd class="mono">v65 (schema '+S.version+')</dd><dt>สร้างเมื่อ</dt><dd>'+thT(S.createdAt)+'</dd><dt>การย้ายข้อมูล</dt><dd>พบข้อมูล v50/v51 จะแปลงโครงและย้ายใบสมัครเข้าคลังอัตโนมัติ</dd></dl></div>';
   }
   return head('ตั้งค่าระบบ','กติกา · นโยบายรับสมัคร · กองทุน · ผู้ใช้ · สำรองและตรวจระบบ','')+'<div class="tabs" style="max-width:760px;margin-bottom:13px">'+tabs.map(x=>'<button class="'+(t===x[0]?'on':'')+'" data-act="sTab" data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+body};
 V.gap=function(){
@@ -1396,7 +1405,7 @@ const NAV=[{g:'งานประจำวัน'},{p:'dashboard',i:'dash',t:'�
 function renderNav(){
   $('#side').innerHTML=NAV.map(n=>{if(n.g)return '<div class="ng">'+n.g+'</div>';if(n.perm&&!can(n.perm))return '';const b=n.badge?n.badge():0;
     return '<div class="ni'+(ui.page===n.p?' on':'')+'" data-act="nav" data-page="'+n.p+'">'+ic(n.i)+'<span>'+n.t+'</span>'+(b?'<span class="cnt'+(n.hot?' hot':'')+'">'+b+'</span>':'')+'</div>'}).join('')+
-   '<div class="sfoot"><b style="color:var(--gold2)">'+esc(S.settings.org)+'</b><div>'+esc(S.settings.sub)+'</div><div style="margin-top:6px">v62 · ฐานข้อมูลกลาง Supabase<br>สำรองล่าสุด: '+(S.lastBackup?thT(S.lastBackup):'ยังไม่ได้สำรอง')+'</div></div>'}
+   '<div class="sfoot"><b style="color:var(--gold2)">'+esc(S.settings.org)+'</b><div>'+esc(S.settings.sub)+'</div><div style="margin-top:6px">v65 · ฐานข้อมูลกลาง Supabase<br>สำรองล่าสุด: '+(S.lastBackup?thT(S.lastBackup):'ยังไม่ได้สำรอง')+'</div>'+(sess?'<div class="xs" style="margin-top:8px">'+esc(sess.name||'')+' · '+esc((ROLES[sess.role]||{}).short||'')+'</div>'+(can('member.view')?'<button type="button" class="btn s" style="width:100%;margin-top:8px" data-act="v65Kiosk">โหมดตู้ตรวจสอบสถานะสมาชิก</button>':'')+'<button type="button" class="btn danger s" style="width:100%;margin-top:8px" data-act="logout">ออกจากระบบ</button>':'')+'</div>'}
 function renderTop(){if(!sess)return;
   const nt=S.notes.filter(n=>sess.mode==='member'?n.to==='m:'+sess.memberId:n.to===sess.role||n.to==='all'),un=nt.filter(n=>!n.read).length;
   $('#ta').innerHTML='<span class="sync" id="sync">'+ic('cloud')+'พร้อมใช้งาน</span>'+
@@ -1515,7 +1524,7 @@ function validate(d,draft){
   if(S.apps.some(a=>a.id!==W.editId&&a.status==='pending'&&a.data.idc===d.idc))e.push('มีใบสมัครรอพิจารณาที่ใช้เลขบัตรนี้แล้ว');
   if(!d.first||!d.last)e.push('กรอกชื่อและนามสกุลให้ครบ');
   if(!d.dob)e.push('ระบุวันเกิด');if(d.dob&&d.dob>iso(NOW))e.push('วันเกิดเป็นวันในอนาคต');
-  if(!d.consent)e.push('ต้องได้รับความยินยอม PDPA');
+  if(!d.consent)e.push('ต้องได้รับความยินยอม PDPA');if(!W.editId&&!d.readAck)e.push('ต้องติ๊กยืนยันว่าได้อ่านข้อมูลใบสมัครครบถ้วน');
   if(!d.beneficiaries[0]||!d.beneficiaries[0].name)e.push('ระบุผู้รับผลประโยชน์ลำดับ 1');
   if(!d.funds.length)e.push('เลือกกองทุนอย่างน้อย 1 กองทุน');
   d.beneficiaries.forEach((b,i)=>{if(b.idc&&!idOK(b.idc))e.push('เลขบัตรผู้รับลำดับ '+(i+1)+' ไม่ถูกต้อง')});
@@ -1627,7 +1636,7 @@ A.appPrint=d=>{const a=IDX.a.get(d.id),x=a.data,src=cardSrc(a),r=a.screen||scree
    '<div class="sg"><div>'+(a.sig&&a.sig.applicant?'<img src="'+a.sig.applicant+'" alt="">':'<div style="height:50px"></div>')+'ลงชื่อ ........................................ ผู้สมัคร<br>('+esc(who(a))+')</div>'+
    '<div>'+(a.sig&&a.sig.officer?'<img src="'+a.sig.officer+'" alt="">':'<div style="height:50px"></div>')+'ลงชื่อ ........................................ ผู้รับเรื่อง<br>('+esc(a.officer||'')+')</div>'+
    '<div><div style="height:50px"></div>ลงชื่อ ........................................ ผู้อนุมัติ<br>('+esc(a.decision?a.decision.by:'')+')</div></div>'+
-   '<p style="font-size:10.5px;color:#666;margin-top:14px">ออกโดยระบบ v52 · อ้างอิง '+a.id+' · พิมพ์เมื่อ '+thT(isoNow())+' · แสดงข้อมูล ณ วันที่ยื่นใบสมัคร</p></div>');
+   '<p style="font-size:10.5px;color:#666;margin-top:14px">ออกโดยระบบ v65 · อ้างอิง '+a.id+' · พิมพ์เมื่อ '+thT(isoNow())+' · แสดงข้อมูล ณ วันที่ยื่นใบสมัคร</p></div>');
   audit('app.print',a.no,'พิมพ์สำเนาใบสมัคร');save()};
 /* members */
 A.memberNew=()=>{if(need('member.create'))memberForm(null)};
@@ -1787,7 +1796,7 @@ A.claimsExport=()=>{dl('เคลม_'+iso(NOW)+'.csv',csv(['เลขที่'
 A.memberCard=d=>{const m=IDX.m.get(d.id);if(!m)return;
   printDoc('<div class="pd"><div class="bx" style="max-width:420px;margin:0 auto"><h2 style="text-align:center">'+esc(S.settings.org)+'</h2><p style="text-align:center;margin:4px 0">บัตรประจำตัวสมาชิก</p><hr>'+
    '<table><tr><th>รหัส</th><td style="font-size:18px"><b>'+m.code+'</b></td></tr><tr><th>ชื่อ-สกุล</th><td>'+esc(m.fullname)+'</td></tr><tr><th>ภูมิลำเนา</th><td>หมู่ '+m.moo+' ตำบล'+esc(m.tambon)+'</td></tr><tr><th>เริ่มคุ้มครอง</th><td>'+thD(m.coverageStart)+'</td></tr><tr><th>สิทธิ</th><td>'+money0(S.settings.payout)+'</td></tr><tr><th>สถานะ</th><td>'+m.status+'</td></tr></table>'+
-   '<p style="font-size:11px;margin-top:10px">ออกให้เมื่อ '+thD(iso(NOW))+' · ระบบ v52</p></div></div>')};
+   '<p style="font-size:11px;margin-top:10px">ออกให้เมื่อ '+thD(iso(NOW))+' · ระบบ v65</p></div></div>')};
 /* reports / audit / settings */
 A.reportExport=()=>{const r=report(ui.r.type);dl(r.title.replace(/[·\s]/g,'_')+'.csv',csv(r.cols,r.rows.concat([r.totals])),'text/csv;charset=utf-8');audit('report.export',r.title,'ส่งออกรายงาน');save();toast('ส่งออกรายงานแล้ว','ok')};
 A.reportPrint=()=>{const r=report(ui.r.type);
@@ -1820,10 +1829,10 @@ A.fundDel=d=>{if(!need('settings.manage'))return;const f=IDX.f.get(d.id);
 A.userNew=()=>{if(need('users.manage'))userForm(null)};
 A.userEdit=d=>{if(need('users.manage'))userForm(d.id)};
 function userForm(id){const u=id?S.users.find(x=>x.id===id):{username:'',name:'',role:'registrar',tambon:'รวม 4 ตำบล',active:true};
-  openModal(id?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้','<form id="uForm" data-form="user" data-id="'+(id||'')+'"><div class="fg c2">'+fld('ชื่อผู้ใช้ <b>*</b>','username',u.username)+fld('ชื่อ-สกุล <b>*</b>','fullName',u.name)+
+  openModal(id?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้','<form id="uForm" data-form="user" data-id="'+(id||'')+'"><div class="fg c2">'+fld('อีเมลที่ใช้เข้าสู่ระบบ <b>*</b>','username',u.username)+fld('ชื่อ-สกุล <b>*</b>','fullName',u.name)+
    '<div class="field" style="margin:0"><label>บทบาท</label><select class="input" name="role">'+Object.entries(ROLES).filter(([k])=>k!=='member').map(([k,v])=>'<option value="'+k+'"'+(u.role===k?' selected':'')+'>'+v.name+'</option>').join('')+'</select></div>'+
    '<div class="field" style="margin:0"><label>ขอบเขต</label><select class="input" name="tambon">'+['รวม 4 ตำบล',...TAMBON].map(t=>'<option'+(u.tambon===t?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
-   '<div class="field s2" style="margin:0"><label>'+(id?'รหัสผ่านใหม่ (เว้นว่างถ้าไม่เปลี่ยน)':'รหัสผ่าน <b>*</b>')+'</label><input class="input" type="password" name="pw"></div></div>'+
+   '<div class="field s2" style="margin:0"><p class="xs fa">รหัสผ่านตั้งที่ Supabase Auth (ขั้นต่ำ 6 ตัว) หน้านี้กำหนดเฉพาะสิทธิ์ ขอบเขต และสถานะ</p><input type="hidden" name="pw" value=""></div></div>'+
    '<label class="chk'+(u.active?' on':'')+'" style="margin-top:10px"><input type="checkbox" name="active"'+(u.active?' checked':'')+' data-onchange="chkStyle"> เปิดใช้งาน</label></form>',
    '<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="submitForm" data-f="uForm">บันทึก</button>','sm')}
 A.userReset=d=>{if(!need('users.manage'))return;const u=S.users.find(x=>x.id===d.id);
@@ -1832,7 +1841,7 @@ A.userReset=d=>{if(!need('users.manage'))return;const u=S.users.find(x=>x.id===d
 A.userToggle=d=>{if(!need('users.manage'))return;const u=S.users.find(x=>x.id===d.id);
   if(u.username===sess.username){toast('ระงับบัญชีตนเองไม่ได้','bad');return}
   undoPush('สถานะผู้ใช้');u.active=!u.active;audit('users.toggle',u.username,u.active?'เปิดใช้งาน':'ระงับ');save();render();toast('อัปเดตแล้ว','ok',true)};
-A.backupExport=()=>{if(!need('backup.manage'))return;S.lastBackup=isoNow();dl('chapanikit_v52_backup_'+iso(NOW)+'.json',JSON.stringify(S,null,1),'application/json');
+A.backupExport=()=>{if(!need('backup.manage'))return;S.lastBackup=isoNow();dl('chapanikit_v65_backup_'+iso(NOW)+'.json',JSON.stringify(S,null,1),'application/json');
   audit('backup.export','ไฟล์สำรอง','ส่งออกทั้งระบบ');save();renderNav();toast('ดาวน์โหลดไฟล์สำรองแล้ว','ok')};
 A.resetDemo=()=>{if(!need('backup.manage'))return;
   confirmBox({title:'รีเซ็ตข้อมูลทั้งหมด',text:'แทนที่ด้วยชุดสาธิตใหม่ (เลิกทำได้ 1 ครั้ง)',danger:true,ok:'รีเซ็ต',reason:true,ok2:r=>{
@@ -2372,7 +2381,7 @@ function paperFront(d){
   <div class="para ind">ตรวจพบสมาชิกฯจงใจปกปิดปัญหาสุขภาพ กลุ่มฌาปนกิจฯไม่จ่ายเงินฌาปนกิจศพให้ทายาทผู้รับผลประโยชน์ในทุกกรณี</div>
   <div class="para"><u>สมาชิกฯ</u> สมัครซ้ำซ้อนกลุ่มฌาปนกิจฯไม่คุ้มครองและไม่คืนเงินให้ในทุกกรณี หากข้าพเจ้าเสียชีวิตขอมอบให้บุคคลต่อไปนี้เป็นผู้รับเงิน</div>
   ${[0,1].map(i=>`<div class="arow">(${i+1}) ชื่อ ${ff(b[i].name,2)} ที่อยู่ ${ff(b[i].addr,2.4)}</div><div class="arow">เกี่ยวข้องเป็น ${ff(b[i].rel,1)} โทร ${ff(b[i].tel,1)} ${ff("",1.6)}</div>`).join("")}
-  <div class="para ind"><u>ก่อนลงลายมือชื่อ</u> ข้าพเจ้าได้อ่านใบสมัครทั้งด้านหน้าและด้านหลังเป็นที่เข้าใจโดยละเอียดตลอดทุกข้อความแล้ว${d.ack?" ✓":""}</div>
+  <div class="para ind"><u>ก่อนลงลายมือชื่อ</u> ข้าพเจ้าได้อ่านใบสมัครทั้งด้านหน้าและด้านหลังเป็นที่เข้าใจโดยละเอียดตลอดทุกข้อความแล้ว${d.ack?" ✓":""}${d.ackAt?` (ลงนามรับทราบเมื่อ ${thT(d.ackAt)})`:""}</div>
   <div class="arow sgrow">ลงชื่อ ${sf("applicant")} ผู้สมัคร &nbsp; ลงชื่อ ${sf("agent")} ตัวแทนรับสมัคร</div>
   <div class="arow sgrow">ลงชื่อ ${sf("witness")} ผู้รับรอง &nbsp; ลงชื่อ ${sf("committee")} กรรมการรับสมัคร</div>
   <table class="tier">${TIERS.map(t=>`<tr><td>${t.m>=60?"5 ปี":t.m+" เดือน"}</td><td>${t.cause.replace("โควิด 19","โควิด19")} จ่ายเงินฌาปนกิจจำนวน ${N(t.amt)} บาท</td></tr>`).join("")}</table>
@@ -2397,7 +2406,7 @@ return{S,blank,parseReader,parseCSV,checks,verdictOf,paperHTML,BACK,benefit,pers
 const PP={side:'both',z:1,d:null,t:''};
 const ppOthers=ex=>S.members.filter(m=>m.id!==ex).map(m=>({id:m.id,nid:m.idc}));
 function appToAF(a){const x=a.data,d=AF.blank(),b=(x.dob||'').split('-').map(Number),h=x.health||{},bn=x.beneficiaries||x.benes||[],jd=(a.createdAt||'').slice(0,10)||iso(NOW),sg=k=>/^data:/.test((a.sig||{})[k]||'')?a.sig[k]:'';
-  Object.assign(d,{id:a.id,prefix:x.prefix||'นาย',name:((x.first||'')+' '+(x.last||'')).trim(),nid:x.idc||'',bd:b[2]||'',bm:b[1]||'',by:b[0]?b[0]+543:'',age:b[0]?AF.ageAt(x.dob,jd):'',joinDate:jd,ack:!!x.consent,agent:x.agent||''});
+  Object.assign(d,{id:a.id,prefix:x.prefix||'นาย',name:((x.first||'')+' '+(x.last||'')).trim(),nid:x.idc||'',bd:b[2]||'',bm:b[1]||'',by:b[0]?b[0]+543:'',age:b[0]?AF.ageAt(x.dob,jd):'',joinDate:jd,ack:(x.readAck!==undefined?!!x.readAck:!!x.consent),ackAt:x.readAckAt||'',agent:x.agent||''});
   d.addr=Object.assign(d.addr,{no:/หมู่/.test(x.addr||'')?'':(x.addr||''),moo:x.moo||'',tambon:x.tambon||'',tel:x.phone||''});
   d.health={cancer:!!h.cancer,heart:!!h.heart,kidney:!!h.kidney,aids:!!h.aids,liver:!!h.liver,diabetes:!!h.diabetes,bedridden:!!(h.bed||h.bedridden),selfcare:!!h.selfcare};
   d.bens=[0,1].map(i=>({name:(bn[i]||{}).name||'',addr:'',rel:(bn[i]||{}).rel||(bn[i]||{}).relation||'',tel:(bn[i]||{}).phone||''}));
@@ -2515,7 +2524,7 @@ function rowsFromCSV(txt){const T=csvParse(txt);if(!T.length)return[];const head
  if(head)T[0].forEach((h,i)=>{const k=(HM.find(x=>x[1].test(h))||[])[0];if(k&&!(k in col))col[k]=i});else col={regNo:0,name:1,idc:2,phone:3,ben:4,rel:5,join:6,dob:7};
  return T.slice(head?1:0).map((r,i)=>{const g=k=>k in col?String(r[col[k]]==null?'':r[col[k]]).trim():'';const nm=g('first')?{prefix:g('prefix'),first:g('first'),last:g('last')}:splitName(g('name'));
   return{n:i+(head?2:1),regNo:g('regNo'),prefix:nm.prefix||g('prefix'),first:nm.first,last:nm.last,idc:g('idc').replace(/\D/g,''),phone:g('phone').replace(/[^\d]/g,''),ben:g('ben'),rel:g('rel'),join:g('join'),dob:g('dob'),tambon:g('tambon'),moo:g('moo'),years:g('years').split(/[;,\s]+/).filter(Boolean).map(Number).map(y=>y>2400?y-543:y),status:g('status'),fee:true}})}
-function rowsFromJSON(d){return(d.members||[]).map((m,i)=>{const nm=splitName(m.fullName);return{n:i+1,regNo:m.regNo||'',prefix:m.prefix||nm.prefix,first:nm.first,last:nm.last,idc:String(m.idCard||'').replace(/\D/g,''),phone:String(m.phone||'').replace(/\D/g,''),ben:(m.b1||{}).name||'',rel:(m.b1||{}).relation||'',join:m.joinDate||'',dob:m.birthDate||'',tambon:m.tambon||'',moo:m.moo||'',years:(m.annualFees||[]).map(f=>+f.year),status:({alive:'ปกติ',suspended:'ตัดสิทธิ์',deceased:'เสียชีวิต'})[m.status]||m.status||'',fee:m.joinFeePaid!==false,feeDate:m.joinFeeDate||'',cov:m.startCoverage||'',health:m.health,note:m.note||'',agent:m.agent||''}})}
+function rowsFromJSON(d){return(d.members||[]).map((m,i)=>{const nm=splitName(m.fullName);return{n:i+1,regNo:m.regNo||'',prefix:m.prefix||nm.prefix,first:nm.first,last:nm.last,idc:String(m.idCard||'').replace(/\D/g,''),phone:String(m.phone||'').replace(/\D/g,''),ben:(m.b1||{}).name||'',rel:(m.b1||{}).relation||'',join:m.joinDate||'',dob:m.birthDate||'',tambon:m.tambon||'',moo:m.moo||'',years:(m.annualFees||[]).map(f=>+f.year),status:({alive:'ปกติ',suspended:'ตัดสิทธิ์',deceased:'เสียชีวิต'})[m.status]||m.status||'',fee:m.joinFeePaid!==false,feeDate:m.joinFeeDate||'',cov:m.startCoverage||'',health:m.health,note:m.note||'',agent:m.agent||'',line:m.line||''}})}
 function imCheck(rows){const seen={};rows.forEach(r=>{r.err=[];r.warn=[];const e=r.err,w=r.warn;
   if(!r.first)e.push('ไม่มีชื่อ');if(!/^\d{13}$/.test(r.idc))e.push('เลขบัตรต้องมี 13 หลัก ('+(r.idc||'ว่าง')+')');else if(!idOK(r.idc))e.push('เลขบัตรไม่ผ่าน checksum');
   if(r.idc&&seen[r.idc])e.push('เลขบัตรซ้ำกับแถว '+seen[r.idc]);else if(r.idc)seen[r.idc]=r.n;
@@ -2543,8 +2552,8 @@ A.imRun=async()=>{if(!need('backup.manage'))return;const o=$('#imOut');let txt=$
 A.imErr=()=>{const R=IM.rows.filter(r=>r.st==='err'||r.st==='dup'||r.st==='warn');dlTxt('รายการที่มีปัญหา.csv','\ufeff'+'แถว,ชื่อ,เลขบัตร,สถานะ,หมายเหตุ\r\n'+R.map(r=>[r.n,r.prefix+r.first+' '+r.last,r.idc,r.st,r.err.concat(r.warn).join(' | ')].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'))};
 A.imGo=()=>{if(!need('backup.manage'))return;const w=$('#imW').checked,L=IM.rows.filter(r=>r.st==='ok'||(w&&r.st==='warn'));if(!L.length){toast('ไม่มีรายการให้นำเข้า','warn');return}undoPush('นำเข้าสมาชิก');const st=S.settings,now=isoNow();let n=0;
  L.forEach(r=>{S.counters.member++;const cov=r.cov||(()=>{const d=new Date(r.joinI);return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)).toISOString().slice(0,10)})();
-  const m={id:'M'+pad(S.counters.member),code:'4ต-'+pad(S.counters.member),idc:r.idc,prefix:r.prefix||'นาย',first:r.first,last:r.last,fullname:(r.prefix||'นาย')+r.first+' '+r.last,dob:r.dobI||'',phone:r.phone,tambon:TAMBON.includes(r.tambon)?r.tambon:TAMBON[0],moo:Number(r.moo)||1,agent:r.agent||'',appliedAt:r.joinI,coverageStart:cov,
-   status:['ปกติ','ตัดสิทธิ์','เสียชีวิต','เก็บถาวร'].includes(r.status)?r.status:'ปกติ',funds:['F1'],health:Object.assign({},r.health||{}),consent:true,couple:false,notes:(r.note||'')+(r.regNo?' [เลขที่เดิม '+r.regNo+']':''),createdAt:now,archivedAt:null,deathDate:null,appId:null,beneficiaries:r.ben?[{name:r.ben,rel:r.rel,relation:r.rel,phone:''}]:[]};
+  const m={id:'M'+pad(S.counters.member),code:(r.regNo&&!S.members.some(x=>x.code===r.regNo)?r.regNo:'4ต-'+pad(S.counters.member)),idc:r.idc,prefix:r.prefix||'นาย',first:r.first,last:r.last,fullname:(r.prefix||'นาย')+r.first+' '+r.last,dob:r.dobI||'',phone:r.phone,tambon:TAMBON.includes(r.tambon)?r.tambon:'ไม่ระบุ',moo:Number(r.moo)||1,agent:r.agent||'',line:r.line||'',appliedAt:r.joinI,coverageStart:cov,
+   status:MSTAT.includes(r.status)?r.status:'ปกติ',funds:['F1'],health:Object.assign({},r.health||{}),consent:true,couple:false,notes:(r.note||'')+(r.regNo?' [เลขที่เดิม '+r.regNo+']':''),createdAt:now,archivedAt:null,deathDate:null,appId:null,beneficiaries:r.ben?[{name:r.ben,rel:r.rel,relation:r.rel,phone:''}]:[]};
   S.members.push(m);const mk=(type,amt,date,period)=>{S.counters.receipt++;S.pays.push({id:uid('p'),no:'RC'+(Y+543)+'-'+pad(S.counters.receipt,5),memberId:m.id,fundId:'F1',type,amount:amt,date,period,method:'เงินสด',collector:'นำเข้าข้อมูล',note:'นำเข้าจากไฟล์ '+(r.regNo?'ที่ '+r.regNo:''),voided:false,by:sess.username,at:now})};
   if(r.fee)mk('entry',st.entry,r.feeDate||r.joinI,'');r.years.forEach(y=>mk('due',st.due,y+'-01-05',String(y)));n++});
  reindex();audit('backup.import','import','นำเข้าสมาชิก '+n+' ราย จากไฟล์ (ข้าม/ผิดพลาด '+(IM.rows.length-n)+')');save();toast('นำเข้า '+n+' ราย','ok',true);IM.rows=[];render()};
@@ -2870,16 +2879,16 @@ async function sbStaffLogin(email,password,initializeOnly=false){
   });
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.msg||j.message||j.error_description||'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
-  const u=j.user||{},am=u.app_metadata||{},role=am.app_role;
-  if(am.app_active===false)throw new Error('บัญชีนี้ถูกระงับ กรุณาติดต่อผู้ดูแลระบบ');
-  if(!role||!ROLES[role]||role==='member')throw new Error('บัญชียังไม่ได้กำหนดบทบาทใน app_metadata กรุณาติดต่อผู้ดูแลระบบ');
+  const u=j.user||{},am=u.app_metadata||{},wu=(S.users||[]).find(x=>String(x.username||'').toLowerCase()===String(u.email||email).toLowerCase()),role=wu?wu.role:am.app_role;
+  if(am.app_active===false||(wu&&wu.active===false))throw new Error('บัญชีนี้ถูกระงับ กรุณาติดต่อผู้ดูแลระบบ');
+  if(!role||!ROLES[role]||role==='member')throw new Error('บัญชียังไม่ได้กำหนดสิทธิ์ ให้ผู้ดูแลเพิ่มอีเมลนี้ในเมนูผู้ใช้และสิทธิ์ก่อน');
 
   SB.cfg.sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000};
   SB.cfg.email=u.email||email;
   SB.cfg.ready=false;
   sbSave();
 
-  sess={mode:'staff',username:u.email||email,name:am.display_name||u.email||email,role,tambon:am.tambon||'รวม 4 ตำบล',authUid:u.id,act:Date.now()};
+  sess={mode:'staff',username:u.email||email,name:(wu&&wu.name)||am.display_name||u.email||email,role,tambon:(wu&&wu.tambon)||am.tambon||'รวม 4 ตำบล',authUid:u.id,act:Date.now()};
   sessionStorage.setItem('ck52',JSON.stringify(sess));
 
   if(msg)msg.innerHTML='';
@@ -3099,6 +3108,116 @@ NAV.splice(NAV.findIndex(x=>x.p==='settings'),0,{p:'usersAdmin',i:'users',t:'จ
   if(r.migrated)setTimeout(()=>toast('ย้ายข้อมูลจากเวอร์ชันเดิมเป็นโครงสร้าง v52 ให้แล้ว · กดตรวจระบบได้ที่ตั้งค่า › ข้อมูล/สำรอง','warn'),600);
   if(!sess)setTimeout(()=>{const f=$('#staffForm');if(f)f.u.focus()},400);
 })();
+
+/* ===== v64: reliability layer (no change to business rules) ===== */
+{
+ const pill=document.createElement('div');pill.id='v64net';pill.setAttribute('role','status');document.body.appendChild(pill);
+ let hideT;const showNet=(t,c,ms)=>{pill.textContent=t;pill.className='on '+c;clearTimeout(hideT);if(ms)hideT=setTimeout(()=>pill.classList.remove('on'),ms)};
+ addEventListener('offline',()=>showNet('ออฟไลน์ — ข้อมูลจะซิงก์เมื่อกลับมาออนไลน์','off'));
+ addEventListener('online',()=>showNet('กลับมาออนไลน์แล้ว','ok',2500));
+ if(!navigator.onLine)showNet('ออฟไลน์ — ข้อมูลจะซิงก์เมื่อกลับมาออนไลน์','off');
+ let lastErr=0;const onErr=m=>{const n=Date.now();if(n-lastErr<4000)return;lastErr=n;try{toast('เกิดข้อผิดพลาดที่ไม่คาดคิด: '+String(m||'').slice(0,80),'bad')}catch(e){}};
+ addEventListener('error',e=>onErr(e.message));
+ addEventListener('unhandledrejection',e=>onErr(e.reason&&e.reason.message||e.reason));
+ /* remind admins when the last backup is stale (once per login session) */
+ setInterval(()=>{try{if(!sess||sess.v64b||!can('backup.manage'))return;sess.v64b=1;
+  const d=S.lastBackup?(Date.now()-new Date(S.lastBackup).getTime())/864e5:999;
+  if(d>7)toast(S.lastBackup?'ยังไม่ได้สำรองข้อมูลมา '+Math.floor(d)+' วัน ควรสำรองไฟล์เก็บไว้':'ยังไม่เคยสำรองข้อมูลเป็นไฟล์ ควรสำรองไว้ก่อน','warn')}catch(e){}},5000);
+ /* follow the device's light/dark choice on first visit only */
+ try{if(!localStorage.getItem('v64theme')){localStorage.setItem('v64theme','1');if(matchMedia('(prefers-color-scheme: light)').matches)document.documentElement.setAttribute('data-theme','paper')}}catch(e){}
+}
+
+/* ===== v64: read-ack, admin tambon, remember login, offline unlock ===== */
+{
+ CHG.wizRead=el=>{W.data.readAck=el.checked;W.data.readAckAt=el.checked?isoNow():'';el.closest('.chk').classList.toggle('on',el.checked);refreshScreen()};
+ /* --- admin-defined tambon list --- */
+ const COLS=[1,2,3,4,5,6,7,8].map(n=>'var(--c'+n+')');
+ const applyTb=()=>{const l=S.settings&&S.settings.tambons;if(!l||!l.length||l.join('|')===TAMBON.join('|'))return;TAMBON.length=0;TAMBON.push(...l);l.forEach((t,i)=>TCOL[t]=COLS[i%8])};
+ applyTb();setInterval(applyTb,3000);
+ A.v64SaveTambon=()=>{if(!need('settings.manage'))return;
+  const rows=$('#v64tbt').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const q=x.split('>').map(y=>y.trim());return{old:q.length>1?q[0]:null,nw:q[q.length-1]}});
+  const names=rows.map(r=>r.nw);
+  if(!names.length||names.length>8||new Set(names).size!==names.length||names.some(n=>n.length>30))return toast('รายชื่อไม่ถูกต้อง: ต้องมี 1–8 ตำบล ไม่ซ้ำกัน และชื่อไม่เกิน 30 ตัวอักษร','bad');
+  const ren=new Map(rows.filter(r=>r.old&&r.old!==r.nw).map(r=>[r.old,r.nw])),kept=new Set(rows.map(r=>r.old||r.nw));
+  const use=t=>S.members.filter(m=>m.tambon===t).length+S.apps.filter(a=>a.data&&a.data.tambon===t).length;
+  const lost=TAMBON.filter(t=>!kept.has(t)&&!ren.has(t)&&use(t)>0);
+  if(lost.length)return toast('ลบไม่ได้: '+lost.join(', ')+' ยังมีสมาชิก/ใบสมัครอยู่ (ใช้รูปแบบ ชื่อเดิม>ชื่อใหม่ เพื่อย้าย)','bad');
+  if(!confirm('บันทึกรายชื่อตำบลใหม่: '+names.join(', ')+(ren.size?'\nจะย้ายข้อมูลที่ใช้ชื่อเดิมไปชื่อใหม่ด้วย':'')))return;
+  undoPush('ตำบล');const mv=o=>{if(o&&ren.has(o.tambon))o.tambon=ren.get(o.tambon)};
+  S.members.forEach(mv);S.apps.forEach(a=>mv(a.data));(S.funds||[]).forEach(mv);(S.users||[]).forEach(mv);
+  S.settings.tambons=names.slice();applyTb();audit('settings.tambon','ตำบล','กำหนดตำบล: '+names.join(', '));save();render();toast('บันทึกรายชื่อตำบลแล้ว','ok')};
+ const inject=()=>{if(ui.page!=='settings'||!sess||!can('settings.manage')||$('#v64tb'))return;const h=$('#setForm');if(!h)return;
+  h.insertAdjacentHTML('beforebegin','<div class="sect" id="v64tb"><h4>จัดการตำบล (ผู้ดูแลระบบ)</h4><p class="sm fa">1 บรรทัดต่อ 1 ตำบล สูงสุด 8 ตำบล · เปลี่ยนชื่อให้เขียนว่า <b>ชื่อเดิม&gt;ชื่อใหม่</b> ระบบจะย้ายสมาชิกและใบสมัครให้</p><textarea class="input" id="v64tbt" rows="'+(TAMBON.length+1)+'">'+TAMBON.map(esc).join('\n')+'</textarea><button type="button" class="btn primary" style="margin-top:8px" data-act="v64SaveTambon">บันทึกรายชื่อตำบล</button></div>')};
+ const r0=render;render=function(){const r=r0.apply(this,arguments);try{inject()}catch(e){}return r};
+ /* --- remember e-mail / credential store / offline unlock --- */
+ const f0=$('#staffForm');
+ if(f0){try{const em=localStorage.getItem('v64email');if(em)f0.u.value=em}catch(e){}
+  f0.p.insertAdjacentHTML('afterend','<label class="chk" style="margin-top:8px"><input type="checkbox" id="v64rem" checked> จำอีเมลไว้ในเครื่องนี้</label>')}
+ const OFF='v64off',offAll=()=>{try{return JSON.parse(localStorage.getItem(OFF)||'{}')}catch(e){return{}}};
+ const saltOf=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+ const lm=h=>{const m=$('#lmsg');if(m)m.innerHTML=h};
+ const offlineLogin=(em,pw)=>{const r=offAll()[em.toLowerCase()];
+  if(!r)return lm('<div class="bn bad" style="margin-top:12px">ไม่มีข้อมูลเข้าสู่ระบบออฟไลน์ของบัญชีนี้ — ต้องเข้าสู่ระบบแบบออนไลน์สำเร็จบนเครื่องนี้อย่างน้อย 1 ครั้งก่อน</div>');
+  if(Date.now()-r.at>30*864e5||!ROLES[r.role])return lm('<div class="bn bad" style="margin-top:12px">สิทธิ์ออฟไลน์หมดอายุ (เกิน 30 วัน) — กรุณาเข้าสู่ระบบแบบออนไลน์อีกครั้ง</div>');
+  if(H(r.salt+':'+pw)!==r.hash){beep('err');return lm('<div class="bn bad" style="margin-top:12px">อีเมลหรือรหัสผ่านไม่ถูกต้อง</div>')}
+  sess={mode:'staff',username:r.email,name:r.name,role:r.role,tambon:r.tambon,authUid:r.uid,act:Date.now(),offline:1};
+  sessionStorage.setItem('ck52',JSON.stringify(sess));audit('auth.login',r.email,'เข้าสู่ระบบแบบออฟไลน์ · '+r.role);save();ui.page='dashboard';render();
+  toast('โหมดออฟไลน์ — ข้อมูลจะซิงก์เมื่อเข้าสู่ระบบแบบออนไลน์','warn')};
+ F.staffLogin=async f=>{const em=f.u.value.trim(),pw=f.p.value;if(pw.length<6)return lm('<div class="bn bad" style="margin-top:12px">รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร</div>');
+  try{const k=$('#v64rem');if(!k||k.checked)localStorage.setItem('v64email',em);else localStorage.removeItem('v64email')}catch(e){}
+  if(!navigator.onLine)return offlineLogin(em,pw);
+  const ok=await sbStaffLogin(em,pw,false);
+  if(ok&&sess){const a=offAll(),salt=saltOf();a[em.toLowerCase()]={email:em,name:sess.name,role:sess.role,tambon:sess.tambon,uid:sess.authUid,salt,hash:H(salt+':'+pw),at:Date.now()};
+   try{localStorage.setItem(OFF,JSON.stringify(a))}catch(e){}
+   try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:em,password:pw,name:sess.name}))}catch(e){}}
+  else if(!ok&&/fetch|network|load failed/i.test(($('#lmsg')||{}).textContent||''))offlineLogin(em,pw)};
+}
+
+/* ===== v65: web-managed permissions, real storage, member self-check kiosk ===== */
+{
+ MSTAT.includes('ยกเลิก')||MSTAT.push('ยกเลิก');MPILL['ยกเลิก']='p-bad';PT.month='ค่าบำรุงรายเดือน';
+ window.v65Users=()=>{const us=S.users||[];
+  return '<div class="bn info">กำหนดสิทธิ์ในเว็บนี้ได้เลย: เพิ่มอีเมลที่ใช้เข้าสู่ระบบ แล้วเลือกบทบาท ขอบเขตตำบล และสถานะ (รหัสผ่านยังตั้งที่ Supabase Auth ขั้นต่ำ 6 ตัว) · สิทธิ์ในหน้านี้ควบคุมการใช้งานในแอป ส่วนความปลอดภัยของฐานข้อมูลยังขึ้นกับ RLS ใน Supabase</div><button class="btn primary s" style="margin:10px 0" data-act="userEdit" data-id="">เพิ่มผู้ใช้/กำหนดสิทธิ์</button>'+
+  (us.length?'<div class="tw"><table class="t"><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>บทบาท</th><th>ขอบเขต</th><th>สถานะ</th><th></th></tr></thead><tbody>'+us.map(u=>'<tr><td>'+esc(u.name)+'</td><td class="sm">'+esc(u.username)+'</td><td>'+esc((ROLES[u.role]||{}).name||u.role)+'</td><td class="sm">'+esc(u.tambon)+'</td><td><span class="pill '+(u.active?'p-ok':'p-mute')+'">'+(u.active?'ใช้งาน':'ระงับ')+'</span></td><td class="nw"><button class="btn t" data-act="userEdit" data-id="'+u.id+'">'+ic('edit')+'</button> <button class="btn t" data-act="userToggle" data-id="'+u.id+'">'+(u.active?'ระงับ':'เปิด')+'</button></td></tr>').join('')+'</tbody></table></div>':'<p class="sm mu">ยังไม่มีผู้ใช้ที่กำหนดในเว็บ</p>')};
+ F.user=f=>{if(!need('users.manage'))return;const id=f.dataset.id,un=f.username.value.trim().toLowerCase(),nm=f.fullName.value.trim(),role=f.role.value;
+  if(!/^\S+@\S+\.\S+$/.test(un))return toast('ใส่อีเมลให้ถูกต้อง','bad');if(!nm)return toast('ใส่ชื่อ-สกุล','bad');
+  if(S.users.some(x=>x.id!==id&&String(x.username).toLowerCase()===un))return toast('อีเมลนี้มีอยู่แล้ว','bad');
+  if(String(sess.username).toLowerCase()===un&&role!=='admin')return toast('ลดสิทธิ์บัญชีตนเองไม่ได้','bad');
+  undoPush('ผู้ใช้');let u=id?S.users.find(x=>x.id===id):null;if(!u){u={id:uid('u')};S.users.push(u)}
+  Object.assign(u,{username:un,name:nm,role,tambon:f.tambon.value,active:!!f.active.checked});audit('users.edit',un,'กำหนดสิทธิ์ '+role);save();closeModal();render();toast('บันทึกสิทธิ์แล้ว','ok',true)};
+ setInterval(()=>{try{if(!sess||sess.mode!=='staff')return;const wu=(S.users||[]).find(x=>String(x.username).toLowerCase()===String(sess.username).toLowerCase());if(!wu)return;
+  if(wu.active===false){toast('บัญชีนี้ถูกระงับ','bad');logout();return}
+  if(wu.role!==sess.role||wu.tambon!==sess.tambon){sess.role=wu.role;sess.tambon=wu.tambon;sessionStorage.setItem('ck52',JSON.stringify(sess));render()}}catch(e){}},3000);
+ const fillStore=async()=>{const el=$('#v65st');if(!el)return;let ch=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ch+=k.length+localStorage.getItem(k).length}}catch(e){}
+  const lsKB=Math.round(ch*2/1024),pct=Math.min(100,ch/5e6*100);let est='';
+  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();est=' · เบราว์เซอร์ใช้รวม '+(e.usage/1048576).toFixed(1)+' MB จากโควตา '+(e.quota/1048576).toFixed(0)+' MB'}}catch(e){}
+  el.innerHTML='ข้อมูลในเครื่อง (localStorage) ใช้จริง <b>'+lsKB.toLocaleString()+' KB</b> ≈ '+pct.toFixed(1)+'% ของเพดานประมาณ 5 ล้านตัวอักษร'+est+(pct>80?' · <b style="color:var(--bad)">ใกล้เต็ม ควรสำรองข้อมูลและลดรูปบัตร</b>':'');const b=$('#v65bar');if(b)b.style.width=pct+'%'};
+ {const r1=render;render=function(){const r=r1.apply(this,arguments);try{fillStore()}catch(e){}return r}}
+ const KS={m:null,yr:Y,tries:0,lock:0,hash:'',t:0,keep:0};let ov=null;
+ document.head.insertAdjacentHTML('beforeend','<style>#v65k{position:fixed;inset:0;z-index:9998;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}.kc{max-width:620px;margin:0 auto}.kc h1{font-size:24px;margin:8px 0 4px}.kmo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.kmo div{padding:10px 4px;text-align:center;border-radius:10px;border:1px solid var(--ln2);font-size:13px;background:var(--sf2);color:var(--mu)}.kmo .ok{background:var(--ok);color:#06241b;font-weight:700;border-color:transparent}</style>');
+ const paidMap=(m,yr)=>{const mp=new Map();S.pays.filter(p=>p.memberId===m.id&&p.type==='month'&&!p.voided).forEach(p=>{const q=String(p.period||'').match(/^(\d{4})-(\d{2})/);if(q&&+q[1]===yr)mp.set(+q[2],p.date)});return mp};
+ const kHtml=()=>{const m=KS.m;
+  const bar='<div style="text-align:right;margin-bottom:6px"><button type="button" class="btn ghost s" data-act="v65KExit">ออกจากโหมดตู้ (เจ้าหน้าที่)</button></div>';
+  if(!m)return bar+'<div class="kc"><h1>ตรวจสอบสถานะสมาชิก</h1><p class="sm mu">กรอกเลขสมาชิก และเลขบัตรประชาชน 4 ตัวท้าย เพื่อดูข้อมูลของตนเอง</p><input class="input" id="k1" placeholder="เลขสมาชิก" autocomplete="off"><input class="input" id="k2" inputmode="numeric" maxlength="4" placeholder="เลขบัตรประชาชน 4 ตัวท้าย" autocomplete="off" style="margin-top:8px"><button type="button" class="btn primary" style="margin-top:12px;width:100%" data-act="v65KFind">ตรวจสอบ</button><div id="kmsg" style="margin-top:10px"></div></div>';
+  const mp=paidMap(m,KS.yr),pays=S.pays.filter(p=>p.memberId===m.id&&!p.voided).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8);
+  const ben=(m.beneficiaries||[])[0],bn=ben&&ben.name?ben.name.split(' ')[0]+' …':'—';
+  return bar+'<div class="kc"><h1>'+esc(m.fullname)+'</h1><p class="sm mu">ชื่อ-นามสกุลในทะเบียน — ถูกต้องหรือไม่?</p><div class="row" style="gap:8px"><button type="button" class="btn ok" data-act="v65KName" data-v="1">ถูกต้อง</button><button type="button" class="btn danger" data-act="v65KName" data-v="0">ไม่ถูกต้อง แจ้งเจ้าหน้าที่</button></div>'+
+  '<dl class="kv sm" style="margin-top:12px"><dt>เลขสมาชิก</dt><dd class="mono">'+esc(m.code)+'</dd><dt>สถานะ</dt><dd><span class="pill '+(MPILL[m.status]||'p-mute')+'">'+esc(m.status)+'</span></dd><dt>วันที่สมัคร</dt><dd>'+(m.appliedAt?thD(m.appliedAt):'—')+'</dd><dt>ผู้รับผลประโยชน์</dt><dd>'+esc(bn)+'</dd></dl>'+
+  '<h3 style="margin-top:14px">ค่าบำรุงรายเดือน ปี พ.ศ. '+(KS.yr+543)+'</h3><div class="row" style="gap:6px"><button type="button" class="btn s" data-act="v65KYr" data-y="'+(KS.yr-1)+'">ปีก่อน</button><button type="button" class="btn s" data-act="v65KYr" data-y="'+(KS.yr+1)+'">ปีถัดไป</button></div><div class="kmo">'+THM.map((t,i)=>mp.has(i+1)?'<div class="ok">'+t+'<br>จ่ายแล้ว<br><span style="font-size:11px">'+thD(mp.get(i+1))+'</span></div>':'<div>'+t+'<br>ยังไม่มีรายการ</div>').join('')+'</div>'+
+  '<h3>รายการชำระล่าสุด</h3>'+(pays.length?'<div class="tw"><table class="t"><tbody>'+pays.map(p=>'<tr><td>'+thD(p.date)+'</td><td>'+esc(PT[p.type]||p.type)+'</td><td class="num">'+money0(p.amount)+'</td><td class="sm mono">'+esc(p.no)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="sm mu">ยังไม่มีรายการชำระในระบบ</p>')+
+  '<button type="button" class="btn primary" style="margin-top:14px;width:100%" data-act="v65KDone">เสร็จสิ้น (ล้างหน้าจอ)</button></div>'};
+ const draw=()=>{if(!ov)return;ov.innerHTML=kHtml();clearTimeout(KS.t);if(KS.m)KS.t=setTimeout(()=>{KS.m=null;draw()},90000)};
+ A.v65Kiosk=()=>{if(!need('member.view'))return;const c=prompt('ตั้งรหัสสำหรับออกจากโหมดตู้ (อย่างน้อย 6 ตัวอักษร) — เจ้าหน้าที่เท่านั้นที่ต้องรู้');if(c===null)return;if(c.length<6)return toast('รหัสต้องมีอย่างน้อย 6 ตัวอักษร','bad');
+  KS.hash=H(c);KS.m=null;KS.tries=0;ov=document.createElement('div');ov.id='v65k';document.body.appendChild(ov);draw();KS.keep=setInterval(()=>{if(sess)sess.act=Date.now()},20000);audit('kiosk.start',sess.username,'เปิดโหมดตู้ตรวจสอบสมาชิก')};
+ A.v65KExit=()=>{const c=prompt('ใส่รหัสออกจากโหมดตู้');if(c===null)return;if(H(c)!==KS.hash)return toast('รหัสไม่ถูกต้อง','bad');clearInterval(KS.keep);clearTimeout(KS.t);KS.m=null;if(ov){ov.remove();ov=null}audit('kiosk.end',sess&&sess.username,'ปิดโหมดตู้')};
+ A.v65KFind=()=>{const msg=$('#kmsg');if(Date.now()<KS.lock){msg.innerHTML='<div class="bn bad">ลองผิดหลายครั้ง กรุณารอสักครู่แล้วลองใหม่</div>';return}
+  const c=($('#k1').value||'').trim().toLowerCase(),t=($('#k2').value||'').replace(/\D/g,''),m=t.length===4?S.members.find(x=>String(x.code).trim().toLowerCase()===c&&String(x.idc).endsWith(t)):null;
+  if(!m){if(++KS.tries>=5){KS.lock=Date.now()+60000;KS.tries=0}msg.innerHTML='<div class="bn bad">ไม่พบข้อมูล หรือข้อมูลไม่ตรงกัน</div>';return}
+  KS.tries=0;KS.m=m;KS.yr=Y;draw()};
+ A.v65KYr=d=>{KS.yr=+d.y;draw()};A.v65KDone=()=>{KS.m=null;draw()};
+ A.v65KName=d=>{if(!KS.m)return;if(d.v==='1')return toast('ขอบคุณ — ยืนยันว่าชื่อ-นามสกุลถูกต้อง','ok');
+  try{note('m:'+KS.m.id,'สมาชิกแจ้งว่าชื่อ-นามสกุลในทะเบียนไม่ถูกต้อง (ผ่านโหมดตู้)','portal')}catch(e){}audit('kiosk.namefix',KS.m.code,'สมาชิกแจ้งชื่อ-นามสกุลไม่ถูกต้อง');save();toast('บันทึกคำแจ้งแล้ว เจ้าหน้าที่จะตรวจสอบให้','warn')};
+}
 </script>
 </body>
 </html>
