@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="night">
+<html lang="th" data-theme="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -399,6 +399,22 @@ body{font-family:'IBM Plex Sans Thai','Sarabun',sans-serif}
 input,select,textarea{accent-color:#0F766E}
 @media(max-width:820px){.login{grid-template-columns:1fr}.lart{display:none}}
 </style>
+
+<style id="modern-government-refresh">
+:root{--bg:#F3F7FA;--bg2:#EAF1F5;--sf:#FFFFFF;--sf2:#F7FAFC;--sf3:#EAF2F6;--ln:#D8E3EA;--ln2:#B9CDD8;--tx:#142B3A;--mu:#587181;--fa:#78909C;--gold:#0F8B8D;--gold2:#087579;--saf:#D18A36;--vio:#466A8A;--ok:#16866A;--warn:#B7791F;--bad:#C44747;--info:#2779A7;--mag:#9A5B91;--track:#E5EDF2;--scrim:rgba(10,30,45,.48);--sh:0 12px 34px rgba(19,53,72,.09);--ink:#142B3A;--paper:#FFFFFF}
+[data-theme="paper"]{--bg:#F3F7FA;--bg2:#EAF1F5;--sf:#FFFFFF;--sf2:#F7FAFC;--sf3:#EAF2F6;--ln:#D8E3EA;--ln2:#B9CDD8;--tx:#142B3A;--mu:#587181;--fa:#78909C;--gold:#0F8B8D;--gold2:#087579;--saf:#D18A36;--vio:#466A8A;--ok:#16866A;--warn:#B7791F;--bad:#C44747;--info:#2779A7;--mag:#9A5B91;--track:#E5EDF2;--scrim:rgba(10,30,45,.48);--sh:0 12px 34px rgba(19,53,72,.09);--ink:#142B3A}
+body{background:linear-gradient(145deg,#F7FAFC 0%,#EDF4F7 55%,#F5F8FA 100%);color:#142B3A}
+.bg{background:radial-gradient(900px 600px at 8% -5%,rgba(15,139,141,.10),transparent 60%),radial-gradient(800px 620px at 92% 8%,rgba(39,121,167,.08),transparent 62%),linear-gradient(160deg,#F7FAFC,#EAF1F5 55%,#F5F8FA)}
+.bg::after{display:none}.orb{opacity:.08;filter:blur(90px)}
+.card,.panel,.modal,.login-card{border:1px solid #DCE7ED;box-shadow:0 10px 30px rgba(19,53,72,.07)}
+.btn.primary,.btn.ok{background:#0F8B8D;border-color:#0F8B8D;color:#fff}
+.btn.primary:hover,.btn.ok:hover{background:#087579}
+.topbar{background:#102C3C;border-bottom:1px solid #24485B;box-shadow:0 5px 20px rgba(16,44,60,.12)}
+.navbtn.active{background:#E4F3F3;color:#086F73;border-color:#B8DDDC}
+.badge,.pill{border-radius:999px}
+input,select,textarea{border-color:#C9D9E1}
+@media(max-width:700px){.card{border-radius:15px}.topbar{padding-left:12px;padding-right:12px}.pagehead{gap:8px}}
+</style>
 </head>
 <body>
 <div class="bg"></div><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
@@ -557,7 +573,7 @@ function seed(){
   const FF=['บัวเรียน','สมศรี','คำหล้า','จันทร์เพ็ญ','หนูพิน','มาลี','ประภา','วิไล','อรุณี','ทองสุข','สุนีย์','ละออง','พิสมัย','จันทร์ทา','บุญเรือน','สายฝน','นงคราญ','สำอาง','ประหยัด','ลำไย'];
   const LN=['ศรีสุภา','วงค์ษา','พิมพ์พา','บุญมา','แสงดาว','อินทร์แก้ว','ดอนไพร','สุวรรณ','พุ่มทอง','จันทร์เพ็ง','นามวงศ์','โคตรศรี','ดวงดี','รักไทย','ใจซื่อ','มั่นหมาย','ทรัพย์เพิ่ม','บุญช่วย','หนองแสง','ป่าแฝก'];
   const REL=['บุตร','คู่สมรส','บิดา','มารดา','พี่น้อง'],dAgo=n=>{const d=new Date(NOW);d.setDate(d.getDate()-n);return iso(d)};
-  const s={version:52,createdAt:isoNow(),settings:{org:'กลุ่มฌาปนกิจสงเคราะห์ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:90000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'night',sound:false,intake:{ocr:true,sig:true,docs:false,keep:false,keepDays:30}},
+  const s={version:52,createdAt:isoNow(),settings:{org:'กลุ่มฌาปนกิจสงเคราะห์ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:90000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:true,sig:true,docs:false,keep:false,keepDays:30}},
    funds:[{id:'F1',name:'กองทุนกลาง ฌาปนกิจ 4 ตำบล',tambon:'รวม 4 ตำบล',opening:980000,active:true,note:'กองทุนหลัก จ่ายเงินช่วยเหลือ 90,000 บาท/ราย'},
     {id:'F2',name:'กองทุนเสริม บ้านเหล่า',tambon:'บ้านเหล่า',opening:145000,active:true,note:'สวัสดิการเพิ่มเติมระดับตำบล'},
     {id:'F3',name:'กองทุนเสริม หนองบัว',tambon:'หนองบัว',opening:118000,active:true,note:'สวัสดิการเพิ่มเติมระดับตำบล'},
@@ -881,9 +897,9 @@ function parseCard(raw,mode){
   if(idc){out.idc=idc;out.conf.idc=99}
   const pickLine=(re)=>{for(let i=0;i<lines.length;i++){const m=lines[i].match(re);if(m&&m[1]&&m[1].trim())return m[1].trim();if(re.test(lines[i])&&i+1<lines.length)return lines[i+1].trim()}return ''};
   out.prefix=lab(/(?:คำนำหน้า)\s*[:：]?\s*(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)/)||(text.match(/(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)/)||[])[1]||'';
-  out.first=lab(/(?:ชื่อตัว|ชื่อจริง|ชื่อ(?!สกุล))\s*[:：#]?\s*([ก-๙]{2,30})/);
+  out.first=lab(/(?:ชื่อตัว|ชื่อจริง|ชื่อ)\s*[:：#]?\s*([ก-๙]{2,30})/);
   out.last=lab(/(?:ชื่อสกุล|นามสกุล|สกุล)\s*[:：#]?\s*([ก-๙]{2,35})/);
-  if(!out.first)out.first=pickLine(/^(?:ชื่อตัว|ชื่อจริง|ชื่อ(?!สกุล))\s*[:：#]?\s*([ก-๙]{2,30})$/);
+  if(!out.first)out.first=pickLine(/^(?:ชื่อตัว|ชื่อจริง|ชื่อ)\s*[:：#]?\s*([ก-๙]{2,30})$/);
   if(!out.last)out.last=pickLine(/^(?:ชื่อสกุล|นามสกุล|สกุล)\s*[:：#]?\s*([ก-๙]{2,35})$/);
   // Common card-reader format: title, first name and surname may be on separate lines.
   if(!out.first||!out.last){
@@ -906,9 +922,12 @@ function parseCard(raw,mode){
 
 const cfChip=v=>!v?'<span class="cf lo">กรอกเอง</span>':'<span class="cf '+(v>=90?'hi':v>=70?'mid':'lo')+'">'+v+'%</span>';
 function loadJS(src,ms=20000){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.async=true;const t=setTimeout(()=>{s.remove();no(new Error('หมดเวลาโหลด'))},ms);s.onload=()=>{clearTimeout(t);ok()};s.onerror=()=>{clearTimeout(t);no(new Error('โหลดไลบรารีไม่สำเร็จ'))};document.head.appendChild(s)})}
+async function prepThaiOCR(dataUrl){
+  return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas'),scale=Math.min(2,Math.max(1.35,1800/Math.max(im.width,im.height)));c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){const g=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const v=Math.max(0,Math.min(255,(g-128)*1.32+128));d.data[i]=d.data[i+1]=d.data[i+2]=v;}x.putImageData(d,0,0);resolve(c.toDataURL('image/png'))}catch(e){reject(e)}};im.onerror=()=>reject(new Error('เปิดรูปเพื่อปรับภาพไม่สำเร็จ'));im.src=dataUrl});
+}
 async function ocr(dataUrl,prog){if(!window.Tesseract)await loadJS('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
-  const w=await window.Tesseract.createWorker('tha+eng',1,{logger:m=>{if(m&&m.status==='recognizing text'&&prog)prog(Math.round(m.progress*100))}});
-  try{const{data}=await w.recognize(dataUrl);return data.text||''}finally{try{await w.terminate()}catch(e){}}}
+  const w=await window.Tesseract.createWorker('tha',1,{logger:m=>{if(m&&m.status==='recognizing text'&&prog)prog(Math.round(m.progress*100))}});
+  try{try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'})}catch(e){}const src=await prepThaiOCR(dataUrl);const{data}=await w.recognize(src);return String(data.text||'').replace(/[A-Za-z]+/g,' ').replace(/[^ก-๙๐-๙0-9\s\/\-:：#|.,()]/g,' ').replace(/[ \t]+/g,' ').trim()}finally{try{await w.terminate()}catch(e){}}}
 function stopCam(){if(cam){try{cam.getTracks().forEach(t=>t.stop())}catch(e){}cam=null}const v=$('#camVideo');if(v)v.srcObject=null}
 async function startCam(){
   W.camErr=null;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){W.camErr='เบราว์เซอร์นี้ไม่รองรับการใช้กล้อง — ใช้วิธีอัปโหลดรูปบัตรแทนได้';renderWiz(true);return}
@@ -990,7 +1009,7 @@ function renderWiz(skipSync){
   } else {
     const d=W.data,r=screen(d,W.editId),src=W.card?(W.card.dataUrl||(W.card.generated?cardSrc({card:W.card,data:d}):null)):null,cf=W.parse.conf||{};
     let ob='';
-    if(W.ocrState==='loading')ob='<div class="bn info">'+ic('scan')+'<div class="grow">กำลังอ่านอักษรจากรูปบัตร (ไทย+อังกฤษ)… <b id="ocrPct">'+W.ocrProg+'%</b><div class="pr" style="margin-top:6px"><i id="ocrBar" style="width:'+W.ocrProg+'%"></i></div></div><button class="btn t" data-act="wizOcrCancel">ยกเลิก</button></div>';
+    if(W.ocrState==='loading')ob='<div class="bn info">'+ic('scan')+'<div class="grow">กำลังอ่านอักษรจากรูปบัตร (ภาษาไทยเท่านั้น)… <b id="ocrPct">'+W.ocrProg+'%</b><div class="pr" style="margin-top:6px"><i id="ocrBar" style="width:'+W.ocrProg+'%"></i></div></div><button class="btn t" data-act="wizOcrCancel">ยกเลิก</button></div>';
     else if(W.ocrState==='done')ob='<div class="bn ok">'+ic('check')+'<div>อ่านข้อมูลจากรูปแล้ว — ช่องที่คะแนนความมั่นใจต่ำควรตรวจทานเป็นพิเศษ <button class="btn t" data-act="wizOcrText" style="margin-left:6px">ดูข้อความที่อ่านได้</button></div></div>';
     else if(W.ocrState==='failed')ob='<div class="bn warn">'+ic('alert')+'<div class="grow">'+esc(W.ocrError||'')+'</div><button class="btn t" data-act="wizOcrRetry">ลองใหม่</button></div>';
     else if(W.card&&W.card.dataUrl)ob='<div class="bn info">'+ic('scan')+'<div class="grow">มีรูปบัตรแล้ว — กดอ่านอักษรอัตโนมัติ หรือกรอกจากรูปที่แสดงด้านซ้าย</div><button class="btn t" data-act="wizOcrRetry">อ่านอักษร (OCR)</button></div>';
@@ -1423,12 +1442,12 @@ V.settings=function(){
      '<button class="btn primary" type="submit">'+ic('check')+' บันทึกกติกา</button></form>';
   } else if(t==='intake'){const i=st.intake;
     body='<form data-form="intakeSet" id="intForm"><div class="sect"><h4>'+ic('scan')+' นโยบายการสแกนบัตรประชาชน</h4><div class="checks">'+
-     '<label class="chk'+(i.ocr?' on':'')+'"><input type="checkbox" name="ocr"'+(i.ocr?' checked':'')+' data-onchange="chkStyle"> เปิดอ่านอักษรจากรูปบัตร (OCR ไทย+อังกฤษ)</label>'+
+     '<label class="chk'+(i.ocr?' on':'')+'"><input type="checkbox" name="ocr"'+(i.ocr?' checked':'')+' data-onchange="chkStyle"> เปิดอ่านอักษรจากรูปบัตร (OCR ภาษาไทยเท่านั้น)</label>'+
      '<label class="chk'+(i.sig?' on':'')+'"><input type="checkbox" name="sig"'+(i.sig?' checked':'')+' data-onchange="chkStyle"> บังคับลายเซ็นผู้สมัครก่อนยื่น</label>'+
      '<label class="chk'+(i.docs?' on':'')+'"><input type="checkbox" name="docs"'+(i.docs?' checked':'')+' data-onchange="chkStyle"> บังคับแนบเอกสารอย่างน้อย 1 ไฟล์</label>'+
      '<label class="chk'+(i.keep?' on':'')+'"><input type="checkbox" name="keep"'+(i.keep?' checked':'')+' data-onchange="chkStyle"> เก็บรูปบัตรเป็นหลักฐานโดยค่าเริ่มต้น</label></div>'+
      '<div class="fg c3" style="margin-top:12px">'+fld('จำนวนวันเก็บรูปบัตร','keepDays',i.keepDays,'number')+'<div class="field s2" style="margin:0"><label>&nbsp;</label><button type="button" class="btn danger" data-act="purgeCards">'+ic('trash')+' ลบรูปบัตรที่เกินกำหนดทันที</button></div></div>'+
-     '<p class="sm fa">OCR ทำงานในเบราว์เซอร์ท่าน (โหลดไลบรารีเมื่อออนไลน์เท่านั้น) หากออฟไลน์หรือไม่สำเร็จ ระบบจะแสดงรูปบัตรข้างฟอร์มให้กรอกเองได้ทันที ไม่มีการส่งรูปออกนอกเครื่อง</p></div>'+
+     '<p class="sm fa">OCR ประมวลผลในเบราว์เซอร์โดยใช้โมเดลภาษาไทยเท่านั้น หากเปิดเก็บรูปบัตรไว้ รูปอาจถูกซิงก์ไปยังฐานข้อมูลตามการตั้งค่าการจัดเก็บเอกสาร ควรตรวจทานข้อมูลทุกครั้ง</p></div>'+
      '<div class="sect"><h4>'+ic('usb')+' เครื่องอ่านบัตรที่รองรับ</h4><p class="sm mu">WebUSB ต้องเปิดผ่าน HTTPS/localhost ด้วย Chrome หรือ Edge และเครื่องอ่านแบบ CCID · หากอ่านไม่ได้ ให้ใช้โปรแกรมอ่านบัตรของเครื่องแล้วคัดลอกข้อความมาวางในช่อง "วางข้อมูลเครื่องอ่าน" ซึ่งรองรับคั่นด้วย # หรือ | และข้อความที่มีป้ายกำกับภาษาไทย</p>'+
      '<button type="button" class="btn" data-act="intake">'+ic('scan')+' เปิดตัวช่วยรับสมัครเพื่อทดสอบ</button></div><button class="btn primary" type="submit">'+ic('check')+' บันทึกนโยบาย</button></form>';
   } else if(t==='funds'){
