@@ -451,7 +451,7 @@ table.t{border-color:var(--ln)}table.t thead th{background:#EAF2F4;color:#315363
 
 
 
-<meta name="application-version" content="66"><meta name="application-build" content="v66-premium-corporate-final-2026-11-29">
+<meta name="application-version" content="67"><meta name="application-build" content="v67-auth-foundation-2026-11-29">
 <style id="v66-premium-corporate-final">
 :root,[data-theme="paper"],[data-theme="night"]{
  --bg:#F3F6FA!important;--bg2:#FFFFFF!important;--sf:#FFFFFF!important;--sf2:#F7F9FC!important;--sf3:#EAF0F6!important;
@@ -603,8 +603,9 @@ const AST={draft:['p-mute','ฉบับร่าง'],pending:['p-warn','รอ
 const DKIND=[['card','รูปบัตรประชาชน'],['house','สำเนาทะเบียนบ้าน'],['med','ใบรับรองแพทย์'],['consent','หนังสือยินยอม PDPA'],['other','เอกสารอื่น']];
 const PERMS=[['member.view','ดูข้อมูลสมาชิก'],['member.create','เพิ่มสมาชิกเอง'],['member.edit','แก้ไขข้อมูลสมาชิก'],['member.archive','เก็บถาวร/กู้คืนสมาชิก'],['intake.scan','สแกนบัตร/รับใบสมัคร'],['app.view','ดูใบสมัครและคลังใบสมัคร'],['app.edit','แก้ไข/ยื่นใบสมัคร'],['app.decide','อนุมัติ/ปฏิเสธ/ส่งกลับใบสมัคร'],['fin.view','ดูบัญชีการเงิน'],['fin.receive','รับชำระเงิน/ออกใบเสร็จ'],['fin.void','ยกเลิกรายการการเงิน'],['fin.expense','บันทึกรายจ่าย/ปิดงวด'],['claim.view','ดูเรื่องเคลม'],['claim.create','ยื่นเรื่องเคลม'],['claim.verify','ตรวจเอกสารเคลม'],['claim.approve','อนุมัติ/ปฏิเสธเคลม'],['claim.pay','สั่งจ่ายเงินฌาปนกิจ'],['levy.manage','จัดการเงินเรียกเก็บต่อศพ'],['report.export','ส่งออกรายงาน'],['audit.view','ดูบันทึกตรวจสอบ'],['settings.manage','ตั้งค่ากติกา/กองทุน'],['users.manage','จัดการผู้ใช้และสิทธิ์'],['backup.manage','สำรอง/นำเข้า/รีเซ็ตข้อมูล']];
 const ROLES={admin:{name:'ประธาน / ผู้ดูแลระบบ',short:'ประธาน',perms:'*'},
- treasurer:{name:'เหรัญญิก',short:'เหรัญญิก',perms:['member.view','app.view','fin.view','fin.receive','fin.void','fin.expense','claim.view','claim.pay','levy.manage','report.export']},
- registrar:{name:'เจ้าหน้าที่ทะเบียน',short:'ทะเบียน',perms:['member.view','member.create','member.edit','member.archive','intake.scan','app.view','app.edit','fin.view','claim.view','claim.create','claim.verify','report.export']},
+ executive:{name:'กรรมการบริหาร',short:'กรรมการ',perms:['member.view','app.view','fin.view','claim.view','app.decide','claim.approve','audit.view','report.export']},
+ treasurer:{name:'เหรัญญิก',short:'เหรัญญิก',perms:['member.view','fin.view','fin.receive','fin.void','fin.expense','claim.view','claim.pay','report.export']},
+ registrar:{name:'เจ้าหน้าที่ทะเบียน',short:'ทะเบียน',perms:['member.view','member.create','member.edit','intake.scan','app.view','app.edit','report.export']},
  collector:{name:'เจ้าหน้าที่จัดเก็บเงิน',short:'จัดเก็บเงิน',perms:['member.view','fin.view','fin.receive','report.export']},
  auditor:{name:'ผู้ตรวจสอบ / กรรมการ',short:'ผู้ตรวจสอบ',perms:['member.view','app.view','fin.view','claim.view','audit.view','report.export']},
  member:{name:'สมาชิก (พอร์ทัล)',short:'สมาชิก',perms:['self.view']}};
@@ -2815,8 +2816,8 @@ A.moCsv=()=>dlTxt('ยอดเก็บรายเดือน.csv','\ufeff'+'
 {let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>{const dw=$('#dw');if(!dw)return;const id=ui.dw&&(ui.dw.id||ui.dw.mid),m=id&&IDX.m.get(id);if(!m)return;[...dw.querySelectorAll('.sect')].forEach(s=>{const h=s.querySelector('h4');if(!h||!/กองทุนที่เข้าร่วม/.test(h.textContent)||s.dataset.mo)return;s.dataset.mo=1;
   s.insertAdjacentHTML('beforeend','<div class="bn ok" style="margin-top:8px">'+ic('wallet')+'<div>สมาชิกอยู่ใน <b>'+m.funds.length+'</b> กองทุน · รวมเก็บ <b>'+money0(monthlyOf(m))+'</b>/เดือน<br><span class="xs fa">'+m.funds.map(i=>{const f=IDX.f.get(i);return f?esc(f.name.replace('กองทุน','').trim())+' '+money0(f.monthly||0):''}).join(' · ')+'</span></div></div>')})},150)}).observe(document.body,{childList:true,subtree:true})}
 /* ===== v58 เชื่อม Supabase: ซิงค์ 3 ทางทีละหมวดข้อมูล · รูป/ไฟล์แนบแยกเก็บ · ใช้งานออฟไลน์ได้ ===== */
-const SB={cfg:{},m:{rev:{},h:{},base:{},bl:{}},busy:false,conf:0,last:'',msg:'',again:false};
-try{SB.cfg=Object.assign({url:'https://yskgbuytmmwhpdgdvgzz.supabase.co',key:'sb_publishable_S-5wjF1YuLdN1Hc53xRIlg_yhiQL3nL'},JSON.parse(localStorage.getItem('ck57sb')||'{}'));delete SB.cfg.sess;const saved=JSON.parse(sessionStorage.getItem('ck57sbauth')||'null');if(saved&&saved.rt)SB.cfg.sess=saved;Object.assign(SB.m,JSON.parse(localStorage.getItem('ck57sbm')||'{}'))}catch(e){}
+const SB={cfg:{legacyKvDisabled:true},m:{rev:{},h:{},base:{},bl:{}},busy:false,conf:0,last:'',msg:'',again:false};
+try{SB.cfg=Object.assign({url:'https://yskgbuytmmwhpdgdvgzz.supabase.co',key:'sb_publishable_S-5wjF1YuLdN1Hc53xRIlg_yhiQL3nL'},JSON.parse(localStorage.getItem('ck57sb')||'{}'));SB.cfg.legacyKvDisabled=true;delete SB.cfg.sess;const saved=JSON.parse(sessionStorage.getItem('ck57sbauth')||'null');if(saved&&saved.rt)SB.cfg.sess=saved;Object.assign(SB.m,JSON.parse(localStorage.getItem('ck57sbm')||'{}'))}catch(e){}
 const sbSave=()=>{try{const c=Object.assign({},SB.cfg);delete c.sess;localStorage.setItem('ck57sb',JSON.stringify(c));if(SB.cfg.sess)sessionStorage.setItem('ck57sbauth',JSON.stringify(SB.cfg.sess));else sessionStorage.removeItem('ck57sbauth');localStorage.setItem('ck57sbm',JSON.stringify(SB.m))}catch(e){}};
 const BLK=new Map();let BLN=new Set();
 const h53=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
@@ -2825,6 +2826,55 @@ function cn(v){if(v&&typeof v==='object'){if(Array.isArray(v))return'['+v.map(cn
 function sbChip(s,t){let e=$('#sbChip');if(!SB.cfg.sess){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='sbChip';e.onclick=()=>A.nav({page:'cloud'});document.body.appendChild(e)}e.className=s==='ok'?'ok':s==='err'?'err':'';e.textContent=s==='sync'?'⟳ กำลังซิงค์…':s==='ok'?'☁ ซิงค์แล้ว '+(t||''):'⚠ '+(t||'ออฟไลน์ (เก็บในเครื่องไว้ก่อน)')}
 async function sbAuth(){const c=SB.cfg;if(c.sess&&c.sess.exp>Date.now()+60000)return;if(!c.sess||!c.sess.rt)throw new Error('ยังไม่ได้เข้าสู่ระบบ Supabase');const r=await fetch(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:c.sess.rt})});if(!r.ok){c.sess=null;sbSave();throw new Error('เซสชัน Supabase หมดอายุ กรุณาเข้าสู่ระบบใหม่')}const j=await r.json();c.sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000};sbSave()}
 async function sbf(path,o={}){const c=SB.cfg;await sbAuth();const r=await fetch(c.url+path,{method:o.m||'GET',headers:Object.assign({apikey:c.key,Authorization:'Bearer '+c.sess.at,'Content-Type':'application/json'},o.h||{}),body:o.b});if(!r.ok){throw new Error(r.status+' '+(await r.text()).slice(0,200))}return r.status===204?null:r.json().catch(()=>null)}
+/* v67 normalized data adapter — read-only first pass. No writes until CRUD tests pass. */
+const V67Adapter = (() => {
+  const escq = v => encodeURIComponent(String(v ?? ''));
+  const byLegacy = rows => new Map((rows || []).filter(x => x.legacy_id).map(x => [String(x.legacy_id), x]));
+  const mapStatus = (v, dict, fallback) => dict[v] || fallback;
+  async function all(table, select='*') {
+    const out=[]; let start=0, page=500;
+    for (;;) {
+      const batch=await sbf(`/rest/v1/${table}?select=${encodeURIComponent(select)}`,{h:{Range:`${start}-${start+page-1}`,'Range-Unit':'items'}});
+      if(!Array.isArray(batch)) throw new Error(`อ่าน ${table} ไม่สำเร็จ`);
+      out.push(...batch); if(batch.length<page) break; start+=page;
+      if(start>20000) throw new Error(`ข้อมูล ${table} เกินขอบเขตที่กำหนด`);
+    }
+    return out;
+  }
+  const defaultSettings = () => ({org:'กลุ่มฌาปนกิจสงเคราะห์ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:90000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:false,sig:true,docs:false,keep:false,keepDays:30}});
+  async function load() {
+    const names=['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings'];
+    const data=await Promise.all(names.map(n=>all(n)));
+    const d=Object.fromEntries(names.map((n,i)=>[n,data[i]]));
+    const tbName=new Map(d.v67_tambons.map(x=>[x.id,x.name]));
+    const fundById=new Map(d.v67_funds.map(x=>[x.id,x]));
+    const fundLegacy=new Map(d.v67_funds.map(x=>[x.id,x.legacy_id||x.fund_code||x.id]));
+    const memberById=new Map(d.v67_members.map(x=>[x.id,x]));
+    const memberLegacy=new Map(d.v67_members.map(x=>[x.id,x.legacy_id||x.member_code||x.id]));
+    const profileName=new Map(d.v67_profiles.map(x=>[x.user_id,x.display_name||x.user_id]));
+    const fundsByMember=new Map(), beneByMember=new Map(), beneByClaim=new Map();
+    d.v67_member_funds.forEach(x=>{if(!fundsByMember.has(x.member_id))fundsByMember.set(x.member_id,[]);fundsByMember.get(x.member_id).push(fundLegacy.get(x.fund_id)||x.fund_id)});
+    d.v67_member_beneficiaries.forEach(x=>{if(!beneByMember.has(x.member_id))beneByMember.set(x.member_id,[]);beneByMember.get(x.member_id).push({name:x.full_name,rel:x.relationship||'',phone:x.phone||'',idc:'',idcLast4:x.id_card_last4||'',age:x.age??''})});
+    d.v67_claim_beneficiaries.forEach(x=>{if(!beneByClaim.has(x.claim_id))beneByClaim.set(x.claim_id,[]);beneByClaim.get(x.claim_id).push(x)});
+    const funds=d.v67_funds.map(f=>({id:f.legacy_id||f.fund_code||f.id,name:f.name,tambon:f.tambon_id?tbName.get(f.tambon_id)||'': 'รวม 4 ตำบล',opening:Number(f.opening_balance)||0,active:!!f.is_active,note:f.notes||'',monthly:Number(f.monthly_contribution)||0,legacyMeta:f.legacy_meta||{}}));
+    const members=d.v67_members.map(m=>({id:m.legacy_id||m.member_code||m.id,code:m.member_code||m.legacy_id||'',idc:'',idcLast4:m.id_card_last4||'',prefix:m.prefix||'',first:m.first_name||'',last:m.last_name||'',fullname:m.full_name||`${m.prefix||''}${m.first_name||''} ${m.last_name||''}`.trim(),dob:m.date_of_birth||'',phone:m.phone||'',tambon:tbName.get(m.tambon_id)||'',moo:(m.address||{}).moo||'',agent:(m.legacy_meta||{}).agent||'',appliedAt:m.applied_at||'',coverageStart:m.coverage_start||'',status:mapStatus(m.member_status,{active:'ปกติ',suspended:'ตัดสิทธิ์',deceased:'เสียชีวิต',archived:'เก็บถาวร'},'รอตรวจสอบ'),funds:fundsByMember.get(m.id)||[],health:{},consent:!!m.consent_at,couple:!!(m.legacy_meta||{}).couple,notes:m.notes||'',createdAt:m.created_at||'',archivedAt:m.member_status==='archived'?m.updated_at:null,deathDate:m.deceased_at||null,appId:null,beneficiaries:beneByMember.get(m.id)||[],legacyMeta:m.legacy_meta||{}}));
+    const memberLegacyById=new Map(d.v67_members.map(m=>[m.id,m.legacy_id||m.member_code||m.id]));
+    const apps=d.v67_applications.map(a=>{const x=a.legacy_meta||{};return{id:a.legacy_id||a.id,no:a.application_no||'',createdAt:a.created_at,updatedAt:a.updated_at,channel:x.channel||'paper',status:mapStatus(a.status,{under_review:'verified',submitted:'pending',cancelled:'withdrawn'},a.status),data:a.applicant_data||{},card:x.card||null,docs:x.docs||[],sig:x.sig||{applicant:null,officer:null,at:null},screen:x.screen||null,versions:x.versions||[],prevId:x.prevId||null,officer:x.officer||'',timeline:x.timeline||[],decision:x.decision||null,memberId:a.applicant_member_id?memberLegacyById.get(a.applicant_member_id):null}});
+    const pays=d.v67_payments.map(p=>({id:p.legacy_id||p.id,no:p.receipt_no||'',memberId:p.member_id?memberLegacyById.get(p.member_id):null,fundId:p.fund_id?fundLegacy.get(p.fund_id):'F1',type:mapStatus(p.payment_type,{annual_due:'due',other:'other'},p.payment_type),amount:Number(p.amount)||0,date:(p.paid_at||p.created_at||'').slice(0,10),period:p.payment_period||'',method:p.payment_method||'',collector:p.collector_id?profileName.get(p.collector_id)||'': '',note:p.notes||'',voided:p.payment_status==='voided',by:p.collector_id||'',at:p.created_at,legacyMeta:p.legacy_meta||{}}));
+    const claims=d.v67_claims.map(c=>{const b=(beneByClaim.get(c.id)||[])[0]||{};const x=c.legacy_meta||{};return{id:c.legacy_id||c.id,no:c.claim_no||'',memberId:memberLegacyById.get(c.member_id)||c.member_id,fundId:c.fund_id?fundLegacy.get(c.fund_id):'F1',deathDate:c.death_date,cause:c.cause_code||'unknown',beneIndex:0,beneName:b.full_name||'',beneRel:b.relationship||'',beneIdc:'',bank:b.bank_name||'',account:'',certNo:'',docs:x.docs||{},status:mapStatus(c.claim_status,{under_review:'verified'},c.claim_status),approved:c.approved_amount==null?null:Number(c.approved_amount),override:x.override||'',createdAt:c.created_at,by:c.created_by||'',timeline:x.timeline||[],payout:x.payout||null,levyId:x.levyId||null,requestedAmount:Number(c.requested_amount)||0,notes:c.notes||''}});
+    const exps=d.v67_expenses.map(e=>({id:e.legacy_id||e.id,no:e.expense_no||'',fundId:e.fund_id?fundLegacy.get(e.fund_id):'F1',type:e.expense_type||'admin',amount:Number(e.amount)||0,date:e.expense_date,payee:e.payee||'',claimId:e.claim_id?((d.v67_claims.find(c=>c.id===e.claim_id)||{}).legacy_id||e.claim_id):null,note:e.notes||'',voided:e.status==='voided',by:e.created_by||'',at:e.created_at,legacyMeta:e.legacy_meta||{}}));
+    const levies=d.v67_levy_rounds.map(l=>({id:l.legacy_id||l.id,no:l.round_no||'',claimId:l.claim_id?((d.v67_claims.find(c=>c.id===l.claim_id)||{}).legacy_id||l.claim_id):null,per:Number(l.amount_per_member)||0,members:Number(l.eligible_member_count)||0,date:(l.issued_at||l.created_at||'').slice(0,10),status:mapStatus(l.status,{issued:'open'},l.status),note:l.notes||'',legacyMeta:l.legacy_meta||{}}));
+    const setting=d.v67_app_settings.find(x=>x.setting_key==='main');
+    const notifications=d.v67_notification_outbox.map(n=>({id:n.id,to:n.recipient_user_id?profileName.get(n.recipient_user_id):n.recipient_member_id,text:n.title+' · '+n.body,at:n.created_at,read:n.status==='read',page:(n.payload||{}).page||'dashboard'}));
+    const audit=d.v67_audit_events.map(a=>({id:String(a.id),at:a.event_at,actor:a.actor_id?profileName.get(a.actor_id)||a.actor_id:'system',role:a.actor_role||'',action:a.action,target:a.entity_type+(a.entity_id?' '+a.entity_id:''),detail:(a.changed_fields||[]).join(', '),prev:a.prev_hash||'',hash:a.event_hash}));
+    const settings=setting&&setting.setting_value?setting.setting_value:defaultSettings();
+    const maxSeq=(arr,prefix)=>arr.reduce((n,x)=>{const m=String(x.no||'').match(/(\d+)$/);return m?Math.max(n,Number(m[1])):n},0);
+    return {version:67,createdAt:new Date().toISOString(),settings,funds,users:[],members,apps,pays,exps,claims,levies,audit,notes:notifications,views:[],counters:{member:members.length,receipt:maxSeq(pays),expense:maxSeq(exps),claim:maxSeq(claims),levy:levies.length,app:apps.length}};
+  }
+  return {load};
+})();
+
+async function v67LoadIntoState(){const next=await V67Adapter.load();S=next;reindex();return S;}
 async function blobIn(d){let t=JSON.stringify(d);const ks=[...new Set(t.match(/@@b:[0-9a-z]+/g)||[])].map(x=>x.slice(2)),miss=ks.filter(x=>!BLK.has(x));for(const t of miss){try{BLK.set(t,await sbDownload(t))}catch(e){const rs=await sbf('/rest/v1/kv?key=eq.'+encodeURIComponent(t)+'&select=key,data');(rs||[]).forEach(r=>BLK.set(r.key,r.data.d))}}t=t.replace(/@@(b:[0-9a-z]+)/g,(m,x)=>BLK.has(x)?JSON.stringify(BLK.get(x)).slice(1,-1):m);return JSON.parse(t)}
 const idf=x=>x&&typeof x==='object'?(x.id??x.no??x.h??x.seq??x.at??null):null,tsf=x=>String(x.updatedAt||x.at||x.createdAt||'');
 function recH(v){const o={};if(Array.isArray(v))v.forEach(x=>{const i=idf(x);if(i!=null)o[i]=h53(cn(x))});else if(v&&typeof v==='object')Object.keys(v).forEach(p=>o[p]=h53(cn(v[p])));return o}
@@ -2840,7 +2890,7 @@ async function sbPush(k,rev,exists,body,mh){const toks=[...BLN].filter(t=>!SB.m.
  else res=await sbf('/rest/v1/kv?on_conflict=key',{m:'POST',h:{Prefer:'resolution=ignore-duplicates,return=representation'},b:'{"key":'+JSON.stringify(k)+',"data":'+body+',"rev":1,"updated_by":'+JSON.stringify(by)+'}'});
  if(!res||!res.length){SB.again=true;return false}SB.m.rev[k]=res[0].rev;SB.m.h[k]=mh;SB.m.base[k]=recH(S[k]);return true}
 const hasLocalDatabase=()=>!!(localStorage.getItem(KEY)||localStorage.getItem('chapanikit4t_v51')||localStorage.getItem('chapanikit4t_v50'));
-async function sbSync(mode){if(SB.busy||!SB.cfg.sess||!SB.cfg.ready||typeof S==='undefined'||!sess)return;SB.busy=true;SB.again=false;sbChip('sync');let ch=0;
+async function sbSync(mode){if(SB.cfg.legacyKvDisabled){SB.msg='พักการซิงค์ KV รุ่นเดิมเพื่อป้องกันข้อมูลข้ามตำบล';sbChip('err','รอเชื่อมตัวเชื่อม v67');return}if(SB.busy||!SB.cfg.sess||!SB.cfg.ready||typeof S==='undefined'||!sess)return;SB.busy=true;SB.again=false;sbChip('sync');let ch=0;
  try{const rows=await sbf('/rest/v1/kv?select=key,rev&key=not.like.b:*'),rr={};(rows||[]).forEach(r=>rr[r.key]=r.rev);
   for(const k of Object.keys(S)){if(k==='users')continue;const v=S[k];if(!v||typeof v!=='object')continue;BLN=new Set();const lh=h53(cn(v)),exists=k in rr,remoteNew=exists&&rr[k]!==SB.m.rev[k],dirty=SB.m.h[k]!==lh;if(!hasLocalDatabase()&&mode==='cloud'&&!exists)continue;
    if(exists&&!remoteNew&&!dirty)continue;let rev=rr[k]||0,rh=null;
@@ -2921,15 +2971,25 @@ revoke all on function public.rls_auto_enable() from public, anon, authenticated
 -- update auth.users set raw_app_meta_data=coalesce(raw_app_meta_data,'{}'::jsonb)||jsonb_build_object('app_role','admin','display_name','ผู้ดูแลระบบ','tambon','รวม 4 ตำบล','app_active',true) where email='admin@example.com';
 -- บทบาทที่รองรับ: admin, treasurer, registrar, collector, auditor
 `;
-V.cloud=function(){if(!can('backup.manage'))return head('เชื่อมต่อ Supabase','ต้องมีสิทธิ์ สำรอง/นำเข้า/รีเซ็ตข้อมูล');const c=SB.cfg,on=!!c.sess;
- return head('เชื่อมต่อ Supabase','ฐานข้อมูลกลางสำหรับเจ้าหน้าที่ทุกตำบล · บัญชีแยกคน · ซิงค์ตามสิทธิ์')+
- '<div class="g2 an"><div class="card"><h3>1) ตั้งค่าความปลอดภัยและฐานข้อมูล</h3><p class="xs fa">คัดลอก SQL นี้ไปวางใน Supabase SQL Editor แล้วกด Run หนึ่งครั้ง เพื่อสร้างตารางกลาง, RLS, Storage ส่วนตัว และ Realtime</p><div class="sqlbox mono" id="sbSql" style="max-height:260px">'+esc(SB_SQL)+'</div><div style="margin:10px 0"><button class="btn s" data-act="sbCopy">คัดลอก SQL</button></div><p class="xs fa">ปิด Allow new users to sign up ใน Authentication และสร้างบัญชีแยกให้แต่ละคน จากนั้นกำหนด app_role ใน app_metadata ตามตัวอย่าง SQL</p></div>'+
- '<div class="card"><h3>2) การเชื่อมต่อ '+(on?'<span class="pill p-ok">เข้าสู่ระบบแล้ว</span>':'<span class="pill p-warn">ยังไม่เข้าสู่ระบบ</span>')+'</h3><div class="field"><label>Project URL</label><input class="input mono" id="sbU" value="'+esc(c.url||'')+'"></div><div class="field"><label>Publishable key (ใช้ในเว็บได้)</label><input class="input mono" id="sbK" value="'+esc(c.key||'')+'"></div><div class="field"><label>ถ้าบนคลาวด์มีข้อมูลอยู่แล้ว</label><select class="input" id="sbM"><option value="merge">รวมข้อมูลจากเครื่องนี้กับคลาวด์</option><option value="cloud">ใช้ข้อมูลบนคลาวด์แทนข้อมูลเครื่องนี้</option><option value="local">ใช้ข้อมูลเครื่องนี้แทนข้อมูลบนคลาวด์</option></select></div>'+
- '<p class="xs fa">สถานะฐานข้อมูล: '+(c.ready?'เปิดใช้ฐานข้อมูลกลางแล้ว':'ยังไม่เปิดใช้ฐานข้อมูลกลาง')+' · '+(on?'บัญชี '+esc(sess.username):'เข้าสู่ระบบผ่านหน้าเจ้าหน้าที่ก่อน')+'</p><div class="row wrap" style="gap:8px"><button class="btn primary" data-act="sbConn" '+(!on?'disabled':'')+'>เริ่มต้น / ซิงค์ฐานข้อมูลกลาง</button>'+(on?'<button class="btn" data-act="sbNow" '+(!c.ready?'disabled':'')+'>ซิงค์ตอนนี้</button><button class="btn danger" data-act="sbOff">ออกจากระบบ Supabase</button>':'')+'</div>'+
- '<p class="xs fa" style="margin-top:10px">'+(SB.msg?'ข้อความระบบ: '+esc(SB.msg):'ระบบจะไม่ซิงค์บัญชีผู้ใช้ภายในไฟล์ขึ้นคลาวด์')+(SB.conf?' · พบการรวมข้อมูลต่างเวอร์ชัน '+SB.conf+' ครั้ง':'')+'</p></div></div>'};
-A.sbCopy=()=>{navigator.clipboard.writeText(SB_SQL).then(()=>toast('คัดลอกแล้ว','ok'),()=>toast('คัดลอกไม่ได้ ให้ลากเลือกข้อความเอง','warn'))};
-A.sbConn=async()=>{if(!need('backup.manage'))return;if(!SB.cfg.sess||sess.role!=='admin'){toast('ต้องเข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบ Supabase ก่อน','bad');return}const url=$('#sbU').value.trim().replace(/\/+$/,''),key=$('#sbK').value.trim();if(!/^https:\/\/.+\.supabase\.(co|in)$/.test(url)||!key){toast('Project URL หรือ publishable key ไม่ถูกต้อง','bad');return}SB.cfg.url=url;SB.cfg.key=key;const existing=await sbf('/rest/v1/kv?select=key&limit=1');if((!existing||!existing.length)&&!hasLocalDatabase())throw new Error('เครื่องนี้ยังไม่มีฐานข้อมูลที่บันทึกไว้ ระบบจึงไม่อัปโหลดชุดข้อมูลตัวอย่าง กรุณานำเข้าไฟล์สำรองข้อมูลจริงก่อน');SB.cfg.ready=true;sbSave();try{await sbSync($('#sbM').value);if(SB.msg)throw new Error(SB.msg);audit('cloud.initialize',url,'เปิดใช้ฐานข้อมูลกลางโดย '+sess.username);SB.save0();toast('เปิดใช้ฐานข้อมูลกลางแล้ว','ok');render()}catch(e){SB.cfg.ready=false;sbSave();toast('เริ่มซิงค์ไม่สำเร็จ: '+e.message.slice(0,120),'bad')}};
-A.sbNow=()=>sbSync();A.sbOff=()=>{if(!need('backup.manage'))return;if(RT.ws){const w=RT.ws;RT.ws=null;try{w.close()}catch(e){}}clearInterval(RT.hb);SB.cfg={};SB.m={rev:{},h:{},base:{},bl:{}};sbSave();sbChip('off');audit('cloud.off','','ตัดการเชื่อมต่อ Supabase');SB.save0();toast('ตัดการเชื่อมต่อแล้ว ข้อมูลในเครื่องยังอยู่','ok');render()};
+V.cloud=function(){
+ if(!can('backup.manage'))return head('เชื่อมต่อ Supabase','ต้องมีสิทธิ์ดูแลฐานข้อมูล');
+ const on=!!SB.cfg.sess;
+ return head('เชื่อมต่อ Supabase','สถานะการเชื่อมต่อระบบ v67')+
+ '<div class="bn warn">กำลังพัฒนาตัวเชื่อมข้อมูลธุรกรรม v67 — ระบบได้ปิดการซิงค์ public.kv รุ่นเดิมไว้โดยตั้งใจ เพื่อไม่ให้ข้อมูลสมาชิกถูกอ่านหรือแก้ไขข้ามตำบลผ่านโครงสร้างเดิม</div>'+
+ '<div class="card an"><h3>สถานะการเชื่อมต่อ</h3>'+
+ '<div class="kv"><div>Supabase Auth</div><b>'+(on?'เชื่อมบัญชีแล้ว':'ยังไม่เข้าสู่ระบบ')+'</b>'+
+ '<div>แหล่งกำหนดบทบาท</div><b>public.v67_profiles</b>'+
+ '<div>ระบบควบคุมแถวข้อมูล</div><b>Row Level Security (RLS)</b>'+
+ '<div>การซิงค์ public.kv รุ่นเดิม</div><b>ปิดใช้งานเพื่อความปลอดภัย</b>'+
+ '<div>ตัวเชื่อมตารางธุรกรรม v67</div><b>อยู่ระหว่างพัฒนา</b></div>'+
+ '<p class="sm fa" style="margin-top:14px">บัญชีเจ้าหน้าที่จะได้รับการยืนยันจากโปรไฟล์ในฐานข้อมูลโดยตรง ส่วนการอ่าน/เขียนข้อมูลสมาชิก การเงิน ใบสมัคร และเคลม จะเปิดใช้หลังตัวเชื่อมตาราง v67 ผ่านการทดสอบสิทธิ์รายบทบาทและรายตำบลแล้ว</p>'+
+ '<p class="xs fa">บัญชีปัจจุบัน: '+(on?esc(sess.username):'ไม่มีเซสชัน')+' · บทบาท: '+(on?esc(sess.role):'—')+' · ขอบเขต: '+(on?esc(sess.tambon||'—'):'—')+'</p>'+
+ '</div>';
+};
+A.sbCopy=()=>toast('ปิดการคัดลอก SQL ของระบบ KV รุ่นเดิมแล้ว','warn');
+A.sbConn=()=>toast('ปิดการเชื่อมต่อ KV รุ่นเดิมแล้ว เพื่อป้องกันข้อมูลข้ามตำบล','warn');
+A.sbNow=()=>toast('ตัวเชื่อมข้อมูล v67 ยังอยู่ระหว่างพัฒนา','info');
+A.sbOff=()=>{if(!need('backup.manage'))return;logout()};
 NAV.splice(NAV.findIndex(x=>x.p==='rules'),0,{p:'monthly',i:'wallet',t:'ยอดเก็บรายเดือน',perm:'fin.view'},{p:'cloud',i:'cloud',t:'เชื่อม Supabase',perm:'backup.manage'});
 
 
@@ -3018,36 +3078,59 @@ function svgOut(st){let a=1e9,b=1e9,e=-1e9,f=-1e9;st.forEach(s=>s.forEach(p=>{a=
 const DEMO_U=['admin99','money01','usa123','audit01','agent01'];
 {const ld=load;load=function(){const r=ld();r.S.users.forEach(u=>{if(u.demo===undefined&&DEMO_U.includes(u.username))u.demo=true});return r}}
 const glMe=()=>S.users.find(u=>u.username===sess.username),glReal=()=>{const m=glMe();return m&&!m.demo&&m.role==='admin'};
-V.golive=function(){if(!can('backup.manage'))return head('เริ่มใช้งานจริง','ต้องมีสิทธิ์ สำรอง/นำเข้า/รีเซ็ตข้อมูล');const ad=S.users.filter(u=>!u.demo&&u.active&&u.role==='admin'),dm=S.users.filter(u=>u.demo),n=S.members.length+S.apps.length+S.pays.length+S.claims.length;
- const ck=(ok,t,s,w)=>'<div class="ck '+(ok?'':(w?'w':'no'))+'"><i>'+(ok?'✓':w?'!':'✕')+'</i><div><b>'+t+'</b><div class="xs fa">'+s+'</div></div></div>';
- return head('เริ่มใช้งานจริง','เช็กลิสต์ก่อนเปิดใช้ · ล้างข้อมูลเดโมอย่างปลอดภัย (สำรองให้อัตโนมัติก่อนลบ)','<button class="btn violet s" data-act="glTest">ทดสอบระบบ</button>')+'<div class="g2 an gl"><div class="card"><h3>เช็กลิสต์</h3>'+
- ck(ad.length>0,'มีผู้ดูแลระบบจริง',ad.length?ad.map(u=>esc(u.name)).join(', '):'ยังไม่มี สร้างได้ที่ช่องด้านขวา')+ck(glReal(),'กำลังใช้บัญชีจริงอยู่','บัญชีที่ใช้อยู่: '+esc(sess.name)+(glMe()&&glMe().demo?' (เดโม)':''),true)+
- ck(dm.length===0,'ลบบัญชีเดโมแล้ว',dm.length?'เหลือ '+dm.length+' บัญชี: '+dm.map(u=>u.username).join(', ')+' (รหัสผ่านเดโมรู้กันทั่วไป)':'ไม่เหลือบัญชีเดโม')+ck(n<50,'ล้างข้อมูลเดโมแล้ว',S.members.length+' สมาชิก · '+S.apps.length+' ใบสมัคร · '+S.pays.length+' รายการชำระ',true)+ck(!!SB.cfg.sess,'เชื่อม Supabase (สำรองนอกเครื่อง)',SB.cfg.sess?'เชื่อมแล้ว':'ยังไม่เชื่อม ข้อมูลอยู่เฉพาะในเบราว์เซอร์เครื่องนี้',true)+'<div id="glTest" style="margin-top:12px"></div></div>'+
- '<div class="card"><h3>1) สร้างผู้ดูแลระบบจริง</h3><div class="field"><label>ชื่อผู้ใช้ (อังกฤษ/ตัวเลข อย่างน้อย 4 ตัว)</label><input class="input" id="glU" autocomplete="off"></div><div class="field"><label>ชื่อ-สกุล</label><input class="input" id="glN"></div><div class="fg c2"><div class="field"><label>รหัสผ่าน (≥10 ตัว มีตัวอักษรและตัวเลข)</label><input class="input" type="password" id="glP" autocomplete="new-password"></div><div class="field"><label>ยืนยันรหัสผ่าน</label><input class="input" type="password" id="glP2" autocomplete="new-password"></div></div><button class="btn primary" data-act="glMake">สร้างผู้ดูแลระบบ</button>'+
- '<h3 style="margin-top:18px">2) ลบบัญชีเดโม</h3><p class="xs fa">ทำได้เมื่อเข้าสู่ระบบด้วยผู้ดูแลจริงแล้ว</p><button class="btn danger" data-act="glDemo"'+(glReal()?'':' disabled')+'>ลบบัญชีเดโม '+dm.length+' บัญชี</button>'+
- '<h3 style="margin-top:18px">3) ล้างข้อมูลเดโม</h3><p class="xs fa">ลบสมาชิก ใบสมัคร การชำระ เคลม ฯลฯ ทั้งหมดในเครื่องนี้ (รวมข้อมูลที่นำเข้ามาเอง) ระบบดาวน์โหลดไฟล์สำรองให้ก่อน และต้องพิมพ์ยืนยัน</p><button class="btn danger" data-act="glWipe"'+(glReal()?'':' disabled')+'>ล้างข้อมูลทั้งหมด</button></div></div>'};
-A.glMake=()=>{if(!need('users.manage'))return;const u=$('#glU').value.trim(),nm=$('#glN').value.trim(),p=$('#glP').value,p2=$('#glP2').value;
- if(!/^[A-Za-z0-9._-]{4,}$/.test(u))return toast('ชื่อผู้ใช้ต้องเป็นอังกฤษ/ตัวเลข อย่างน้อย 4 ตัว','bad');if(nm.length<2)return toast('กรอกชื่อ-สกุล','bad');if(p.length<10||!/[A-Za-z]/.test(p)||!/\d/.test(p))return toast('รหัสผ่านต้องยาว ≥10 ตัว มีตัวอักษรและตัวเลข','bad');if(p!==p2)return toast('รหัสผ่านยืนยันไม่ตรงกัน','bad');if(S.users.some(x=>x.username===u))return toast('ชื่อผู้ใช้นี้มีแล้ว','bad');
- const sl=H(u+Date.now()).slice(0,12);S.users.push({id:uid('u'),username:u,salt:sl,hash:H(sl+':'+p),role:'admin',name:nm,tambon:'รวม 4 ตำบล',active:true,last:null,fails:0,lock:0});audit('users.create',u,'สร้างผู้ดูแลระบบจริง');save();toast('สร้างแล้ว ออกจากระบบแล้วเข้าด้วยบัญชีใหม่ เพื่อลบบัญชีเดโม','ok');render()};
-A.glDemo=()=>{if(!need('users.manage'))return;if(!glReal())return toast('ต้องเข้าสู่ระบบด้วยผู้ดูแลจริงก่อน','bad');if(!confirm('ลบบัญชีเดโมทั้งหมด?'))return;const n=S.users.filter(u=>u.demo).length;S.users=S.users.filter(u=>!u.demo);reindex();audit('users.purge','demo','ลบบัญชีเดโม '+n+' บัญชี');save();toast('ลบบัญชีเดโมแล้ว','ok');render()};
-A.glWipe=()=>{if(!need('backup.manage'))return;if(!glReal())return toast('ต้องเข้าสู่ระบบด้วยผู้ดูแลจริงก่อน','bad');if((prompt('การกระทำนี้ย้อนกลับไม่ได้ (ระบบจะดาวน์โหลดไฟล์สำรองให้ก่อน)\nพิมพ์ ล้างข้อมูล เพื่อยืนยัน')||'').trim()!=='ล้างข้อมูล')return;
- dlTxt('สำรองก่อนล้างข้อมูล-'+iso(NOW)+'.json',JSON.stringify(S),'application/json');Object.keys(S).forEach(k=>{if(Array.isArray(S[k])&&!['users','funds','views'].includes(k))S[k]=[]});Object.keys(S.counters).forEach(k=>S.counters[k]=0);S.funds.forEach(f=>{f.opening=0});reindex();audit('golive.wipe','all','ล้างข้อมูลเดโมก่อนใช้งานจริง โดย '+sess.name);save();toast('ล้างข้อมูลเดโมแล้ว พร้อมใช้งานจริง','ok');render()};
-A.glTest=async()=>{const o=$('#glTest');o.innerHTML='<div class="xs fa">กำลังทดสอบ…</div>';const R=[],t=async(n,f)=>{try{const r=await f();R.push([n,(r===false||typeof r==='string')?0:1,typeof r==='string'?r:''])}catch(e){R.push([n,0,e.message])}};
- await t('บันทึก/อ่านข้อมูลในเครื่อง',()=>{localStorage.setItem('ck_t','1');const v=localStorage.getItem('ck_t')==='1';localStorage.removeItem('ck_t');return v});
- await t('บันทึกกิจกรรมต่อเนื่อง (hash-chain)',()=>{const r=verifyChain();return r===undefined||r===true||!!(r&&r.ok!==false)});
- await t('สิทธิ์ตัวแทนเก็บ: แก้ไข/ยกเลิกไม่ได้',()=>!ROLES.collector.perms.includes('member.edit')&&!ROLES.collector.perms.includes('fin.void'));
- await t('รหัสผ่านเดโมไม่ใช้งานแล้ว',()=>{const d=S.users.filter(u=>u.demo&&u.active).length;return d===0?true:'ยังมีบัญชีเดโมใช้งานอยู่ '+d+' บัญชี'});
- await t('ใบสมัครพิมพ์เต็ม A4 สองด้าน',()=>{const w=document.createElement('div');w.style.cssText='position:fixed;left:-9999px;width:794px';w.innerHTML=AF.paperHTML(AF.blank(),'both');document.body.appendChild(w);ppFit(w);const h=[...w.querySelectorAll('.ap')].map(e=>e.scrollHeight);w.remove();return h.length===2&&h.every(x=>x<=1121)});
- await t('ตัวนำเข้า: จับเลขบัตรผิดได้',()=>{const r=imCheck(rowsFromCSV('1,นายทดสอบ ระบบ,1234567890123,0812345678,x,พ่อ,2569-08-15,2530-01-01'));return r[0].st==='err'});
- await t('อ่านบัตร: แยกชื่อ/วันเกิด พ.ศ.',()=>{const p=parseCard('1709900560843#นางสาว#วริษา#ทรัพย์สมบูรณ์#2533-09-12#47 หมู่ 4','paste');return p.first==='วริษา'&&p.dob==='1990-09-12'});
- await t('ลายเซ็น: ส่งออก SVG ได้',()=>{const c=document.createElement('canvas'),st=[[{x:10,y:10,w:3},{x:30,y:25,w:3},{x:60,y:12,w:3}]];padInit(c,st,()=>{});return String(c._out()).startsWith('data:image/svg+xml')});
- await t('ความเร็ววาดหน้า (<400 มิลลิวินาที)',()=>{const s=performance.now();render();const d=performance.now()-s;return d<400?true:'ใช้ '+Math.round(d)+' ms'});
- if(SB.cfg.sess)await t('เชื่อมต่อ Supabase',async()=>{await sbf('/rest/v1/kv?select=key&limit=1');return true});
- (document.querySelector('#glTest')||o).innerHTML=R.map(r=>'<div class="ck '+(r[1]?'':'no')+'"><i>'+(r[1]?'✓':'✕')+'</i><div><b>'+esc(r[0])+'</b>'+(r[2]?'<div class="xs fa">'+esc(r[2])+'</div>':'')+'</div></div>').join('')+'<div class="xs fa" style="margin-top:6px">ผ่าน '+R.filter(r=>r[1]).length+' / '+R.length+'</div>'};
-new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;(n.tagName==='IMG'?[n]:n.querySelectorAll?[...n.querySelectorAll('img')]:[]).forEach(i=>{if(!i.hasAttribute('loading')&&!i.closest('#printArea,.ap,#ppStage'))i.setAttribute('loading','lazy');i.decoding='async'})}))}).observe(document.body,{childList:true,subtree:true});
-NAV.splice(NAV.findIndex(x=>x.p==='cloud'),0,{p:'golive',i:'shield',t:'เริ่มใช้งานจริง',perm:'backup.manage'});
-
-/* ===== v62: Supabase Auth รายบุคคล + RBAC จาก app_metadata ===== */
+V.golive=function(){
+ return head('ตั้งค่าบัญชีเจ้าหน้าที่','บัญชีรายบุคคลและสิทธิ์จาก v67_profiles')+
+ '<div class="bn warn">ระบบสร้างบัญชีและกำหนดสิทธิ์ผ่านหน้าเว็บอยู่ระหว่างย้ายไปใช้ v67_profiles โดยตรง จึงยังไม่เปิดรับสมัครบัญชีสาธารณะหรือแก้บทบาทผ่านหน้าจอเดิม</div>'+
+ '<div class="card an"><h3>หลักการบัญชี v67</h3>'+
+ '<ol><li>แต่ละเจ้าหน้าที่ใช้บัญชี Supabase Auth ส่วนตัว</li><li>ระบบตรวจบทบาทจาก public.v67_profiles ไม่อ่านบทบาทจาก user_metadata</li><li>permission_overrides ใช้กำหนดสิทธิ์เฉพาะบัญชี</li><li>RLS เป็นผู้บังคับขอบเขตข้อมูลจริงที่ฐานข้อมูล</li></ol>'+
+ '<p class="sm fa">บัญชีใหม่จะเริ่มต้นเป็น member จนกว่าผู้ดูแลจะกำหนดบทบาทและขอบเขตใน v67_profiles ผ่านเครื่องมือผู้ดูแลที่ผ่านการตรวจสอบ</p>'+
+ '</div>';
+};
+const V67_OLD_PERMS={
+ 'members.read':['member.view'],'members.create':['member.create'],'members.update':['member.edit'],
+ 'applications.read':['app.view'],'applications.create':['app.edit','intake.scan'],'applications.update':['app.edit'],
+ 'payments.read':['fin.view'],'payments.create':['fin.receive'],'payments.update':['fin.void'],
+ 'claims.read':['claim.view'],'claims.create':['claim.create'],
+ 'expenses.read':['fin.view'],'expenses.create':['fin.expense'],'expenses.update':['fin.expense'],
+ 'reports.read':['report.export'],'audit.read':['audit.view'],
+ 'approvals.decide':['app.decide','claim.approve'],
+ 'documents.read':['app.view'],'documents.create':['intake.scan'],
+ 'member_portal.read':['self.view']
+};
+const V67_SUPPORTED_OLD_PERMS=new Set(Object.values(V67_OLD_PERMS).flat());
+function v67MapOverrides(raw){
+ const out={allow:[],deny:[]};
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+ Object.entries(raw).forEach(([key,val])=>{
+  (V67_OLD_PERMS[key]||[]).forEach(p=>{
+   const bucket=val===true?'allow':val===false?'deny':null;
+   if(bucket&&!out[bucket].includes(p))out[bucket].push(p);
+  });
+ });
+ return out;
+}
+async function v67FetchProfile(userId){
+ const rows=await sbf('/rest/v1/v67_profiles?select=user_id,display_name,app_role,tambon_id,permission_overrides,is_active&user_id=eq.'+encodeURIComponent(userId)+'&limit=1');
+ if(!rows||!rows.length)throw new Error('บัญชีนี้ยังไม่มีโปรไฟล์ในระบบ v67');
+ const p=rows[0];
+ if(p.is_active!==true)throw new Error('บัญชีนี้ถูกระงับการใช้งาน');
+ let tambon='รวม 4 ตำบล';
+ if(p.tambon_id){
+  const ts=await sbf('/rest/v1/v67_tambons?select=name&id=eq.'+encodeURIComponent(p.tambon_id)+'&limit=1');
+  tambon=ts&&ts[0]&&ts[0].name?ts[0].name:'พื้นที่ที่กำหนด';
+ }else if(p.app_role==='registrar'||p.app_role==='collector')tambon='ยังไม่ได้กำหนดตำบล';
+ if(!ROLES[p.app_role])throw new Error('บทบาทในโปรไฟล์ v67 ไม่รองรับ');
+ return {role:p.app_role,name:p.display_name||'',tambon,permissionOverrides:v67MapOverrides(p.permission_overrides)};
+}
+async function v67RevalidateSession(){
+ if(!sess||sess.mode!=='staff'||!SB.cfg.sess)return;
+ if(!sess.authUid){toast('เซสชันเดิมไม่มีรหัสผู้ใช้ Supabase จึงต้องเข้าสู่ระบบใหม่','warn');logout();return}
+ try{
+  const p=await v67FetchProfile(sess.authUid);
+  sess.role=p.role;sess.name=p.name||sess.name;sess.tambon=p.tambon;sess.permissionOverrides=p.permissionOverrides;
+  sessionStorage.setItem('ck52',JSON.stringify(sess));render();
+ }catch(e){toast('ตรวจสอบสิทธิ์ v67 ไม่สำเร็จ: '+e.message,'bad');logout()}
+}
 async function sbStaffLogin(email,password,initializeOnly=false){
  const msg=$('#lmsg');
  if(!SB.cfg.url||!SB.cfg.key){
@@ -3056,73 +3139,37 @@ async function sbStaffLogin(email,password,initializeOnly=false){
  }
  try{
   const r=await fetch(SB.cfg.url+'/auth/v1/token?grant_type=password',{
-   method:'POST',
-   headers:{apikey:SB.cfg.key,'Content-Type':'application/json'},
+   method:'POST',headers:{apikey:SB.cfg.key,'Content-Type':'application/json'},
    body:JSON.stringify({email,password})
   });
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.msg||j.message||j.error_description||'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
-  const u=j.user||{},am=u.app_metadata||{},wu=(S.users||[]).find(x=>String(x.username||'').toLowerCase()===String(u.email||email).toLowerCase()),role=wu?wu.role:am.app_role;
-  if(am.app_active===false||(wu&&wu.active===false))throw new Error('บัญชีนี้ถูกระงับ กรุณาติดต่อผู้ดูแลระบบ');
-  if(!role||!ROLES[role]||role==='member')throw new Error('บัญชียังไม่ได้กำหนดสิทธิ์ ให้ผู้ดูแลเพิ่มอีเมลนี้ในเมนูผู้ใช้และสิทธิ์ก่อน');
-
+  const u=j.user||{};
+  if(!u.id)throw new Error('Supabase Auth ไม่ได้ส่งรหัสผู้ใช้กลับมา');
   SB.cfg.sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000};
-  SB.cfg.email=u.email||email;
-  SB.cfg.ready=false;
-  sbSave();
-
-  sess={mode:'staff',username:u.email||email,name:(wu&&wu.name)||am.display_name||u.email||email,role,tambon:(wu&&wu.tambon)||am.tambon||'รวม 4 ตำบล',authUid:u.id,permissionOverrides:am.permission_overrides||{allow:[],deny:[]},act:Date.now()};
+  SB.cfg.email=u.email||email;SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true;sbSave();
+  const p=await v67FetchProfile(u.id);
+  if(p.role==='member')throw new Error('บัญชีสมาชิกยังไม่เปิดใช้ในระบบเจ้าหน้าที่');
+  sess={mode:'staff',username:u.email||email,name:p.name||u.email||email,role:p.role,tambon:p.tambon,
+   authUid:u.id,permissionOverrides:p.permissionOverrides,act:Date.now(),authSource:'v67_profiles'};
   sessionStorage.setItem('ck52',JSON.stringify(sess));
-
   if(msg)msg.innerHTML='';
-  audit('auth.login',sess.username,'เข้าสู่ระบบ Supabase Auth · '+role);
-  SB.save0();
-  ui.page='dashboard';
-  render();
-  toast('เข้าสู่ระบบแล้ว · กำลังตรวจสอบฐานข้อมูลกลาง','ok');
-
-  // ซิงค์ข้อมูลเบื้องหลัง เพื่อไม่ให้หน้า Login ค้างระหว่างรอข้อมูลจำนวนมาก
-  if(!initializeOnly){
-   (async()=>{
-    try{
-     const remote=await sbf('/rest/v1/kv?select=key&limit=1');
-     if(remote&&remote.length){
-      SB.cfg.ready=true;
-      sbSave();
-      const hasLocal=!!localStorage.getItem(KEY);
-      await sbSync(hasLocal?'merge':'cloud');
-      if(SB.msg){
-       sbChip('err','ซิงค์ไม่สำเร็จ');
-       toast('เข้าสู่ระบบแล้ว แต่ซิงค์ข้อมูลไม่สำเร็จ: '+String(SB.msg).slice(0,100),'warn');
-      }else{
-       toast('เชื่อมต่อฐานข้อมูลกลางแล้ว','ok');
-      }
-     }else{
-      SB.cfg.ready=false;
-      sbSave();
-      sbChip('err','ฐานข้อมูลกลางยังไม่มีข้อมูล');
-     }
-    }catch(e){
-     SB.cfg.ready=false;
-     sbSave();
-     SB.msg=e.message;
-     sbChip('err','ซิงค์ไม่สำเร็จ');
-     toast('เข้าสู่ระบบแล้ว แต่เชื่อมฐานข้อมูลกลางไม่สำเร็จ: '+String(e.message).slice(0,100),'warn');
-    }
-   })();
-  }
+  audit('auth.login',sess.username,'เข้าสู่ระบบ Supabase Auth · บทบาทจาก v67_profiles: '+p.role);
+  SB.save0();ui.page='dashboard';render();
+  toast('ยืนยันบัญชีและสิทธิ์จาก v67_profiles แล้ว','ok');
+  sbChip('err','เชื่อมบัญชีแล้ว · รอตัวเชื่อมข้อมูล v67');
   return true;
  }catch(e){
+  SB.cfg.sess=null;SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true;sbSave();
   if(msg)msg.innerHTML='<div class="bn bad" style="margin-top:12px">'+esc(e.message.slice(0,180))+'</div>';
-  beep('err');
-  return false;
+  beep('err');return false;
  }
 }
 F.staffLogin=async f=>{await sbStaffLogin(f.u.value.trim(),f.p.value,false)};
 /* ไม่ใช้บัญชีรหัสผ่านแบบเดิมใน S.users อีกต่อไป */
-V.perms=function(){return head('สิทธิ์การใช้งาน','กำหนดสิทธิ์จาก app_metadata ใน Supabase Auth เท่านั้น')+'<div class="card an"><p>บทบาทที่รองรับ: admin, treasurer, registrar, collector และ auditor</p><p class="sm fa">การแก้ไขสิทธิ์ในหน้านี้แบบเดิมถูกปิดไว้ เพื่อไม่ให้สิทธิ์บนหน้าจอขัดกับนโยบาย RLS ที่ฐานข้อมูล</p><button class="btn s" data-act="nav" data-page="cloud">ตั้งค่าฐานข้อมูลกลาง</button></div>'};
-A.userNew=A.userEdit=A.userReset=A.userToggle=()=>toast('จัดการบัญชีผ่าน Supabase Dashboard > Authentication > Users และกำหนด app_metadata เท่านั้น','info');
-A.permSave=A.roleNew=()=>toast('สิทธิ์ถูกควบคุมจาก app_metadata และ RLS ใน Supabase ไม่แก้จากข้อมูลภายในเครื่อง','info');
+V.perms=function(){return head('สิทธิ์การใช้งาน','กำหนดสิทธิ์จาก v67_profiles และ RLS ในฐานข้อมูล')+'<div class="card an"><p>บทบาทที่รองรับ: admin, executive, treasurer, registrar, collector, auditor และ member</p><p class="sm fa">การแก้ไขสิทธิ์ในหน้านี้แบบเดิมถูกปิดไว้ เพื่อไม่ให้สิทธิ์บนหน้าจอขัดกับนโยบาย RLS ที่ฐานข้อมูล</p><button class="btn s" data-act="nav" data-page="cloud">ตั้งค่าฐานข้อมูลกลาง</button></div>'};
+A.userNew=A.userEdit=A.userReset=A.userToggle=()=>toast('การจัดการบัญชีกำลังย้ายไปใช้ v67_profiles โดยตรง','info');
+A.permSave=A.roleNew=()=>toast('สิทธิ์ถูกควบคุมจาก v67_profiles และ RLS ใน Supabase','info');
 {const oldLogout=logout;logout=function(){const token=SB.cfg.sess&&SB.cfg.sess.at;if(RT.ws){const w=RT.ws;RT.ws=null;try{w.close()}catch(e){}}clearInterval(RT.hb);if(token)fetch(SB.cfg.url+'/auth/v1/logout',{method:'POST',headers:{apikey:SB.cfg.key,Authorization:'Bearer '+token}}).catch(()=>{});SB.cfg.sess=null;SB.cfg.ready=!!SB.cfg.ready;sbSave();oldLogout()}}
 
 /* ===== v63 production hardening ===== */
@@ -3176,27 +3223,28 @@ A.fillMember=A.fillTrack=()=>toast('ปิดการเข้าสู่ร�
 }
 /* Account provisioning is managed only in Supabase Auth; never create local-only administrator accounts. */
 V.golive=function(){
- return head('ตั้งค่าบัญชีเจ้าหน้าที่','บัญชีทุกคนต้องสร้างใน Supabase Auth และกำหนดบทบาทใน app_metadata')+
- '<div class="card an"><h3>ขั้นตอนสร้างบัญชี</h3><ol><li>เปิด Supabase Dashboard → Authentication → Users</li><li>เลือก Add user และสร้างอีเมล/รหัสผ่านให้เจ้าหน้าที่แต่ละคน</li><li>คัดลอก User UID แล้วเปิด SQL Editor</li><li>กำหนด app_role และ app_active ใน app_metadata ด้วย SQL ด้านล่าง</li></ol><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg2);padding:12px;border-radius:10px">update auth.users\nset raw_app_meta_data = coalesce(raw_app_meta_data, \'{}\'::jsonb) || jsonb_build_object(\'app_role\', \'admin\', \'app_active\', true, \'display_name\', \'ชื่อเจ้าหน้าที่\', \'tambon\', \'รวม 4 ตำบล\')\nwhere id = \'ใส่-USER-UID-ตรงนี้\';</pre><p class="sm fa">เปลี่ยน app_role ให้ตรงกับบทบาท: admin, treasurer, registrar, collector หรือ auditor · อย่าให้สิทธิ์ admin กับบัญชีทั่วไป</p><p class="sm fa">ปิด Allow new users to sign up เพื่อไม่ให้บุคคลทั่วไปสมัครบัญชีเอง</p><button class="btn primary" data-act="nav" data-page="cloud">เปิดการตั้งค่าฐานข้อมูลกลาง</button></div>';
+ return head('ตั้งค่าบัญชีเจ้าหน้าที่','จัดการบัญชี Supabase Auth และสิทธิ์ผ่าน v67_profiles')+
+ '<div class="bn ok">ระบบบัญชีเจ้าหน้าที่เชื่อมกับ v67_profiles แล้ว โดยตรวจบทบาทและสถานะที่ฐานข้อมูลทุกครั้งที่เข้าสู่ระบบ</div>'+ 
+ '<div class="card an"><h3>การจัดการบัญชี</h3><p>สร้างบัญชีเจ้าหน้าที่ กำหนดบทบาท กำหนดตำบล และตั้งสิทธิ์เฉพาะบัญชีได้จากเมนูจัดการบัญชีผู้ใช้</p><button class="btn primary" data-act="nav" data-page="usersAdmin">เปิดหน้าจัดการบัญชีผู้ใช้</button><p class="sm fa">บัญชีถูกระงับผ่าน v67_profiles และจะไม่สามารถผ่านการตรวจสอบสิทธิ์ได้ แม้ยังมี Auth user อยู่</p></div>';
 };
 A.glMake=A.glDemo=A.glWipe=()=>toast('จัดการบัญชีและข้อมูลจริงผ่าน Supabase Auth/ฐานข้อมูลกลางเท่านั้น','info');
 
 
 /* ===== v63.1: จัดการบัญชี Supabase Auth ผ่าน Edge Function admin-users ===== */
 const UA={users:[],busy:false,loaded:false,error:''};
-const UA_ROLES=['admin','treasurer','registrar','collector','auditor'];
+const UA_ROLES=['admin','executive','treasurer','registrar','collector','auditor'];
 async function uaRequest(action,payload={}){
-  if(!SB.cfg.url||!SB.cfg.key||!SB.cfg.sess)throw new Error('กรุณาเข้าสู่ระบบ Supabase ก่อน');
-  if(sess.role!=='admin')throw new Error('เฉพาะผู้ดูแลระบบเท่านั้นที่จัดการบัญชีได้');
   await sbAuth();
-  const r=await fetch(SB.cfg.url+'/functions/v1/admin-users',{
-    method:'POST',
-    headers:{apikey:SB.cfg.key,Authorization:'Bearer '+SB.cfg.sess.at,'Content-Type':'application/json'},
-    body:JSON.stringify({action,...payload})
-  });
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.error||j.message||('คำขอไม่สำเร็จ ('+r.status+')'));
-  return j;
+  const body={...payload,action:action==='delete'?'disable':action};
+  if(body.name!==undefined){body.display_name=body.name;delete body.name}
+  if(body.id!==undefined){body.user_id=body.id;delete body.id}
+  if(body.tambon!==undefined){const label=body.tambon;delete body.tambon;body.tambon_id=null;if(label&&label!=='รวม 4 ตำบล'){const ts=await sbf('/rest/v1/v67_tambons?select=id,name&name=eq.'+encodeURIComponent(label)+'&limit=1');if(!ts||!ts.length)throw new Error('ไม่พบตำบลที่เลือก');body.tambon_id=ts[0].id}}
+  if(body.permission_overrides&&Array.isArray(body.permission_overrides.allow)){const raw={};Object.entries(V67_OLD_PERMS).forEach(([vk,olds])=>{if(olds.some(k=>body.permission_overrides.deny.includes(k)))raw[vk]=false;else if(olds.some(k=>body.permission_overrides.allow.includes(k)))raw[vk]=true});body.permission_overrides=raw}
+  const r=await fetch(SB.cfg.url+'/functions/v1/v67-user-admin',{method:'POST',headers:{apikey:SB.cfg.key,Authorization:'Bearer '+SB.cfg.sess.at,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'จัดการบัญชีไม่สำเร็จ');
+  const shape=u=>({id:u.id,email:u.email||'',name:u.display_name||'',role:u.role||'member',active:!!u.active,tambon:'รวม 4 ตำบล',permission_overrides:v67MapOverrides(u.permission_overrides),last_sign_in_at:u.last_sign_in_at||null,created_at:u.created_at||null});
+  if(action==='list'){const users=await Promise.all((j.users||[]).map(async u=>{const x=shape(u);if(u.tambon_id){const t=await sbf('/rest/v1/v67_tambons?select=name&id=eq.'+encodeURIComponent(u.tambon_id)+'&limit=1');x.tambon=t&&t[0]?t[0].name:'พื้นที่ที่กำหนด'}return x}));return {users}}
+  return {user:j.user?shape(j.user):null,ok:j.ok===true};
 }
 const uaRoleName=r=>(ROLES[r]&&ROLES[r].name)||r||'ยังไม่กำหนด';
 function uaTable(){
@@ -3210,25 +3258,22 @@ function uaTable(){
     '<td class="xs">'+(u.last_sign_in_at?esc(new Date(u.last_sign_in_at).toLocaleString('th-TH')):'ยังไม่เคยเข้าใช้')+'</td>'+
     '<td><div class="row wrap"><button class="btn t" data-act="uaEdit" data-id="'+esc(u.id)+'">แก้ไข</button>'+
     '<button class="btn t '+(u.active?'danger':'ok')+'" data-act="uaToggle" data-id="'+esc(u.id)+'">'+(u.active?'ระงับ':'เปิดใช้')+'</button>'+
-    '<button class="btn t danger" data-act="uaDelete" data-id="'+esc(u.id)+'"'+(u.id===sess.authUid?' disabled':'')+'>ลบ</button></div></td></tr>').join('')+
+    '<button class="btn t danger" data-act="uaDelete" data-id="'+esc(u.id)+'"'+(u.id===sess.authUid?' disabled':'')+'>ปิดบัญชี</button></div></td></tr>').join('')+
     '</tbody></table></div>';
 }
 V.usersAdmin=function(){
-  if(!sess||sess.role!=='admin')return head('จัดการบัญชีผู้ใช้','เฉพาะผู้ดูแลระบบเท่านั้น');
-  return head('จัดการบัญชีผู้ใช้','สร้างบัญชีเจ้าหน้าที่รายบุคคล · กำหนดบทบาท · เปิดใช้/ระงับ · เปลี่ยนรหัสผ่าน',
-    '<button class="btn s" data-act="uaLoad">รีเฟรชรายชื่อ</button>')+
-    '<div class="bn info">บัญชีและสิทธิ์จัดการผ่าน Supabase Auth โดยตรง ไม่เก็บรหัสผ่านหรือรายการผู้ใช้ไว้ในข้อมูลธุรกรรมของเว็บไซต์</div>'+
-    '<div class="g2 an"><div class="card"><h3>สร้างบัญชีเจ้าหน้าที่</h3><form data-form="uaCreate" id="uaCreateForm">'+
-    '<div class="field"><label>อีเมลสำหรับเข้าสู่ระบบ *</label><input class="input" type="email" name="email" autocomplete="off" required placeholder="staff@example.com"></div>'+
-    '<div class="field"><label>ชื่อ-สกุล *</label><input class="input" name="name" required minlength="2"></div>'+
-    '<div class="field"><label>บทบาท *</label><select class="input" name="role">'+UA_ROLES.map(r=>'<option value="'+r+'">'+esc(uaRoleName(r))+'</option>').join('')+'</select></div>'+
-    '<div class="field"><label>ขอบเขตพื้นที่</label><select class="input" name="tambon">'+['รวม 4 ตำบล',...TAMBON].map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></div>'+
-    '<div class="field"><label>รหัสผ่านเริ่มต้น * (อย่างน้อย 10 ตัว มีตัวอักษรและตัวเลข)</label><input class="input" type="password" name="password" autocomplete="new-password" minlength="10" required></div>'+
-    '<button class="btn primary" type="submit">สร้างบัญชีผู้ใช้</button></form></div>'+
-    '<div class="card"><h3>บทบาทที่รองรับ</h3><div class="gl">'+UA_ROLES.map(r=>'<div class="strow"><b>'+esc(uaRoleName(r))+'</b><span class="xs fa">'+esc(r)+'</span></div>').join('')+'</div>'+
-    '<p class="xs fa">การเปลี่ยนบทบาทหรือรหัสผ่านจะออกจากระบบบัญชีนั้นทุกอุปกรณ์ ผู้ใช้ต้องเข้าสู่ระบบใหม่เพื่อรับสิทธิ์ล่าสุด</p>'+
-    '<p class="xs fa">ระบบป้องกันไม่ให้ลบบัญชีตัวเอง ลดสิทธิ์ตัวเอง หรือปิด/ลบผู้ดูแลระบบคนสุดท้าย</p></div></div>'+
-    '<div class="card an" style="margin-top:14px"><div class="ch"><h3>บัญชีทั้งหมด</h3><span class="sub">'+(UA.loaded?UA.users.length+' บัญชี':'ยังไม่ได้โหลด')+'</span></div><div id="uaList">'+uaTable()+'</div></div>';
+ if(!sess||sess.role!=='admin')return head('จัดการบัญชีผู้ใช้','เฉพาะผู้ดูแลระบบเท่านั้น');
+ setTimeout(()=>A.uaLoad(),0);
+ return head('จัดการบัญชีผู้ใช้','บัญชี Supabase Auth · บทบาทและสิทธิ์จาก v67_profiles')+
+ '<div class="bn ok">ระบบจัดการบัญชีเชื่อมกับ Edge Function ที่ตรวจผู้ดูแลจาก v67_profiles และบันทึกบทบาทลงฐานข้อมูลโดยตรง</div>'+ 
+ '<div class="card an"><h3>สร้างบัญชีเจ้าหน้าที่</h3><form id="uaCreateForm" data-form="uaCreate">'+
+ '<div class="g2"><div class="field"><label>อีเมลสำหรับเข้าสู่ระบบ</label><input class="input" name="email" type="email" required autocomplete="off"></div>'+ 
+ '<div class="field"><label>ชื่อ-สกุล</label><input class="input" name="name" required minlength="2"></div>'+ 
+ '<div class="field"><label>รหัสผ่านเริ่มต้น (อย่างน้อย 12 ตัว)</label><input class="input" name="password" type="password" minlength="12" required autocomplete="new-password"></div>'+ 
+ '<div class="field"><label>บทบาท</label><select class="input" name="role">'+UA_ROLES.filter(r=>r!=='admin').map(r=>'<option value="'+r+'">'+esc(uaRoleName(r))+'</option>').join('')+'</select></div>'+ 
+ '<div class="field"><label>ขอบเขตตำบล</label><select class="input" name="tambon">'+['รวม 4 ตำบล',...TAMBON].map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></div></div>'+ 
+ '<button class="btn primary" type="submit">สร้างบัญชี</button></form></div>'+ 
+ '<div class="card an" style="margin-top:14px"><div class="row wrap"><h3 class="grow">บัญชีผู้ใช้ทั้งหมด</h3><button class="btn s" data-act="uaLoad">รีเฟรช</button></div><div id="uaList"><div class="empty">กำลังโหลดบัญชีผู้ใช้…</div></div></div>';
 };
 A.uaLoad=async()=>{
   if(!sess||sess.role!=='admin')return toast('เฉพาะผู้ดูแลระบบเท่านั้น','bad');
@@ -3253,7 +3298,7 @@ A.uaEdit=d=>{
     '<div class="field"><label>บทบาท</label><select class="input" name="role">'+UA_ROLES.map(r=>'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+esc(uaRoleName(r))+'</option>').join('')+'</select></div>'+
     '<div class="field"><label>ขอบเขตพื้นที่</label><select class="input" name="tambon">'+['รวม 4 ตำบล',...TAMBON].map(t=>'<option'+((u.tambon||'รวม 4 ตำบล')===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></div>'+
     '<div class="field"><label>รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)</label><input class="input" type="password" name="password" autocomplete="new-password" minlength="10"></div>'+
-    '<div class="sect"><h4>สิทธิ์เฉพาะบัญชี</h4><p class="xs fa">เลือกใช้สิทธิ์ตามบทบาทเดิม หรืออนุญาต/ปฏิเสธเป็นรายสิทธิ์ การตั้งค่านี้มีผลหลังผู้ใช้เข้าสู่ระบบใหม่</p><div class="gl">'+PERMS.filter(p=>p[0]!=='users.manage').map(p=>{const ov=u.permission_overrides||{},mode=(ov.deny||[]).includes(p[0])?'deny':(ov.allow||[]).includes(p[0])?'allow':'inherit';return '<div class="field"><label>'+esc(p[1])+'</label><select class="input" name="perm_'+esc(p[0])+'"><option value="inherit"'+(mode==='inherit'?' selected':'')+'>ตามบทบาท</option><option value="allow"'+(mode==='allow'?' selected':'')+'>อนุญาตเพิ่มเติม</option><option value="deny"'+(mode==='deny'?' selected':'')+'>ปฏิเสธสิทธิ์</option></select></div>'}).join('')+'</div></div>'+
+    '<div class="sect"><h4>สิทธิ์เฉพาะบัญชี</h4><p class="xs fa">เลือกใช้สิทธิ์ตามบทบาทเดิม หรืออนุญาต/ปฏิเสธเป็นรายสิทธิ์ การตั้งค่านี้มีผลหลังผู้ใช้เข้าสู่ระบบใหม่</p><div class="gl">'+PERMS.filter(p=>V67_SUPPORTED_OLD_PERMS.has(p[0])).map(p=>{const ov=u.permission_overrides||{},mode=(ov.deny||[]).includes(p[0])?'deny':(ov.allow||[]).includes(p[0])?'allow':'inherit';return '<div class="field"><label>'+esc(p[1])+'</label><select class="input" name="perm_'+esc(p[0])+'"><option value="inherit"'+(mode==='inherit'?' selected':'')+'>ตามบทบาท</option><option value="allow"'+(mode==='allow'?' selected':'')+'>อนุญาตเพิ่มเติม</option><option value="deny"'+(mode==='deny'?' selected':'')+'>ปฏิเสธสิทธิ์</option></select></div>'}).join('')+'</div></div>'+
     '<label class="chk'+(u.active?' on':'')+'"><input type="checkbox" name="active" value="true"'+(u.active?' checked':'')+' data-onchange="chkStyle"> เปิดใช้งานบัญชี</label></form>',
     '<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="submitForm" data-f="uaEditForm">บันทึก</button>','sm');
 };
@@ -3261,7 +3306,7 @@ F.uaUpdate=async f=>{
   if(!need('users.manage'))return;
   const d=Object.fromEntries(new FormData(f).entries());
   d.id=f.dataset.id;d.active=!!f.elements.active.checked;
-  const allow=[],deny=[];PERMS.filter(p=>p[0]!=='users.manage').forEach(p=>{const v=f.elements['perm_'+p[0]]?.value;if(v==='allow')allow.push(p[0]);else if(v==='deny')deny.push(p[0])});d.permission_overrides={allow,deny};
+  const allow=[],deny=[];PERMS.filter(p=>V67_SUPPORTED_OLD_PERMS.has(p[0])).forEach(p=>{const v=f.elements['perm_'+p[0]]?.value;if(v==='allow')allow.push(p[0]);else if(v==='deny')deny.push(p[0])});d.permission_overrides={allow,deny};
   if(!d.password)delete d.password;
   try{await uaRequest('update',d);closeModal();toast('อัปเดตบัญชีแล้ว ผู้ใช้ต้องเข้าสู่ระบบใหม่','ok');await A.uaLoad()}
   catch(e){toast(e.message,'bad')}
@@ -3274,12 +3319,12 @@ A.uaToggle=async d=>{
 };
 A.uaDelete=async d=>{
   if(!need('users.manage'))return;const u=UA.users.find(x=>x.id===d.id);if(!u)return;
-  if(!confirm('ยืนยันลบบัญชี '+u.email+' อย่างถาวร? การลบนี้ไม่สามารถย้อนกลับได้'))return;
-  try{await uaRequest('delete',{id:u.id});toast('ลบบัญชีแล้ว','ok');await A.uaLoad()}
+  if(!confirm('ยืนยันปิดใช้งานบัญชี '+u.email+'? ระบบจะเก็บประวัติและระงับการเข้าสู่ระบบ'))return;
+  try{await uaRequest('disable',{user_id:u.id});toast('ปิดใช้งานบัญชีแล้ว','ok');await A.uaLoad()}
   catch(e){toast(e.message,'bad')}
 };
 NAV.splice(NAV.findIndex(x=>x.p==='settings'),0,{p:'usersAdmin',i:'users',t:'จัดการบัญชีผู้ใช้',perm:'users.manage'});
-{const navOldUA=A.nav;A.nav=d=>{navOldUA(d);if(d.page==='usersAdmin')setTimeout(()=>A.uaLoad(),80)}}
+{const navOldUA=A.nav;A.nav=d=>{navOldUA(d)}}
 
 /* ===== init ===== */
 (function(){
@@ -3290,6 +3335,7 @@ NAV.splice(NAV.findIndex(x=>x.p==='settings'),0,{p:'usersAdmin',i:'users',t:'จ
       if(p.mode==='member'&&!S.members.some(m=>m.id===p.memberId))sessionStorage.removeItem('ck52');
       else{sess=p;sess.act=Date.now();if(sess.mode==='member')ui.page='portal'}}}}catch(e){}
   render();
+  if(sess&&sess.mode==='staff'&&SB.cfg.sess)setTimeout(()=>v67RevalidateSession(),0);
   if(r.migrated)setTimeout(()=>toast('ย้ายข้อมูลจากเวอร์ชันเดิมเป็นโครงสร้าง v52 ให้แล้ว · กดตรวจระบบได้ที่ตั้งค่า › ข้อมูล/สำรอง','warn'),600);
   if(!sess)setTimeout(()=>{const f=$('#staffForm');if(f)f.u.focus()},400);
 })();
