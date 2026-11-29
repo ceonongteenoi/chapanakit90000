@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ฌาปนกิจสงเคราะห์ 4 ตำบล · v65 ออนไลน์</title>
+<title>ฌาปนกิจสงเคราะห์ 4 ตำบล · v65.1 ออนไลน์</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -321,7 +321,85 @@ canvas.sig{touch-action:none;cursor:crosshair;background:linear-gradient(#fff,#f
 #v64net.on{transform:translate(-50%,0);opacity:1}#v64net.off{background:var(--bad);color:#fff;border-color:transparent}#v64net.ok{background:var(--ok);color:#06241b;border-color:transparent}
 @media print{.bg,#v64net,nav,aside,header,.sfoot,.toast,#toasts{display:none!important}body{background:#fff!important;color:#000!important}}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="/config.js"></script></head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="/config.js"></script>
+
+
+<style id="modern-government-finance-v1">
+/* Modern Government & Finance — visual layer only; original application logic/data retained */
+:root{
+ --bg:#F3F6F8;--bg2:#EAF0F3;--sf:#FFFFFF;--sf2:#F7FAFB;--sf3:#EAF1F4;
+ --ln:#D9E3E8;--ln2:#B9CBD3;--tx:#172B3A;--mu:#536B79;--fa:#718895;
+ --gold:#138B83;--gold2:#08766F;--saf:#238F88;--vio:#476D86;
+ --ok:#16845F;--warn:#B7791F;--bad:#C44747;--info:#2878A8;--mag:#9A6686;
+ --c1:#138B83;--c2:#2878A8;--c3:#16845F;--c4:#9A6686;--c5:#6579A0;
+ --c6:#B7791F;--c7:#668B54;--c8:#C44747;--track:#E3EBEF;
+ --scrim:rgba(15,35,48,.48);--sh:0 12px 32px rgba(27,54,68,.09);--ink:#172B3A;--paper:#FFFFFF;
+}
+[data-theme="paper"]{--bg:#F3F6F8;--bg2:#EAF0F3;--sf:#FFFFFF;--sf2:#F7FAFB;--sf3:#EAF1F4;--ln:#D9E3E8;--ln2:#B9CBD3;--tx:#172B3A;--mu:#536B79;--fa:#718895;--gold:#138B83;--gold2:#08766F;--saf:#238F88;--vio:#476D86;--ok:#16845F;--warn:#B7791F;--bad:#C44747;--info:#2878A8;--track:#E3EBEF;--scrim:rgba(15,35,48,.48);--sh:0 12px 32px rgba(27,54,68,.09);--ink:#172B3A}
+html{scroll-behavior:smooth}body{font-family:'IBM Plex Sans Thai',system-ui,sans-serif;letter-spacing:0;background:var(--bg);color:var(--tx)}
+.bg{background:radial-gradient(850px 500px at 0% -10%,rgba(19,139,131,.09),transparent 65%),linear-gradient(145deg,#F7FAFB,#EDF3F5 70%,#F3F6F8)}
+.bg::after{opacity:.025}.orb,.embers{opacity:.035}
+h1,h2,h3,h4,.brand{font-family:'Bai Jamjuree','IBM Plex Sans Thai',sans-serif;letter-spacing:0}
+.top{background:rgba(255,255,255,.96);border-bottom:1px solid var(--ln);box-shadow:0 3px 14px rgba(27,54,68,.05)}
+.brand .mk{background:linear-gradient(145deg,#1BA69B,#08766F);color:#fff;box-shadow:0 4px 12px rgba(19,139,131,.18)}
+.side{background:#fff;border-right:1px solid var(--ln)}
+.ng{color:var(--gold2);letter-spacing:1px}
+.ni{border-radius:9px;color:var(--mu);transition:background .16s,color .16s}
+.ni:hover{background:#EDF6F6;color:var(--tx)}
+.ni.on{background:linear-gradient(100deg,rgba(19,139,131,.13),rgba(19,139,131,.045));border-color:rgba(19,139,131,.2);color:#08766F}
+.ni.on::before{background:linear-gradient(180deg,#1BA69B,#08766F)}
+.ni .cnt{background:#E5F3F1;border-color:#C5E5E1;color:#08766F}
+.main{padding-top:82px}.ph{border-bottom:1px solid var(--ln);padding-bottom:13px;margin-bottom:17px}.ph h2{color:var(--tx)}
+.sect,.lcard,.card,.panel,.box,.modal,.mb,.stat,.kpi,.tile{background:#fff;border-color:var(--ln);box-shadow:var(--sh)}
+.sect{border-radius:13px}.lcard{border-radius:17px;border-color:var(--ln);box-shadow:0 14px 38px rgba(27,54,68,.1)}
+.lcard::before{height:3px;background:linear-gradient(90deg,#08766F,#36B5A9)}
+.lart{background:linear-gradient(145deg,rgba(19,139,131,.10),rgba(40,120,168,.045));border-color:var(--ln)}
+.lart h1 span{background:linear-gradient(95deg,#08766F,#269D94);-webkit-background-clip:text;background-clip:text;color:transparent}
+.b90{border-color:#B9E0DC;background:#EAF7F5;color:#08766F}.lpts li{color:var(--mu)}.lpts .ic{color:var(--gold)}
+.btn{border-color:var(--ln2);background:#fff;border-radius:9px;box-shadow:none;color:var(--tx)}
+.btn:hover{background:#F1F7F8;border-color:var(--gold);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#15978E,#08766F);border-color:#08766F;color:#fff;box-shadow:0 4px 12px rgba(19,139,131,.16)}
+.btn.primary:hover{background:linear-gradient(135deg,#1BA69B,#08766F)}
+.btn.violet{background:linear-gradient(135deg,#527C96,#365D76);border-color:transparent;color:#fff}
+.btn.ok{background:linear-gradient(135deg,#42A982,#16845F);color:#fff}.btn.danger{background:linear-gradient(135deg,#D56A6A,#B83E48);color:#fff}
+.ib{border-color:var(--ln);background:#F7FAFB}.ib:hover{border-color:var(--gold);color:var(--gold2)}
+.input,select.input,textarea.input{background:#fff;border-color:var(--ln2);border-radius:9px;color:var(--tx)}
+.input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(19,139,131,.12)}.field label{color:var(--mu)}
+.tabs{background:#EDF3F5;border-color:var(--ln);border-radius:10px}.tabs button{border-radius:8px}
+.tabs button.on{background:#fff;color:#08766F;box-shadow:inset 0 0 0 1px rgba(19,139,131,.18),0 2px 5px rgba(27,54,68,.06)}
+table.t{border-color:var(--ln)}table.t thead th{background:#EAF2F4;color:#315363;font-weight:600}table.t td,table.t th{border-color:var(--ln)}table.t tbody tr:hover{background:#F1F8F7}
+.pill{border-radius:6px;letter-spacing:0}.sync{border-color:var(--ln);background:#F7FAFB}.uchip{border-color:var(--ln);background:#F7FAFB}
+.av{background:linear-gradient(145deg,#15978E,#08766F);color:#fff}.sbtn{border-color:var(--ln);background:#fff}.sbtn:focus,.sbtn:hover{border-color:var(--gold)}
+.demo{border-color:var(--ln2);background:#F5F9FA}.demo summary,.demo code{color:#08766F}
+.toast,.bn,.modal{border-color:var(--ln)}.pr i{background:linear-gradient(90deg,#08766F,#36B5A9)}a{color:#08766F}:focus-visible{outline-color:#138B83}
+@media(max-width:1100px){.side{background:#fff;box-shadow:12px 0 34px rgba(27,54,68,.14)}.main{padding:76px 14px 76px}}
+@media(max-width:820px){.login{grid-template-columns:1fr}.lart{padding:25px 18px;gap:13px}.lart h1{font-size:clamp(25px,7vw,34px)}.lstats{gap:15px}.lstats b{font-size:19px}.lpan{padding:17px 12px 28px}.lcard{padding:20px 17px}.top{height:58px;padding:0 11px}.side{top:58px}.main{padding:72px 11px 82px}.sect{padding:13px}.btn{min-height:38px}.btn.big{min-height:46px}.input,select.input,textarea.input{font-size:16px;min-height:42px}.tw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}table.t{min-width:620px}.grid.g6,.grid.g4,.grid.g2{gap:10px}}
+@media(max-width:420px){.lstats{gap:11px}.lstats b{font-size:17px}.lpts li{font-size:12.5px}.lcard{border-radius:15px}.main{padding-left:9px;padding-right:9px}}
+</style>
+
+
+<style id="v65-government-finance-theme">
+:root,[data-theme="night"],[data-theme="paper"]{
+ --bg:#F3F6FA;--bg2:#FFFFFF;--sf:#FFFFFF;--sf2:#F8FAFC;--sf3:#EDF3F8;
+ --ln:#D8E2EC;--ln2:#B9C9D8;--tx:#17324D;--mu:#526B82;--fa:#71869A;
+ --gold:#0F766E;--gold2:#0D9488;--saf:#0F766E;--vio:#23496B;
+ --ok:#15803D;--warn:#B45309;--bad:#B42318;--info:#0369A1;--mag:#0E7490;
+ --c1:#0F766E;--c2:#0369A1;--c3:#15803D;--c4:#B45309;--c5:#23496B;--c6:#0E7490;--c7:#4D7C0F;--c8:#B42318;
+ --track:#E6EDF3;--scrim:rgba(15,35,55,.48);--sh:0 12px 32px rgba(20,48,72,.12);--ink:#17324D;--paper:#FFFFFF;
+}
+html,body{background:#F3F6FA;color:#17324D}
+body{font-family:'IBM Plex Sans Thai','Sarabun',sans-serif}
+.bg{background:radial-gradient(900px 600px at 12% -5%,rgba(15,118,110,.08),transparent 60%),radial-gradient(800px 620px at 92% 8%,rgba(3,105,161,.07),transparent 62%),linear-gradient(160deg,#F3F6FA,#FFFFFF 55%,#EEF4F8)}
+.bg::after{display:none}
+.orb{opacity:.07;filter:blur(90px)}
+.card,.panel,.modal,.drawer,.topbar,.sidebar,.nav,.stat,.tile{box-shadow:0 8px 24px rgba(20,48,72,.07)}
+.btn.primary,.btn.ok{background:linear-gradient(135deg,#0F766E,#0D9488);border-color:#0F766E;color:#fff}
+.btn.primary:hover,.btn.ok:hover{filter:brightness(.96)}
+.pill,.badge{letter-spacing:.01em}
+input,select,textarea{accent-color:#0F766E}
+@media(max-width:820px){.login{grid-template-columns:1fr}.lart{display:none}}
+</style>
+</head>
 <body>
 <div class="bg"></div><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
 
@@ -649,7 +727,7 @@ function screen(d,exId){
   if(!d.beneficiaries||!d.beneficiaries[0]||!d.beneficiaries[0].name)warns.push('ยังไม่ระบุผู้รับผลประโยชน์ลำดับ 1');
   return{ok:!issues.length,issues,warns,age,at:isoNow()}}
 /* ===== auth ===== */
-const can=p=>{if(!sess)return false;const r=ROLES[sess.role];return !!r&&(r.perms==='*'||r.perms.includes(p))};
+const can=p=>{if(!sess)return false;const r=ROLES[sess.role];if(!r)return false;if(sess.role==='admin'||r.perms==='*')return true;const ov=sess.permissionOverrides||{};if(Array.isArray(ov.deny)&&ov.deny.includes(p))return false;if(Array.isArray(ov.allow)&&ov.allow.includes(p))return true;return r.perms.includes(p)};
 function need(p){if(can(p))return true;audit('auth.denied',p,'พยายามทำรายการโดยไม่มีสิทธิ์: '+p);save();toast('สิทธิ์ไม่เพียงพอ: '+((PERMS.find(x=>x[0]===p)||[])[1]||p),'bad');beep('err');return false}
 function login(u,p){
   const usr=S.users.find(x=>x.username===u.trim()),msg=$('#lmsg');
@@ -791,26 +869,41 @@ function findDob(text,parts){
   return thaiDate(text)||''}
 function parseCard(raw,mode){
   const out={idc:'',prefix:'',first:'',last:'',dob:'',addr:'',phone:'',conf:{}};if(!raw)return out;
-  const text=String(raw).replace(/\u00a0/g,' '),parts=text.split(/[#|\n\t]+|\s{2,}/).map(t=>t.trim()).filter(Boolean);
-  let idc=null,im=text.match(/(\d[\d\-\s]{11,20}\d)/);
+  const thaiDigits='๐๑๒๓๔๕๖๗๘๙';
+  const text=String(raw).replace(/\u00a0/g,' ').replace(/[๐-๙]/g,ch=>String(thaiDigits.indexOf(ch))).replace(/[‐‑‒–—]/g,'-');
+  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const parts=text.split(/[#|\n\t]+|\s{2,}/).map(t=>t.trim()).filter(Boolean);
+  const lab=(re)=>{const m=text.match(re);return m?m[1].trim():''};
+  // ID number: accept separators but validate the Thai 13-digit checksum.
+  let idc=null;const im=text.match(/(?:เลขประจำตัวประชาชน|เลขบัตรประชาชน|เลขบัตร)?\s*[:#]?\s*(\d[\d\s-]{11,24}\d)/);
   if(im){const c=im[1].replace(/[^\d]/g,'');if(c.length===13&&idOK(c))idc=c}
   if(!idc){const dg=text.replace(/[^\d]/g,'');for(let i=0;i+13<=dg.length;i++){const c=dg.slice(i,i+13);if(idOK(c)){idc=c;break}}}
   if(idc){out.idc=idc;out.conf.idc=99}
-  const lab=re=>{const m=text.match(re);return m?m[1].trim():''};
-  out.prefix=lab(/(?:คำนำหน้า)[:\s]*(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)/)||(text.match(/(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)/)||[])[1]||'';
-  out.first=lab(/(?:ชื่อตัว|ชื่อ)[:\s#]*([ก-๙]{2,20})/);out.last=lab(/(?:ชื่อสกุล|นามสกุล|สกุล)[:\s#]*([ก-๙]{2,25})/);
+  const pickLine=(re)=>{for(let i=0;i<lines.length;i++){const m=lines[i].match(re);if(m&&m[1]&&m[1].trim())return m[1].trim();if(re.test(lines[i])&&i+1<lines.length)return lines[i+1].trim()}return ''};
+  out.prefix=lab(/(?:คำนำหน้า)\s*[:：]?\s*(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)/)||(text.match(/(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)/)||[])[1]||'';
+  out.first=lab(/(?:ชื่อตัว|ชื่อจริง|ชื่อ(?!สกุล))\s*[:：#]?\s*([ก-๙]{2,30})/);
+  out.last=lab(/(?:ชื่อสกุล|นามสกุล|สกุล)\s*[:：#]?\s*([ก-๙]{2,35})/);
+  if(!out.first)out.first=pickLine(/^(?:ชื่อตัว|ชื่อจริง|ชื่อ(?!สกุล))\s*[:：#]?\s*([ก-๙]{2,30})$/);
+  if(!out.last)out.last=pickLine(/^(?:ชื่อสกุล|นามสกุล|สกุล)\s*[:：#]?\s*([ก-๙]{2,35})$/);
+  // Common card-reader format: title, first name and surname may be on separate lines.
   if(!out.first||!out.last){
-    const pi=parts.findIndex(t=>/^(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)$/.test(t));
-    if(pi>=0){out.prefix=out.prefix||parts[pi];out.first=out.first||parts[pi+1]||'';out.last=out.last||parts[pi+2]||''}
-    else{const pj=parts.findIndex(t=>/^(นาย|นางสาว|นาง)[ก-๙]/.test(t));if(pj>=0){const m=parts[pj].match(/^(นาย|นางสาว|นาง)([ก-๙]+)/);out.prefix=out.prefix||m[1];out.first=out.first||m[2];out.last=out.last||parts[pj+1]||''}}}
-  out.first=(out.first||'').replace(/[^ก-๙]/g,'');out.last=(out.last||'').replace(/[^ก-๙]/g,'');
+    const clean=lines.map(x=>x.replace(/^(?:ชื่อตัว|ชื่อจริง|ชื่อสกุล|นามสกุล|ชื่อ|สกุล)\s*[:：#]?\s*/,'').trim());
+    const pi=clean.findIndex(t=>/^(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)$/.test(t));
+    if(pi>=0){out.prefix=out.prefix||clean[pi];out.first=out.first||clean[pi+1]||'';out.last=out.last||clean[pi+2]||''}
+    else {const pj=clean.findIndex(t=>/^(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)[ก-๙]/.test(t));if(pj>=0){const m=clean[pj].match(/^(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)([ก-๙]+)/);out.prefix=out.prefix||m[1];out.first=out.first||m[2];out.last=out.last||clean[pj+1]||''}}
+  }
+  out.first=(out.first||'').replace(/^(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)/,'').replace(/[^ก-๙]/g,'');
+  out.last=(out.last||'').replace(/^(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)/,'').replace(/[^ก-๙]/g,'');
   out.conf.first=out.first?(mode==='ocr'?78:95):0;out.conf.last=out.last?(mode==='ocr'?76:95):0;
   out.dob=findDob(text,parts);out.conf.dob=out.dob?(mode==='ocr'?72:93):0;
-  out.addr=lab(/(?:ที่อยู่)[:\s]*([^\n#|]+)/)||(text.match(/(\d+\/?\d*\s*หมู่\s*\d+[^\n#|]*)/)||[])[1]||'';out.conf.addr=out.addr?(mode==='ocr'?60:82):0;
+  out.addr=lab(/(?:ที่อยู่|ที่อยู่ปัจจุบัน)\s*[:：]?\s*([^\n#|]+)/)||(text.match(/(\d+\/?\d*\s*หมู่\s*\d+[^\n#|]*)/)||[])[1]||'';
+  if(!out.addr)out.addr=pickLine(/^(?:ที่อยู่|ที่อยู่ปัจจุบัน)\s*[:：]?\s*(.+)$/);
+  out.conf.addr=out.addr?(mode==='ocr'?60:82):0;
   const pm=text.match(/(0[689]\d{8})/);if(pm){out.phone=pm[1];out.conf.phone=88}
-  const tm=(out.addr||'').match(/ต(?:ำบล)?\.?\s*([ก-๙]+)/);if(tm&&TAMBON.includes(tm[1]))out.tambon=tm[1];
-  const mm=(out.addr||'').match(/หมู่\s*(\d+)/);if(mm)out.moo=+mm[1];
+  const tm=(out.addr||text).match(/ต(?:ำบล)?\.?\s*([ก-๙]+)/);if(tm&&TAMBON.includes(tm[1]))out.tambon=tm[1];
+  const mm=(out.addr||text).match(/หมู่\s*(\d+)/);if(mm)out.moo=+mm[1];
   return out}
+
 const cfChip=v=>!v?'<span class="cf lo">กรอกเอง</span>':'<span class="cf '+(v>=90?'hi':v>=70?'mid':'lo')+'">'+v+'%</span>';
 function loadJS(src,ms=20000){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.async=true;const t=setTimeout(()=>{s.remove();no(new Error('หมดเวลาโหลด'))},ms);s.onload=()=>{clearTimeout(t);ok()};s.onerror=()=>{clearTimeout(t);no(new Error('โหลดไลบรารีไม่สำเร็จ'))};document.head.appendChild(s)})}
 async function ocr(dataUrl,prog){if(!window.Tesseract)await loadJS('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
@@ -835,7 +928,7 @@ async function runOCR(){
     if(!navigator.onLine)throw new Error('ออฟไลน์');
     const txt=await Promise.race([ocr(W.card.dataUrl,p=>{if(ocrJob===job){W.ocrProg=p;const b=$('#ocrBar');if(b)b.style.width=p+'%';const t=$('#ocrPct');if(t)t.textContent=p+'%'}}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('หมดเวลา')),45000))]);
     if(ocrJob!==job)return;const p=parseCard(txt,'ocr');W.ocrText=txt;W.parse={conf:p.conf,mode:'ocr'};
-    syncW();['idc','prefix','first','last','dob','phone','addr'].forEach(k=>{if(p[k]&&(!W.data[k]||k==='prefix'))W.data[k]=p[k]});if(p.tambon)W.data.tambon=p.tambon;if(p.moo)W.data.moo=p.moo;
+    syncW();['idc','prefix','first','last','dob','phone','addr'].forEach(k=>{if(p[k]&&(!String(W.data[k]||'').trim()||k==='prefix'))W.data[k]=p[k]});if(p.tambon)W.data.tambon=p.tambon;if(p.moo)W.data.moo=p.moo;
     W.ocrState='done';renderWiz(true);toast('อ่านข้อความจากรูปบัตรแล้ว — โปรดตรวจทานทุกช่องก่อนยื่น','ok');beep('ok');
   }catch(e){if(ocrJob!==job)return;W.ocrState='failed';W.ocrError=e.message==='ออฟไลน์'?'อุปกรณ์ออฟไลน์ — กรอกจากรูปที่แสดงด้านซ้ายได้ทันที':'อ่านอักษรอัตโนมัติไม่สำเร็จ ('+e.message+') — กรอกจากรูปได้เลย ระบบแสดงรูปบัตรไว้ข้างฟอร์มแล้ว';renderWiz()}}
 /* ===== intake wizard ===== */
@@ -1035,7 +1128,7 @@ function mTable(){
    '<div class="pg"><span>พบ <b class="mono">'+arr.length+'</b> รายการ · หน้า '+f.page+'/'+pages+'</span><span class="grow"></span><button class="btn t" data-act="mPage" data-d="-1"'+(f.page<=1?' disabled':'')+'>ก่อนหน้า</button><button class="btn t" data-act="mPage" data-d="1"'+(f.page>=pages?' disabled':'')+'>ถัดไป</button></div>';
   mBulk()}
 function mBulk(){const n=ui.m.sel.size,b=$('#mBulk');if(!b)return;
-  b.innerHTML=n?'<div class="bulk"><b>เลือก '+n+' รายการ</b>'+(can('fin.receive')?'<button class="btn s primary" data-act="bulkPay">'+ic('wallet')+' รับค่าบำรุงปี '+Y+'</button>':'')+(can('member.edit')?'<button class="btn s" data-act="bulkStatus">'+ic('edit')+' เปลี่ยนสถานะ</button>':'')+'<button class="btn s" data-act="bulkExport">'+ic('down')+' ส่งออกที่เลือก</button>'+(can('member.archive')?'<button class="btn s danger" data-act="bulkArchive">'+ic('trash')+' เก็บถาวร</button>':'')+'<button class="btn s ghost" data-act="mClear">ยกเลิกการเลือก</button></div>':''}
+  b.innerHTML=n?'<div class="bulk"><b>เลือก '+n+' รายการ</b>'+(can('fin.receive')?'<button class="btn s primary" data-act="bulkPay">'+ic('wallet')+' รับค่าบำรุงปี '+Y+'</button>':'')+(can('member.edit')?'<button class="btn s" data-act="bulkStatus">'+ic('edit')+' เปลี่ยนสถานะ</button>':'')+'<button class="btn s" data-act="bulkExport">'+ic('down')+' ส่งออกที่เลือก</button>'+(can('member.archive')?'<button class="btn s danger" data-act="bulkArchive">'+ic('trash')+' ลบสมาชิก (เก็บถาวร)</button>':'')+'<button class="btn s ghost" data-act="mClear">ยกเลิกการเลือก</button></div>':''}
 function memberDrawer(id,tab){
   const m=IDX.m.get(id);if(!m)return;ui.dw={t:'m',id,tab:tab||'info'};
   const fi=fin(m),mo=months(m.coverageStart,iso(NOW)),left=Math.max(0,S.settings.wait-mo);
@@ -1658,8 +1751,8 @@ A.delView=d=>{S.views=S.views.filter(x=>x.id!==d.id);audit('view.delete',d.id,'�
 A.saveView=()=>{openModal('บันทึกมุมมองปัจจุบัน','<div class="field"><label>ชื่อมุมมอง</label><input class="input" id="vName" placeholder="เช่น ค้างชำระตำบลบ้านเหล่า"></div>','<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="saveViewOk">บันทึก</button>','sm');focusModal()};
 A.saveViewOk=()=>{const n=$('#vName').value.trim();if(!n){toast('โปรดตั้งชื่อมุมมอง','warn');return}S.views.push({id:uid('v'),name:n,f:viewFilters()});audit('view.create',n,'บันทึกมุมมองใหม่');save();closeModal();render();toast('บันทึกมุมมองแล้ว','ok')};
 A.memberArchive=d=>{if(!need('member.archive'))return;const m=IDX.m.get(d.id);
-  confirmBox({title:'เก็บถาวรสมาชิก',text:'เก็บถาวร '+m.fullname+' — ข้อมูลการเงินยังอยู่ครบ กู้คืนได้',danger:true,ok:'เก็บถาวร',reason:true,ok2:r=>{
-    undoPush('เก็บถาวร '+m.code);m.prevStatus=m.status;m.status='เก็บถาวร';m.archivedAt=iso(NOW);reindex();audit('member.archive',m.code,'เก็บถาวร: '+r);save();closeDrawer();render();toast('เก็บถาวรแล้ว','warn',true)}})};
+  confirmBox({title:'ลบสมาชิกออกจากรายการ',text:'ย้าย '+m.fullname+' ไปเก็บถาวร ไม่ลบประวัติการเงิน/การเคลม และสามารถกู้คืนได้',danger:true,ok:'เก็บถาวร',reason:true,ok2:r=>{
+    undoPush('เก็บถาวร '+m.code);m.prevStatus=m.status;m.status='เก็บถาวร';m.archivedAt=iso(NOW);reindex();audit('member.archive',m.code,'ย้ายสมาชิกไปเก็บถาวร (ลบออกจากรายการ): '+r);save();closeDrawer();render();toast('ย้ายสมาชิกไปเก็บถาวรแล้ว','warn',true)}})};
 A.memberRestore=d=>{if(!need('member.archive'))return;const m=IDX.m.get(d.id);undoPush('กู้คืน '+m.code);m.status=m.prevStatus||'ปกติ';m.archivedAt=null;reindex();audit('member.restore',m.code,'กู้คืนสมาชิก');save();closeDrawer();render();toast('กู้คืนแล้ว','ok',true)};
 A.bulkArchive=()=>{if(!need('member.archive'))return;const ids=[...ui.m.sel];
   confirmBox({title:'เก็บถาวร '+ids.length+' รายการ',text:'ไม่ลบข้อมูล และเลิกทำได้',danger:true,ok:'เก็บถาวรทั้งหมด',reason:true,ok2:r=>{
@@ -2888,7 +2981,7 @@ async function sbStaffLogin(email,password,initializeOnly=false){
   SB.cfg.ready=false;
   sbSave();
 
-  sess={mode:'staff',username:u.email||email,name:(wu&&wu.name)||am.display_name||u.email||email,role,tambon:(wu&&wu.tambon)||am.tambon||'รวม 4 ตำบล',authUid:u.id,act:Date.now()};
+  sess={mode:'staff',username:u.email||email,name:(wu&&wu.name)||am.display_name||u.email||email,role,tambon:(wu&&wu.tambon)||am.tambon||'รวม 4 ตำบล',authUid:u.id,permissionOverrides:am.permission_overrides||{allow:[],deny:[]},act:Date.now()};
   sessionStorage.setItem('ck52',JSON.stringify(sess));
 
   if(msg)msg.innerHTML='';
@@ -3022,7 +3115,7 @@ function uaTable(){
   if(!UA.users.length)return '<div class="empty">ยังไม่พบบัญชีผู้ใช้</div>';
   return '<div class="tw"><table class="t"><thead><tr><th>เจ้าหน้าที่</th><th>บทบาท</th><th>ขอบเขต</th><th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th>จัดการ</th></tr></thead><tbody>'+
     UA.users.map(u=>'<tr><td><b>'+esc(u.name||'—')+'</b><br><span class="xs fa">'+esc(u.email)+'</span>'+(u.id===sess.authUid?'<br><span class="pill p-info">บัญชีที่กำลังใช้</span>':'')+'</td>'+
-    '<td>'+esc(uaRoleName(u.role))+'</td><td>'+esc(u.tambon||'รวม 4 ตำบล')+'</td>'+
+    '<td>'+esc(uaRoleName(u.role))+(u.permission_overrides&&((u.permission_overrides.allow||[]).length||(u.permission_overrides.deny||[]).length)?'<div class="xs fa">มีสิทธิ์เฉพาะบัญชี</div>':'')+'</td><td>'+esc(u.tambon||'รวม 4 ตำบล')+'</td>'+
     '<td><span class="pill '+(u.active?'p-ok':'p-bad')+'">'+(u.active?'เปิดใช้งาน':'ระงับ')+'</span></td>'+
     '<td class="xs">'+(u.last_sign_in_at?esc(new Date(u.last_sign_in_at).toLocaleString('th-TH')):'ยังไม่เคยเข้าใช้')+'</td>'+
     '<td><div class="row wrap"><button class="btn t" data-act="uaEdit" data-id="'+esc(u.id)+'">แก้ไข</button>'+
@@ -3070,6 +3163,7 @@ A.uaEdit=d=>{
     '<div class="field"><label>บทบาท</label><select class="input" name="role">'+UA_ROLES.map(r=>'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+esc(uaRoleName(r))+'</option>').join('')+'</select></div>'+
     '<div class="field"><label>ขอบเขตพื้นที่</label><select class="input" name="tambon">'+['รวม 4 ตำบล',...TAMBON].map(t=>'<option'+((u.tambon||'รวม 4 ตำบล')===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></div>'+
     '<div class="field"><label>รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)</label><input class="input" type="password" name="password" autocomplete="new-password" minlength="10"></div>'+
+    '<div class="sect"><h4>สิทธิ์เฉพาะบัญชี</h4><p class="xs fa">เลือกใช้สิทธิ์ตามบทบาทเดิม หรืออนุญาต/ปฏิเสธเป็นรายสิทธิ์ การตั้งค่านี้มีผลหลังผู้ใช้เข้าสู่ระบบใหม่</p><div class="gl">'+PERMS.filter(p=>p[0]!=='users.manage').map(p=>{const ov=u.permission_overrides||{},mode=(ov.deny||[]).includes(p[0])?'deny':(ov.allow||[]).includes(p[0])?'allow':'inherit';return '<div class="field"><label>'+esc(p[1])+'</label><select class="input" name="perm_'+esc(p[0])+'"><option value="inherit"'+(mode==='inherit'?' selected':'')+'>ตามบทบาท</option><option value="allow"'+(mode==='allow'?' selected':'')+'>อนุญาตเพิ่มเติม</option><option value="deny"'+(mode==='deny'?' selected':'')+'>ปฏิเสธสิทธิ์</option></select></div>'}).join('')+'</div></div>'+
     '<label class="chk'+(u.active?' on':'')+'"><input type="checkbox" name="active" value="true"'+(u.active?' checked':'')+' data-onchange="chkStyle"> เปิดใช้งานบัญชี</label></form>',
     '<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="submitForm" data-f="uaEditForm">บันทึก</button>','sm');
 };
@@ -3077,6 +3171,7 @@ F.uaUpdate=async f=>{
   if(!need('users.manage'))return;
   const d=Object.fromEntries(new FormData(f).entries());
   d.id=f.dataset.id;d.active=!!f.elements.active.checked;
+  const allow=[],deny=[];PERMS.filter(p=>p[0]!=='users.manage').forEach(p=>{const v=f.elements['perm_'+p[0]]?.value;if(v==='allow')allow.push(p[0]);else if(v==='deny')deny.push(p[0])});d.permission_overrides={allow,deny};
   if(!d.password)delete d.password;
   try{await uaRequest('update',d);closeModal();toast('อัปเดตบัญชีแล้ว ผู้ใช้ต้องเข้าสู่ระบบใหม่','ok');await A.uaLoad()}
   catch(e){toast(e.message,'bad')}
