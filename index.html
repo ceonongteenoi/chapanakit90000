@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ฌาปนกิจสงเคราะห์ 4 ตำบล · v66 Premium Corporate Edition</title>
+<title>ฌาปนกิจสงเคราะห์ 4 ตำบล · v68 Member Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -616,6 +616,167 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,
   }
 }
 </style>
+
+<style id="v67-clean-white-design">
+/* v67 Clean White — visual-only overrides; application logic and data flow unchanged */
+:root,[data-theme="paper"],[data-theme="night"]{
+  --bg:#F5F7FA!important;
+  --bg2:#FFFFFF!important;
+  --sf:#FFFFFF!important;
+  --sf2:#F8FAFC!important;
+  --sf3:#EEF3F8!important;
+  --ln:#E1E7EF!important;
+  --ln2:#C8D3E0!important;
+  --tx:#243447!important;
+  --mu:#5F7084!important;
+  --fa:#8291A3!important;
+  --gold:#2864A5!important;
+  --gold2:#1E548F!important;
+  --saf:#4B86BD!important;
+  --vio:#6886A8!important;
+  --ok:#16836D!important;
+  --warn:#A96B16!important;
+  --bad:#C44752!important;
+  --info:#2864A5!important;
+  --mag:#8C5A87!important;
+  --c1:#2864A5!important;--c2:#4B86BD!important;--c3:#16836D!important;
+  --c4:#A96B16!important;--c5:#6886A8!important;--c6:#8C5A87!important;
+  --c7:#648A55!important;--c8:#C44752!important;
+  --track:#E9EEF4!important;
+  --scrim:rgba(27,45,66,.38)!important;
+  --sh:0 8px 24px rgba(35,57,82,.07)!important;
+  --ink:#243447!important;--paper:#FFFFFF!important;
+}
+html,body{background:#F5F7FA!important;color:#243447!important}
+body{font-family:'IBM Plex Sans Thai','Sarabun',system-ui,sans-serif!important}
+.bg{
+  background:linear-gradient(145deg,#FFFFFF 0%,#F4F7FB 58%,#F8FAFC 100%)!important;
+  animation:none!important;
+}
+.bg::after,.orb,.embers{display:none!important}
+.top,.topbar{
+  background:rgba(255,255,255,.97)!important;
+  color:#243447!important;border-bottom:1px solid #E1E7EF!important;
+  box-shadow:0 2px 12px rgba(35,57,82,.045)!important;
+  backdrop-filter:blur(12px);
+}
+.brand,.top .brand,.topbar .brand{color:#243447!important}
+.brand .mk{
+  background:linear-gradient(145deg,#2864A5,#4B86BD)!important;
+  color:#fff!important;box-shadow:0 4px 12px rgba(40,100,165,.16)!important;
+}
+.sbtn{background:#F8FAFC!important;border-color:#E1E7EF!important;color:#718198!important}
+.sbtn:hover{background:#F1F6FB!important;border-color:#B8CBE0!important;color:#2864A5!important}
+.sync{background:#F5F9FC!important;border-color:#E1E7EF!important;color:#16836D!important}
+.uchip{background:#F8FAFC!important;border-color:#E1E7EF!important;color:#344A61!important}
+.side,.sidebar{
+  background:#FFFFFF!important;color:#344A61!important;
+  border-right:1px solid #E1E7EF!important;
+  box-shadow:4px 0 18px rgba(35,57,82,.035)!important;
+}
+.side .ng,.sidebar .ng{color:#8191A4!important;letter-spacing:.9px!important}
+.side .ni,.sidebar .ni{color:#53677E!important;border-color:transparent!important}
+.side .ni:hover,.sidebar .ni:hover{
+  background:#F1F6FB!important;color:#245B96!important;
+}
+.side .ni.on,.sidebar .ni.on{
+  background:#EAF2FA!important;color:#245B96!important;
+  border-color:#D7E5F3!important;font-weight:600!important;
+}
+.side .ni.on::before,.sidebar .ni.on::before{
+  background:#2864A5!important;
+}
+.side .ni .cnt,.sidebar .ni .cnt{
+  background:#EEF4FA!important;border-color:#DCE8F3!important;color:#2864A5!important;
+}
+.side .ni .cnt.hot,.sidebar .ni .cnt.hot{
+  background:#FFF0F1!important;border-color:#F0C9CD!important;color:#B63F4B!important;
+}
+.sfoot{background:#F8FAFC!important;border-color:#E1E7EF!important;color:#667A90!important}
+.main{color:#243447!important}
+.ph h2,.ch h3{color:#243447!important}
+.ph p,.ch .sub{color:#718198!important}
+.card,.panel,.modal,.drawer,.stat,.stat-card,.tile,.login-card,.kpi,.sect{
+  background:#FFFFFF!important;border:1px solid #E1E7EF!important;
+  color:#243447!important;box-shadow:0 5px 18px rgba(35,57,82,.045)!important;
+}
+.card:hover,.stat:hover,.stat-card:hover,.kpi:hover{
+  border-color:#C4D6E8!important;
+  box-shadow:0 12px 26px rgba(35,57,82,.075)!important;
+}
+.kpi .vl{color:#245B96!important}
+.kpi .lb{color:#61748A!important}
+.btn{background:#F8FAFC!important;border-color:#D6E0EA!important;color:#344A61!important}
+.btn:hover{background:#EEF4FA!important;border-color:#B8CBE0!important;color:#245B96!important}
+.btn.primary,.btn.ok{
+  background:linear-gradient(135deg,#2864A5,#4B86BD)!important;
+  border-color:#2864A5!important;color:#FFFFFF!important;
+  box-shadow:0 4px 12px rgba(40,100,165,.16)!important;
+}
+.btn.primary:hover,.btn.ok:hover{filter:brightness(.97)}
+.btn.violet{background:linear-gradient(135deg,#6886A8,#4E6F93)!important;color:#fff!important}
+.btn.danger{background:linear-gradient(135deg,#C95A64,#B63F4B)!important;color:#fff!important}
+.ib{background:#F8FAFC!important;border-color:#E1E7EF!important;color:#5F7084!important}
+.ib:hover{border-color:#B8CBE0!important;color:#2864A5!important}
+.input,select.input,textarea.input,input,select,textarea{
+  background:#FFFFFF!important;color:#243447!important;border-color:#D3DDE8!important;
+}
+.input:focus,input:focus,select:focus,textarea:focus{
+  border-color:#4B86BD!important;box-shadow:0 0 0 3px rgba(40,100,165,.12)!important;
+}
+input::placeholder,textarea::placeholder{color:#93A0AF!important}
+.tabs{background:#F1F5F9!important;border-color:#E1E7EF!important}
+.tabs button{color:#687C91!important}
+.tabs button.on{background:#FFFFFF!important;color:#245B96!important;box-shadow:0 2px 7px rgba(35,57,82,.08)!important}
+.chip{background:#F8FAFC!important;border-color:#E1E7EF!important;color:#5F7084!important}
+.chip:hover,.chip.on{background:#EAF2FA!important;border-color:#C6D9EB!important;color:#245B96!important}
+.tw{background:#FFFFFF!important;border-color:#E1E7EF!important;box-shadow:0 3px 12px rgba(35,57,82,.03)!important}
+.t th,table.t thead th,th{background:#F1F5F9!important;color:#49627D!important;border-color:#E1E7EF!important}
+.t td,table.t td,td{color:#344A61!important;border-color:#E9EEF4!important}
+.t tbody tr:hover,table.t tbody tr:hover{background:#F7FAFD!important}
+.lart{
+  background:linear-gradient(145deg,#F1F6FB 0%,#EAF2FA 58%,#F8FAFC 100%)!important;
+  border-color:#E1E7EF!important;color:#243447!important;
+}
+.lart h1,.lart h2,.lart p,.lart li,.lart .lpts li{color:#344A61!important}
+.lart h1 span{
+  background:linear-gradient(90deg,#2864A5,#4B86BD)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+.lart .flame{filter:none!important;opacity:.9}
+.lart .b90{background:#FFFFFF!important;border:1px solid #D5E3F0!important;color:#2864A5!important}
+.lstats b{color:#2864A5!important}
+.lcard{background:#FFFFFF!important;border-color:#E1E7EF!important;box-shadow:0 14px 38px rgba(35,57,82,.09)!important}
+.lcard::before{background:linear-gradient(90deg,#2864A5,#78A6D1)!important}
+.field label{color:#61748A!important}
+.pill,.badge{border-radius:999px}
+a{color:#2864A5}
+:focus-visible{outline-color:#4B86BD!important}
+*{scrollbar-color:#C8D3E0 #F1F5F9}
+*::-webkit-scrollbar-track{background:#F1F5F9}
+*::-webkit-scrollbar-thumb{background:#C8D3E0;border-color:#F1F5F9}
+*::-webkit-scrollbar-thumb:hover{background:#AABBD0}
+#sbChip{background:#FFFFFF!important;border-color:#E1E7EF!important;color:#5F7084!important}
+#v64net{background:#245B96!important;color:#FFFFFF!important;border-color:#245B96!important}
+.mcard{background:linear-gradient(140deg,#245B96,#2864A5 58%,#4B86BD)!important}
+.ppdesk{background:#EEF3F8!important;border-color:#E1E7EF!important}
+@media(max-width:1100px){
+  .side,.sidebar{background:#FFFFFF!important;box-shadow:12px 0 34px rgba(35,57,82,.12)!important}
+}
+@media(max-width:820px){
+  .top{background:rgba(255,255,255,.98)!important}
+  .main{background:transparent!important}
+  .lart{background:linear-gradient(145deg,#F1F6FB,#FFFFFF)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media print{
+  html,body{background:#FFFFFF!important;color:#111111!important}
+  .side,.top,.bg{display:none!important}
+}
+</style>
+
 </head>
 <body>
 <div class="bg"></div><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
@@ -624,7 +785,7 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,
   <div class="lart">
     <div class="embers" id="embers"></div>
     <svg class="flame" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF6A00"/><stop offset=".55" stop-color="#FFB020"/><stop offset="1" stop-color="#FFE9A8"/></linearGradient></defs><path d="M32 4c9 12 3 17 8 22 4 4 8 2 8-4 6 8 8 15 8 21 0 12-11 19-24 19S8 55 8 43c0-13 12-20 16-30 2-5 5-7 8-9z" fill="url(#fg)"/><path d="M32 34c4 5 6 8 6 12a6 6 0 11-12 0c0-4 2-7 6-12z" fill="#FFF3D0" opacity=".9"/></svg>
-    <h1>ฌาปนกิจสงเคราะห์<br><span>4 ตำบล · v66</span></h1>
+    <h1>ฌาปนกิจสงเคราะห์<br><span>4 ตำบล · MEMBER PORTAL</span></h1>
     <div class="row wrap"><span class="b90">เงินช่วยเหลือ 90,000 บาท / ราย</span><span class="pill p-mag">สแกนบัตรประชาชนรับสมัคร</span></div>
     <div class="lstats" id="lstats"></div>
     <ul class="lpts">
@@ -646,9 +807,17 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,
       <p class="xs fa" style="margin-top:10px">ใช้บัญชีส่วนตัวที่ผู้ดูแลระบบสร้างให้ · ไม่ใช้บัญชีร่วมกัน · ระบบไม่บันทึกรหัสผ่าน</p><div id="lmsg"></div><button class="btn primary block" style="margin-top:15px" type="submit">เข้าสู่ระบบ</button>
     </form>
     <form id="memberForm" data-form="memberLogin" hidden>
-      <div class="field"><label>เลขบัตรประชาชน 13 หลัก <b>*</b></label><input class="input mono" name="idc" inputmode="numeric" maxlength="13" placeholder="3700501101568" data-oninput="idLive" required></div>
-      <div id="idLive" class="xs fa" style="margin-top:6px">ระบบตรวจ checksum (mod 11) ให้ก่อนค้นหาระเบียน</div>
-      <div id="lmsg2"></div><button class="btn violet block" style="margin-top:13px" type="submit">ตรวจสอบสถานะ / สิทธิคุ้มครอง</button>
+      <div class="center" style="padding:8px 0 12px">
+        <div style="width:54px;height:54px;margin:0 auto 8px;border-radius:16px;display:grid;place-items:center;background:#EAF2FA;color:#245B91;border:1px solid #C9D9E9">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5.5 16c.7-1.7 4.3-1.7 5 0M13 10h5M13 14h5"/></svg>
+        </div>
+        <b style="font-size:17px">เข้าสู่ระบบสมาชิก</b>
+        <div class="xs fa">ตรวจสอบข้อมูลส่วนบุคคลและประวัติการชำระเงิน</div>
+      </div>
+      <div class="field"><label>เลขบัตรประชาชน 13 หลัก <b>*</b></label><input class="input mono" name="idCard" type="text" inputmode="numeric" pattern="[0-9]{13}" maxlength="13" autocomplete="off" placeholder="กรอกเลขบัตรประชาชน 13 หลัก" required></div>
+      <div class="field"><label>รหัสยืนยันสมาชิก 6 หลัก <b>*</b></label><input class="input mono" type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="current-password" placeholder="รหัสยืนยัน 6 หลัก" required></div>
+      <p class="xs fa" style="margin-top:8px">ใช้เลขบัตรประชาชนและรหัสยืนยันที่เจ้าหน้าที่ทะเบียนออกให้ · ข้อมูลจะแสดงหลังยืนยันตัวตนสำเร็จเท่านั้น</p>
+      <div id="lmsg2"></div><button class="btn primary block" style="margin-top:13px" type="submit">เข้าสู่ระบบสมาชิก</button>
     </form>
     <form id="trackForm" data-form="trackApp" hidden>
       <div class="field"><label>เลขที่ใบสมัคร <b>*</b></label><input class="input mono" name="appNo" placeholder="APP-2569-0011" required></div>
@@ -656,16 +825,16 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,
       <div id="lmsg3"></div><button class="btn block" style="margin-top:13px" type="submit">ติดตามสถานะใบสมัคร</button>
       <p class="xs fa" style="margin-top:8px">สำหรับผู้สมัครที่ยังไม่เป็นสมาชิก · แสดงเฉพาะขั้นตอนและผลพิจารณา ไม่เปิดเผยข้อมูลส่วนบุคคล</p>
     </form>
+    <p class="xs fa" style="margin:12px 0 0;text-align:center"><a href="member-access-admin.html" target="_blank" rel="noopener">เครื่องมือเจ้าหน้าที่: จัดการรหัสยืนยันสมาชิก</a></p>
     <details class="demo"><summary>บัญชีและข้อมูลสำหรับทดสอบ (เดโมเท่านั้น — โปรดลบก่อนใช้งานจริง)</summary>
       <table>
         <tr><td>ประธาน/ผู้ดูแล</td><td><code data-act="fill" data-u="admin99" data-p="admin123">admin99 / admin123</code></td></tr>
         <tr><td>เหรัญญิก</td><td><code data-act="fill" data-u="money01" data-p="money123">money01 / money123</code></td></tr>
         <tr><td>เจ้าหน้าที่ทะเบียน</td><td><code data-act="fill" data-u="usa123" data-p="usa123">usa123 / usa123</code></td></tr>
         <tr><td>ผู้ตรวจสอบ</td><td><code data-act="fill" data-u="audit01" data-p="audit123">audit01 / audit123</code></td></tr>
-        <tr><td>สมาชิก</td><td><code data-act="fillMember" data-id="3700501101568">3700501101568</code></td></tr>
         <tr><td>ติดตามใบสมัคร</td><td><code data-act="fillTrack" id="trackDemo">—</code></td></tr>
       </table>
-      <p class="xs fa" style="margin:8px 0 0">รหัสผ่านเก็บแบบ SHA-256 + salt · ใส่ผิด 5 ครั้ง ล็อก 60 วินาที · รูปบัตรไม่ถูกเก็บถาวรเว้นแต่ติ๊กยินยอม</p>
+      <p class="xs fa" style="margin:8px 0 0">ข้อมูลบัญชีทดสอบนี้เป็นตัวอย่างสำหรับระบบเดิมเท่านั้น ห้ามใช้เป็นบัญชีจริง</p>
     </details>
     <p class="xs fa" style="margin-top:12px">ข้อมูลเดโมเก็บในเครื่องท่าน (localStorage) ไม่ส่งออกนอกเครื่อง · เลขบัตรถูกปิดบังตาม PDPA และทุกการเปิดเผยถูกบันทึกใน Audit</p>
   </div></div>
@@ -956,11 +1125,34 @@ function login(u,p){
     audit('auth.fail',usr.username,'รหัสผ่านไม่ถูกต้อง ครั้งที่ '+usr.fails);save();msg.innerHTML='<div class="bn bad" style="margin-top:12px">รหัสผ่านไม่ถูกต้อง (ครั้งที่ '+usr.fails+'/5)</div>';beep('err');return}
   usr.fails=0;usr.last=isoNow();sess={mode:'staff',username:usr.username,name:usr.name,role:usr.role,tambon:usr.tambon,act:Date.now()};
   sessionStorage.setItem('ck52',JSON.stringify(sess));audit('auth.login',usr.username,'เข้าสู่ระบบสำเร็จ บทบาท '+ROLES[usr.role].name);save();ui.page='dashboard';render();toast('ยินดีต้อนรับ '+usr.name+' · '+ROLES[usr.role].name,'ok');beep('ok')}
-function memberLogin(v){
-  const msg=$('#lmsg2');if(!idOK(v)){msg.innerHTML='<div class="bn bad" style="margin-top:12px">เลขบัตรไม่ถูกต้องตาม checksum</div>';beep('err');return}
-  const m=S.members.find(x=>x.idc===v);if(!m){msg.innerHTML='<div class="bn bad" style="margin-top:12px">ไม่พบเลขบัตรนี้ในทะเบียนสมาชิก</div>';beep('err');return}
-  sess={mode:'member',memberId:m.id,name:m.fullname,role:'member',act:Date.now()};sessionStorage.setItem('ck52',JSON.stringify(sess));
-  audit('auth.portal',m.code,'สมาชิกเข้าสู่พอร์ทัล');save();ui.page='portal';ui.pt='overview';render();beep('ok');toast('สวัสดี '+m.fullname,'ok')}
+async function memberLogin(idCard,pin){
+  const msg=$('#lmsg2'),btn=$('#memberForm button[type="submit"]');
+  idCard=String(idCard||'').replace(/\D/g,'');pin=String(pin||'').trim();
+  if(!idOK(idCard)||!/^\d{6}$/.test(pin)){
+    msg.innerHTML='<div class="bn bad" style="margin-top:12px">กรุณาตรวจสอบเลขบัตรประชาชน 13 หลักและรหัสยืนยัน 6 หลัก</div>';beep('err');return;
+  }
+  btn.disabled=true;btn.textContent='กำลังตรวจสอบ…';
+  msg.innerHTML='<div class="bn info" style="margin-top:12px">กำลังตรวจสอบข้อมูลอย่างปลอดภัย</div>';
+  try{
+    const r=await fetch(SB.cfg.url+'/functions/v1/member-portal',{
+      method:'POST',
+      headers:{apikey:SB.cfg.key,'Content-Type':'application/json'},
+      body:JSON.stringify({action:'member_login',id_card:idCard,pin})
+    });
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'ไม่สามารถตรวจสอบข้อมูลได้');
+    const m=j.member||{},statusMap={active:'เป็นสมาชิก / มีสถานะใช้งาน',pending:'รออนุมัติ',suspended:'ระงับสมาชิก',deceased:'เสียชีวิต',archived:'เก็บถาวร'};
+    const rows=(j.payments||[]).map(p=>'<tr><td>'+esc(p.receipt_no||'—')+'</td><td>'+esc(({entry:'ค่าสมัคร',annual_due:'ค่าบำรุงรายปี',levy:'เงินสงเคราะห์',other:'อื่น ๆ'})[p.payment_type]||p.payment_type||'—')+'</td><td>'+esc(p.payment_period||'—')+'</td><td class="tr">'+money0(Number(p.amount||0))+'</td><td>'+esc(p.paid_at?thT(p.paid_at):'—')+'</td></tr>').join('');
+    const html='<div class="bn ok">'+ic('shield')+'<div><b>ยืนยันตัวตนสำเร็จ</b><div class="xs">แสดงข้อมูลสมาชิกที่ตรงกับเลขบัตรประชาชนนี้เท่านั้น</div></div></div>'+
+      '<div class="grid g2" style="margin:12px 0"><div class="card"><div class="xs fa">ชื่อสมาชิก</div><b>'+esc(m.full_name||'—')+'</b><div class="xs fa" style="margin-top:8px">เลขสมาชิก</div><b class="mono">'+esc(m.member_code||'—')+'</b></div><div class="card"><div class="xs fa">สถานะสมาชิก</div><b>'+esc(statusMap[m.member_status]||m.member_status||'—')+'</b><div class="xs fa" style="margin-top:8px">พื้นที่</div><b>'+esc(m.tambon||'—')+'</b></div></div>'+
+      '<div class="card" style="margin-bottom:12px"><div class="xs fa">วันที่สมัคร</div><b>'+esc(m.applied_at?thD(m.applied_at):'—')+'</b><div class="xs fa" style="margin-top:8px">วันที่เริ่มคุ้มครอง</div><b>'+esc(m.coverage_start?thD(m.coverage_start):'ยังไม่ระบุ')+'</b><div class="xs fa" style="margin-top:8px">เบอร์โทรศัพท์</div><b>'+esc(m.phone||'ไม่ได้ระบุ')+'</b></div>'+
+      '<div class="row" style="margin:12px 0"><b>ประวัติการชำระเงิน</b><span class="grow"></span><b>'+money0(j.total_paid_latest50||0)+'</b></div><div class="xs fa" style="margin-bottom:8px">ยอดรวมจากรายการล่าสุดไม่เกิน 50 รายการ · พบ '+Number(j.payments_count_latest50||0)+' รายการ</div>'+
+      '<div style="overflow:auto;max-height:340px"><table class="rulet"><tr><th>ใบเสร็จ</th><th>ประเภท</th><th>งวด</th><th>ยอด</th><th>วันที่</th></tr>'+(rows||'<tr><td colspan="5">ยังไม่มีประวัติชำระเงิน</td></tr>')+'</table></div>'+
+      '<p class="xs fa" style="margin-top:12px">ข้อมูล ณ เวลาที่ตรวจสอบ · หากพบข้อผิดพลาด โปรดติดต่อเจ้าหน้าที่ทะเบียนเพื่อขอตรวจสอบแก้ไข</p>';
+    msg.innerHTML='';openModal('ข้อมูลสมาชิกของฉัน',html);beep('ok');
+  }catch(e){msg.innerHTML='<div class="bn bad" style="margin-top:12px">'+esc(e.message||'ตรวจสอบไม่สำเร็จ')+'</div>';beep('err')}
+  finally{btn.disabled=false;btn.textContent='เข้าสู่ระบบสมาชิก'}
+}
 function logout(){stopCam();if(sess)audit('auth.logout',sess.username||sess.memberId,'ออกจากระบบ');sess=null;sessionStorage.removeItem('ck52');save();closeDrawer();closeModal();render();toast('ออกจากระบบเรียบร้อย','info')}
 setInterval(()=>{if(!sess)return;const lim=S.settings.idle*60000,idle=Date.now()-sess.act,c=$('#sessChip');
   if(c){const left=Math.max(0,Math.round((lim-idle)/60000));c.textContent='หมดอายุใน '+left+' นาที';c.classList.toggle('p-warn',left<=3)}
@@ -1757,7 +1949,7 @@ A.theme=()=>{S.settings.theme=S.settings.theme==='night'?'paper':'night';documen
 A.sound=()=>{sound=!sound;S.settings.sound=sound;save();renderTop();if(sound)beep('ok');toast('เสียงตอบกลับ: '+(sound?'เปิด':'ปิด'),'info')};
 A.loginTab=d=>{$$('#ltabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===d.t));$('#staffForm').hidden=d.t!=='staff';$('#memberForm').hidden=d.t!=='member';$('#trackForm').hidden=d.t!=='track'};
 A.fill=d=>{A.loginTab({t:'staff'});$('#staffForm').u.value=d.u;$('#staffForm').p.value=d.p;toast('กรอกบัญชีทดสอบแล้ว กดเข้าสู่ระบบ','info')};
-A.fillMember=d=>{A.loginTab({t:'member'});$('#memberForm').idc.value=d.id;$('#idLive').innerHTML='<span style="color:var(--ok)">✓ เลขบัตรถูกต้อง</span>'};
+A.fillMember=()=>{};
 A.fillTrack=(d,el)=>{A.loginTab({t:'track'});$('#trackForm').appNo.value=el.dataset.no||'';$('#trackForm').last4.value=el.dataset.l4||''};
 A.logout=()=>{closePop();logout()};A.undo=()=>undo();
 A.toastClose=(d,el)=>{const t=el.closest('.toast');t.classList.add('out');setTimeout(()=>t.remove(),220)};
@@ -2220,7 +2412,7 @@ A.palRun=d=>{const r=(window.__pal||[])[Number(d.i)];$('#pw').classList.remove('
 /* ===== forms ===== */
 const F={};
 F.staffLogin=f=>login(f.u.value,f.p.value);
-F.memberLogin=f=>memberLogin(f.idc.value.trim());
+F.memberLogin=f=>memberLogin(f.idCard.value.trim(),f.pin.value.trim());
 F.trackApp=f=>{const no=f.appNo.value.trim().toUpperCase(),l4=f.last4.value.trim(),a=S.apps.find(x=>x.no.toUpperCase()===no&&x.data.idc.slice(-4)===l4),msg=$('#lmsg3');
   if(!a){msg.innerHTML='<div class="bn bad" style="margin-top:12px">ไม่พบใบสมัครที่ตรงกับเลขที่และเลขบัตร 4 ตัวท้าย</div>';beep('err');return}
   msg.innerHTML='';audit('app.track',a.no,'ผู้สมัครติดตามสถานะใบสมัครสาธารณะ');save();
@@ -3323,15 +3515,22 @@ A.permSave=A.roleNew=()=>toast('สิทธิ์ถูกควบคุมจ
 /* Prevent the legacy local-ID member portal and demo credentials from exposing records. */
 try{const old=JSON.parse(sessionStorage.getItem('ck52')||'null');if(old&&old.mode==='member')sessionStorage.removeItem('ck52')}catch(e){}
 function v63LockPublicLogin(){
- const tabs=$('#ltabs');if(tabs)tabs.remove();
- const member=$('#memberForm');if(member)member.remove();
+ const tabs=$('#ltabs');if(tabs)tabs.hidden=false;
+ const member=$('#memberForm');if(member)member.hidden=true;
  const track=$('#trackForm');if(track)track.remove();
  const demo=document.querySelector('.demo');if(demo)demo.remove();
  const staff=$('#staffForm');if(staff)staff.hidden=false;
 }
 v63LockPublicLogin();
-A.loginTab=()=>{v63LockPublicLogin();const f=$('#staffForm');if(f)f.hidden=false};
-A.fillMember=A.fillTrack=()=>toast('ปิดการเข้าสู่ระบบสมาชิก/ติดตามแบบเดิมชั่วคราว เพื่อป้องกันการอ่านข้อมูลจากเครื่องนี้','info');
+A.loginTab=d=>{
+ const t=d&&d.t==='member'?'member':'staff';
+ v63LockPublicLogin();
+ const staff=$('#staffForm'),member=$('#memberForm');
+ if(staff)staff.hidden=t!=='staff';
+ if(member)member.hidden=t!=='member';
+ $$('#ltabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+};
+A.fillMember=A.fillTrack=()=>toast('กรุณาใช้เลขบัตรประชาชนและรหัสยืนยันที่เจ้าหน้าที่ออกให้','info');
 {const gotoV62=A.goto;A.goto=d=>{if(d&&((d.p==='portal')||d.do==='track')){toast('พอร์ทัลสมาชิกและติดตามใบสมัครจะเปิดหลังพัฒนาการยืนยันตัวตนฝั่งสมาชิก','info');return}return gotoV62(d)}}
 /* An empty cloud may be initialized from a clean install. Existing local records require an explicit local-only import choice and confirmation. */
 {
