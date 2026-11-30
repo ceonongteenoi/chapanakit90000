@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ฌาปนกิจสงเคราะห์ 4 ตำบล · v68 Member Portal</title>
+<title>ฌาปนกิจสงเคราะห์ 4 ตำบล · v69 Member Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -391,6 +391,21 @@ select.input{background-color:#fff}
 @media(max-width:520px){.main{padding-left:10px;padding-right:10px}.g6,.g4,.g2{grid-template-columns:1fr}.kpi .vl{font-size:22px}.ph h2{font-size:20px}.top .brand{font-size:13px}.top .brand small{display:none}.ta{gap:5px}.uchip{max-width:42vw;overflow:hidden}.btn{white-space:normal}.tb .input,.tb select.input{width:100%;min-width:0}.srcs{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.card,.ni,.btn{transition:none!important}}
 @media print{body,html{background:#fff!important;color:#111!important}.side,.top,.bg{display:none!important}.main{margin:0!important;padding:0!important}}
+
+
+/* ===== v69 Member Portal UI ===== */
+.mp-head{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:14px;padding:12px 14px;border:1px solid #DCE4EE;border-radius:13px;background:#F7F9FC}
+.mp-tabs{display:flex;gap:6px;overflow:auto;padding:5px;border-radius:12px;background:#EAF0F7;margin-bottom:14px}
+.mp-tab{flex:1;min-width:max-content;border:0;border-radius:9px;padding:9px 12px;background:transparent;color:#52657D;font-weight:600;cursor:pointer}
+.mp-tab.on{background:#fff;color:#245B91;box-shadow:0 2px 8px rgba(26,48,75,.10)}
+.mp-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border-radius:16px;background:linear-gradient(125deg,#173451,#245B91 65%,#367CB5);color:#fff;margin-bottom:13px}
+.mp-welcome h2{font-size:22px;margin:3px 0}.mp-welcome .xs{color:#D7E7F5}
+.mp-emblem{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);font-size:28px;color:#fff}
+.mp-kpis{margin-bottom:13px}.mp-section{margin-bottom:13px}.mp-info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mp-info>div{padding:11px;border:1px solid #DCE4EE;border-radius:11px;background:#F8FAFC}
+.mp-info span{display:block;font-size:11.5px;color:#71839A;margin-bottom:3px}.mp-info b{font-size:13px;color:#172B45}
+.mp-kv{grid-template-columns:150px 1fr;gap:10px 14px}.mp-pager{display:flex;align-items:center;gap:8px;margin-top:12px}
+@media(max-width:620px){.mp-head{align-items:flex-start}.mp-head .btn{padding:7px 9px}.mp-welcome{padding:16px}.mp-welcome h2{font-size:19px}.mp-info{grid-template-columns:1fr}.mp-kv{grid-template-columns:115px 1fr}.mp-tabs{gap:3px}.mp-tab{padding:8px 10px;font-size:12px}.mp-pager{flex-wrap:wrap}}
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="/config.js"></script>
@@ -1123,8 +1138,86 @@ function login(u,p){
   if(usr.lock>Date.now()){msg.innerHTML='<div class="bn bad" style="margin-top:12px">บัญชีถูกล็อก เหลือ '+Math.ceil((usr.lock-Date.now())/1000)+' วินาที</div>';beep('err');return}
   if(H(usr.salt+':'+p)!==usr.hash){usr.fails=(usr.fails||0)+1;if(usr.fails>=5){usr.lock=Date.now()+60000;usr.fails=0;audit('auth.lock',usr.username,'ล็อกบัญชี 60 วินาที หลังใส่รหัสผิดครบ 5 ครั้ง')}
     audit('auth.fail',usr.username,'รหัสผ่านไม่ถูกต้อง ครั้งที่ '+usr.fails);save();msg.innerHTML='<div class="bn bad" style="margin-top:12px">รหัสผ่านไม่ถูกต้อง (ครั้งที่ '+usr.fails+'/5)</div>';beep('err');return}
-  usr.fails=0;usr.last=isoNow();sess={mode:'staff',username:usr.username,name:usr.name,role:usr.role,tambon:usr.tambon,act:Date.now()};
+  usr.fails=0;usr.last=isoNow();mpClear();sess={mode:'staff',username:usr.username,name:usr.name,role:usr.role,tambon:usr.tambon,act:Date.now()};
   sessionStorage.setItem('ck52',JSON.stringify(sess));audit('auth.login',usr.username,'เข้าสู่ระบบสำเร็จ บทบาท '+ROLES[usr.role].name);save();ui.page='dashboard';render();toast('ยินดีต้อนรับ '+usr.name+' · '+ROLES[usr.role].name,'ok');beep('ok')}
+/* ===== v69 Member Portal: token-bound member dashboard ===== */
+const MP={token:null,expiresAt:null,member:null,payments:[],offset:0,total:0,lastActivity:Date.now(),busy:false};
+const mpStatus={active:'เป็นสมาชิก / ใช้งานปกติ',pending:'รอตรวจสอบ',suspended:'ระงับสมาชิก',deceased:'เสียชีวิต',archived:'เก็บถาวร'};
+function mpGetToken(){return MP.token||sessionStorage.getItem('mp_session')||''}
+function mpClear(){MP.token=null;MP.expiresAt=null;MP.member=null;MP.payments=[];MP.offset=0;MP.total=0;sessionStorage.removeItem('mp_session');}
+async function mpRequest(action,payload={}){
+  const token=mpGetToken();
+  if(!token)throw new Error('เซสชันสมาชิกหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+  const r=await fetch(SB.cfg.url+'/functions/v1/member-portal',{
+    method:'POST',
+    headers:{apikey:SB.cfg.key,'Content-Type':'application/json',Authorization:'Bearer '+token},
+    body:JSON.stringify({action,...payload})
+  });
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){
+    if(r.status===401||r.status===403){mpClear()}
+    throw new Error(j.error||'ไม่สามารถเรียกดูข้อมูลได้');
+  }
+  MP.lastActivity=Date.now();
+  return j;
+}
+function mpTabs(active){
+  const tabs=[['overview','ภาพรวม'],['profile','ข้อมูลสมาชิก'],['payments','ประวัติชำระเงิน'],['security','ความปลอดภัย']];
+  return '<div class="mp-tabs">'+tabs.map(([k,v])=>'<button type="button" class="mp-tab '+(active===k?'on':'')+'" data-act="memberPortalTab" data-tab="'+k+'">'+v+'</button>').join('')+'</div>';
+}
+function mpShell(active,content){
+  return '<div class="mp-head"><div><div class="xs fa">พื้นที่บริการสมาชิก</div><b>'+esc(MP.member?.full_name||'สมาชิก')+'</b><div class="xs fa mono">'+esc(MP.member?.member_code||'')+'</div></div><button type="button" class="btn ghost s" data-act="memberPortalLogout">ออกจากระบบ</button></div>'+mpTabs(active)+content;
+}
+function mpRenderOverview(){
+  const m=MP.member||{},sum=(MP.payments||[]).reduce((n,p)=>n+Number(p.amount||0),0);
+  return mpShell('overview',
+    '<div class="mp-welcome"><div><div class="xs">ยินดีต้อนรับ</div><h2>'+esc(m.full_name||'สมาชิก')+'</h2><div class="xs">ข้อมูลส่วนบุคคลของท่าน แสดงหลังยืนยันตัวตนเท่านั้น</div></div><div class="mp-emblem">✦</div></div>'+
+    '<div class="grid g2 mp-kpis"><div class="kpi"><div class="lb">เลขสมาชิก</div><div class="vl" style="font-size:19px">'+esc(m.member_code||'—')+'</div><div class="dt">รหัสประจำตัวสมาชิก</div></div><div class="kpi"><div class="lb">สถานะสมาชิก</div><div class="vl" style="font-size:17px">'+esc(mpStatus[m.member_status]||m.member_status||'—')+'</div><div class="dt">สถานะล่าสุดในระบบ</div></div><div class="kpi"><div class="lb">รายการชำระที่โหลดแล้ว</div><div class="vl">'+Number(MP.payments.length)+'</div><div class="dt">รายการล่าสุดในหน้านี้</div></div><div class="kpi"><div class="lb">ยอดรวมรายการที่โหลดแล้ว</div><div class="vl">'+money0(sum)+'</div><div class="dt">ไม่ใช่ยอดสะสมทั้งหมด</div></div></div>'+
+    '<div class="card mp-section"><div class="ch"><h3>ข้อมูลสำคัญ</h3><span class="grow"></span><button class="btn s" data-act="memberPortalTab" data-tab="profile">ดูข้อมูลทั้งหมด</button></div><div class="mp-info"><div><span>พื้นที่</span><b>'+esc(m.tambon||'—')+'</b></div><div><span>วันที่สมัคร</span><b>'+esc(m.applied_at?thD(m.applied_at):'—')+'</b></div><div><span>วันที่เริ่มคุ้มครอง</span><b>'+esc(m.coverage_start?thD(m.coverage_start):'ยังไม่ระบุ')+'</b></div></div></div>'+
+    '<div class="bn info">'+ic('shield')+'<div>เพื่อความปลอดภัย กรุณาออกจากระบบเมื่อใช้เครื่องสาธารณะ และอย่าเปิดเผยรหัสยืนยันสมาชิกแก่ผู้อื่น</div></div>'
+  );
+}
+function mpRenderProfile(){
+  const m=MP.member||{};
+  return mpShell('profile',
+    '<div class="card mp-section"><div class="ch"><h3>ข้อมูลสมาชิก</h3><span class="pill p-ok">ยืนยันตัวตนแล้ว</span></div><dl class="kv mp-kv">'+
+    '<dt>ชื่อ-นามสกุล</dt><dd><b>'+esc(m.full_name||'—')+'</b></dd>'+
+    '<dt>เลขสมาชิก</dt><dd class="mono">'+esc(m.member_code||'—')+'</dd>'+
+    '<dt>สถานะ</dt><dd>'+esc(mpStatus[m.member_status]||m.member_status||'—')+'</dd>'+
+    '<dt>พื้นที่</dt><dd>'+esc(m.tambon||'—')+'</dd>'+
+    '<dt>เบอร์โทรศัพท์</dt><dd>'+esc(m.phone||'ไม่ได้ระบุ')+'</dd>'+
+    '<dt>วันที่สมัคร</dt><dd>'+esc(m.applied_at?thD(m.applied_at):'—')+'</dd>'+
+    '<dt>วันที่เริ่มคุ้มครอง</dt><dd>'+esc(m.coverage_start?thD(m.coverage_start):'ยังไม่ระบุ')+'</dd>'+
+    '</dl></div><p class="xs fa">หากข้อมูลไม่ถูกต้อง โปรดติดต่อเจ้าหน้าที่ทะเบียนเพื่อให้ตรวจสอบจากเอกสารต้นฉบับ</p>'
+  );
+}
+function mpRenderPayments(){
+  const rows=MP.payments.map(p=>'<tr><td>'+esc(p.receipt_no||'—')+'</td><td>'+esc(({entry:'ค่าสมัคร',annual_due:'ค่าบำรุงรายปี',levy:'เงินสงเคราะห์',other:'อื่น ๆ'})[p.payment_type]||p.payment_type||'—')+'</td><td>'+esc(p.payment_period||'—')+'</td><td class="num">'+money0(Number(p.amount||0))+'</td><td>'+esc(p.paid_at?thT(p.paid_at):'—')+'</td></tr>').join('');
+  const from=MP.total?MP.offset+1:0,to=Math.min(MP.offset+MP.payments.length,MP.total);
+  return mpShell('payments',
+    '<div class="card mp-section"><div class="ch"><h3>ประวัติการชำระเงิน</h3><span class="grow"></span><span class="pill p-info">'+MP.total+' รายการ</span></div><div class="xs fa" style="margin-bottom:9px">แสดงรายการที่ชำระแล้ว เรียงจากวันที่ล่าสุด</div><div class="tw"><table class="t"><thead><tr><th>เลขที่ใบเสร็จ</th><th>ประเภท</th><th>งวด</th><th class="right">จำนวนเงิน</th><th>วันที่ชำระ</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="center fa">ไม่พบประวัติการชำระเงิน</td></tr>')+'</tbody></table></div><div class="mp-pager"><span class="xs fa">แสดง '+from+'–'+to+' จาก '+MP.total+' รายการ</span><span class="grow"></span><button class="btn s" data-act="memberPortalPage" data-dir="prev" '+(MP.offset<=0?'disabled':'')+'>ก่อนหน้า</button><button class="btn s" data-act="memberPortalPage" data-dir="next" '+(MP.offset+MP.payments.length>=MP.total?'disabled':'')+'>ถัดไป</button></div></div>'
+  );
+}
+function mpRenderSecurity(note=''){
+  return mpShell('security',
+    (note?'<div class="bn ok">'+esc(note)+'</div>':'')+
+    '<div class="card mp-section"><div class="ch"><h3>เปลี่ยนรหัสยืนยันสมาชิก</h3></div><p class="xs fa">กำหนดรหัสใหม่ 6 หลัก โดยต้องยืนยันรหัสเดิมก่อน ระบบจะยกเลิกเซสชันอื่นของบัญชีนี้เพื่อความปลอดภัย</p>'+
+    '<form data-form="memberChangePin" id="mpPinForm"><div class="field"><label>รหัสเดิม 6 หลัก</label><input class="input mono" name="currentPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required></div>'+
+    '<div class="field"><label>รหัสใหม่ 6 หลัก</label><input class="input mono" name="newPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required></div>'+
+    '<div class="field"><label>ยืนยันรหัสใหม่</label><input class="input mono" name="confirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required></div>'+
+    '<div id="mpPinMsg"></div><button class="btn primary block" type="submit">บันทึกรหัสใหม่</button></form></div>'+
+    '<div class="bn warn">'+ic('alert')+'<div>อย่าใช้วันเกิด เลขเรียง หรือรหัสเดียวกับบริการอื่น และห้ามบอกรหัสให้บุคคลอื่น</div></div>'
+  );
+}
+function mpOpen(active='overview'){
+  const body=active==='profile'?mpRenderProfile():active==='payments'?mpRenderPayments():active==='security'?mpRenderSecurity():mpRenderOverview();
+  openModal('พอร์ทัลสมาชิก',body,null,'wide');
+}
+async function mpLoadPayments(offset=0){
+  const j=await mpRequest('member_payments',{offset,limit:50});
+  MP.payments=Array.isArray(j.payments)?j.payments:[];
+  MP.offset=Number(j.offset)||0;MP.total=Number(j.total)||MP.payments.length;
+}
 async function memberLogin(idCard,pin){
   const msg=$('#lmsg2'),btn=$('#memberForm button[type="submit"]');
   idCard=String(idCard||'').replace(/\D/g,'');pin=String(pin||'').trim();
@@ -1135,24 +1228,56 @@ async function memberLogin(idCard,pin){
   msg.innerHTML='<div class="bn info" style="margin-top:12px">กำลังตรวจสอบข้อมูลอย่างปลอดภัย</div>';
   try{
     const r=await fetch(SB.cfg.url+'/functions/v1/member-portal',{
-      method:'POST',
-      headers:{apikey:SB.cfg.key,'Content-Type':'application/json'},
+      method:'POST',headers:{apikey:SB.cfg.key,'Content-Type':'application/json'},
       body:JSON.stringify({action:'member_login',id_card:idCard,pin})
     });
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'ไม่สามารถตรวจสอบข้อมูลได้');
-    const m=j.member||{},statusMap={active:'เป็นสมาชิก / มีสถานะใช้งาน',pending:'รออนุมัติ',suspended:'ระงับสมาชิก',deceased:'เสียชีวิต',archived:'เก็บถาวร'};
-    const rows=(j.payments||[]).map(p=>'<tr><td>'+esc(p.receipt_no||'—')+'</td><td>'+esc(({entry:'ค่าสมัคร',annual_due:'ค่าบำรุงรายปี',levy:'เงินสงเคราะห์',other:'อื่น ๆ'})[p.payment_type]||p.payment_type||'—')+'</td><td>'+esc(p.payment_period||'—')+'</td><td class="tr">'+money0(Number(p.amount||0))+'</td><td>'+esc(p.paid_at?thT(p.paid_at):'—')+'</td></tr>').join('');
-    const html='<div class="bn ok">'+ic('shield')+'<div><b>ยืนยันตัวตนสำเร็จ</b><div class="xs">แสดงข้อมูลสมาชิกที่ตรงกับเลขบัตรประชาชนนี้เท่านั้น</div></div></div>'+
-      '<div class="grid g2" style="margin:12px 0"><div class="card"><div class="xs fa">ชื่อสมาชิก</div><b>'+esc(m.full_name||'—')+'</b><div class="xs fa" style="margin-top:8px">เลขสมาชิก</div><b class="mono">'+esc(m.member_code||'—')+'</b></div><div class="card"><div class="xs fa">สถานะสมาชิก</div><b>'+esc(statusMap[m.member_status]||m.member_status||'—')+'</b><div class="xs fa" style="margin-top:8px">พื้นที่</div><b>'+esc(m.tambon||'—')+'</b></div></div>'+
-      '<div class="card" style="margin-bottom:12px"><div class="xs fa">วันที่สมัคร</div><b>'+esc(m.applied_at?thD(m.applied_at):'—')+'</b><div class="xs fa" style="margin-top:8px">วันที่เริ่มคุ้มครอง</div><b>'+esc(m.coverage_start?thD(m.coverage_start):'ยังไม่ระบุ')+'</b><div class="xs fa" style="margin-top:8px">เบอร์โทรศัพท์</div><b>'+esc(m.phone||'ไม่ได้ระบุ')+'</b></div>'+
-      '<div class="row" style="margin:12px 0"><b>ประวัติการชำระเงิน</b><span class="grow"></span><b>'+money0(j.total_paid_latest50||0)+'</b></div><div class="xs fa" style="margin-bottom:8px">ยอดรวมจากรายการล่าสุดไม่เกิน 50 รายการ · พบ '+Number(j.payments_count_latest50||0)+' รายการ</div>'+
-      '<div style="overflow:auto;max-height:340px"><table class="rulet"><tr><th>ใบเสร็จ</th><th>ประเภท</th><th>งวด</th><th>ยอด</th><th>วันที่</th></tr>'+(rows||'<tr><td colspan="5">ยังไม่มีประวัติชำระเงิน</td></tr>')+'</table></div>'+
-      '<p class="xs fa" style="margin-top:12px">ข้อมูล ณ เวลาที่ตรวจสอบ · หากพบข้อผิดพลาด โปรดติดต่อเจ้าหน้าที่ทะเบียนเพื่อขอตรวจสอบแก้ไข</p>';
-    msg.innerHTML='';openModal('ข้อมูลสมาชิกของฉัน',html);beep('ok');
+    if(!j.session_token)throw new Error('ระบบยืนยันตัวตนรุ่นใหม่ยังไม่พร้อมใช้งาน กรุณาอัปเดต Edge Function member-portal เป็น v69 ก่อน');
+    MP.token=j.session_token;MP.expiresAt=j.expires_at||null;MP.member=j.member||{};
+    sessionStorage.setItem('mp_session',MP.token);
+    MP.payments=Array.isArray(j.payments)?j.payments:[];MP.offset=0;MP.total=Number(j.payments_total)||MP.payments.length;
+    MP.lastActivity=Date.now();
+    msg.innerHTML='';$('#memberForm').reset();
+    mpOpen('overview');beep('ok');
   }catch(e){msg.innerHTML='<div class="bn bad" style="margin-top:12px">'+esc(e.message||'ตรวจสอบไม่สำเร็จ')+'</div>';beep('err')}
   finally{btn.disabled=false;btn.textContent='เข้าสู่ระบบสมาชิก'}
 }
+async function mpMemberPortalTab(d){
+  const tab=['overview','profile','payments','security'].includes(d.tab)?d.tab:'overview';
+  try{if(tab==='profile'||tab==='overview'){const j=await mpRequest('member_me');MP.member=j.member||MP.member}
+    if(tab==='payments')await mpLoadPayments(0);
+    mpOpen(tab);
+  }catch(e){closeModal();toast(e.message||'เซสชันสมาชิกหมดอายุ กรุณาเข้าสู่ระบบใหม่','warn')}
+}
+async function mpMemberPortalPage(d){
+  const next=d.dir==='next'?MP.offset+50:Math.max(0,MP.offset-50);
+  try{await mpLoadPayments(next);mpOpen('payments')}catch(e){closeModal();toast(e.message||'ไม่สามารถโหลดประวัติได้','warn')}
+}
+async function mpMemberPortalLogout(){
+  try{await mpRequest('member_logout')}catch(e){}
+  mpClear();closeModal();toast('ออกจากระบบสมาชิกเรียบร้อย','info');
+}
+async function memberChangePin(f){
+  const current_pin=f.currentPin.value.trim(),new_pin=f.newPin.value.trim(),confirm_pin=f.confirmPin.value.trim(),msg=$('#mpPinMsg');
+  if(!/^\d{6}$/.test(current_pin)||!/^\d{6}$/.test(new_pin)){msg.innerHTML='<div class="bn bad">กรุณากรอกรหัสให้ครบ 6 หลัก</div>';return}
+  if(new_pin!==confirm_pin){msg.innerHTML='<div class="bn bad">รหัสใหม่และการยืนยันไม่ตรงกัน</div>';return}
+  if(current_pin===new_pin){msg.innerHTML='<div class="bn warn">รหัสใหม่ต้องแตกต่างจากรหัสเดิม</div>';return}
+  const btn=f.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='กำลังบันทึก…';
+  try{await mpRequest('member_change_pin',{current_pin,new_pin});f.reset();mpOpen('security');$('#md .mb').insertAdjacentHTML('afterbegin','<div class="bn ok">เปลี่ยนรหัสยืนยันเรียบร้อยแล้ว</div>');}
+  catch(e){msg.innerHTML='<div class="bn bad">'+esc(e.message||'เปลี่ยนรหัสไม่สำเร็จ')+'</div>'}
+  finally{btn.disabled=false;btn.textContent='บันทึกรหัสใหม่'}
+}
+async function restoreMemberPortal(){
+  const token=sessionStorage.getItem('mp_session');if(!token)return;
+  MP.token=token;
+  try{const j=await mpRequest('member_me');MP.member=j.member||{};await mpLoadPayments(0);mpOpen('overview')}
+  catch(e){mpClear();toast('เซสชันสมาชิกหมดอายุ กรุณาเข้าสู่ระบบใหม่','info')}
+}
+let mpLastInput=Date.now();
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(mpGetToken())mpLastInput=Date.now()},{passive:true}));
+setInterval(()=>{if(mpGetToken()&&Date.now()-mpLastInput>30*60*1000){mpClear();if($('#mw').classList.contains('on'))closeModal();toast('หมดเวลาใช้งานสมาชิก กรุณาเข้าสู่ระบบใหม่','warn')}},15000);
+
 function logout(){stopCam();if(sess)audit('auth.logout',sess.username||sess.memberId,'ออกจากระบบ');sess=null;sessionStorage.removeItem('ck52');save();closeDrawer();closeModal();render();toast('ออกจากระบบเรียบร้อย','info')}
 setInterval(()=>{if(!sess)return;const lim=S.settings.idle*60000,idle=Date.now()-sess.act,c=$('#sessChip');
   if(c){const left=Math.max(0,Math.round((lim-idle)/60000));c.textContent='หมดอายุใน '+left+' นาที';c.classList.toggle('p-warn',left<=3)}
@@ -1935,6 +2060,7 @@ function loginStats(){const el=$('#lstats');if(!el)return;
   const t=$('#trackDemo'),a=S.apps.find(x=>x.status==='pending');if(t&&a){t.textContent=a.no+' / '+a.data.idc.slice(-4);t.dataset.no=a.no;t.dataset.l4=a.data.idc.slice(-4)}}
 /* ===== actions ===== */
 const A={};
+A.memberPortalTab=mpMemberPortalTab;A.memberPortalPage=mpMemberPortalPage;A.memberPortalLogout=mpMemberPortalLogout;
 A.nav=d=>{if(sess&&sess.mode==='member'&&d.page!=='portal'){toast('พอร์ทัลสมาชิกใช้ได้เฉพาะเมนูของท่าน','info');return}
   const it=NAV.find(n=>n.p===d.page);if(it&&it.perm&&!can(it.perm)){toast('สิทธิ์ไม่เพียงพอสำหรับหน้านี้','bad');return}
   ui.page=d.page;ui.dw=null;closeDrawer();$('#side').classList.remove('open');$('#scrim').classList.remove('on');render();window.scrollTo(0,0)};
@@ -2411,6 +2537,7 @@ function palResults(q){
 A.palRun=d=>{const r=(window.__pal||[])[Number(d.i)];$('#pw').classList.remove('on');if(r)r.run()};
 /* ===== forms ===== */
 const F={};
+F.memberChangePin=memberChangePin;
 F.staffLogin=f=>login(f.u.value,f.p.value);
 F.memberLogin=f=>memberLogin(f.idCard.value.trim(),f.pin.value.trim());
 F.trackApp=f=>{const no=f.appNo.value.trim().toUpperCase(),l4=f.last4.value.trim(),a=S.apps.find(x=>x.no.toUpperCase()===no&&x.data.idc.slice(-4)===l4),msg=$('#lmsg3');
@@ -3522,6 +3649,7 @@ function v63LockPublicLogin(){
  const staff=$('#staffForm');if(staff)staff.hidden=false;
 }
 v63LockPublicLogin();
+setTimeout(()=>restoreMemberPortal(),700);
 A.loginTab=d=>{
  const t=d&&d.t==='member'?'member':'staff';
  v63LockPublicLogin();
