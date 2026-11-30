@@ -2062,7 +2062,7 @@ function render(){
   if(!sess){$('#app').hidden=true;$('#login').hidden=false;loginStats();return}
   $('#login').hidden=true;$('#app').hidden=false;document.body.classList.toggle('mm',sess.mode==='member');
   if(sess.mode==='member')ui.page='portal';
-  renderTop();renderNav();$('#view').innerHTML=(V[ui.page]||V.dashboard)();post();
+  renderTop();renderNav();const pageHtml=(V[ui.page]||V.dashboard)();$('#view').innerHTML=(sess.mode==='staff'?'<div class="bn warn" role="status" style="margin-bottom:12px"><b>โหมดตรวจสอบ — ยังไม่ใช่ฐานข้อมูลกลาง</b><br>หน้าจอข้อมูลธุรกรรมยังอ่านจากข้อมูลในอุปกรณ์/ชุดข้อมูลเดิม และการแก้ไขยังไม่บันทึกลงตาราง v67 ใน Supabase โปรดอย่าบันทึกธุรกรรมจริงจนกว่าจะเปิดใช้และทดสอบ CRUD กับ RLS ครบถ้วน</div>':'')+pageHtml;post();
   if(ui.dw){if(ui.dw.t==='m')memberDrawer(ui.dw.id,ui.dw.tab);else if(ui.dw.t==='c')claimDrawer(ui.dw.id);else if(ui.dw.t==='a')appDrawer(ui.dw.id,ui.dw.tab)}}
 function post(){$$('.an').forEach((e,i)=>e.style.setProperty('--i',i%14));
   if(ui.page==='members')mTable();if(ui.page==='applications'&&ui.ap.tab==='archive')apBulk();if(ui.page==='audit')verifyChain(true);counts($('#view'))}
@@ -3304,8 +3304,23 @@ const V67Adapter = (() => {
     return out;
   }
   const defaultSettings = () => ({org:'กลุ่มฌาปนกิจสงเคราะห์ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:90000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:false,sig:true,docs:false,keep:false,keepDays:30}});
+  const names=['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'];
+  // Lightweight diagnostics: ask PostgREST for an exact count without downloading table rows.
+  async function counts() {
+    await sbAuth();
+    const out={};
+    await Promise.all(names.map(async table=>{
+      const url=SB.cfg.url+`/rest/v1/${table}?select=*`;
+      const r=await fetch(url,{method:'GET',headers:{apikey:SB.cfg.key,Authorization:'Bearer '+SB.cfg.sess.at,Prefer:'count=exact',Range:'0-0','Range-Unit':'items'}});
+      if(!r.ok)throw new Error(r.status+' '+table+': '+(await r.text()).slice(0,160));
+      const cr=r.headers.get('content-range')||'';
+      const m=cr.match(/\/(\d+|\*)$/);
+      if(!m||m[1]==='*')throw new Error('อ่านจำนวนแถว '+table+' ไม่สำเร็จ (Content-Range ไม่พร้อม)');
+      out[table]=Number(m[1]);
+    }));
+    return out;
+  }
   async function load() {
-    const names=['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'];
     // Never download encrypted national-ID ciphertext/hash to the browser; only masked last4 is needed here.
     const selectByTable={
       v67_members:'id,legacy_id,member_code,prefix,first_name,last_name,full_name,id_card_last4,date_of_birth,phone,address,tambon_id,member_status,applied_at,coverage_start,deceased_at,consent_at,notes,created_at,updated_at,legacy_meta',
@@ -3338,7 +3353,7 @@ const V67Adapter = (() => {
     const maxSeq=(arr,prefix)=>arr.reduce((n,x)=>{const m=String(x.no||'').match(/(\d+)$/);return m?Math.max(n,Number(m[1])):n},0);
     return {version:67,createdAt:new Date().toISOString(),settings,funds,users:[],members,apps,pays,exps,claims,levies,audit,notes:notifications,views:[],counters:{member:members.length,receipt:maxSeq(pays),expense:maxSeq(exps),claim:maxSeq(claims),levy:levies.length,app:apps.length},_v70Counts:Object.fromEntries(names.map((n,i)=>[n,data[i].length]))};
   }
-  return {load};
+  return {load,counts};
 })();
 
 async function v67LoadIntoState(){const next=await V67Adapter.load();S=next;reindex();return S;}
@@ -3462,15 +3477,14 @@ V.cloud=function(){
  '<p class="xs fa">บัญชีปัจจุบัน: '+(on?esc(sess.username):'ไม่มีเซสชัน')+' · บทบาท: '+(on?esc(sess.role):'—')+' · ขอบเขต: '+(on?esc(sess.tambon||'—'):'—')+'</p>'+ 
  '</div>'+ 
  '<div class="v70-diag"><div class="v70-diag-head"><h3>ตรวจสอบฐานข้อมูล v67</h3><span class="pill p-info">Read-only</span><span class="grow"></span><button class="btn primary s" data-act="v70Diag" '+(V70_DIAG.busy||!on?'disabled':'')+'>'+(V70_DIAG.busy?'กำลังตรวจสอบ…':'ตรวจนับข้อมูลจริง')+'</button></div>'+ 
- '<p class="sm fa">อ่านจำนวนแถวจากตารางที่ตัวเชื่อม v67 ใช้อยู่ เพื่อยืนยันการเข้าถึงและตรวจพบตารางที่อ่านไม่ได้ โดยไม่เปลี่ยนข้อมูลในระบบ</p>'+diagHtml+errorHtml+'</div>';
+ '<p class="sm fa">ใช้คำขอ count แบบจำกัดผลลัพธ์ 1 แถวต่อ table เพื่ออ่านจำนวนรวมจาก Content-Range ไม่ดึงข้อมูลสมาชิก การเงิน หรือข้อมูลส่วนบุคคลมาที่อุปกรณ์</p>'+diagHtml+errorHtml+'</div>';
 };
 A.v70Diag=async()=>{
  if(!need('backup.manage')||!SB.cfg.sess)return;
  if(V70_DIAG.busy)return;
  V70_DIAG.busy=true;V70_DIAG.error='';V70_DIAG.result=null;render();
- try{const snapshot=await V67Adapter.load();V70_DIAG.result=snapshot._v70Counts||{};V70_DIAG.at=new Date().toLocaleString('th-TH');
-  const missing=Object.entries(V70_DIAG.result).filter(([k,v])=>v===0&&k!=='v67_notification_outbox'&&k!=='v70_donations');
-  toast('ตรวจอ่านฐานข้อมูล v67 สำเร็จ · '+Object.values(V70_DIAG.result).reduce((a,b)=>a+b,0).toLocaleString('th-TH')+' แถวจาก '+Object.keys(V70_DIAG.result).length+' ตาราง','ok');
+ try{V70_DIAG.result=await V67Adapter.counts();V70_DIAG.at=new Date().toLocaleString('th-TH');
+  toast('ตรวจนับฐานข้อมูล v67 สำเร็จ · '+Object.values(V70_DIAG.result).reduce((a,b)=>a+b,0).toLocaleString('th-TH')+' แถวจาก '+Object.keys(V70_DIAG.result).length+' ตาราง (ไม่ดาวน์โหลดข้อมูลแถว)','ok');
  }catch(e){V70_DIAG.error=String(e&&e.message||e).slice(0,220);toast('ตรวจฐานข้อมูลไม่สำเร็จ: '+V70_DIAG.error,'bad')}
  finally{V70_DIAG.busy=false;render()}
 };
@@ -3644,8 +3658,8 @@ async function sbStaffLogin(email,password,initializeOnly=false){
   if(msg)msg.innerHTML='';
   audit('auth.login',sess.username,'เข้าสู่ระบบ Supabase Auth · บทบาทจาก v67_profiles: '+p.role);
   SB.save0();ui.page='dashboard';render();
-  toast('ยืนยันบัญชีและสิทธิ์จาก v67_profiles แล้ว','ok');
-  sbChip('err','เชื่อมบัญชีแล้ว · รอตัวเชื่อมข้อมูล v67');
+  toast('ยืนยันบัญชีและสิทธิ์จาก v67_profiles แล้ว · ข้อมูลธุรกรรมยังอ่านอย่างเดียว','ok');
+  sbChip('ok','ยืนยันตัวตนแล้ว · ตาราง v67 ยังเป็น Read-only');
   return true;
  }catch(e){
   SB.cfg.sess=null;SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true;sbSave();
