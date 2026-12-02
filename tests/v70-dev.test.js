@@ -165,6 +165,7 @@ test('returns printable receipt snapshots for authorized reprints', async () => 
 test('returns an existing receipt when the same idempotency key is retried', async () => {
   const sql = fakeSql('treasurer', true, {
     existingReceipt: { id: '44444444-4444-4444-8444-444444444444', receipt_no: 'RC-20261202-00001', status: 'issued' },
+    receiptItems: [{ member_id: MEMBER_ID, fund_id: FUND_ID, member_name: 'สมาชิกทดสอบ', member_code: 'TEST-001', fund_name: 'กองทุนทดสอบ', description: 'ค่าบำรุง', amount: '648.00' }],
   });
   const res = responseMock();
   await makeHandler(sql)(request('POST', validReceipt()), res);
