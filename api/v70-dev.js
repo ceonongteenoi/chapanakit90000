@@ -2,6 +2,7 @@
 
 const ALLOWED_ROLES = new Set(['admin', 'executive', 'treasurer']);
 const FINANCE_WRITE_ROLES = new Set(['admin', 'treasurer']);
+const RECEIPT_READ_ROLES = new Set(['admin', 'executive', 'treasurer', 'auditor', 'collector', 'registrar']);
 const PAYMENT_TYPES = new Set(['entry', 'annual_due', 'levy', 'other']);
 const PAYMENT_METHODS = new Set(['cash', 'transfer', 'cheque', 'other']);
 const MAX_DESCRIPTION_LENGTH = 200;
@@ -150,28 +151,87 @@ async function findExistingReceipt(sql, key) {
   return rows?.[0] || null;
 }
 
-async function issueReceipt(sql, userId, body) {
+async function getReceipt(sql, role, body) {
+  if (!RECEIPT_READ_ROLES.has(role)) return { status: 403, body: { ok: false, error: 'บทบาทนี้ไม่มีสิทธิ์ดูใบเสร็จ' } };
+  const batchId = body.receipt_batch_id;
+  if (typeof batchId !== 'string' || !UUID_RE.test(batchId)) {
+    return { status: 400, body: { ok: false, error: 'รหัสใบเสร็จไม่ถูกต้อง' } };
+  }
+  const batches = await sql`
+    SELECT id, receipt_no, received_at, payer_name, payment_method, note, status, void_reason
+    FROM public.v70_receipt_batches WHERE id = ${batchId} LIMIT 1
+  `;
+  const batch = batches?.[0];
+  if (!batch) return { status: 404, body: { ok: false, error: 'ไม่พบใบเสร็จในฐานข้อมูลทดสอบ' } };
+  const rows = await sql`
+    SELECT member_id, member_name_snapshot AS member_name, member_code_snapshot AS member_code,
+           fund_id, fund_name_snapshot AS fund_name, description, amount
+    FROM public.v70_receipt_items
+    WHERE batch_id = ${batchId}
+    ORDER BY created_at, id
+  `;
+  const items = (rows || []).map((item) => ({
+    member_id: item.member_id, member_name: item.member_name || '',
+    member_code: item.member_code || '', fund_id: item.fund_id,
+    fund_name: item.fund_name || item.description, description: item.description,
+    quantity: 1, quantity_label: '1 ส่วน',
+    amount: Number(item.amount), unit_price: Number(item.amount),
+  }));
+  const memberCodes = [...new Set(items.map((item) => item.member_code).filter(Boolean))];
+  const memberIds = new Set(items.map((item) => item.member_id));
+  const fundIds = new Set(items.map((item) => item.fund_id).filter(Boolean));
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      environment: 'neon-development',
+      receipt: {
+        ...batch, line_count: items.length,
+        total_amount: Number(items.reduce((sum, item) => sum + item.amount, 0).toFixed(2)),
+        member_count: memberIds.size, fund_count: fundIds.size,
+        member_codes: memberCodes,
+        member_code: memberCodes.length === 1 ? memberCodes[0] : '',
+        items,
+      },
+    },
+  };
+}
+
+async function issueReceipt(sql, userId, body, role = 'treasurer') {
   const valid = validateReceipt(body);
   if (!valid.ok) return { status: 400, body: { ok: false, error: valid.error } };
 
   const existing = await findExistingReceipt(sql, valid.idempotencyKey);
-  if (existing) return { status: 200, body: { ok: true, duplicate_request: true, receipt: existing } };
+  if (existing) {
+    const details = await getReceipt(sql, role, { receipt_batch_id: existing.id });
+    return { status: details.status, body: { ...details.body, duplicate_request: true } };
+  }
 
-  // Validate only minimal member/fund status fields; never read names or national-ID data here.
+  // Read only the member/fund labels needed on the printed receipt; never read national-ID data.
+  const memberSnapshots = new Map();
+  const fundSnapshots = new Map();
   for (const item of valid.items) {
-    const members = await sql`
-      SELECT id FROM public.v67_members
-      WHERE id = ${item.memberId} AND member_status = 'active'
-      LIMIT 1
-    `;
-    if (!members?.length) return { status: 400, body: { ok: false, error: 'ไม่พบสมาชิกที่ใช้งานอยู่ในฐานข้อมูลทดสอบ' } };
-    if (item.fundId) {
-      const funds = await sql`
-        SELECT id FROM public.v67_funds
-        WHERE id = ${item.fundId} AND is_active = true
+    if (!memberSnapshots.has(item.memberId)) {
+      const members = await sql`
+        SELECT id, coalesce(nullif(full_name, ''), concat_ws(' ', first_name, last_name)) AS full_name,
+               member_code
+        FROM public.v67_members
+        WHERE id = ${item.memberId} AND member_status = 'active'
         LIMIT 1
       `;
-      if (!funds?.length) return { status: 400, body: { ok: false, error: 'ไม่พบกองทุนที่เปิดใช้งานในฐานข้อมูลทดสอบ' } };
+      if (!members?.length) return { status: 400, body: { ok: false, error: 'ไม่พบสมาชิกที่ใช้งานอยู่ในฐานข้อมูลทดสอบ' } };
+      memberSnapshots.set(item.memberId, members[0]);
+    }
+    if (item.fundId) {
+      if (!fundSnapshots.has(item.fundId)) {
+        const funds = await sql`
+          SELECT id, name FROM public.v67_funds
+          WHERE id = ${item.fundId} AND is_active = true
+          LIMIT 1
+        `;
+        if (!funds?.length) return { status: 400, body: { ok: false, error: 'ไม่พบกองทุนที่เปิดใช้งานในฐานข้อมูลทดสอบ' } };
+        fundSnapshots.set(item.fundId, funds[0]);
+      }
       const memberships = await sql`
         SELECT member_id FROM public.v67_member_funds
         WHERE member_id = ${item.memberId} AND fund_id = ${item.fundId} AND status = 'active'
@@ -180,6 +240,18 @@ async function issueReceipt(sql, userId, body) {
       if (!memberships?.length) return { status: 400, body: { ok: false, error: 'สมาชิกไม่ได้สังกัดกองทุนที่เลือก' } };
     }
   }
+  const printableItems = valid.items.map((item) => ({
+    member_id: item.memberId,
+    member_name: memberSnapshots.get(item.memberId)?.full_name || '',
+    member_code: memberSnapshots.get(item.memberId)?.member_code || '',
+    fund_id: item.fundId,
+    fund_name: item.fundId ? (fundSnapshots.get(item.fundId)?.name || '') : 'ไม่ระบุกองทุน',
+    description: item.description,
+    quantity: 1,
+    quantity_label: '1 ส่วน',
+    unit_price: Number(item.amount),
+    amount: Number(item.amount),
+  }));
 
   const { randomUUID } = require('node:crypto');
   const date = bangkokDate();
@@ -220,10 +292,14 @@ async function issueReceipt(sql, userId, body) {
     `);
     queries.push(sql`
       INSERT INTO public.v70_receipt_items
-        (batch_id, member_id, fund_id, payment_id, description, amount)
+        (batch_id, member_id, fund_id, payment_id, description, amount,
+         member_name_snapshot, member_code_snapshot, fund_name_snapshot)
       VALUES
         (${batchId}, ${item.memberId}, ${item.fundId}, ${paymentId},
-         ${item.description}, ${item.amount}::numeric)
+         ${item.description}, ${item.amount}::numeric,
+         ${memberSnapshots.get(item.memberId)?.full_name || ''},
+         ${memberSnapshots.get(item.memberId)?.member_code || ''},
+         ${item.fundId ? (fundSnapshots.get(item.fundId)?.name || '') : 'ไม่ระบุกองทุน'})
     `);
   });
 
@@ -276,6 +352,11 @@ async function issueReceipt(sql, userId, body) {
         id: batchId, receipt_no: receiptNo, status: 'issued', received_at: new Date().toISOString(),
         payer_name: valid.payerName, payment_method: valid.paymentMethod,
         line_count: valid.items.length, total_amount: Number(total.toFixed(2)), journal_no: journalNo,
+        member_count: new Set(printableItems.map((item) => item.member_id)).size,
+        fund_count: new Set(printableItems.map((item) => item.fund_id).filter(Boolean)).size,
+        member_codes: [...new Set(printableItems.map((item) => item.member_code).filter(Boolean))],
+        member_code: new Set(printableItems.map((item) => item.member_id)).size === 1 ? (printableItems[0]?.member_code || '') : '',
+        items: printableItems,
       },
     },
   };
@@ -458,7 +539,12 @@ function createHandler(deps = {}) {
         if (!FINANCE_WRITE_ROLES.has(access.app_role)) {
           return send(res, 403, { ok: false, error: 'บทบาทนี้ไม่มีสิทธิ์ออกใบเสร็จ' });
         }
-        const result = await issueReceipt(sql, auth.userId, { ...body, __actor_role: access.app_role });
+        const result = await issueReceipt(sql, auth.userId, body, access.app_role);
+        return send(res, result.status, result.body);
+      }
+
+      if (body.action === 'get_receipt') {
+        const result = await getReceipt(sql, access.app_role, body);
         return send(res, result.status, result.body);
       }
 
@@ -479,4 +565,5 @@ module.exports.createHandler = createHandler;
 module.exports.isDevelopmentNeonEnvironment = isDevelopmentNeonEnvironment;
 module.exports.validateReceipt = validateReceipt;
 module.exports.issueReceipt = issueReceipt;
+module.exports.getReceipt = getReceipt;
 module.exports.voidReceipt = voidReceipt;
