@@ -113,11 +113,10 @@ function createHandler(deps = {}) {
       }
 
       if (req.method === 'GET') {
+        // Keep the API role limited to tables it is explicitly allowed to read.
         const rows = await sql`
-          SELECT
-            (SELECT count(*)::int FROM public.v70_journal_entries) AS journal_entries,
-            (SELECT count(*)::int FROM public.v70_receipt_batches) AS receipt_batches,
-            (SELECT count(*)::int FROM public.v70_period_closes) AS period_closes
+          SELECT count(*)::int AS journal_entries
+          FROM public.v70_journal_entries
         `;
         return send(res, 200, {
           ok: true,
