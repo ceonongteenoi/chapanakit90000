@@ -58,3 +58,19 @@ test('escapes receipt text and rejects empty or invalid receipts', () => {
   assert.throws(() => ReceiptPrint.render({ items: [] }), /at least one item/i);
   assert.throws(() => ReceiptPrint.bahtText(-1), /Invalid receipt amount/);
 });
+
+test('renders a separate multi-member table with member names and codes', () => {
+  const html = ReceiptPrint.render({
+    receipt_no: 'RC-MULTI',
+    payer_name: 'สมาชิกหลายราย',
+    items: [
+      { member_id: 'm1', member_name: 'นายสมชาย', member_code: '00125', fund_id: 'f1', fund_name: 'กองทุน A', amount: 648 },
+      { member_id: 'm2', member_name: 'นางสาวสมหญิง', member_code: '00126', fund_id: 'f2', fund_name: 'กองทุน B', amount: 50 },
+    ],
+  });
+  assert.match(html, /แบบรวมหลายสมาชิกและหลายกองทุน/);
+  assert.match(html, /นายสมชาย/);
+  assert.match(html, /นางสาวสมหญิง/);
+  assert.match(html, /00126/);
+  assert.match(html, /กองทุนที่สังกัด/);
+});
