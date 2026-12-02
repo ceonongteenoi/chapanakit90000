@@ -63,7 +63,9 @@ Open `/receipt-preview.html` on the Vercel Preview deployment to review the samp
 
 Preview-only code now includes:
 - `api/v70-dev.js`: authenticated allowlist-gated receipt issue/void actions. Receipt issue creates payment rows, receipt batch/items, a balanced journal, and audit metadata in one transaction.
-- `public/js/v70-receipt-print.js`: HTML print renderer with the cropped approved gold emblem, Thai baht text, A4 styling, copy/void marks, single-/multi-member layouts, and HTML escaping.\n- `public/receipt-preview.html`: standalone, synthetic sample page for visual review; it does not connect to or write to any database.\n- `database/dev-seeds/v70_receipt_test_fixtures.sql`: optional synthetic-only Development fixture seed for two fake members and three fake funds.
+- `public/js/v70-receipt-print.js`: HTML print renderer with the cropped approved gold emblem, Thai baht text, A4 styling, copy/void marks, single-/multi-member layouts, and HTML escaping.
+- `public/receipt-preview.html`: standalone, synthetic sample page for visual review; it does not connect to or write to any database.
+- `database/dev-seeds/v70_receipt_test_fixtures.sql`: optional synthetic-only Development fixture seed for two fake members and three fake funds.
 - `database/migrations/20261202_v70_receipts_api_preview.sql`: Development-only permissions, actor FK isolation, idempotency key, and database integrity guards.
 - `tests/v70-receipt-print.test.js` and expanded `tests/v70-dev.test.js`.
 
