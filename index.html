@@ -3288,6 +3288,16 @@ function sbChip(s,t){let e=$('#sbChip');if(!SB.cfg.sess){if(e)e.remove();return}
 async function sbAuth(){const c=SB.cfg;if(c.sess&&c.sess.exp>Date.now()+60000)return;if(!c.sess||!c.sess.rt)throw new Error('ยังไม่ได้เข้าสู่ระบบ Supabase');const r=await fetch(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:c.sess.rt})});if(!r.ok){c.sess=null;sbSave();throw new Error('เซสชัน Supabase หมดอายุ กรุณาเข้าสู่ระบบใหม่')}const j=await r.json();c.sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000};sbSave()}
 async function sbf(path,o={}){const c=SB.cfg;await sbAuth();const r=await fetch(c.url+path,{method:o.m||'GET',headers:Object.assign({apikey:c.key,Authorization:'Bearer '+c.sess.at,'Content-Type':'application/json'},o.h||{}),body:o.b});if(!r.ok){throw new Error(r.status+' '+(await r.text()).slice(0,200))}return r.status===204?null:r.json().catch(()=>null)}
 const V70_DIAG={busy:false,result:null,error:''};
+const V70_NEON_DIAG={busy:false,result:null,error:'',at:''};
+async function v70NeonRequest(method='GET',payload=null){
+ await sbAuth();
+ const token=SB.cfg.sess&&SB.cfg.sess.at;
+ if(!token)throw new Error('กรุณาเข้าสู่ระบบ Supabase ก่อนตรวจสอบ Neon');
+ const r=await fetch('/api/v70-dev',{method,headers:{Authorization:'Bearer '+token,...(payload?{'Content-Type':'application/json'}:{})},body:payload?JSON.stringify(payload):undefined,cache:'no-store'});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||'เชื่อมต่อ Neon Development ไม่สำเร็จ');
+ return j;
+}
 /* v67 normalized data adapter — read-only first pass. No writes until CRUD tests pass. */
 const V67Adapter = (() => {
   const escq = v => encodeURIComponent(String(v ?? ''));
@@ -3463,6 +3473,10 @@ V.cloud=function(){
   v67_audit_events:'ประวัติตรวจสอบ',v67_app_settings:'การตั้งค่า',v70_donations:'เงินบริจาคแยกจากสมาชิก'
  };
  const diagHtml=diag?'<div class="v70-diag-grid">'+Object.entries(labels).map(([k,v])=>'<div class="v70-diag-item"><b>'+Number(diag[k]||0).toLocaleString('th-TH')+'</b><span>'+v+'</span></div>').join('')+'</div><p class="v70-diag-note">ตรวจเมื่อ '+esc(V70_DIAG.at||'')+' · อ่านข้อมูลเท่านั้น ไม่มีการเพิ่ม แก้ไข หรือลบข้อมูล</p>':'';
+ const neon=V70_NEON_DIAG.result;
+ const neonCounts=neon&&neon.counts?'<div class="v70-diag-grid"><div class="v70-diag-item"><b>'+Number(neon.counts.journal_entries||0).toLocaleString('th-TH')+'</b><span>รายการบัญชีทดลอง</span></div><div class="v70-diag-item"><b>'+Number(neon.counts.receipt_batches||0).toLocaleString('th-TH')+'</b><span>ชุดใบเสร็จทดลอง</span></div><div class="v70-diag-item"><b>'+Number(neon.counts.period_closes||0).toLocaleString('th-TH')+'</b><span>งวดบัญชี</span></div></div>':'';
+ const neonError=V70_NEON_DIAG.error?'<div class="bn bad" style="margin-top:10px">'+esc(V70_NEON_DIAG.error)+'</div>':'';
+ const neonCard='<div class="v70-diag"><div class="v70-diag-head"><h3>Neon Development API</h3><span class="pill p-warn">Preview only</span><span class="grow"></span><button class="btn primary s" data-act="v70NeonStatus" '+(V70_NEON_DIAG.busy||!on?'disabled':'')+'>'+(V70_NEON_DIAG.busy?'กำลังตรวจสอบ…':'ตรวจสถานะ Neon')+'</button></div><p class="sm fa">ตรวจเฉพาะฐานข้อมูลพัฒนา ไม่อ่านหรือแก้ไขข้อมูลสมาชิกจริง และไม่เชื่อม Production</p>'+(neon?'<div class="kv"><div>สภาพแวดล้อม</div><b>Neon Development</b><div>บทบาททดสอบ</div><b>'+esc(neon.role||'—')+'</b><div>ความสามารถ</div><b>'+esc((neon.capabilities||[]).join(', '))+'</b><div>ตรวจล่าสุด</div><b>'+esc(V70_NEON_DIAG.at||'')+'</b></div>'+neonCounts: '<div class="bn info">ยังไม่ได้ตรวจสอบสถานะ Neon ใน Preview</div>')+neonError+'</div>';
  const errorHtml=V70_DIAG.error?'<div class="bn bad" style="margin-top:10px">อ่านฐานข้อมูลไม่สำเร็จ: '+esc(V70_DIAG.error)+'</div>':'';
  return head('เชื่อมต่อ Supabase','สถานะการเชื่อมต่อระบบ v70')+
  '<div class="bn warn">การซิงค์ public.kv รุ่นเดิมยังปิดอยู่โดยตั้งใจ เพื่อป้องกันข้อมูลข้ามตำบล ตัวเชื่อมตาราง v67 ในรุ่นนี้ยังเป็น Read-only — ยังไม่เปิดบันทึกธุรกรรมลงตาราง v67</div>'+ 
@@ -3477,7 +3491,16 @@ V.cloud=function(){
  '<p class="xs fa">บัญชีปัจจุบัน: '+(on?esc(sess.username):'ไม่มีเซสชัน')+' · บทบาท: '+(on?esc(sess.role):'—')+' · ขอบเขต: '+(on?esc(sess.tambon||'—'):'—')+'</p>'+ 
  '</div>'+ 
  '<div class="v70-diag"><div class="v70-diag-head"><h3>ตรวจสอบฐานข้อมูล v67</h3><span class="pill p-info">Read-only</span><span class="grow"></span><button class="btn primary s" data-act="v70Diag" '+(V70_DIAG.busy||!on?'disabled':'')+'>'+(V70_DIAG.busy?'กำลังตรวจสอบ…':'ตรวจนับข้อมูลจริง')+'</button></div>'+ 
- '<p class="sm fa">ใช้คำขอ count แบบจำกัดผลลัพธ์ 1 แถวต่อ table เพื่ออ่านจำนวนรวมจาก Content-Range ไม่ดึงข้อมูลสมาชิก การเงิน หรือข้อมูลส่วนบุคคลมาที่อุปกรณ์</p>'+diagHtml+errorHtml+'</div>';
+ '<p class="sm fa">ใช้คำขอ count แบบจำกัดผลลัพธ์ 1 แถวต่อ table เพื่ออ่านจำนวนรวมจาก Content-Range ไม่ดึงข้อมูลสมาชิก การเงิน หรือข้อมูลส่วนบุคคลมาที่อุปกรณ์</p>'+diagHtml+errorHtml+'</div>'+neonCard;
+};
+A.v70NeonStatus=async()=>{
+ if(!need('backup.manage')||!SB.cfg.sess)return;
+ if(V70_NEON_DIAG.busy)return;
+ V70_NEON_DIAG.busy=true;V70_NEON_DIAG.error='';V70_NEON_DIAG.result=null;render();
+ try{V70_NEON_DIAG.result=await v70NeonRequest('GET');V70_NEON_DIAG.at=new Date().toLocaleString('th-TH');
+  toast('ตรวจ Neon Development สำเร็จ','ok');
+ }catch(e){V70_NEON_DIAG.error=String(e&&e.message||e).slice(0,220);toast('ตรวจ Neon ไม่สำเร็จ: '+V70_NEON_DIAG.error,'bad')}
+ finally{V70_NEON_DIAG.busy=false;render()}
 };
 A.v70Diag=async()=>{
  if(!need('backup.manage')||!SB.cfg.sess)return;
