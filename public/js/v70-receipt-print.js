@@ -73,18 +73,32 @@
     const logo = typeof org.logo_src === 'string' && /^\/(?!\/)[^\s"'<>]+$/.test(org.logo_src)
       ? '<img class="seal-logo" src="' + escapeHtml(org.logo_src) + '" alt="ตราสัญลักษณ์กลุ่ม">'
       : '<div class="seal-fallback" aria-label="ตราสัญลักษณ์กลุ่ม">๔</div>';
+    const isMultiMember = memberCount > 1;
     const rows = items.map((item, index) => {
       const qty = Number(item.quantity || 1);
       const unit = item.unit_price == null ? Number(item.amount || 0) : Number(item.unit_price);
+      if (isMultiMember) {
+        return '<tr><td class="center">' + (index + 1) + '</td>' +
+          '<td>' + escapeHtml(item.member_name || '—') + '</td>' +
+          '<td class="center">' + escapeHtml(item.member_code || '—') + '</td>' +
+          '<td>' + escapeHtml(item.fund_name || item.description || 'รายการรับชำระ') + '</td>' +
+          '<td class="money">' + formatMoney(item.amount) + ' บาท</td></tr>';
+      }
       return '<tr><td class="center">' + (index + 1) + '</td>' +
         '<td>' + escapeHtml(item.fund_name || item.description || 'รายการรับชำระ') + '</td>' +
         '<td class="center">' + escapeHtml(item.quantity_label || (qty.toLocaleString('th-TH') + ' ส่วน')) + '</td>' +
         '<td class="money">' + formatMoney(unit) + ' บาท</td>' +
         '<td class="money">' + formatMoney(item.amount) + ' บาท</td></tr>';
     }).join('');
+    const tableHeader = isMultiMember
+      ? '<tr><th style="width:8%">ลำดับ</th><th>ชื่อ-สกุล</th><th style="width:14%">เลขสมาชิก</th><th>กองทุนที่สังกัด</th><th style="width:20%">จำนวนเงิน</th></tr>'
+      : '<tr><th style="width:9%">ลำดับ</th><th>รายการกองทุน</th><th style="width:14%">จำนวน</th><th style="width:20%">อัตรา/หน่วย</th><th style="width:20%">ยอดเงิน</th></tr>';
     const isCopy = receipt.is_copy === true;
     const isVoided = receipt.status === 'voided';
-    const badge = fundCount > 1 ? 'แบบรวมหลายกองทุน' : 'ใบเสร็จรับเงิน';
+    const badge = memberCount > 1 && fundCount > 1 ? 'แบบรวมหลายสมาชิกและหลายกองทุน'
+      : memberCount > 1 ? 'แบบรวมหลายสมาชิก'
+      : fundCount > 1 ? 'แบบรวมหลายกองทุน' : 'ใบเสร็จรับเงิน';
+    const memberCodeLabel = isMultiMember ? 'สมาชิกหลายราย (' + memberCount.toLocaleString('th-TH') + ' ราย)' : (receipt.member_code || '—');
     const subdistricts = Array.isArray(org.subdistricts) ? org.subdistricts.join('  ') : (org.subdistricts || 'ต.บ้านโป่ง  ต.คุ้งพยอม  ต.หนองกบ  ต.ลาดบัวขาว');
     const address = org.address || 'อ.บ้านโป่ง  จ.ราชบุรี';
     const paymentDate = formatThaiDate(receipt.received_at || receipt.paid_at || receipt.date);
@@ -117,9 +131,9 @@
       '<div><b>เลขที่ใบเสร็จ :</b><span class="detail-value">' + escapeHtml(receipt.receipt_no || '—') + '</span></div>' +
       '<div><b>วันที่รับเงิน :</b><span class="detail-value">' + escapeHtml(paymentDate) + '</span></div>' +
       '<div><b>ได้รับเงินจาก :</b><span class="detail-value">' + escapeHtml(receipt.payer_name || '—') + '</span></div>' +
-      '<div><b>เลขสมาชิก :</b><span class="detail-value">' + escapeHtml(receipt.member_code || '—') + '</span></div></div>' +
+      '<div><b>เลขสมาชิก :</b><span class="detail-value">' + escapeHtml(memberCodeLabel) + '</span></div></div>' +
       '<div class="mode">✓ ' + badge + '<small>สมาชิก ' + memberCount.toLocaleString('th-TH') + ' ราย · ' + fundCount.toLocaleString('th-TH') + ' กองทุน</small></div></section>' +
-      '<table><thead><tr><th style="width:9%">ลำดับ</th><th>รายการกองทุน</th><th style="width:14%">จำนวน</th><th style="width:20%">อัตรา/หน่วย</th><th style="width:20%">ยอดเงิน</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<table><thead>' + tableHeader + '</thead><tbody>' + rows + '</tbody></table>' +
       '<section class="total"><div class="total-label">รวมเป็นเงินทั้งสิ้น</div><div class="total-amount">' + formatMoney(total) + ' <small>บาท</small></div></section>' +
       '<div class="words">(' + escapeHtml(bahtText(total)) + ')</div>' +
       '<section class="thanks">✓ ขอขอบคุณที่ร่วมเป็นสมาชิกกับกลุ่มฌาปนกิจสงเคราะห์ 4 ตำบล' +
@@ -132,10 +146,10 @@
   function print(receipt, openWindow) {
     const win = (openWindow || root.open).call(root, '', '_blank');
     if (!win) throw new Error('กรุณาอนุญาตป๊อปอัปเพื่อพิมพ์ใบเสร็จ');
+    win.addEventListener('load', () => win.print(), { once: true });
     win.document.open();
     win.document.write(render(receipt));
     win.document.close();
-    win.addEventListener('load', () => win.print(), { once: true });
     return win;
   }
 
