@@ -26,6 +26,8 @@ function fakeSql(role = 'treasurer', active = true, opts = {}) {
   const sql = async (strings) => {
     const q = strings.join(' ');
     if (q.includes('FROM public.v70_dev_access')) return [{ user_id: 'user-123', app_role: role, is_active: active }];
+    if (q.includes('SELECT id, member_code, full_name, tambon_id')) return [{ id: MEMBER_ID, member_code: 'V70-TEST-001', full_name: 'สมาชิกทดสอบ', tambon_id: '3e49c2f0-a116-408f-82a4-6ad647872819' }];
+    if (q.includes('SELECT id, name, tambon_id')) return [{ id: FUND_ID, name: 'กองทุนทดสอบ', tambon_id: null }];
     if (q.includes('v70_dev_user_tambon_scopes')) return (opts.scopeAllowed === false || (q.includes('v70_dev_user_fund_scopes') && opts.fundScopeAllowed === false)) ? [] : [{ ok: 1 }];
     if (q.includes('SELECT') && q.includes('v70_journal_entries') && q.includes('v70_period_closes')) {
       return [{ journal_entries: 0, receipt_batches: 0, receipt_items: 0, period_closes: 0 }];
@@ -134,6 +136,40 @@ test('issues a consolidated receipt and journal atomically in preview for financ
   assert.equal(res.body.receipt.items[0].fund_name, 'กองทุนทดสอบ');
   assert.match(res.body.receipt.receipt_no, /^RC-\d{8}-\d{5}$/);
   assert.ok(queryCount >= 8);
+});
+
+
+test('lists only synthetic development receipt options for an authenticated administrator', async () => {
+  const res = responseMock();
+  await makeHandler(fakeSql('admin'))(request('POST', { action: 'list_receipt_options' }), res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.environment, 'neon-development');
+  assert.equal(res.body.members.length, 1);
+  assert.equal(res.body.members[0].member_code, 'V70-TEST-001');
+  assert.equal(res.body.funds.length, 1);
+});
+
+test('records a reprint audit event and returns a copy-marked receipt', async () => {
+  const sql = fakeSql('auditor', true, {
+    existingReceipt: {
+      id: '44444444-4444-4444-8444-444444444444',
+      receipt_no: 'RC-20261202-00017',
+      received_at: '2026-12-02T02:00:00.000Z',
+      payer_name: 'ผู้ชำระทดสอบ',
+      payment_method: 'cash',
+      status: 'issued',
+    },
+    receiptItems: [{
+      member_id: MEMBER_ID, member_name: 'สมาชิกทดสอบ', member_code: 'TEST-001',
+      fund_id: FUND_ID, fund_name: 'กองทุนทดสอบ', description: 'ค่าบำรุง', amount: '648.00',
+    }],
+  });
+  const res = responseMock();
+  await makeHandler(sql)(request('POST', {
+    action: 'reprint_receipt', receipt_batch_id: '44444444-4444-4444-8444-444444444444',
+  }), res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.receipt.is_copy, true);
 });
 
 test('returns printable receipt snapshots for authorized reprints', async () => {
