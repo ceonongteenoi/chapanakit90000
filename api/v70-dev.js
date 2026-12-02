@@ -147,24 +147,28 @@ async function authorizeMemberFundScope(sql, userId, role, items) {
   if (!userId || !Array.isArray(items) || items.length === 0) return { ok: false };
   for (const item of items) {
     if (!item?.member_id) return { ok: false };
-    const tambonRows = await sql`
+    const scopeRows = await sql`
       SELECT 1
-      FROM public.v70_dev_member_tambon_scopes ms
+      FROM public.v67_members m
       INNER JOIN public.v70_dev_user_tambon_scopes us
-        ON us.tambon_id = ms.tambon_id
-      WHERE ms.member_id = ${item.member_id}
-        AND us.user_id = ${userId}
+        ON us.tambon_id = m.tambon_id
+       AND us.user_id = ${userId}
+      WHERE m.id = ${item.member_id}
+        AND m.tambon_id IS NOT NULL
+        AND (
+          ${item.fund_id || null}::uuid IS NULL
+          OR EXISTS (
+            SELECT 1
+            FROM public.v70_dev_user_fund_scopes fs
+            INNER JOIN public.v67_funds f ON f.id = fs.fund_id
+            WHERE fs.user_id = ${userId}
+              AND fs.fund_id = ${item.fund_id || null}
+              AND (f.tambon_id IS NULL OR f.tambon_id = m.tambon_id)
+          )
+        )
       LIMIT 1
     `;
-    if (!tambonRows?.length) return { ok: false };
-    if (item.fund_id) {
-      const fundRows = await sql`
-        SELECT 1 FROM public.v70_dev_user_fund_scopes
-        WHERE user_id = ${userId} AND fund_id = ${item.fund_id}
-        LIMIT 1
-      `;
-      if (!fundRows?.length) return { ok: false };
-    }
+    if (!scopeRows?.length) return { ok: false };
   }
   return { ok: true };
 }
