@@ -26,9 +26,9 @@ function fakeSql(role = 'treasurer', active = true, opts = {}) {
   const sql = async (strings) => {
     const q = strings.join(' ');
     if (q.includes('FROM public.v70_dev_access')) return [{ user_id: 'user-123', app_role: role, is_active: active }];
-    if (q.includes('FROM public.v70_receipt_batches')) return opts.existingReceipt ? [opts.existingReceipt] : [];
-    if (q.includes('FROM public.v67_members')) return opts.memberMissing ? [] : [{ id: MEMBER_ID }];
-    if (q.includes('FROM public.v67_funds')) return opts.fundMissing ? [] : [{ id: FUND_ID }];
+    if (q.includes('FROM public.v70_receipt_batches')) return opts.existingReceipt ? [opts.existingReceipt] : [];\n    if (q.includes('FROM public.v70_receipt_items')) return opts.receiptItems || [];
+    if (q.includes('FROM public.v67_members')) return opts.memberMissing ? [] : [{ id: MEMBER_ID, full_name: 'สมาชิกทดสอบ', member_code: 'TEST-001' }];
+    if (q.includes('FROM public.v67_funds')) return opts.fundMissing ? [] : [{ id: FUND_ID, name: 'กองทุนทดสอบ' }];
     if (q.includes('FROM public.v67_member_funds')) return opts.membershipMissing ? [] : [{ member_id: MEMBER_ID }];
     if (q.includes('nextval(')) return [{ seq: q.includes('receipt_no_seq') ? 17 : 18 }];
     if (q.includes('SELECT') && q.includes('v70_journal_entries')) {
@@ -127,9 +127,34 @@ test('issues a consolidated receipt and journal atomically in preview for financ
   assert.equal(res.statusCode, 201);
   assert.equal(res.body.receipt.status, 'issued');
   assert.equal(res.body.receipt.line_count, 1);
-  assert.equal(res.body.receipt.total_amount, 648);
+  assert.equal(res.body.receipt.total_amount, 648);\n  assert.equal(res.body.receipt.items[0].member_name, 'สมาชิกทดสอบ');\n  assert.equal(res.body.receipt.items[0].fund_name, 'กองทุนทดสอบ');
   assert.match(res.body.receipt.receipt_no, /^RC-\d{8}-\d{5}$/);
   assert.ok(queryCount >= 8);
+});
+
+test('returns printable receipt snapshots for authorized reprints', async () => {
+  const sql = fakeSql('auditor', true, {
+    existingReceipt: {
+      id: '44444444-4444-4444-8444-444444444444',
+      receipt_no: 'RC-20261202-00017',
+      received_at: '2026-12-02T02:00:00.000Z',
+      payer_name: 'ผู้ชำระทดสอบ',
+      payment_method: 'cash',
+      status: 'issued',
+    },
+    receiptItems: [{
+      member_id: MEMBER_ID, member_name: 'สมาชิกทดสอบ', member_code: 'TEST-001',
+      fund_id: FUND_ID, fund_name: 'กองทุนทดสอบ', description: 'ค่าบำรุง', amount: '648.00',
+    }],
+  });
+  const res = responseMock();
+  await makeHandler(sql)(request('POST', {
+    action: 'get_receipt', receipt_batch_id: '44444444-4444-4444-8444-444444444444',
+  }), res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.receipt.items[0].member_code, 'TEST-001');
+  assert.equal(res.body.receipt.items[0].fund_name, 'กองทุนทดสอบ');
+  assert.equal(res.body.receipt.total_amount, 648);
 });
 
 test('returns an existing receipt when the same idempotency key is retried', async () => {
