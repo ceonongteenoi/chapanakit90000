@@ -28,8 +28,8 @@ DROP POLICY IF EXISTS v70_api_user_fund_scopes_read ON public.v70_dev_user_fund_
 CREATE POLICY v70_api_user_fund_scopes_read
   ON public.v70_dev_user_fund_scopes FOR SELECT TO v70_api USING (true);
 
-REVOKE ALL ON public.v70_dev_user_tambon_scopes FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON public.v70_dev_user_fund_scopes FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON public.v70_dev_user_tambon_scopes FROM PUBLIC;
+REVOKE ALL ON public.v70_dev_user_fund_scopes FROM PUBLIC;
 GRANT SELECT ON public.v70_dev_user_tambon_scopes TO v70_api;
 GRANT SELECT ON public.v70_dev_user_fund_scopes TO v70_api;
 
