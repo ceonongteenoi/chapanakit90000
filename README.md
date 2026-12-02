@@ -8,7 +8,7 @@ This is a **preview-only backend foundation**, not a production release and not 
 - Validates the Supabase access token through Supabase Auth `/auth/v1/user`.
 - Checks a minimal, development-only `v70_dev_access` allowlist (user UUID, role, active flag).
 - Does not read `v67_profiles`, member, payment, applicant, beneficiary, or national-ID data.
-- Allows active allowlisted users to read safe development counts.
+- Allows active allowlisted users to read the journal-entry count from the development database.
 - Allows `admin`, `executive`, and `treasurer` roles to create a draft journal entry in Neon Development only.
 - Inserts the journal entry and metadata-only audit event in one Neon transaction.
 - Uses the existing identity sequence for audit event IDs.
