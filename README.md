@@ -54,3 +54,10 @@ npm run check
 Load `public/js/v70-dev-client.js` after the existing Supabase client is initialized. Call `V70DevApi.status(existingSupabaseClient)` from a development-only diagnostics panel. Do not expose `NEON_DATABASE_URL` in HTML or any `NEXT_PUBLIC_*` variable.
 
 The helper is provided but is intentionally not injected into the current production HTML. Full UI CRUD wiring, role-by-tambon checks, migration parity, and staging acceptance tests remain outstanding.
+
+
+## Documents and receipts (planned; not implemented yet)
+
+The full design and implementation baseline is in [`docs/V70_DOCUMENTS_AND_RECEIPTS_SPEC.md`](docs/V70_DOCUMENTS_AND_RECEIPTS_SPEC.md). It covers the approved receipt reference, payment-linked issuance, numbering, reprints marked `สำเนา`, void/replacement history, vouchers, membership documents, financial reports, permissions, audit, and Preview-only acceptance tests.
+
+**Important:** this specification is not a claim that receipt screens, PDF generation, or document workflows already exist. Inspect the existing schema and review the original receipt reference before implementation. Keep all work in Development/Preview until the owner approves the rendered receipt and release.
