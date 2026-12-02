@@ -1,8 +1,13 @@
 'use strict';
 
 const ALLOWED_ROLES = new Set(['admin', 'executive', 'treasurer']);
+const FINANCE_WRITE_ROLES = new Set(['admin', 'treasurer']);
+const PAYMENT_TYPES = new Set(['entry', 'annual_due', 'levy', 'other']);
+const PAYMENT_METHODS = new Set(['cash', 'transfer', 'cheque', 'other']);
 const MAX_DESCRIPTION_LENGTH = 200;
-const MAX_BODY_BYTES = 2048;
+const MAX_BODY_BYTES = 16384;
+const MAX_RECEIPT_LINES = 40;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function send(res, status, payload) {
   return res.status(status).json(payload);
@@ -69,6 +74,282 @@ function isValidIsoDate(value) {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+function bangkokDate() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const part = (type) => parts.find((x) => x.type === type)?.value;
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+function validateReceipt(body) {
+  const payerName = typeof body.payer_name === 'string' ? body.payer_name.trim() : '';
+  const paymentMethod = body.payment_method;
+  const note = typeof body.note === 'string' ? body.note.trim() : '';
+  const key = body.idempotency_key;
+  if (!payerName || payerName.length > 160 || /[\u0000-\u001f\u007f]/.test(payerName)) {
+    return { ok: false, error: 'กรุณาระบุชื่อผู้ชำระเงินไม่เกิน 160 ตัวอักษร' };
+  }
+  if (!PAYMENT_METHODS.has(paymentMethod)) return { ok: false, error: 'วิธีชำระเงินไม่ถูกต้อง' };
+  if (note.length > 500 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(note)) {
+    return { ok: false, error: 'หมายเหตุต้องไม่เกิน 500 ตัวอักษร' };
+  }
+  if (typeof key !== 'string' || !UUID_RE.test(key)) {
+    return { ok: false, error: 'ไม่พบรหัสคำขอสำหรับป้องกันการออกใบเสร็จซ้ำ' };
+  }
+  if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > MAX_RECEIPT_LINES) {
+    return { ok: false, error: `ใบเสร็จต้องมีรายการ 1-${MAX_RECEIPT_LINES} รายการ` };
+  }
+
+  const seen = new Set();
+  const items = [];
+  for (const raw of body.items) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) ||
+        typeof raw.member_id !== 'string' || !UUID_RE.test(raw.member_id)) {
+      return { ok: false, error: 'รหัสสมาชิกในรายการไม่ถูกต้อง' };
+    }
+    const fundId = raw.fund_id == null || raw.fund_id === '' ? null : raw.fund_id;
+    if (fundId !== null && (typeof fundId !== 'string' || !UUID_RE.test(fundId))) {
+      return { ok: false, error: 'รหัสกองทุนในรายการไม่ถูกต้อง' };
+    }
+    const amount = Number(raw.amount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000 ||
+        !/^\d+(\.\d{1,2})?$/.test(String(raw.amount))) {
+      return { ok: false, error: 'จำนวนเงินต้องมากกว่า 0 และมีทศนิยมไม่เกิน 2 ตำแหน่ง' };
+    }
+    const paymentType = raw.payment_type || 'annual_due';
+    if (!PAYMENT_TYPES.has(paymentType)) return { ok: false, error: 'ประเภทรายการชำระไม่ถูกต้อง' };
+    const period = typeof raw.payment_period === 'string' ? raw.payment_period.trim() : '';
+    const description = typeof raw.description === 'string' ? raw.description.trim() : 'เงินบำรุง/เงินสงเคราะห์';
+    if (period.length > 40 || description.length < 1 || description.length > 160 ||
+        /[\u0000-\u001f\u007f]/.test(description)) {
+      return { ok: false, error: 'รายละเอียดหรือรอบชำระไม่ถูกต้อง' };
+    }
+    const uniqueKey = [raw.member_id, fundId || '', paymentType, period].join('|');
+    if (seen.has(uniqueKey)) return { ok: false, error: 'มีรายการสมาชิก/กองทุน/งวดซ้ำกันในใบเสร็จ' };
+    seen.add(uniqueKey);
+    items.push({
+      memberId: raw.member_id,
+      fundId,
+      amount: amount.toFixed(2),
+      paymentType,
+      period: period || null,
+      description,
+    });
+  }
+  return { ok: true, payerName, paymentMethod, note: note || null, idempotencyKey: key, items };
+}
+
+async function findExistingReceipt(sql, key) {
+  const rows = await sql`
+    SELECT id, receipt_no, status, received_at
+    FROM public.v70_receipt_batches
+    WHERE idempotency_key = ${key}
+    LIMIT 1
+  `;
+  return rows?.[0] || null;
+}
+
+async function issueReceipt(sql, userId, body) {
+  const valid = validateReceipt(body);
+  if (!valid.ok) return { status: 400, body: { ok: false, error: valid.error } };
+
+  const existing = await findExistingReceipt(sql, valid.idempotencyKey);
+  if (existing) return { status: 200, body: { ok: true, duplicate_request: true, receipt: existing } };
+
+  // Validate only minimal member/fund status fields; never read names or national-ID data here.
+  for (const item of valid.items) {
+    const members = await sql`
+      SELECT id FROM public.v67_members
+      WHERE id = ${item.memberId} AND member_status = 'active'
+      LIMIT 1
+    `;
+    if (!members?.length) return { status: 400, body: { ok: false, error: 'ไม่พบสมาชิกที่ใช้งานอยู่ในฐานข้อมูลทดสอบ' } };
+    if (item.fundId) {
+      const funds = await sql`
+        SELECT id FROM public.v67_funds
+        WHERE id = ${item.fundId} AND is_active = true
+        LIMIT 1
+      `;
+      if (!funds?.length) return { status: 400, body: { ok: false, error: 'ไม่พบกองทุนที่เปิดใช้งานในฐานข้อมูลทดสอบ' } };
+      const memberships = await sql`
+        SELECT member_id FROM public.v67_member_funds
+        WHERE member_id = ${item.memberId} AND fund_id = ${item.fundId} AND status = 'active'
+        LIMIT 1
+      `;
+      if (!memberships?.length) return { status: 400, body: { ok: false, error: 'สมาชิกไม่ได้สังกัดกองทุนที่เลือก' } };
+    }
+  }
+
+  const { randomUUID } = require('node:crypto');
+  const date = bangkokDate();
+  const receiptSeqRows = await sql`SELECT nextval('public.v70_receipt_no_seq')::bigint AS seq`;
+  const journalSeqRows = await sql`SELECT nextval('public.v70_receipt_no_seq')::bigint AS seq`;
+  const receiptNo = `RC-${date.replaceAll('-', '')}-${String(receiptSeqRows?.[0]?.seq || 1).padStart(5, '0')}`;
+  const journalNo = `JV-${date.replaceAll('-', '')}-${String(journalSeqRows?.[0]?.seq || 2).padStart(5, '0')}`;
+  const batchId = randomUUID();
+  const journalId = randomUUID();
+  const total = valid.items.reduce((sum, item) => sum + Number(item.amount), 0);
+  const fundTotals = new Map();
+  for (const item of valid.items) {
+    const key = item.fundId || '';
+    fundTotals.set(key, (fundTotals.get(key) || 0) + Number(item.amount));
+  }
+
+  const queries = [
+    sql`
+      INSERT INTO public.v70_receipt_batches
+        (id, receipt_no, payer_name, received_by, payment_method, note, status, created_by, idempotency_key)
+      VALUES
+        (${batchId}, ${receiptNo}, ${valid.payerName}, ${userId}, ${valid.paymentMethod},
+         ${valid.note}, 'draft', ${userId}, ${valid.idempotencyKey})
+    `,
+  ];
+
+  valid.items.forEach((item, index) => {
+    const paymentId = randomUUID();
+    const lineReceiptNo = `${receiptNo}-${String(index + 1).padStart(3, '0')}`;
+    queries.push(sql`
+      INSERT INTO public.v67_payments
+        (id, receipt_no, member_id, fund_id, payment_type, payment_period, amount,
+         payment_method, payment_status, paid_at, collector_id, notes)
+      VALUES
+        (${paymentId}, ${lineReceiptNo}, ${item.memberId}, ${item.fundId},
+         ${item.paymentType}, ${item.period}, ${item.amount}::numeric,
+         ${valid.paymentMethod}, 'paid', now(), ${userId}, ${'Batch ' + receiptNo})
+    `);
+    queries.push(sql`
+      INSERT INTO public.v70_receipt_items
+        (batch_id, member_id, fund_id, payment_id, description, amount)
+      VALUES
+        (${batchId}, ${item.memberId}, ${item.fundId}, ${paymentId},
+         ${item.description}, ${item.amount}::numeric)
+    `);
+  });
+
+  queries.push(sql`UPDATE public.v70_receipt_batches SET status = 'issued' WHERE id = ${batchId}`);
+  queries.push(sql`
+    INSERT INTO public.v70_journal_entries
+      (id, journal_no, entry_date, description, source_type, source_id, status, created_by)
+    VALUES
+      (${journalId}, ${journalNo}, ${date}, ${'รับเงินตามใบเสร็จ ' + receiptNo},
+       'receipt_batch', ${batchId}, 'draft', ${userId})
+  `);
+  queries.push(sql`
+    INSERT INTO public.v70_journal_lines
+      (entry_id, account_code, account_name, debit, credit)
+    VALUES
+      (${journalId}, '101', 'เงินสด/เงินฝาก', ${total.toFixed(2)}::numeric, 0)
+  `);
+  for (const [fundId, amount] of fundTotals.entries()) {
+    queries.push(sql`
+      INSERT INTO public.v70_journal_lines
+        (entry_id, fund_id, account_code, account_name, debit, credit)
+      VALUES
+        (${journalId}, ${fundId || null}, '401', 'รายรับเงินสงเคราะห์', 0, ${amount.toFixed(2)}::numeric)
+    `);
+  }
+  queries.push(sql`UPDATE public.v70_journal_entries SET status = 'posted', posted_by = ${userId}, posted_at = now() WHERE id = ${journalId}`);
+  queries.push(sql`
+    INSERT INTO public.v70_audit_events
+      (actor_user_id, actor_role, table_name, record_id, action, after_data)
+    VALUES
+      (${userId}, ${body.__actor_role || null}, 'v70_receipt_batches', ${batchId}, 'INSERT',
+       ${JSON.stringify({ receipt_no: receiptNo, line_count: valid.items.length, total_amount: total })}::jsonb)
+  `);
+
+  try {
+    await sql.transaction(queries);
+  } catch (error) {
+    // If two retries race with the same idempotency key, return the first committed receipt.
+    const retryExisting = await findExistingReceipt(sql, valid.idempotencyKey).catch(() => null);
+    if (retryExisting) return { status: 200, body: { ok: true, duplicate_request: true, receipt: retryExisting } };
+    throw error;
+  }
+
+  return {
+    status: 201,
+    body: {
+      ok: true,
+      environment: 'neon-development',
+      receipt: {
+        id: batchId, receipt_no: receiptNo, status: 'issued', received_at: new Date().toISOString(),
+        payer_name: valid.payerName, payment_method: valid.paymentMethod,
+        line_count: valid.items.length, total_amount: Number(total.toFixed(2)), journal_no: journalNo,
+      },
+    },
+  };
+}
+
+async function voidReceipt(sql, userId, role, body) {
+  if (!FINANCE_WRITE_ROLES.has(role)) return { status: 403, body: { ok: false, error: 'บทบาทนี้ไม่มีสิทธิ์ยกเลิกใบเสร็จ' } };
+  const batchId = body.receipt_batch_id;
+  const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+  if (typeof batchId !== 'string' || !UUID_RE.test(batchId) || !reason || reason.length > 500) {
+    return { status: 400, body: { ok: false, error: 'กรุณาระบุใบเสร็จและเหตุผลการยกเลิกให้ถูกต้อง' } };
+  }
+  const batches = await sql`
+    SELECT id, receipt_no, status FROM public.v70_receipt_batches WHERE id = ${batchId} LIMIT 1
+  `;
+  const batch = batches?.[0];
+  if (!batch) return { status: 404, body: { ok: false, error: 'ไม่พบใบเสร็จในฐานข้อมูลทดสอบ' } };
+  if (batch.status !== 'issued') return { status: 409, body: { ok: false, error: 'ใบเสร็จนี้ไม่ได้อยู่ในสถานะที่ยกเลิกได้' } };
+  const originals = await sql`
+    SELECT id FROM public.v70_journal_entries
+    WHERE source_type = 'receipt_batch' AND source_id = ${batchId} AND status = 'posted'
+    LIMIT 1
+  `;
+  const original = originals?.[0];
+  if (!original) return { status: 409, body: { ok: false, error: 'ไม่พบรายการบัญชีต้นทางที่ผ่านการบันทึก' } };
+
+  const { randomUUID } = require('node:crypto');
+  const reversalId = randomUUID();
+  const seqRows = await sql`SELECT nextval('public.v70_receipt_no_seq')::bigint AS seq`;
+  const reversalNo = `JV-REV-${bangkokDate().replaceAll('-', '')}-${String(seqRows?.[0]?.seq || 1).padStart(5, '0')}`;
+  const queries = [
+    sql`
+      UPDATE public.v70_receipt_batches
+      SET status = 'voided', void_reason = ${reason}, voided_by = ${userId}, voided_at = now()
+      WHERE id = ${batchId} AND status = 'issued'
+    `,
+    sql`
+      UPDATE public.v67_payments
+      SET payment_status = 'voided', void_reason = ${reason}, voided_by = ${userId},
+          voided_at = now(), updated_at = now()
+      WHERE id IN (SELECT payment_id FROM public.v70_receipt_items WHERE batch_id = ${batchId} AND payment_id IS NOT NULL)
+    `,
+    sql`
+      INSERT INTO public.v70_journal_entries
+        (id, journal_no, entry_date, description, source_type, source_id, status, created_by)
+      VALUES
+        (${reversalId}, ${reversalNo}, ${bangkokDate()},
+         ${'กลับรายการใบเสร็จ ' + batch.receipt_no}, 'receipt_void', ${batchId}, 'draft', ${userId})
+    `,
+    sql`
+      INSERT INTO public.v70_journal_lines
+        (entry_id, fund_id, account_code, account_name, debit, credit, member_id)
+      SELECT ${reversalId}, fund_id, account_code, ${'กลับรายการ: '}, credit, debit, member_id
+      FROM public.v70_journal_lines WHERE entry_id = ${original.id}
+    `,
+    sql`UPDATE public.v70_journal_entries SET status = 'posted', posted_by = ${userId}, posted_at = now() WHERE id = ${reversalId}`,
+    sql`UPDATE public.v70_journal_entries SET status = 'reversed' WHERE id = ${original.id} AND status = 'posted'`,
+    sql`
+      INSERT INTO public.v70_audit_events
+        (actor_user_id, actor_role, table_name, record_id, action, after_data)
+      VALUES
+        (${userId}, ${role}, 'v70_receipt_batches', ${batchId}, 'UPDATE',
+         ${JSON.stringify({ receipt_no: batch.receipt_no, status: 'voided', reason })}::jsonb)
+    `,
+  ];
+  try {
+    await sql.transaction(queries);
+  } catch (error) {
+    // A unique reversal source index makes concurrent void requests fail closed.
+    throw error;
+  }
+  return { status: 200, body: { ok: true, environment: 'neon-development', receipt: { id: batchId, receipt_no: batch.receipt_no, status: 'voided' }, reversal_journal_no: reversalNo } };
+}
+
 function createHandler(deps = {}) {
   const env = deps.env || process.env;
   const fetchImpl = deps.fetchImpl || global.fetch;
@@ -100,7 +381,6 @@ function createHandler(deps = {}) {
 
     try {
       const sql = neonFactory(env.NEON_DATABASE_URL);
-      // Only a minimal development allowlist is queried; production profile/member data is not read.
       const accessRows = await sql`
         SELECT user_id, app_role, is_active
         FROM public.v70_dev_access
@@ -113,22 +393,24 @@ function createHandler(deps = {}) {
       }
 
       if (req.method === 'GET') {
-        // Keep the API role limited to tables it is explicitly allowed to read.
         const rows = await sql`
-          SELECT count(*)::int AS journal_entries
-          FROM public.v70_journal_entries
+          SELECT
+            (SELECT count(*)::int FROM public.v70_journal_entries) AS journal_entries,
+            (SELECT count(*)::int FROM public.v70_receipt_batches) AS receipt_batches,
+            (SELECT count(*)::int FROM public.v70_receipt_items) AS receipt_items,
+            (SELECT count(*)::int FROM public.v70_period_closes) AS period_closes
         `;
         return send(res, 200, {
           ok: true,
           environment: 'neon-development',
           role: access.app_role,
-          capabilities: ['read-development-status', ...(ALLOWED_ROLES.has(access.app_role) ? ['create-journal-draft'] : [])],
+          capabilities: [
+            'read-development-status',
+            ...(ALLOWED_ROLES.has(access.app_role) ? ['create-journal-draft'] : []),
+            ...(FINANCE_WRITE_ROLES.has(access.app_role) ? ['issue-consolidated-receipt', 'void-receipt'] : []),
+          ],
           counts: rows?.[0] || {},
         });
-      }
-
-      if (!ALLOWED_ROLES.has(access.app_role)) {
-        return send(res, 403, { ok: false, error: 'บทบาทนี้ไม่มีสิทธิ์สร้างรายการบัญชีทดลอง' });
       }
 
       const parsed = parseRequestBody(req);
@@ -136,43 +418,57 @@ function createHandler(deps = {}) {
         return send(res, 400, { ok: false, error: 'รูปแบบข้อมูลที่ส่งมาไม่ถูกต้อง' });
       }
       const body = parsed.body;
-      if (body.action !== 'create_journal_draft') {
-        return send(res, 400, { ok: false, error: 'ไม่รองรับคำสั่งนี้' });
-      }
-      const description = typeof body.description === 'string' ? body.description.trim() : '';
-      if (!description || description.length > MAX_DESCRIPTION_LENGTH || /[\u0000-\u001f\u007f]/.test(description)) {
-        return send(res, 400, { ok: false, error: `รายละเอียดต้องมี 1-${MAX_DESCRIPTION_LENGTH} ตัวอักษร` });
-      }
-      const entryDate = body.entry_date || new Date().toISOString().slice(0, 10);
-      if (!isValidIsoDate(entryDate)) {
-        return send(res, 400, { ok: false, error: 'รูปแบบวันที่ไม่ถูกต้อง' });
+
+      if (body.action === 'create_journal_draft') {
+        if (!ALLOWED_ROLES.has(access.app_role)) {
+          return send(res, 403, { ok: false, error: 'บทบาทนี้ไม่มีสิทธิ์สร้างรายการบัญชีทดลอง' });
+        }
+        const description = typeof body.description === 'string' ? body.description.trim() : '';
+        if (!description || description.length > MAX_DESCRIPTION_LENGTH || /[\u0000-\u001f\u007f]/.test(description)) {
+          return send(res, 400, { ok: false, error: `รายละเอียดต้องมี 1-${MAX_DESCRIPTION_LENGTH} ตัวอักษร` });
+        }
+        const entryDate = body.entry_date || bangkokDate();
+        if (!isValidIsoDate(entryDate)) return send(res, 400, { ok: false, error: 'รูปแบบวันที่ไม่ถูกต้อง' });
+        const { randomUUID } = require('node:crypto');
+        const id = randomUUID();
+        const journalNo = `DEV-${entryDate.replaceAll('-', '')}-${randomUUID().slice(0, 8).toUpperCase()}`;
+        const queries = [
+          sql`
+            INSERT INTO public.v70_journal_entries
+              (id, journal_no, entry_date, description, status, created_by)
+            VALUES
+              (${id}, ${journalNo}, ${entryDate}, ${description}, 'draft', ${auth.userId})
+            RETURNING id, journal_no, entry_date, status, created_at
+          `,
+          sql`
+            INSERT INTO public.v70_audit_events
+              (actor_user_id, actor_role, table_name, record_id, action, after_data)
+            VALUES
+              (${auth.userId}, ${access.app_role}, 'v70_journal_entries', ${id}, 'INSERT',
+               ${JSON.stringify({ source: 'v70-preview-api', status: 'draft' })}::jsonb)
+          `,
+        ];
+        const result = await sql.transaction(queries);
+        const created = result?.[0]?.[0];
+        if (!created) throw new Error('Draft creation returned no row');
+        return send(res, 201, { ok: true, environment: 'neon-development', entry: created });
       }
 
-      const { randomUUID } = require('node:crypto');
-      const id = randomUUID();
-      const journalNo = `DEV-${entryDate.replaceAll('-', '')}-${randomUUID().slice(0, 8).toUpperCase()}`;
-      const queries = [
-        sql`
-          INSERT INTO public.v70_journal_entries
-            (id, journal_no, entry_date, description, status, created_by)
-          VALUES
-            (${id}, ${journalNo}, ${entryDate}, ${description}, 'draft', ${auth.userId})
-          RETURNING id, journal_no, entry_date, status, created_at
-        `,
-        sql`
-          INSERT INTO public.v70_audit_events
-            (actor_user_id, actor_role, table_name, record_id, action, after_data)
-          VALUES
-            (${auth.userId}, ${access.app_role}, 'v70_journal_entries', ${id}, 'INSERT',
-             ${JSON.stringify({ source: 'v70-preview-api', status: 'draft' })}::jsonb)
-        `,
-      ];
-      const result = await sql.transaction(queries);
-      const created = result?.[0]?.[0];
-      if (!created) throw new Error('Draft creation returned no row');
-      return send(res, 201, { ok: true, environment: 'neon-development', entry: created });
+      if (body.action === 'issue_consolidated_receipt') {
+        if (!FINANCE_WRITE_ROLES.has(access.app_role)) {
+          return send(res, 403, { ok: false, error: 'บทบาทนี้ไม่มีสิทธิ์ออกใบเสร็จ' });
+        }
+        const result = await issueReceipt(sql, auth.userId, { ...body, __actor_role: access.app_role });
+        return send(res, result.status, result.body);
+      }
+
+      if (body.action === 'void_receipt') {
+        const result = await voidReceipt(sql, auth.userId, access.app_role, body);
+        return send(res, result.status, result.body);
+      }
+
+      return send(res, 400, { ok: false, error: 'ไม่รองรับคำสั่งนี้' });
     } catch {
-      // Never return SQL, connection strings, tokens, or database error details to clients.
       return send(res, 500, { ok: false, error: 'เกิดข้อผิดพลาดในการทำงานกับฐานข้อมูลทดสอบ' });
     }
   };
@@ -181,3 +477,6 @@ function createHandler(deps = {}) {
 module.exports = createHandler();
 module.exports.createHandler = createHandler;
 module.exports.isDevelopmentNeonEnvironment = isDevelopmentNeonEnvironment;
+module.exports.validateReceipt = validateReceipt;
+module.exports.issueReceipt = issueReceipt;
+module.exports.voidReceipt = voidReceipt;
