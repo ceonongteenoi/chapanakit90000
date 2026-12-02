@@ -6,16 +6,17 @@
 BEGIN;
 
 INSERT INTO public.v67_members
-  (id, member_code, first_name, last_name, full_name, member_status)
+  (id, member_code, first_name, last_name, full_name, member_status, tambon_id)
 VALUES
-  ('11111111-1111-4111-8111-111111111111', 'V70-TEST-001', 'สมาชิก', 'ทดสอบหนึ่ง', 'สมาชิกทดสอบหนึ่ง', 'active'),
-  ('11111111-1111-4111-8111-111111111112', 'V70-TEST-002', 'สมาชิก', 'ทดสอบสอง', 'สมาชิกทดสอบสอง', 'active')
+  ('11111111-1111-4111-8111-111111111111', 'V70-TEST-001', 'สมาชิก', 'ทดสอบหนึ่ง', 'สมาชิกทดสอบหนึ่ง', 'active', '3e49c2f0-a116-408f-82a4-6ad647872819'),
+  ('11111111-1111-4111-8111-111111111112', 'V70-TEST-002', 'สมาชิก', 'ทดสอบสอง', 'สมาชิกทดสอบสอง', 'active', '3e49c2f0-a116-408f-82a4-6ad647872819')
 ON CONFLICT (id) DO UPDATE
 SET member_code = EXCLUDED.member_code,
     first_name = EXCLUDED.first_name,
     last_name = EXCLUDED.last_name,
     full_name = EXCLUDED.full_name,
-    member_status = 'active';
+    member_status = 'active',
+    tambon_id = EXCLUDED.tambon_id;
 
 INSERT INTO public.v67_funds
   (id, fund_code, name, is_active, is_central)
@@ -44,3 +45,11 @@ COMMIT;
 -- VALUES ('<SUPABASE_TEST_USER_UUID>', 'treasurer', true)
 -- ON CONFLICT (user_id) DO UPDATE
 -- SET app_role = EXCLUDED.app_role, is_active = EXCLUDED.is_active;
+-- Grant only the intended test scope (both sample members belong to BAN_LAO):
+-- INSERT INTO public.v70_dev_user_tambon_scopes (user_id, tambon_id)
+-- VALUES ('<SUPABASE_TEST_USER_UUID>', '3e49c2f0-a116-408f-82a4-6ad647872819')
+-- ON CONFLICT DO NOTHING;
+-- INSERT INTO public.v70_dev_user_fund_scopes (user_id, fund_id)
+-- SELECT '<SUPABASE_TEST_USER_UUID>', id FROM public.v67_funds
+-- WHERE fund_code IN ('V70-TEST-FUND-01','V70-TEST-FUND-02','V70-TEST-FUND-03')
+-- ON CONFLICT DO NOTHING;
