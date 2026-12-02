@@ -3,6 +3,7 @@
 -- This migration is additive except for replacing actor FKs on empty preview receipt tables.
 
 CREATE SEQUENCE IF NOT EXISTS public.v70_receipt_no_seq;
+CREATE SEQUENCE IF NOT EXISTS public.v70_journal_no_seq;
 
 ALTER TABLE public.v70_receipt_batches
   ADD COLUMN IF NOT EXISTS idempotency_key uuid;
@@ -45,6 +46,7 @@ GRANT SELECT, INSERT, UPDATE ON public.v70_journal_entries TO v70_api;
 GRANT SELECT, INSERT ON public.v70_journal_lines TO v70_api;
 GRANT INSERT ON public.v70_audit_events TO v70_api;
 GRANT USAGE, SELECT ON SEQUENCE public.v70_receipt_no_seq TO v70_api;
+GRANT USAGE, SELECT ON SEQUENCE public.v70_journal_no_seq TO v70_api;
 GRANT USAGE, SELECT ON SEQUENCE public.v70_audit_events_event_id_seq TO v70_api;
 
 -- RLS is enabled on these v70 tables. Explicit preview-service policies are required.
