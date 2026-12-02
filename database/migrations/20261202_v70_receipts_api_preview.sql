@@ -159,3 +159,12 @@ GRANT SELECT ON public.v70_period_closes TO v70_api;
 DROP POLICY IF EXISTS v70_api_period_closes_read ON public.v70_period_closes;
 CREATE POLICY v70_api_period_closes_read ON public.v70_period_closes
   FOR SELECT TO v70_api USING (true);
+
+-- Snapshot printable member/fund labels at issue time so historical reprints stay stable.
+ALTER TABLE public.v70_receipt_items
+  ADD COLUMN IF NOT EXISTS member_name_snapshot text,
+  ADD COLUMN IF NOT EXISTS member_code_snapshot text,
+  ADD COLUMN IF NOT EXISTS fund_name_snapshot text;
+
+GRANT SELECT (first_name, last_name, full_name, member_code) ON public.v67_members TO v70_api;
+GRANT SELECT (name) ON public.v67_funds TO v70_api;
