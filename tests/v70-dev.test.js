@@ -26,8 +26,7 @@ function fakeSql(role = 'treasurer', active = true, opts = {}) {
   const sql = async (strings) => {
     const q = strings.join(' ');
     if (q.includes('FROM public.v70_dev_access')) return [{ user_id: 'user-123', app_role: role, is_active: active }];
-    if (q.includes('v70_dev_member_tambon_scopes')) return opts.scopeAllowed === false ? [] : [{ ok: 1 }];
-    if (q.includes('v70_dev_user_fund_scopes')) return opts.fundScopeAllowed === false ? [] : [{ ok: 1 }];
+    if (q.includes('v70_dev_user_tambon_scopes')) return (opts.scopeAllowed === false || (q.includes('v70_dev_user_fund_scopes') && opts.fundScopeAllowed === false)) ? [] : [{ ok: 1 }];
     if (q.includes('SELECT') && q.includes('v70_journal_entries') && q.includes('v70_period_closes')) {
       return [{ journal_entries: 0, receipt_batches: 0, receipt_items: 0, period_closes: 0 }];
     }
