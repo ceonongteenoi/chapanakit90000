@@ -116,3 +116,39 @@ CREATE TRIGGER v70_journal_lines_guard
 
 COMMENT ON COLUMN public.v70_receipt_batches.idempotency_key IS
   'Client-generated request UUID; prevents duplicate receipt issuance on retries.';
+
+-- A receipt can have at most one reversal journal, even under concurrent void requests.
+CREATE UNIQUE INDEX IF NOT EXISTS v70_journal_entries_receipt_void_source_uidx
+  ON public.v70_journal_entries (source_type, source_id)
+  WHERE source_type = 'receipt_void';
+
+-- Enforce balanced postings in the database, not only in API code.
+CREATE OR REPLACE FUNCTION public.v70_guard_journal_posting()
+RETURNS trigger LANGUAGE plpgsql SET search_path=public
+AS $$
+DECLARE
+  v_debit numeric;
+  v_credit numeric;
+  v_lines integer;
+BEGIN
+  IF NEW.status = 'posted' AND OLD.status IS DISTINCT FROM 'posted' THEN
+    SELECT coalesce(sum(debit), 0), coalesce(sum(credit), 0), count(*)
+      INTO v_debit, v_credit, v_lines
+      FROM public.v70_journal_lines
+      WHERE entry_id = NEW.id;
+    IF v_lines < 2 OR v_debit <= 0 OR v_debit <> v_credit THEN
+      RAISE EXCEPTION 'Journal entry must have at least two lines and balanced debit/credit';
+    END IF;
+    NEW.posted_at := coalesce(NEW.posted_at, now());
+  END IF;
+  IF OLD.status = 'posted' AND
+     (NEW.description IS DISTINCT FROM OLD.description OR NEW.entry_date IS DISTINCT FROM OLD.entry_date) THEN
+    RAISE EXCEPTION 'Posted journal is immutable';
+  END IF;
+  RETURN NEW;
+END
+$$;
+DROP TRIGGER IF EXISTS v70_journal_posting_guard ON public.v70_journal_entries;
+CREATE TRIGGER v70_journal_posting_guard
+  BEFORE UPDATE ON public.v70_journal_entries
+  FOR EACH ROW EXECUTE FUNCTION public.v70_guard_journal_posting();
