@@ -6,7 +6,7 @@
 BEGIN;
 
 INSERT INTO public.v67_members
-  (id, member_code, first_name, last_name, full_name, member_status, tambon_id)
+  (id, member_code, first_name, last_name, member_status, tambon_id)
 VALUES
   ('11111111-1111-4111-8111-111111111111', 'V70-TEST-001', 'สมาชิก', 'ทดสอบหนึ่ง', 'สมาชิกทดสอบหนึ่ง', 'active', '3e49c2f0-a116-408f-82a4-6ad647872819'),
   ('11111111-1111-4111-8111-111111111112', 'V70-TEST-002', 'สมาชิก', 'ทดสอบสอง', 'สมาชิกทดสอบสอง', 'active', '3e49c2f0-a116-408f-82a4-6ad647872819')
@@ -14,7 +14,6 @@ ON CONFLICT (id) DO UPDATE
 SET member_code = EXCLUDED.member_code,
     first_name = EXCLUDED.first_name,
     last_name = EXCLUDED.last_name,
-    full_name = EXCLUDED.full_name,
     member_status = 'active',
     tambon_id = EXCLUDED.tambon_id;
 
