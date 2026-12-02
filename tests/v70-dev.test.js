@@ -26,18 +26,18 @@ function fakeSql(role = 'treasurer', active = true, opts = {}) {
   const sql = async (strings) => {
     const q = strings.join(' ');
     if (q.includes('FROM public.v70_dev_access')) return [{ user_id: 'user-123', app_role: role, is_active: active }];
+    if (q.includes('SELECT') && q.includes('v70_journal_entries') && q.includes('v70_period_closes')) {
+      return [{ journal_entries: 0, receipt_batches: 0, receipt_items: 0, period_closes: 0 }];
+    }
     if (q.includes('FROM public.v70_receipt_batches')) return opts.existingReceipt ? [opts.existingReceipt] : [];
     if (q.includes('FROM public.v70_receipt_items')) return opts.receiptItems || [];
     if (q.includes('FROM public.v67_members')) return opts.memberMissing ? [] : [{ id: MEMBER_ID, full_name: 'สมาชิกทดสอบ', member_code: 'TEST-001' }];
     if (q.includes('FROM public.v67_funds')) return opts.fundMissing ? [] : [{ id: FUND_ID, name: 'กองทุนทดสอบ' }];
     if (q.includes('FROM public.v67_member_funds')) return opts.membershipMissing ? [] : [{ member_id: MEMBER_ID }];
     if (q.includes('nextval(')) return [{ seq: q.includes('receipt_no_seq') ? 17 : 18 }];
-    if (q.includes('SELECT') && q.includes('v70_journal_entries')) {
-      return [{ journal_entries: 0, receipt_batches: 0, receipt_items: 0, period_closes: 0 }];
-    }
     return [];
   };
-  sql.transaction = async (queries) => queries.map(() => []);
+  sql.transaction = async (queries) => [[{ id: 'journal-1', journal_no: 'DEV-TEST', entry_date: '2026-12-02', status: 'draft', created_at: '2026-12-02T00:00:00Z' }], ...queries.slice(1).map(() => [])];
   return sql;
 }
 function fetchOk() {
@@ -162,7 +162,7 @@ test('returns printable receipt snapshots for authorized reprints', async () => 
 
 test('returns an existing receipt when the same idempotency key is retried', async () => {
   const sql = fakeSql('treasurer', true, {
-    existingReceipt: { id: 'receipt-1', receipt_no: 'RC-20261202-00001', status: 'issued' },
+    existingReceipt: { id: '44444444-4444-4444-8444-444444444444', receipt_no: 'RC-20261202-00001', status: 'issued' },
   });
   const res = responseMock();
   await makeHandler(sql)(request('POST', validReceipt()), res);
