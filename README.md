@@ -56,8 +56,18 @@ Load `public/js/v70-dev-client.js` after the existing Supabase client is initial
 The helper is provided but is intentionally not injected into the current production HTML. Full UI CRUD wiring, role-by-tambon checks, migration parity, and staging acceptance tests remain outstanding.
 
 
-## Documents and receipts (planned; not implemented yet)
+## Documents and receipts (preview foundation in progress)
 
 The full design and implementation baseline is in [`docs/V70_DOCUMENTS_AND_RECEIPTS_SPEC.md`](docs/V70_DOCUMENTS_AND_RECEIPTS_SPEC.md). It covers the approved receipt reference, payment-linked issuance, numbering, reprints marked `สำเนา`, void/replacement history, vouchers, membership documents, financial reports, permissions, audit, and Preview-only acceptance tests.
 
 **Important:** this specification is not a claim that receipt screens, PDF generation, or document workflows already exist. Inspect the existing schema and review the original receipt reference before implementation. Keep all work in Development/Preview until the owner approves the rendered receipt and release.
+
+The approved visual reference is `ใบเสร็จรวมยอดหลายกองทุน 4 ตำบล.png`: portrait A4, navy blue/gold, circular emblem, multi-fund table, emphasized total, Thai amount-in-words, thank-you panel, and signatures.
+
+Preview-only code now includes:
+- `api/v70-dev.js`: authenticated allowlist-gated receipt issue/void actions. Receipt issue creates payment rows, receipt batch/items, a balanced journal, and audit metadata in one transaction.
+- `public/js/v70-receipt-print.js`: HTML print renderer with Thai baht text, A4 styling, copy/void marks, and HTML escaping.
+- `database/migrations/20261202_v70_receipts_api_preview.sql`: Development-only permissions, actor FK isolation, idempotency key, and database integrity guards.
+- `tests/v70-receipt-print.test.js` and expanded `tests/v70-dev.test.js`.
+
+**Not yet production-ready:** the migration is a preview-only migration; it must be applied only to the Neon Development branch. The UI is not yet wired to the receipt API, the group emblem asset still needs to be connected, and real end-to-end acceptance tests require a dedicated Supabase test account plus synthetic Development member/fund data. No Production database or deployment is changed.
