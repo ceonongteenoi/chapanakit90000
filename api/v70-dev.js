@@ -141,6 +141,34 @@ function validateReceipt(body) {
   return { ok: true, payerName, paymentMethod, note: note || null, idempotencyKey: key, items };
 }
 
+async function authorizeMemberFundScope(sql, userId, role, items) {
+  // System administrators are the only role with global scope in the preview API.
+  if (role === 'admin') return { ok: true };
+  if (!userId || !Array.isArray(items) || items.length === 0) return { ok: false };
+  for (const item of items) {
+    if (!item?.member_id) return { ok: false };
+    const tambonRows = await sql`
+      SELECT 1
+      FROM public.v70_dev_member_tambon_scopes ms
+      INNER JOIN public.v70_dev_user_tambon_scopes us
+        ON us.tambon_id = ms.tambon_id
+      WHERE ms.member_id = ${item.member_id}
+        AND us.user_id = ${userId}
+      LIMIT 1
+    `;
+    if (!tambonRows?.length) return { ok: false };
+    if (item.fund_id) {
+      const fundRows = await sql`
+        SELECT 1 FROM public.v70_dev_user_fund_scopes
+        WHERE user_id = ${userId} AND fund_id = ${item.fund_id}
+        LIMIT 1
+      `;
+      if (!fundRows?.length) return { ok: false };
+    }
+  }
+  return { ok: true };
+}
+
 async function findExistingReceipt(sql, key) {
   const rows = await sql`
     SELECT id, receipt_no, status, received_at
@@ -151,7 +179,7 @@ async function findExistingReceipt(sql, key) {
   return rows?.[0] || null;
 }
 
-async function getReceipt(sql, role, body) {
+async function getReceipt(sql, userId, role, body) {
   if (!RECEIPT_READ_ROLES.has(role)) return { status: 403, body: { ok: false, error: 'บทบาทนี้ไม่มีสิทธิ์ดูใบเสร็จ' } };
   const batchId = body.receipt_batch_id;
   if (typeof batchId !== 'string' || !UUID_RE.test(batchId)) {
@@ -170,6 +198,8 @@ async function getReceipt(sql, role, body) {
     WHERE batch_id = ${batchId}
     ORDER BY created_at, id
   `;
+  const scope = await authorizeMemberFundScope(sql, userId, role, rows || []);
+  if (!scope.ok) return { status: 403, body: { ok: false, error: 'ไม่มีสิทธิ์เข้าถึงใบเสร็จในตำบลหรือกองทุนนี้' } };
   const items = (rows || []).map((item) => ({
     member_id: item.member_id, member_name: item.member_name || '',
     member_code: item.member_code || '', fund_id: item.fund_id,
@@ -203,9 +233,12 @@ async function issueReceipt(sql, userId, body, role = 'treasurer') {
 
   const existing = await findExistingReceipt(sql, valid.idempotencyKey);
   if (existing) {
-    const details = await getReceipt(sql, role, { receipt_batch_id: existing.id });
+    const details = await getReceipt(sql, userId, role, { receipt_batch_id: existing.id });
     return { status: details.status, body: { ...details.body, duplicate_request: true } };
   }
+
+  const scope = await authorizeMemberFundScope(sql, userId, role, valid.items.map((item) => ({ member_id: item.memberId, fund_id: item.fundId })));
+  if (!scope.ok) return { status: 403, body: { ok: false, error: 'ไม่มีสิทธิ์บันทึกรายการของสมาชิกหรือตำบล/กองทุนนี้' } };
 
   // Read only the member/fund labels needed on the printed receipt; never read national-ID data.
   const memberSnapshots = new Map();
@@ -375,6 +408,12 @@ async function voidReceipt(sql, userId, role, body) {
   const batch = batches?.[0];
   if (!batch) return { status: 404, body: { ok: false, error: 'ไม่พบใบเสร็จในฐานข้อมูลทดสอบ' } };
   if (batch.status !== 'issued') return { status: 409, body: { ok: false, error: 'ใบเสร็จนี้ไม่ได้อยู่ในสถานะที่ยกเลิกได้' } };
+  const receiptScopeRows = await sql`
+    SELECT member_id, fund_id FROM public.v70_receipt_items
+    WHERE batch_id = ${batchId}
+  `;
+  const scope = await authorizeMemberFundScope(sql, userId, role, receiptScopeRows || []);
+  if (!scope.ok) return { status: 403, body: { ok: false, error: 'ไม่มีสิทธิ์ยกเลิกใบเสร็จของตำบลหรือกองทุนนี้' } };
   const originals = await sql`
     SELECT id FROM public.v70_journal_entries
     WHERE source_type = 'receipt_batch' AND source_id = ${batchId} AND status = 'posted'
@@ -544,7 +583,7 @@ function createHandler(deps = {}) {
       }
 
       if (body.action === 'get_receipt') {
-        const result = await getReceipt(sql, access.app_role, body);
+        const result = await getReceipt(sql, auth.userId, access.app_role, body);
         return send(res, result.status, result.body);
       }
 
@@ -564,6 +603,7 @@ module.exports = createHandler();
 module.exports.createHandler = createHandler;
 module.exports.isDevelopmentNeonEnvironment = isDevelopmentNeonEnvironment;
 module.exports.validateReceipt = validateReceipt;
+module.exports.authorizeMemberFundScope = authorizeMemberFundScope;
 module.exports.issueReceipt = issueReceipt;
 module.exports.getReceipt = getReceipt;
 module.exports.voidReceipt = voidReceipt;
