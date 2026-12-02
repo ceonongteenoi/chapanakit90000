@@ -153,3 +153,9 @@ DROP TRIGGER IF EXISTS v70_journal_posting_guard ON public.v70_journal_entries;
 CREATE TRIGGER v70_journal_posting_guard
   BEFORE UPDATE ON public.v70_journal_entries
   FOR EACH ROW EXECUTE FUNCTION public.v70_guard_journal_posting();
+
+-- The status endpoint exposes only aggregate period-close counts.
+GRANT SELECT ON public.v70_period_closes TO v70_api;
+DROP POLICY IF EXISTS v70_api_period_closes_read ON public.v70_period_closes;
+CREATE POLICY v70_api_period_closes_read ON public.v70_period_closes
+  FOR SELECT TO v70_api USING (true);
