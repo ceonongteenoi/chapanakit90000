@@ -59,11 +59,11 @@ The full design and implementation baseline is in [`docs/V70_DOCUMENTS_AND_RECEI
 
 **Important:** this specification is not a claim that the complete receipt workflow, PDF generation, vouchers, or other document workflows already exist. The A4 HTML print renderer is connected to the existing payment-history receipt action, but it still needs visual comparison against the original sample and final logo/print calibration. Keep all work in Development/Preview until the owner approves the rendered receipt and release.
 
-The approved visual reference is `ใบเสร็จรวมยอดหลายกองทุน 4 ตำบล.png`: portrait A4, navy blue/gold, circular emblem, multi-fund table, emphasized total, Thai amount-in-words, thank-you panel, and signatures.
+Open `/receipt-preview.html` on the Vercel Preview deployment to review the sample receipt. The approved visual reference is `ใบเสร็จรวมยอดหลายกองทุน 4 ตำบล.png`: portrait A4, navy blue/gold, circular emblem, multi-fund table, emphasized total, Thai amount-in-words, thank-you panel, and signatures.
 
 Preview-only code now includes:
 - `api/v70-dev.js`: authenticated allowlist-gated receipt issue/void actions. Receipt issue creates payment rows, receipt batch/items, a balanced journal, and audit metadata in one transaction.
-- `public/js/v70-receipt-print.js`: HTML print renderer with the cropped approved gold emblem, Thai baht text, A4 styling, copy/void marks, single-/multi-member layouts, and HTML escaping.
+- `public/js/v70-receipt-print.js`: HTML print renderer with the cropped approved gold emblem, Thai baht text, A4 styling, copy/void marks, single-/multi-member layouts, and HTML escaping.\n- `public/receipt-preview.html`: standalone, synthetic sample page for visual review; it does not connect to or write to any database.\n- `database/dev-seeds/v70_receipt_test_fixtures.sql`: optional synthetic-only Development fixture seed for two fake members and three fake funds.
 - `database/migrations/20261202_v70_receipts_api_preview.sql`: Development-only permissions, actor FK isolation, idempotency key, and database integrity guards.
 - `tests/v70-receipt-print.test.js` and expanded `tests/v70-dev.test.js`.
 
