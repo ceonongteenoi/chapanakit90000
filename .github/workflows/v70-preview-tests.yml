@@ -26,5 +26,7 @@ jobs:
           node-version: 22
       - name: Syntax check
         run: npm run check
+      - name: HTML inline script syntax
+        run: node tests/check-inline-scripts.js
       - name: Unit tests
         run: npm test
