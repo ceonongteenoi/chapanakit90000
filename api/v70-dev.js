@@ -594,6 +594,7 @@ function createHandler(deps = {}) {
           capabilities: [
             'read-development-status',
             ...(ALLOWED_ROLES.has(access.app_role) ? ['create-journal-draft'] : []),
+            ...(RECEIPT_READ_ROLES.has(access.app_role) ? ['list-receipt-options', 'get-receipt', 'reprint-receipt'] : []),
             ...(FINANCE_WRITE_ROLES.has(access.app_role) ? ['issue-consolidated-receipt', 'void-receipt'] : []),
           ],
           counts: rows?.[0] || {},
