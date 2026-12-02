@@ -256,7 +256,7 @@ async function issueReceipt(sql, userId, body, role = 'treasurer') {
   const { randomUUID } = require('node:crypto');
   const date = bangkokDate();
   const receiptSeqRows = await sql`SELECT nextval('public.v70_receipt_no_seq')::bigint AS seq`;
-  const journalSeqRows = await sql`SELECT nextval('public.v70_receipt_no_seq')::bigint AS seq`;
+  const journalSeqRows = await sql`SELECT nextval('public.v70_journal_no_seq')::bigint AS seq`;
   const receiptNo = `RC-${date.replaceAll('-', '')}-${String(receiptSeqRows?.[0]?.seq || 1).padStart(5, '0')}`;
   const journalNo = `JV-${date.replaceAll('-', '')}-${String(journalSeqRows?.[0]?.seq || 2).padStart(5, '0')}`;
   const batchId = randomUUID();
@@ -385,7 +385,7 @@ async function voidReceipt(sql, userId, role, body) {
 
   const { randomUUID } = require('node:crypto');
   const reversalId = randomUUID();
-  const seqRows = await sql`SELECT nextval('public.v70_receipt_no_seq')::bigint AS seq`;
+  const seqRows = await sql`SELECT nextval('public.v70_journal_no_seq')::bigint AS seq`;
   const reversalNo = `JV-REV-${bangkokDate().replaceAll('-', '')}-${String(seqRows?.[0]?.seq || 1).padStart(5, '0')}`;
   const queries = [
     sql`
