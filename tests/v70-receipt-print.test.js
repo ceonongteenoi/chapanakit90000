@@ -44,7 +44,8 @@ test('renders the selected blue-gold multi-fund receipt structure', () => {
   assert.match(html, /แปดร้อยเก้าสิบสี่บาทถ้วน/);
   assert.match(html, /สำเนา/);
   assert.match(html, /@page\{size:A4 portrait/);
-  assert.match(html, /#07458f/);\n  assert.match(html, /data:image\\/jpeg;base64,/);
+  assert.match(html, /#07458f/);
+  assert.match(html, /data:image\\/jpeg;base64,/);
 });
 
 test('escapes receipt text and rejects empty or invalid receipts', () => {
