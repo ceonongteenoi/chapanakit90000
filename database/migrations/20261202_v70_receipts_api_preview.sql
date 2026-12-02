@@ -37,6 +37,7 @@ GRANT SELECT (id, member_status) ON public.v67_members TO v70_api;
 GRANT SELECT (id, is_active) ON public.v67_funds TO v70_api;
 GRANT SELECT (member_id, fund_id, status) ON public.v67_member_funds TO v70_api;
 GRANT INSERT ON public.v67_payments TO v70_api;
+GRANT UPDATE (payment_status, void_reason, voided_by, voided_at, updated_at) ON public.v67_payments TO v70_api;
 
 GRANT SELECT, INSERT, UPDATE ON public.v70_receipt_batches TO v70_api;
 GRANT SELECT, INSERT ON public.v70_receipt_items TO v70_api;
