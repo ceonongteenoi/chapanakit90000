@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createHandler, isDevelopmentNeonEnvironment } = require('../api/v70-dev');
+const { createHandler, isDevelopmentNeonEnvironment, validateReceipt } = require('../api/v70-dev');
 
 const baseEnv = {
   V70_NEON_ENV: 'development',
@@ -10,6 +10,10 @@ const baseEnv = {
   SUPABASE_URL: 'https://example.supabase.co',
   SUPABASE_ANON_KEY: 'public-test-key',
 };
+const MEMBER_ID = '11111111-1111-4111-8111-111111111111';
+const FUND_ID = '22222222-2222-4222-8222-222222222222';
+const IDEMPOTENCY_KEY = '33333333-3333-4333-8333-333333333333';
+
 function responseMock() {
   return {
     statusCode: 200, headers: {}, body: null,
@@ -18,16 +22,21 @@ function responseMock() {
     json(value) { this.body = value; return this; },
   };
 }
-function fakeSql(role = 'treasurer', active = true) {
+function fakeSql(role = 'treasurer', active = true, opts = {}) {
   const sql = async (strings) => {
     const q = strings.join(' ');
     if (q.includes('FROM public.v70_dev_access')) return [{ user_id: 'user-123', app_role: role, is_active: active }];
+    if (q.includes('FROM public.v70_receipt_batches')) return opts.existingReceipt ? [opts.existingReceipt] : [];
+    if (q.includes('FROM public.v67_members')) return opts.memberMissing ? [] : [{ id: MEMBER_ID }];
+    if (q.includes('FROM public.v67_funds')) return opts.fundMissing ? [] : [{ id: FUND_ID }];
+    if (q.includes('FROM public.v67_member_funds')) return opts.membershipMissing ? [] : [{ member_id: MEMBER_ID }];
+    if (q.includes('nextval(')) return [{ seq: q.includes('receipt_no_seq') ? 17 : 18 }];
     if (q.includes('SELECT') && q.includes('v70_journal_entries')) {
-      return [{ journal_entries: 0, receipt_batches: 0, period_closes: 0 }];
+      return [{ journal_entries: 0, receipt_batches: 0, receipt_items: 0, period_closes: 0 }];
     }
     return [];
   };
-  sql.transaction = async () => [[{ id: 'entry-123', journal_no: 'DEV-TEST-12345678', status: 'draft' }], [{ event_id: 1 }]];
+  sql.transaction = async (queries) => queries.map(() => []);
   return sql;
 }
 function fetchOk() {
@@ -43,6 +52,16 @@ function makeHandler(sql = fakeSql(), extra = {}) {
 }
 const request = (method = 'GET', body, headers = { authorization: 'Bearer valid-token' }) => ({
   method, headers, ...(body !== undefined ? { body } : {}),
+});
+const validReceipt = () => ({
+  action: 'issue_consolidated_receipt',
+  idempotency_key: IDEMPOTENCY_KEY,
+  payer_name: 'ผู้ชำระทดสอบ',
+  payment_method: 'cash',
+  items: [{
+    member_id: MEMBER_ID, fund_id: FUND_ID, amount: '648.00',
+    payment_type: 'annual_due', payment_period: '2569', description: 'เงินบำรุงประจำปี',
+  }],
 });
 
 test('only accepts Neon development configuration and blocks production', () => {
@@ -65,10 +84,12 @@ test('returns safe development status for an authenticated active allowlisted us
   assert.equal(res.body.environment, 'neon-development');
   assert.equal(res.body.role, 'treasurer');
   assert.equal(res.body.counts.journal_entries, 0);
+  assert.equal(res.body.counts.receipt_batches, 0);
+  assert.ok(res.body.capabilities.includes('issue-consolidated-receipt'));
   assert.equal(res.headers['Cache-Control'], 'no-store, max-age=0');
 });
 
-test('creates a draft and audit event in one transaction for allowed roles', async () => {
+test('creates a journal draft and audit event in one transaction for allowed roles', async () => {
   let txCount = 0;
   const sql = fakeSql();
   const original = sql.transaction;
@@ -80,16 +101,73 @@ test('creates a draft and audit event in one transaction for allowed roles', asy
   assert.equal(txCount, 1);
 });
 
-test('denies inactive allowlist entries and roles without journal permission', async () => {
+test('validates consolidated receipt payload and blocks malformed or duplicate lines', () => {
+  const valid = validateReceipt(validReceipt());
+  assert.equal(valid.ok, true);
+  assert.equal(valid.items.length, 1);
+  assert.equal(valid.items[0].amount, '648.00');
+
+  const missingKey = validateReceipt({ ...validReceipt(), idempotency_key: '' });
+  assert.equal(missingKey.ok, false);
+
+  const invalidAmount = validateReceipt({ ...validReceipt(), items: [{ ...validReceipt().items[0], amount: '-5' }] });
+  assert.equal(invalidAmount.ok, false);
+
+  const duplicate = validateReceipt({ ...validReceipt(), items: [...validReceipt().items, ...validReceipt().items] });
+  assert.equal(duplicate.ok, false);
+});
+
+test('issues a consolidated receipt and journal atomically in preview for finance roles', async () => {
+  let queryCount = 0;
+  const sql = fakeSql();
+  const original = sql.transaction;
+  sql.transaction = async (queries) => { queryCount = queries.length; return original(queries); };
+  const res = responseMock();
+  await makeHandler(sql)(request('POST', validReceipt()), res);
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.body.receipt.status, 'issued');
+  assert.equal(res.body.receipt.line_count, 1);
+  assert.equal(res.body.receipt.total_amount, 648);
+  assert.match(res.body.receipt.receipt_no, /^RC-\d{8}-\d{5}$/);
+  assert.ok(queryCount >= 8);
+});
+
+test('returns an existing receipt when the same idempotency key is retried', async () => {
+  const sql = fakeSql('treasurer', true, {
+    existingReceipt: { id: 'receipt-1', receipt_no: 'RC-20261202-00001', status: 'issued' },
+  });
+  const res = responseMock();
+  await makeHandler(sql)(request('POST', validReceipt()), res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.duplicate_request, true);
+  assert.equal(res.body.receipt.receipt_no, 'RC-20261202-00001');
+});
+
+test('denies inactive allowlist entries and roles without finance permission', async () => {
   const inactive = responseMock();
   await makeHandler(fakeSql('treasurer', false))(request(), inactive);
   assert.equal(inactive.statusCode, 403);
+
   const member = responseMock();
   await makeHandler(fakeSql('member'))(request('POST', { action: 'create_journal_draft', description: 'test' }), member);
   assert.equal(member.statusCode, 403);
+
+  const memberReceipt = responseMock();
+  await makeHandler(fakeSql('member'))(request('POST', validReceipt()), memberReceipt);
+  assert.equal(memberReceipt.statusCode, 403);
 });
 
-test('rejects unsupported actions, malformed JSON, invalid calendar dates and long descriptions', async () => {
+test('rejects missing preview members and fund memberships', async () => {
+  const missingMember = responseMock();
+  await makeHandler(fakeSql('treasurer', true, { memberMissing: true }))(request('POST', validReceipt()), missingMember);
+  assert.equal(missingMember.statusCode, 400);
+
+  const missingMembership = responseMock();
+  await makeHandler(fakeSql('treasurer', true, { membershipMissing: true }))(request('POST', validReceipt()), missingMembership);
+  assert.equal(missingMembership.statusCode, 400);
+});
+
+test('rejects unsupported actions, malformed JSON, invalid dates and long descriptions', async () => {
   const unsupported = responseMock();
   await makeHandler()(request('POST', { action: 'raw_sql' }), unsupported);
   assert.equal(unsupported.statusCode, 400);
@@ -109,7 +187,7 @@ test('rejects unsupported actions, malformed JSON, invalid calendar dates and lo
 
 test('rejects oversized bodies and unsupported methods before database access', async () => {
   const oversized = responseMock();
-  await makeHandler()(request('POST', {}, { authorization: 'Bearer valid-token', 'content-length': '4096' }), oversized);
+  await makeHandler()(request('POST', {}, { authorization: 'Bearer valid-token', 'content-length': '20000' }), oversized);
   assert.equal(oversized.statusCode, 413);
   const method = responseMock();
   await makeHandler()(request('DELETE'), method);
