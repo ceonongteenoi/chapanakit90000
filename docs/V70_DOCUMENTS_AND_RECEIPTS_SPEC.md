@@ -123,4 +123,4 @@ The approved reference asset is **`ใบเสร็จรวมยอดหล
 - Pale-blue thank-you panel and motto, two signature areas, and the navy/gold footer band.
 - The receipt must adapt the number of fund rows without breaking the A4 print layout. For one fund, show the single-fund variant rather than claiming it is a multi-fund receipt.
 
-The current print renderer is an initial HTML/A4 implementation of this visual direction. The exact group emblem image and final print calibration still need to be connected/verified; do not treat the fallback seal as the final logo.
+The current print renderer embeds a cropped copy of the gold group emblem from the approved receipt reference and provides an initial HTML/A4 implementation of this visual direction. Final print-scale calibration and owner review are still required.
