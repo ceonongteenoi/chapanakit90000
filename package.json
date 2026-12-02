@@ -11,6 +11,6 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node --check api/v70-dev.js && node tests/check-inline-scripts.js"
+    "check": "node --check api/v70-dev.js && node --check public/js/v70-receipt-print.js && node --check public/js/v70-receipt-workbench.js && node tests/check-inline-scripts.js"
   }
 }
