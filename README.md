@@ -50,7 +50,7 @@ npm run check
 
 ## Frontend wiring
 
-The receipt print renderer is currently connected to the existing payment-history print action in the Preview branch. The Neon receipt issue/reprint/void API is not yet connected to the payment-entry UI. Do not expose `NEON_DATABASE_URL` in HTML or any `NEXT_PUBLIC_*` variable. Full UI CRUD wiring, Development scope-map population, migration parity, and end-to-end staging acceptance tests remain outstanding. The API now fails closed for scoped roles unless explicit user-to-tambon, member-to-tambon, and (when applicable) user-to-fund mappings exist.
+The receipt print renderer is currently connected to the existing payment-history print action in the Preview branch. The Neon receipt issue/reprint/void API is not yet connected to the payment-entry UI. Do not expose `NEON_DATABASE_URL` in HTML or any `NEXT_PUBLIC_*` variable. Full UI CRUD wiring, Development scope-map population, migration parity, and end-to-end staging acceptance tests remain outstanding. The API now fails closed for scoped roles unless explicit user-to-tambon and (when applicable) user-to-fund mappings exist; member tambon is read from the canonical `v67_members.tambon_id` field.
 
 
 ## Documents and receipts (preview foundation in progress)
@@ -67,7 +67,7 @@ Preview-only code now includes:
 - `public/receipt-preview.html`: standalone, synthetic sample page for visual review; it does not connect to or write to any database.
 - `database/dev-seeds/v70_receipt_test_fixtures.sql`: optional synthetic-only Development fixture seed for two fake members and three fake funds.
 - `database/migrations/20261202_v70_receipts_api_preview.sql`: Development-only permissions, actor FK isolation, idempotency key, and database integrity guards.
-- `database/migrations/20261202_v70_scope_authorization_preview.sql`: Development-only explicit user/member/tambon/fund scope maps. Apply after the access and receipt API migrations. Do not apply to Production.
+- `database/migrations/20261202_v70_scope_authorization_preview.sql`: Development-only explicit user-to-tambon and user-to-fund scope maps. Apply after the access and receipt API migrations. Do not apply to Production.
 - Scoped API actions now verify every receipt line against the actor's assigned tambon and, when a fund is specified, assigned fund. Only an allowlisted `admin` role has global scope. Missing mappings deny access.
 - `tests/v70-receipt-print.test.js` and expanded `tests/v70-dev.test.js`.
 
