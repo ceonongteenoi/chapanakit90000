@@ -109,3 +109,18 @@ Apply tambon/fund scope checks where applicable. Sensitive member identifiers mu
 
 ### Release gate
 Do not merge to `main`, run production migrations, or deploy this subsystem to Production until the owner reviews the receipt preview and explicitly approves the release.
+
+## 10. Confirmed receipt visual reference
+
+The approved reference asset is **`ใบเสร็จรวมยอดหลายกองทุน 4 ตำบล.png`** (portrait A4-style receipt). Preserve these visual characteristics:
+
+- White/light-blue paper with a formal navy-blue and gold palette.
+- Round gold group emblem at upper left; large navy title **ใบเสร็จรับเงิน** and the four-subdistrict organization heading.
+- Gold divider with a small centered diamond motif.
+- Receipt number, payment date, payer name, and member number on the left; pale-blue multi-fund information panel on the right.
+- A full-width table with navy header and white labels: sequence, fund, quantity, unit rate, and amount.
+- Pale-blue total band, dark-navy amount panel with gold-highlighted numerals, and Thai amount-in-words beneath.
+- Pale-blue thank-you panel and motto, two signature areas, and the navy/gold footer band.
+- The receipt must adapt the number of fund rows without breaking the A4 print layout. For one fund, show the single-fund variant rather than claiming it is a multi-fund receipt.
+
+The current print renderer is an initial HTML/A4 implementation of this visual direction. The exact group emblem image and final print calibration still need to be connected/verified; do not treat the fallback seal as the final logo.
