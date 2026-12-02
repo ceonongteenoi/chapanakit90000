@@ -72,3 +72,16 @@ Preview-only code now includes:
 - `tests/v70-receipt-print.test.js` and expanded `tests/v70-dev.test.js`.
 
 **Not yet production-ready:** the migration is preview-only and must only be applied to the Neon Development branch. The receipt issue/reprint/void API is not yet wired to the payment-entry UI; the group emblem asset still needs to be connected, and end-to-end acceptance tests require a dedicated Supabase test account plus synthetic Development member/fund data. No Production database or deployment is changed.
+
+
+## Isolated receipt workbench
+
+Open `/receipt-workbench.html` on the Vercel Preview deployment. This is a standalone, authenticated Development workbench; it does not modify the existing payment-entry UI.
+
+- Sign in only with a dedicated Supabase Auth test account. Do not use a Production operator account.
+- The workbench lists only active synthetic members and funds inside the account's explicit tambon/fund scope (or all synthetic rows for an explicitly allowlisted Development admin).
+- Supports multi-fund receipt issue, reprint marked **สำเนา**, and void with a required reason and reversing journal.
+- Reprint creates an audit event. Receipt issue and void remain server-side, scope-checked, and idempotent.
+- Seeded Development fixtures are two fake members and three fake funds. They contain no personal identifiers.
+- Before use, create a dedicated Auth test user and execute the template `database/dev-seeds/v70_authorize_test_user.template.sql` against Neon Development after replacing the placeholder with that test user's Auth UUID. Grant the narrowest possible role and scope.
+- The current app's existing payment-entry UI remains untouched. Do not merge this branch or enable Production deployment until end-to-end acceptance and receipt print review are complete.
