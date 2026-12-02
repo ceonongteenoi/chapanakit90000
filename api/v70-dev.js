@@ -474,6 +474,69 @@ async function voidReceipt(sql, userId, role, body) {
   return { status: 200, body: { ok: true, environment: 'neon-development', receipt: { id: batchId, receipt_no: batch.receipt_no, status: 'voided' }, reversal_journal_no: reversalNo } };
 }
 
+
+async function listReceiptOptions(sql, userId, role) {
+  if (!RECEIPT_READ_ROLES.has(role)) {
+    return { status: 403, body: { ok: false, error: 'บทบาทนี้ไม่มีสิทธิ์ดูรายการสมาชิกและกองทุน' } };
+  }
+  let members;
+  let funds;
+  if (role === 'admin') {
+    members = await sql`
+      SELECT id, member_code, full_name, tambon_id
+      FROM public.v67_members
+      WHERE member_status = 'active'
+      ORDER BY member_code
+      LIMIT 500
+    `;
+    funds = await sql`
+      SELECT id, name, tambon_id
+      FROM public.v67_funds
+      WHERE is_active = true
+      ORDER BY name
+      LIMIT 200
+    `;
+  } else {
+    members = await sql`
+      SELECT m.id, m.member_code, m.full_name, m.tambon_id
+      FROM public.v67_members m
+      WHERE m.member_status = 'active'
+        AND m.tambon_id IS NOT NULL
+        AND EXISTS (
+          SELECT 1 FROM public.v70_dev_user_tambon_scopes us
+          WHERE us.user_id = ${userId} AND us.tambon_id = m.tambon_id
+        )
+      ORDER BY m.member_code
+      LIMIT 500
+    `;
+    funds = await sql`
+      SELECT f.id, f.name, f.tambon_id
+      FROM public.v67_funds f
+      WHERE f.is_active = true
+        AND EXISTS (
+          SELECT 1 FROM public.v70_dev_user_fund_scopes fs
+          WHERE fs.user_id = ${userId} AND fs.fund_id = f.id
+        )
+      ORDER BY f.name
+      LIMIT 200
+    `;
+  }
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      environment: 'neon-development',
+      members: (members || []).map((row) => ({
+        id: row.id, member_code: row.member_code || '', full_name: row.full_name || '',
+        tambon_id: row.tambon_id,
+      })),
+      funds: (funds || []).map((row) => ({
+        id: row.id, name: row.name || '', tambon_id: row.tambon_id || null,
+      })),
+    },
+  };
+}
+
 function createHandler(deps = {}) {
   const env = deps.env || process.env;
   const fetchImpl = deps.fetchImpl || global.fetch;
@@ -542,6 +605,26 @@ function createHandler(deps = {}) {
         return send(res, 400, { ok: false, error: 'รูปแบบข้อมูลที่ส่งมาไม่ถูกต้อง' });
       }
       const body = parsed.body;
+
+      if (body.action === 'list_receipt_options') {
+        const result = await listReceiptOptions(sql, auth.userId, access.app_role);
+        return send(res, result.status, result.body);
+      }
+
+      if (body.action === 'reprint_receipt') {
+        const result = await getReceipt(sql, auth.userId, access.app_role, body);
+        if (result.status !== 200) return send(res, result.status, result.body);
+        const receiptId = result.body.receipt.id;
+        await sql`
+          INSERT INTO public.v70_audit_events
+            (actor_user_id, actor_role, table_name, record_id, action, after_data)
+          VALUES
+            (${auth.userId}, ${access.app_role}, 'v70_receipt_batches', ${receiptId}, 'REPRINT',
+             ${JSON.stringify({ receipt_no: result.body.receipt.receipt_no, copy: true })}::jsonb)
+        `;
+        result.body.receipt.is_copy = true;
+        return send(res, 200, result.body);
+      }
 
       if (body.action === 'create_journal_draft') {
         if (!ALLOWED_ROLES.has(access.app_role)) {
