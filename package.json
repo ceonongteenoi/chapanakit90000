@@ -1,0 +1,14 @@
+{
+  "name": "chapanakit-v70-neon-preview-api",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Preview-only Vercel API for Supabase-authenticated access to the Neon v70 development database",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check api/v70-dev.js"
+  }
+}
