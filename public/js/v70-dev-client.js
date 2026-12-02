@@ -29,6 +29,9 @@
     issueConsolidatedReceipt: (supabase, payload) => request(supabase, 'POST', {
       ...payload, action: 'issue_consolidated_receipt',
     }),
+    getReceipt: (supabase, receiptBatchId) => request(supabase, 'POST', {
+      action: 'get_receipt', receipt_batch_id: receiptBatchId,
+    }),
     voidReceipt: (supabase, receiptBatchId, reason) => request(supabase, 'POST', {
       action: 'void_receipt', receipt_batch_id: receiptBatchId, reason,
     }),
