@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ตัวอย่างใบเสร็จรับเงิน v70</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#e9f0f8;color:#15345e;font-family:"Sarabun","Noto Sans Thai",Tahoma,sans-serif}
+    header{max-width:1100px;margin:0 auto;padding:22px 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    h1{font-size:22px;margin:0 0 4px;color:#082e70}
+    p{margin:0;color:#526b89;font-size:13px}
+    button{border:0;border-radius:10px;background:#08478f;color:#fff;padding:11px 17px;font:600 14px inherit;cursor:pointer}
+    main{max-width:1100px;margin:0 auto;padding:0 18px 30px}
+    iframe{display:block;width:100%;height:310mm;border:0;border-radius:12px;background:#fff;box-shadow:0 10px 35px #173a5b20}
+    @media(max-width:700px){header{padding:16px 12px}main{padding:0 8px 20px}iframe{height:310mm;border-radius:8px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ตัวอย่างใบเสร็จรับเงิน v70</h1>
+      <p>ข้อมูลสมมติจากรูปแบบใบเสร็จที่เลือก · ไม่ได้บันทึกลงฐานข้อมูล</p>
+    </div>
+    <button id="printReceiptPreview" type="button">พิมพ์ตัวอย่างใบเสร็จ</button>
+  </header>
+  <main>
+    <iframe id="receiptPreview" title="ตัวอย่างใบเสร็จรับเงิน"></iframe>
+  </main>
+  <script src="/js/v70-receipt-print.js"></script>
+  <script src="/js/v70-receipt-preview.js"></script>
+</body>
+</html>

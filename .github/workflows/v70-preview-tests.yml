@@ -1,0 +1,32 @@
+name: v70 Preview API checks
+
+on:
+  push:
+    branches:
+      - v70-neon-preview
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "api/**"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/v70-preview-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check
+        run: npm run check
+      - name: HTML inline script syntax
+        run: node tests/check-inline-scripts.js
+      - name: Unit tests
+        run: npm test
