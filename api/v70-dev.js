@@ -328,7 +328,7 @@ async function voidReceipt(sql, userId, role, body) {
     sql`
       INSERT INTO public.v70_journal_lines
         (entry_id, fund_id, account_code, account_name, debit, credit, member_id)
-      SELECT ${reversalId}, fund_id, account_code, ${'กลับรายการ: '}, credit, debit, member_id
+      SELECT ${reversalId}, fund_id, account_code, 'กลับรายการ: ' || account_name, credit, debit, member_id
       FROM public.v70_journal_lines WHERE entry_id = ${original.id}
     `,
     sql`UPDATE public.v70_journal_entries SET status = 'posted', posted_by = ${userId}, posted_at = now() WHERE id = ${reversalId}`,
