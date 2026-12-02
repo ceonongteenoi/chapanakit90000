@@ -26,6 +26,8 @@ function fakeSql(role = 'treasurer', active = true, opts = {}) {
   const sql = async (strings) => {
     const q = strings.join(' ');
     if (q.includes('FROM public.v70_dev_access')) return [{ user_id: 'user-123', app_role: role, is_active: active }];
+    if (q.includes('v70_dev_member_tambon_scopes')) return opts.scopeAllowed === false ? [] : [{ ok: 1 }];
+    if (q.includes('v70_dev_user_fund_scopes')) return opts.fundScopeAllowed === false ? [] : [{ ok: 1 }];
     if (q.includes('SELECT') && q.includes('v70_journal_entries') && q.includes('v70_period_closes')) {
       return [{ journal_entries: 0, receipt_batches: 0, receipt_items: 0, period_closes: 0 }];
     }
@@ -220,4 +222,25 @@ test('rejects oversized bodies and unsupported methods before database access', 
   const method = responseMock();
   await makeHandler()(request('DELETE'), method);
   assert.equal(method.statusCode, 405);
+});
+
+
+test('denies scoped users when the member has no matching tambon assignment', async () => {
+  const res = responseMock();
+  await makeHandler(fakeSql('treasurer', true, { scopeAllowed: false }))(request('POST', validReceipt()), res);
+  assert.equal(res.statusCode, 403);
+  assert.match(res.body.error, /ตำบล/);
+});
+
+test('denies scoped users when the fund is outside their assigned fund scope', async () => {
+  const res = responseMock();
+  await makeHandler(fakeSql('treasurer', true, { fundScopeAllowed: false }))(request('POST', validReceipt()), res);
+  assert.equal(res.statusCode, 403);
+  assert.match(res.body.error, /กองทุน/);
+});
+
+test('allows global admin scope without member or fund scope mappings', async () => {
+  const res = responseMock();
+  await makeHandler(fakeSql('admin', true, { scopeAllowed: false, fundScopeAllowed: false }))(request('POST', validReceipt()), res);
+  assert.equal(res.statusCode, 201);
 });
