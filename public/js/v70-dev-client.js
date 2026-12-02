@@ -26,5 +26,11 @@
     createJournalDraft: (supabase, description, entryDate) => request(supabase, 'POST', {
       action: 'create_journal_draft', description, ...(entryDate ? { entry_date: entryDate } : {}),
     }),
+    issueConsolidatedReceipt: (supabase, payload) => request(supabase, 'POST', {
+      ...payload, action: 'issue_consolidated_receipt',
+    }),
+    voidReceipt: (supabase, receiptBatchId, reason) => request(supabase, 'POST', {
+      action: 'void_receipt', receipt_batch_id: receiptBatchId, reason,
+    }),
   });
 })(window);
