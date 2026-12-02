@@ -26,7 +26,8 @@ function fakeSql(role = 'treasurer', active = true, opts = {}) {
   const sql = async (strings) => {
     const q = strings.join(' ');
     if (q.includes('FROM public.v70_dev_access')) return [{ user_id: 'user-123', app_role: role, is_active: active }];
-    if (q.includes('FROM public.v70_receipt_batches')) return opts.existingReceipt ? [opts.existingReceipt] : [];\n    if (q.includes('FROM public.v70_receipt_items')) return opts.receiptItems || [];
+    if (q.includes('FROM public.v70_receipt_batches')) return opts.existingReceipt ? [opts.existingReceipt] : [];
+    if (q.includes('FROM public.v70_receipt_items')) return opts.receiptItems || [];
     if (q.includes('FROM public.v67_members')) return opts.memberMissing ? [] : [{ id: MEMBER_ID, full_name: 'สมาชิกทดสอบ', member_code: 'TEST-001' }];
     if (q.includes('FROM public.v67_funds')) return opts.fundMissing ? [] : [{ id: FUND_ID, name: 'กองทุนทดสอบ' }];
     if (q.includes('FROM public.v67_member_funds')) return opts.membershipMissing ? [] : [{ member_id: MEMBER_ID }];
@@ -127,7 +128,9 @@ test('issues a consolidated receipt and journal atomically in preview for financ
   assert.equal(res.statusCode, 201);
   assert.equal(res.body.receipt.status, 'issued');
   assert.equal(res.body.receipt.line_count, 1);
-  assert.equal(res.body.receipt.total_amount, 648);\n  assert.equal(res.body.receipt.items[0].member_name, 'สมาชิกทดสอบ');\n  assert.equal(res.body.receipt.items[0].fund_name, 'กองทุนทดสอบ');
+  assert.equal(res.body.receipt.total_amount, 648);
+  assert.equal(res.body.receipt.items[0].member_name, 'สมาชิกทดสอบ');
+  assert.equal(res.body.receipt.items[0].fund_name, 'กองทุนทดสอบ');
   assert.match(res.body.receipt.receipt_no, /^RC-\d{8}-\d{5}$/);
   assert.ok(queryCount >= 8);
 });
