@@ -1,0 +1,33 @@
+name: V71 Professional preview checks
+
+on:
+  push:
+    branches:
+      - v71-professional-qa-alignment
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "api/**"
+      - "tests/**"
+      - "public/**"
+      - "database/**"
+      - "package.json"
+      - ".github/workflows/v71-preview-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax and inline script checks
+        run: npm run check
+      - name: Unit tests
+        run: npm test
