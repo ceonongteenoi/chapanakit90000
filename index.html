@@ -3186,7 +3186,7 @@ A.pTab=d=>{ui.pt=d.t;render()};
 A.selfTest=()=>{
   const R=[],t=(name,fn)=>{try{const v=fn();R.push({name,ok:v===true,info:typeof v==='string'?v:(v===true?'ผ่าน':String(v))})}catch(e){R.push({name,ok:false,info:e.message})}};
   t('โครงสร้างข้อมูลครบทุกชุด',()=>['users','members','apps','pays','exps','claims','levies','audit','notes','views','funds'].every(k=>Array.isArray(S[k]))||'มีชุดข้อมูลหายไป');
-  t('เวอร์ชัน schema = 52',()=>S.version===52||'พบเวอร์ชัน '+S.version);
+  t('โครงสร้างข้อมูลภายในแอปยังเป็น schema v52',()=>S.version===52||'พบ schema ภายในแอป '+S.version);
   t('มีข้อมูลสมาชิกและใบสมัคร',()=>S.members.length>0&&S.apps.length>0||'ข้อมูลว่าง');
   t('เลขบัตรสมาชิกผ่าน checksum (สุ่ม 60 ราย)',()=>{const s=S.members.slice(0,60);return s.every(m=>idOK(m.idc))||'มีเลขบัตรไม่ถูกต้อง'});
   t('ไม่มีเลขบัตรซ้ำในทะเบียน',()=>new Set(S.members.map(m=>m.idc)).size===S.members.length||'พบเลขบัตรซ้ำ');
@@ -3207,12 +3207,16 @@ A.selfTest=()=>{
   t('บันทึกและอ่านกลับจาก localStorage ได้',()=>{const k='__ck_test';localStorage.setItem(k,'ok');const v=localStorage.getItem(k);localStorage.removeItem(k);return v==='ok'||'อ่านกลับไม่สำเร็จ'});
   t('สิทธิ์ RBAC ครบทุกบทบาท',()=>Object.keys(ROLES).every(r=>ROLES[r].perms==='*'||Array.isArray(ROLES[r].perms))||'บทบาทไม่ครบ');
   t('มีกองทุนเปิดใช้อย่างน้อย 1 กอง',()=>S.funds.some(f=>f.active)||'ไม่มีกองทุนเปิดใช้');
+  t('ชื่อหน้าเว็บตรงกับ V71 Professional',()=>document.title.includes('V71 Professional')||'ชื่อเวอร์ชันหน้าเว็บไม่ตรง');
+  t('มีตัวเชื่อมฐานข้อมูล V67/V70 สำหรับตรวจนับและอ่านข้อมูล',()=>typeof V67Adapter!=='undefined'&&typeof V67Adapter.counts==='function'&&typeof V67Adapter.load==='function'||'ไม่พบตัวเชื่อม V67Adapter');
+  t('ปิดการซิงค์ KV รุ่นเดิมตามมาตรการป้องกันข้อมูลข้ามตำบล',()=>typeof SB!=='undefined'&&SB.cfg.legacyKvDisabled===true||'สถานะ KV รุ่นเดิมไม่ปลอดภัย');
+  t('โมดูลตรวจฐานข้อมูลทำงานในโหมดอ่านอย่างเดียว',()=>typeof V70_DIAG!=='undefined'&&typeof V70_DIAG.busy==='boolean'||'โมดูลตรวจฐานข้อมูลไม่พร้อม');
   const pass=R.filter(x=>x.ok).length;
-  openModal('ผลตรวจความสมบูรณ์ระบบ v52','<div class="bn '+(pass===R.length?'ok':'bad')+'">'+ic(pass===R.length?'shield':'alert')+'<div><b>ผ่าน '+pass+' จาก '+R.length+' ข้อ</b><div class="xs">ตรวจเมื่อ '+thT(isoNow())+' · ทดสอบกับข้อมูลและโค้ดที่ทำงานอยู่จริง</div></div></div>'+
+  openModal('ผลตรวจความสมบูรณ์ระบบ V71 Professional','<div class="bn '+(pass===R.length?'ok':'bad')+'">'+ic(pass===R.length?'shield':'alert')+'<div><b>ผ่าน '+pass+' จาก '+R.length+' ข้อ</b><div class="xs">ตรวจเมื่อ '+thT(isoNow())+' · ทดสอบกับข้อมูลและโค้ดที่ทำงานอยู่จริง</div></div></div>'+
    R.map(x=>'<div class="strow '+(x.ok?'p':'f')+'"><span style="color:'+(x.ok?'var(--ok)':'var(--bad)')+'">'+(x.ok?ic('check'):ic('x'))+'</span><div class="grow"><b>'+esc(x.name)+'</b><div class="xs fa">'+esc(x.info)+'</div></div></div>').join(''),
    '<button class="btn ghost" data-act="selfTestExport">'+ic('down')+' ส่งออกผลตรวจ</button><button class="btn primary" data-act="modalClose">ปิด</button>');
   window.__st=R};
-A.selfTestExport=()=>{const R=window.__st||[];dl('selftest_v52.csv',csv(['ข้อทดสอบ','ผล','รายละเอียด'],R.map(x=>[x.name,x.ok?'ผ่าน':'ไม่ผ่าน',x.info])),'text/csv;charset=utf-8');toast('ส่งออกผลตรวจแล้ว','ok')};
+A.selfTestExport=()=>{const R=window.__st||[];dl('selftest_v71.csv',csv(['ข้อทดสอบ','ผล','รายละเอียด'],R.map(x=>[x.name,x.ok?'ผ่าน':'ไม่ผ่าน',x.info])),'text/csv;charset=utf-8');toast('ส่งออกผลตรวจแล้ว','ok')};
 /* palette */
 A.palette=()=>{$('#pw').classList.add('on');$('#palIn').value='';palResults('');setTimeout(()=>$('#palIn').focus(),40)};
 function palResults(q){
@@ -3226,7 +3230,7 @@ function palResults(q){
     NAV.filter(n=>n.p&&(!n.perm||can(n.perm))).forEach(n=>{if(!q||n.t.toLowerCase().includes(q))res.push({i:n.i,t:n.t,s:'ไปหน้า',k:'หน้า',run:()=>A.nav({page:n.p})})});
     if(can('fin.receive'))res.push({i:'wallet',t:'รับชำระเงิน / ออกใบเสร็จ',s:'คำสั่ง',k:'ทำ',run:()=>A.payNew({})});
     if(can('claim.create'))res.push({i:'claim',t:'ยื่นเรื่องเคลมฌาปนกิจ',s:'คำสั่ง',k:'ทำ',run:()=>A.claimNew({})});
-    res.push({i:'shield',t:'ตรวจความสมบูรณ์ระบบ (20 ข้อ)',s:'คำสั่ง',k:'ทำ',run:()=>A.selfTest()});
+    res.push({i:'shield',t:'ตรวจความสมบูรณ์ระบบ (25 ข้อ)',s:'คำสั่ง',k:'ทำ',run:()=>A.selfTest()});
     if(q){
       if(can('app.view'))S.apps.filter(a=>(a.no+who(a)+a.data.idc).toLowerCase().includes(q)).slice(0,5).forEach(a=>res.push({i:'inbox',t:a.no+' · '+who(a),s:AST[a.status][1]+' · '+CH[a.channel],k:'ใบสมัคร',run:()=>{ui.ap.tab='archive';A.nav({page:'applications'});setTimeout(()=>appDrawer(a.id,'form'),160)}}));
       if(can('member.view'))S.members.filter(m=>(m.fullname+m.code+m.idc).toLowerCase().includes(q)).slice(0,5).forEach(m=>res.push({i:'users',t:m.fullname,s:m.code+' · '+m.tambon,k:'สมาชิก',run:()=>{A.nav({page:'members'});setTimeout(()=>memberDrawer(m.id,'info'),160)}}));
@@ -3994,11 +3998,12 @@ const V67Adapter = (() => {
   }
   const defaultSettings = () => ({org:'กลุ่มฌาปนกิจสงเคราะห์ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:90000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:false,sig:true,docs:false,keep:false,keepDays:30}});
   const names=['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'];
+  const countNames=['kv',...names,'v67_levy_items','v67_documents','v67_approval_requests','v67_member_requests','v67_member_portal_credentials','v67_member_portal_events','v67_member_portal_sessions','v70_sync_operations'];
   // Lightweight diagnostics: ask PostgREST for an exact count without downloading table rows.
   async function counts() {
     await sbAuth();
     const out={};
-    await Promise.all(names.map(async table=>{
+    await Promise.all(countNames.map(async table=>{
       const url=SB.cfg.url+`/rest/v1/${table}?select=*`;
       const r=await fetch(url,{method:'GET',headers:{apikey:SB.cfg.key,Authorization:'Bearer '+SB.cfg.sess.at,Prefer:'count=exact',Range:'0-0','Range-Unit':'items'}});
       if(!r.ok)throw new Error(r.status+' '+table+': '+(await r.text()).slice(0,160));
@@ -4170,11 +4175,17 @@ V.cloud=function(){
   v67_member_beneficiaries:'ผู้รับผลประโยชน์',v67_applications:'ใบสมัคร',v67_payments:'รายการชำระ',
   v67_claims:'คำร้อง',v67_claim_beneficiaries:'ผู้รับเงินสงเคราะห์',v67_expenses:'ค่าใช้จ่าย',
   v67_levy_rounds:'รอบเรียกเก็บ',v67_profiles:'บัญชีเจ้าหน้าที่',v67_notification_outbox:'คิวแจ้งเตือน',
-  v67_audit_events:'ประวัติตรวจสอบ',v67_app_settings:'การตั้งค่า',v70_donations:'เงินบริจาคแยกจากสมาชิก'
+  v67_audit_events:'ประวัติตรวจสอบ',v67_app_settings:'การตั้งค่า',v70_donations:'เงินบริจาคแยกจากสมาชิก',
+  kv:'KV รุ่นเก่า (ปิดซิงค์)',v67_levy_items:'รายการเรียกเก็บ',v67_documents:'เอกสารแนบ',
+  v67_approval_requests:'คำขออนุมัติ',v67_member_requests:'คำร้องสมาชิก',
+  v67_member_portal_credentials:'ข้อมูลยืนยันตัวตนสมาชิก (จำกัดสิทธิ์)',
+  v67_member_portal_events:'เหตุการณ์พอร์ทัลสมาชิก (จำกัดสิทธิ์)',
+  v67_member_portal_sessions:'เซสชันพอร์ทัลสมาชิก (จำกัดสิทธิ์)',
+  v70_sync_operations:'บันทึก Sync ฝั่งเซิร์ฟเวอร์ (จำกัดสิทธิ์)'
  };
- const diagHtml=diag?'<div class="v70-diag-grid">'+Object.entries(labels).map(([k,v])=>'<div class="v70-diag-item"><b>'+Number(diag[k]||0).toLocaleString('th-TH')+'</b><span>'+v+'</span></div>').join('')+'</div><p class="v70-diag-note">ตรวจเมื่อ '+esc(V70_DIAG.at||'')+' · อ่านข้อมูลเท่านั้น ไม่มีการเพิ่ม แก้ไข หรือลบข้อมูล</p>':'';
+ const diagHtml=diag?'<div class="v70-diag-grid">'+Object.entries(labels).map(([k,v])=>'<div class="v70-diag-item"><b>'+Number(diag[k]||0).toLocaleString('th-TH')+'</b><span>'+v+'</span></div>').join('')+'</div><p class="v70-diag-note">ตรวจเมื่อ '+esc(V70_DIAG.at||'')+' · จำนวนที่แสดงเป็นแถวที่บัญชีนี้อ่านได้ผ่าน RLS เท่านั้น ตารางที่ห้าม client อ่านอาจแสดง 0 · ไม่มีการเพิ่ม แก้ไข หรือลบข้อมูล</p>':'';
  const errorHtml=V70_DIAG.error?'<div class="bn bad" style="margin-top:10px">อ่านฐานข้อมูลไม่สำเร็จ: '+esc(V70_DIAG.error)+'</div>':'';
- return head('เชื่อมต่อ Supabase','สถานะการเชื่อมต่อระบบ v70')+
+ return head('เชื่อมต่อ Supabase','สถานะการเชื่อมต่อ V71 Professional · schema ฐานข้อมูล V67/V70')+
  '<div class="bn warn">การซิงค์ public.kv รุ่นเดิมยังปิดอยู่โดยตั้งใจ เพื่อป้องกันข้อมูลข้ามตำบล ตัวเชื่อมตาราง v67 ในรุ่นนี้ยังเป็น Read-only — ยังไม่เปิดบันทึกธุรกรรมลงตาราง v67</div>'+ 
  '<div class="card an"><h3>สถานะการเชื่อมต่อ</h3>'+ 
  '<div class="kv"><div>Supabase Auth</div><b>'+(on?'เชื่อมบัญชีแล้ว':'ยังไม่เข้าสู่ระบบ')+'</b>'+ 
@@ -4186,15 +4197,15 @@ V.cloud=function(){
  '<p class="sm fa" style="margin-top:14px">บัญชีเจ้าหน้าที่ตรวจสอบจากโปรไฟล์ในฐานข้อมูลโดยตรง ส่วนการเขียนข้อมูลสมาชิก การเงิน ใบสมัคร และคำร้อง จะยังไม่เปิดจนกว่าจะผ่านการทดสอบ CRUD, RLS แยกบทบาท/ตำบล และการตรวจสอบข้อมูลซ้ำ</p>'+ 
  '<p class="xs fa">บัญชีปัจจุบัน: '+(on?esc(sess.username):'ไม่มีเซสชัน')+' · บทบาท: '+(on?esc(sess.role):'—')+' · ขอบเขต: '+(on?esc(sess.tambon||'—'):'—')+'</p>'+ 
  '</div>'+ 
- '<div class="v70-diag"><div class="v70-diag-head"><h3>ตรวจสอบฐานข้อมูล v67</h3><span class="pill p-info">Read-only</span><span class="grow"></span><button class="btn primary s" data-act="v70Diag" '+(V70_DIAG.busy||!on?'disabled':'')+'>'+(V70_DIAG.busy?'กำลังตรวจสอบ…':'ตรวจนับข้อมูลจริง')+'</button></div>'+ 
- '<p class="sm fa">ใช้คำขอ count แบบจำกัดผลลัพธ์ 1 แถวต่อ table เพื่ออ่านจำนวนรวมจาก Content-Range ไม่ดึงข้อมูลสมาชิก การเงิน หรือข้อมูลส่วนบุคคลมาที่อุปกรณ์</p>'+diagHtml+errorHtml+'</div>';
+ '<div class="v70-diag"><div class="v70-diag-head"><h3>ตรวจสอบฐานข้อมูล v67</h3><span class="pill p-info">Read-only</span><span class="grow"></span><button class="btn primary s" data-act="v70Diag" '+(V70_DIAG.busy||!on?'disabled':'')+'>'+(V70_DIAG.busy?'กำลังตรวจสอบ…':'ตรวจนับแถวที่บัญชีนี้มองเห็นผ่าน RLS')+'</button></div>'+ 
+ '<p class="sm fa">ใช้ Content-Range นับแถวที่บัญชีปัจจุบันมองเห็นภายใต้ RLS โดยไม่ดาวน์โหลดข้อมูลสมาชิกหรือข้อมูลส่วนบุคคล ตัวเลขนี้ไม่ใช่ยอดรวมทั้งระบบ และตารางที่ปิดสิทธิ์อ่านจาก client อาจแสดง 0</p>'+diagHtml+errorHtml+'</div>';
 };
 A.v70Diag=async()=>{
  if(!need('backup.manage')||!SB.cfg.sess)return;
  if(V70_DIAG.busy)return;
  V70_DIAG.busy=true;V70_DIAG.error='';V70_DIAG.result=null;render();
  try{V70_DIAG.result=await V67Adapter.counts();V70_DIAG.at=new Date().toLocaleString('th-TH');
-  toast('ตรวจนับฐานข้อมูล v67 สำเร็จ · '+Object.values(V70_DIAG.result).reduce((a,b)=>a+b,0).toLocaleString('th-TH')+' แถวจาก '+Object.keys(V70_DIAG.result).length+' ตาราง (ไม่ดาวน์โหลดข้อมูลแถว)','ok');
+  toast('ตรวจนับแถวที่บัญชีนี้มองเห็นผ่าน RLS สำเร็จ · '+Object.values(V70_DIAG.result).reduce((a,b)=>a+b,0).toLocaleString('th-TH')+' แถวจาก '+Object.keys(V70_DIAG.result).length+' ตาราง (ไม่ใช่ยอดรวมทั้งระบบ)','ok');
  }catch(e){V70_DIAG.error=String(e&&e.message||e).slice(0,220);toast('ตรวจฐานข้อมูลไม่สำเร็จ: '+V70_DIAG.error,'bad')}
  finally{V70_DIAG.busy=false;render()}
 };
