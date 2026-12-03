@@ -1,0 +1,12 @@
+{
+  "name": "chapanakit-v71-professional-preview",
+  "private": true,
+  "version": "0.1.0",
+  "description": "V71 Professional preview with isolated Neon V70 finance API; Supabase Production remains separate",
+  "engines": { "node": ">=20" },
+  "dependencies": { "@neondatabase/serverless": "^1.0.2" },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check api/v70-dev.js && node --check public/js/v70-receipt-print.js && node --check public/js/v70-receipt-workbench.js && node tests/check-inline-scripts.js"
+  }
+}
