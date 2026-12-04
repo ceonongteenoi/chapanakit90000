@@ -45,7 +45,7 @@ The harness is missing the Production `kv` table. It also has incomplete policy/
 - `v67_tambons`: 2 policies (Production: 4).
 - `v70_donations`: 3 policies (Production: 4).
 
-The exact expected policy definitions are protected by the manifest's SHA-256 comparisons, so a matching policy count alone cannot pass the test. A companion `supabase/tests/v71_production_acl_parity_manifest.sql` records the exact current table grants for anon/authenticated/service_role and checks their SHA-256 digests. This deliberately captures current Production state; it does not approve the broad authenticated DML grants on `v67_audit_events`, which remain a separately reviewed hardening candidate.
+The exact expected policy definitions are protected by the manifest's SHA-256 comparisons, so a matching policy count alone cannot pass the test. The policy manifest was executed against the Neon harness and failed at the inventory gate (34 tables instead of 25), as intended. The ACL manifest was also executed and failed: most shared business tables expose only three matching role grants in the harness versus 11 in Production; audit and tambon grants also differ; several Production tables have no matching harness grants. A companion `supabase/tests/v71_production_acl_parity_manifest.sql` records the exact current table grants for anon/authenticated/service_role and checks their SHA-256 digests. This deliberately captures current Production state; it does not approve the broad authenticated DML grants on `v67_audit_events`, which remain a separately reviewed hardening candidate.
 
 ## Required next work
 
