@@ -1,0 +1,14 @@
+{
+  "name": "chapanakit-4-tambons",
+  "version": "71.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2"
+  }
+}
