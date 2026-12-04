@@ -24,8 +24,8 @@ A read-only catalog inventory found:
 | Finding | Supabase Production | Neon harness |
 |---|---:|---:|
 | Public ordinary tables | 25 | 34 |
-| Tables with RLS enabled | 25 | 24 |
-| Tables without RLS | 0 | 10 |
+| Tables with RLS enabled | 25 | 26 |
+| Tables without RLS | 0 | 8 |
 | Tables with FORCE RLS | 1 | 0 |
 
 The harness has extra development/accounting objects that are not part of the 25-table Production inventory: `schema_migrations`, `v70_audit_events`, `v70_dev_access`, `v70_dev_user_fund_scopes`, `v70_dev_user_tambon_scopes`, `v70_journal_entries`, `v70_journal_lines`, `v70_period_closes`, `v70_receipt_batches`, and `v70_receipt_items`.
