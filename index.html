@@ -3977,6 +3977,7 @@ function sbChip(s,t){let e=$('#sbChip');if(!SB.cfg.sess){if(e)e.remove();return}
 async function sbAuth(){const c=SB.cfg;if(c.sess&&c.sess.exp>Date.now()+60000)return;if(!c.sess||!c.sess.rt)throw new Error('ยังไม่ได้เข้าสู่ระบบ Supabase');const r=await fetch(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:c.sess.rt})});if(!r.ok){c.sess=null;sbSave();throw new Error('เซสชัน Supabase หมดอายุ กรุณาเข้าสู่ระบบใหม่')}const j=await r.json();c.sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000};sbSave()}
 async function sbf(path,o={}){const c=SB.cfg;await sbAuth();const r=await fetch(c.url+path,{method:o.m||'GET',headers:Object.assign({apikey:c.key,Authorization:'Bearer '+c.sess.at,'Content-Type':'application/json'},o.h||{}),body:o.b});if(!r.ok){throw new Error(r.status+' '+(await r.text()).slice(0,200))}return r.status===204?null:r.json().catch(()=>null)}
 const V70_DIAG={busy:false,result:null,error:''};
+const V71_API_DIAG={busy:false,result:null,error:''};
 /* v67 normalized data adapter — read-only first pass. No writes until CRUD tests pass. */
 const V67Adapter = (() => {
   const escq = v => encodeURIComponent(String(v ?? ''));
@@ -4177,7 +4178,12 @@ V.cloud=function(){
  };
  const diagHtml=diag?'<div class="v70-diag-grid">'+Object.entries(labels).map(([k,v])=>'<div class="v70-diag-item"><b>'+Number(diag[k]||0).toLocaleString('th-TH')+'</b><span>'+v+'</span></div>').join('')+'</div><p class="v70-diag-note">ตรวจเมื่อ '+esc(V70_DIAG.at||'')+' · อ่านข้อมูลเท่านั้น ไม่มีการเพิ่ม แก้ไข หรือลบข้อมูล</p>':'';
  const errorHtml=V70_DIAG.error?'<div class="bn bad" style="margin-top:10px">อ่านฐานข้อมูลไม่สำเร็จ: '+esc(V70_DIAG.error)+'</div>':'';
- return head('เชื่อมต่อ Supabase','สถานะการเชื่อมต่อ V71 Professional · ตรวจตาม schema ปัจจุบัน')+
+ const apiResult=V71_API_DIAG.result,apiStatus=V71_API_DIAG.busy?'กำลังตรวจสอบ…':apiResult?'เชื่อมต่อแล้ว':'ยังไม่ได้ตรวจสอบ';
+ const apiRole=apiResult&&apiResult.session&&apiResult.session.access?apiResult.session.access.role:'—';
+ const apiTambons=apiResult&&apiResult.session&&apiResult.session.access?apiResult.session.access.tambonIds.length:0;
+ const apiFunds=apiResult&&apiResult.session&&apiResult.session.access?apiResult.session.access.fundIds.length:0;
+ const backendHtml='<div class="card an" style="margin-bottom:14px"><h3>Neon Development Backend · Preview</h3><div class="kv"><div>API / Database</div><b>'+apiStatus+'</b><div>บัญชีที่ยืนยันแล้ว</div><b>'+(apiResult?'ผ่าน Supabase Auth':'—')+'</b><div>บทบาทใน allowlist</div><b>'+esc(apiRole)+'</b><div>ขอบเขตตำบล</div><b>'+apiTambons+'</b><div>ขอบเขตกองทุน</div><b>'+apiFunds+'</b></div><div style="margin-top:12px"><button class="btn primary s" data-act="v71Check" '+(V71_API_DIAG.busy||!on?'disabled':'')+'>'+(V71_API_DIAG.busy?'กำลังตรวจสอบ…':'ทดสอบ Neon Backend')+'</button></div>'+(V71_API_DIAG.error?'<p class="sm" style="color:var(--danger);margin-top:8px">'+esc(V71_API_DIAG.error)+'</p>':'')+'<p class="xs fa" style="margin-top:8px">เปิดใช้งานเฉพาะ Vercel Preview และฐานข้อมูลพัฒนาเท่านั้น · ตรวจสอบตัวตนและขอบเขตแบบอ่านอย่างเดียว</p></div>';
+ return head('เชื่อมต่อฐานข้อมูล V71','สถานะ Supabase Auth และ Neon Development Backend · ตรวจตาม schema ปัจจุบัน')+
  '<div class="bn warn">การซิงค์ public.kv รุ่นเดิมยังปิดอยู่โดยตั้งใจ เพื่อป้องกันข้อมูลข้ามตำบล ตัวเชื่อมตาราง v67 ในรุ่นนี้ยังเป็น Read-only — ยังไม่เปิดบันทึกธุรกรรมลงตาราง v67</div>'+ 
  '<div class="card an"><h3>สถานะการเชื่อมต่อ</h3>'+ 
  '<div class="kv"><div>Supabase Auth</div><b>'+(on?'เชื่อมบัญชีแล้ว':'ยังไม่เข้าสู่ระบบ')+'</b>'+ 
@@ -4189,7 +4195,7 @@ V.cloud=function(){
  '<p class="sm fa" style="margin-top:14px">บัญชีเจ้าหน้าที่ตรวจสอบจากโปรไฟล์ในฐานข้อมูลโดยตรง ส่วนการเขียนข้อมูลสมาชิก การเงิน ใบสมัคร และคำร้อง จะยังไม่เปิดจนกว่าจะผ่านการทดสอบ CRUD, RLS แยกบทบาท/ตำบล และการตรวจสอบข้อมูลซ้ำ</p>'+ 
  '<p class="xs fa">บัญชีปัจจุบัน: '+(on?esc(sess.username):'ไม่มีเซสชัน')+' · บทบาท: '+(on?esc(sess.role):'—')+' · ขอบเขต: '+(on?esc(sess.tambon||'—'):'—')+'</p>'+ 
  '</div>'+ 
- '<div class="v70-diag"><div class="v70-diag-head"><h3>ตรวจสอบฐานข้อมูล V67/V70 · ตารางธุรกิจปัจจุบัน</h3><span class="pill p-info">Read-only</span><span class="grow"></span><button class="btn primary s" data-act="v70Diag" '+(V70_DIAG.busy||!on?'disabled':'')+'>'+(V70_DIAG.busy?'กำลังตรวจสอบ…':'ตรวจนับข้อมูลจริง')+'</button></div>'+ 
+ backendHtml+'<div class="v70-diag"><div class="v70-diag-head"><h3>ตรวจสอบฐานข้อมูล V67/V70 · ตารางธุรกิจปัจจุบัน</h3><span class="pill p-info">Read-only</span><span class="grow"></span><button class="btn primary s" data-act="v70Diag" '+(V70_DIAG.busy||!on?'disabled':'')+'>'+(V70_DIAG.busy?'กำลังตรวจสอบ…':'ตรวจนับข้อมูลจริง')+'</button></div>'+ 
  '<p class="sm fa">ตรวจนับ 20 ตารางธุรกิจหลักด้วย count แบบจำกัดผลลัพธ์ 1 แถวต่อ table ไม่ดาวน์โหลดข้อมูลรายบุคคลหรือข้อมูลการเงิน ทั้งนี้ไม่รวมตารางภายใน/ข้อมูลรับรองที่ห้ามอ่านจากเบราว์เซอร์ และไม่ใช่การทดสอบ CRUD หรือ RLS แยกบทบาท</p>'+diagHtml+errorHtml+'</div>';
 };
 A.v70Diag=async()=>{
@@ -4200,6 +4206,24 @@ A.v70Diag=async()=>{
   toast('ตรวจนับฐานข้อมูลสำเร็จ · '+Object.values(V70_DIAG.result).reduce((a,b)=>a+b,0).toLocaleString('th-TH')+' แถวจาก '+Object.keys(V70_DIAG.result).length+' ตาราง (ไม่ดาวน์โหลดข้อมูลแถว)','ok');
  }catch(e){V70_DIAG.error=String(e&&e.message||e).slice(0,220);toast('ตรวจฐานข้อมูลไม่สำเร็จ: '+V70_DIAG.error,'bad')}
  finally{V70_DIAG.busy=false;render()}
+};
+A.v71Check=async()=>{
+ if(!need('backup.manage')||!SB.cfg.sess||V71_API_DIAG.busy)return;
+ V71_API_DIAG.busy=true;V71_API_DIAG.error='';V71_API_DIAG.result=null;render();
+ try{
+  await sbAuth();
+  const healthResponse=await fetch('/api/v71/health',{method:'GET',cache:'no-store'});
+  const health=await healthResponse.json().catch(()=>({}));
+  if(!healthResponse.ok||health.ok!==true)throw new Error(health.error||'Neon Backend ยังไม่พร้อม (ตรวจสอบได้จาก Preview เท่านั้น)');
+  const sessionResponse=await fetch('/api/v71/session',{method:'GET',cache:'no-store',headers:{Authorization:'Bearer '+SB.cfg.sess.at}});
+  const session=await sessionResponse.json().catch(()=>({}));
+  if(!sessionResponse.ok||session.ok!==true)throw new Error(session.error||'ตรวจสอบสิทธิ์บัญชีไม่สำเร็จ');
+  V71_API_DIAG.result={health,session};
+  toast('Neon Backend พร้อมใช้งาน · ยืนยันตัวตนและขอบเขตสำเร็จ (Read-only)','ok');
+ }catch(e){
+  V71_API_DIAG.error=String(e&&e.message||e).slice(0,180);
+  toast('ตรวจ Neon Backend ไม่สำเร็จ: '+V71_API_DIAG.error,'bad');
+ }finally{V71_API_DIAG.busy=false;render()}
 };
 A.sbCopy=()=>toast('ปิดการคัดลอก SQL ของระบบ KV รุ่นเดิมแล้ว','warn');
 A.sbConn=()=>toast('ปิดการเชื่อมต่อ KV รุ่นเดิมแล้ว เพื่อป้องกันข้อมูลข้ามตำบล','warn');
