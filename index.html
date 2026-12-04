@@ -3996,13 +3996,14 @@ const V67Adapter = (() => {
   const names=['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'];
   // Core business tables for V71 schema diagnostics; deliberately separate from load() to avoid pulling restricted datasets into browser state.
   const diagnosticTables=['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_levy_items','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v67_documents','v67_approval_requests','v67_member_requests','v70_donations'];
-  // Lightweight diagnostics: ask PostgREST for an exact count without downloading table rows.
+  // Count-only diagnostics: select only the primary key and force a zero-row limit.
+  // PostgREST still returns the exact total in Content-Range, without transferring row values.
   async function counts() {
     await sbAuth();
     const out={};
     await Promise.all(diagnosticTables.map(async table=>{
-      const url=SB.cfg.url+`/rest/v1/${table}?select=*`;
-      const r=await fetch(url,{method:'GET',headers:{apikey:SB.cfg.key,Authorization:'Bearer '+SB.cfg.sess.at,Prefer:'count=exact',Range:'0-0','Range-Unit':'items'}});
+      const url=SB.cfg.url+`/rest/v1/${table}?select=id&limit=0`;
+      const r=await fetch(url,{method:'GET',headers:{apikey:SB.cfg.key,Authorization:'Bearer '+SB.cfg.sess.at,Prefer:'count=exact'}});
       if(!r.ok)throw new Error(r.status+' '+table+': '+(await r.text()).slice(0,160));
       const cr=r.headers.get('content-range')||'';
       const m=cr.match(/\/(\d+|\*)$/);
