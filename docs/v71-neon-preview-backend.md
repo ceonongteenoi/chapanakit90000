@@ -48,7 +48,8 @@ The current development allowlist has one active test profile (role: treasurer) 
 - Vercel Preview deployment for commit `c769491ea4ab7b8b21424ab47303c7d18ccb334b` reached READY.
 - Build logs show dependencies installed and deployment completed.
 - The Preview URL is protected by Vercel SSO. The web fetch test could not access the endpoint without an authenticated Vercel session; therefore do not claim an end-to-end HTTP test has passed.
-- Unit tests are added and will run through the PR workflow once GitHub Actions picks up the workflow.
+- GitHub Actions run #2 completed successfully: dependency install, unit tests, and syntax checks for all three backend JavaScript files passed.
+- Vercel Preview deployment for the latest PR commit is READY at `https://chapanakit90000-git-v71-current-schema-audit-chapanakij90000.vercel.app`.
 - No Neon business data was changed. No Supabase Production data, schema, Auth configuration, Edge Function, or Vercel Production deployment was changed.
 
 ## Not yet implemented
