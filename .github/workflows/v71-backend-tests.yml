@@ -6,7 +6,8 @@ on:
     paths:
       - "api/v71/**"
       - "lib/v71-backend.js"
-      - "test/**"\n      - "supabase/tests/**"
+      - "test/**"
+      - "supabase/tests/**"
       - "package.json"
       - ".github/workflows/v71-backend-tests.yml"
   push:
@@ -15,6 +16,7 @@ on:
       - "api/v71/**"
       - "lib/v71-backend.js"
       - "test/**"
+      - "supabase/tests/**"
       - "package.json"
       - ".github/workflows/v71-backend-tests.yml"
 
