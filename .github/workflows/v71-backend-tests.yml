@@ -1,0 +1,42 @@
+name: V71 Backend Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "api/v71/**"
+      - "lib/v71-backend.js"
+      - "test/**"
+      - "supabase/tests/**"
+      - "package.json"
+      - ".github/workflows/v71-backend-tests.yml"
+  push:
+    branches: [v71-current-schema-audit]
+    paths:
+      - "api/v71/**"
+      - "lib/v71-backend.js"
+      - "test/**"
+      - "supabase/tests/**"
+      - "package.json"
+      - ".github/workflows/v71-backend-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run unit tests
+        run: npm test
+      - name: Check API syntax
+        run: |
+          node --check lib/v71-backend.js
+          node --check api/v71/health.js
+          node --check api/v71/session.js
