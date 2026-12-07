@@ -1,0 +1,212 @@
+'use strict';
+
+const REVIEW_ROLES = new Set(['admin', 'executive', 'treasurer']);
+const STATUS = new Set(['open', 'reviewing', 'closed', 'escalated']);
+const KEY_RE = /^DUP-(?:high|warn)-[A-Za-z0-9._:|\\-]{1,500}$/;
+const MAX_BODY = 24000;
+
+function send(res, status, body) {
+  return res.status(status).json(body);
+}
+
+function stagingOnly(env) {
+  if (env.V71_NEON_ENV !== 'development' || env.VERCEL_ENV !== 'preview') return false;
+  try {
+    const u = new URL(env.V71_NEON_DATABASE_URL || '');
+    return ['postgres:', 'postgresql:'].includes(u.protocol) && u.hostname.endsWith('.neon.tech');
+  } catch {
+    return false;
+  }
+}
+
+function parseBody(req) {
+  if (typeof req.body === 'string') {
+    try { return JSON.parse(req.body || '{}'); } catch { return null; }
+  }
+  return req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+}
+
+async function authenticate(req, env, fetchImpl) {
+  const header = req.headers?.authorization || req.headers?.Authorization || '';
+  const match = /^Bearer\\s+(.+)$/i.exec(header);
+  if (!match) return { ok: false, status: 401, error: 'กรุณาเข้าสู่ระบบก่อนใช้งาน' };
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    return { ok: false, status: 503, error: 'ระบบยืนยันตัวตนยังตั้งค่าไม่ครบ' };
+  }
+  try {
+    const response = await fetchImpl(env.SUPABASE_URL.replace(/\\/$/, '') + '/auth/v1/user', {
+      headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + match[1] },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { ok: false, status: 401, error: 'เซสชันหมดอายุหรือไม่ถูกต้อง' };
+    const user = await response.json();
+    return user?.id ? { ok: true, userId: user.id } : { ok: false, status: 401, error: 'ไม่พบผู้ใช้ที่ยืนยันตัวตนแล้ว' };
+  } catch {
+    return { ok: false, status: 503, error: 'ไม่สามารถตรวจสอบสถานะการเข้าสู่ระบบได้' };
+  }
+}
+
+function validKey(key) {
+  return typeof key === 'string' && key.length <= 512 && KEY_RE.test(key);
+}
+
+function noFullNationalId(text) {
+  return !/(?:^|\\D)\\d{13}(?:\\D|$)/.test(text);
+}
+
+function createHandler(deps = {}) {
+  const env = deps.env || process.env;
+  const fetchImpl = deps.fetchImpl || global.fetch;
+  const neonFactory = deps.neonFactory || ((url) => require('@neondatabase/serverless').neon(url));
+
+  return async function handler(req, res) {
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Allow', 'GET, POST');
+    if (!['GET', 'POST'].includes(req.method)) return send(res, 405, { ok: false, error: 'Method not allowed' });
+    if (!stagingOnly(env)) return send(res, 503, { ok: false, error: 'V71 staging API is disabled outside the Neon Preview environment' });
+    if (Number(req.headers?.['content-length'] || 0) > MAX_BODY) return send(res, 413, { ok: false, error: 'คำขอมีขนาดใหญ่เกินกำหนด' });
+
+    const auth = await authenticate(req, env, fetchImpl);
+    if (!auth.ok) return send(res, auth.status, { ok: false, error: auth.error });
+
+    try {
+      const sql = neonFactory(env.V71_NEON_DATABASE_URL);
+      const accessRows = await sql`
+        SELECT app_role, is_active
+        FROM public.v70_dev_access
+        WHERE user_id = ${auth.userId}
+        LIMIT 1
+      `;
+      const access = accessRows?.[0];
+      if (!access || access.is_active !== true || !REVIEW_ROLES.has(access.app_role)) {
+        return send(res, 403, { ok: false, error: 'บัญชีนี้ยังไม่ได้รับสิทธิ์จัดการศูนย์ตรวจสอบข้อมูลซ้ำในระบบทดสอบ' });
+      }
+
+      if (req.method === 'GET') {
+        const cases = await sql`
+          SELECT id, case_key, status, assigned_to, assigned_by, assigned_at,
+                 created_by, created_at, updated_by, updated_at, version
+          FROM public.v71_duplicate_review_cases
+          ORDER BY updated_at DESC
+          LIMIT 500
+        `;
+        const notes = await sql`
+          SELECT n.case_id, n.note_text, n.created_by, n.created_at
+          FROM public.v71_duplicate_review_notes n
+          INNER JOIN public.v71_duplicate_review_cases c ON c.id = n.case_id
+          ORDER BY n.created_at DESC
+          LIMIT 2000
+        `;
+        const activity = await sql`
+          SELECT a.case_id, a.action, a.old_value, a.new_value, a.detail, a.actor, a.created_at
+          FROM public.v71_duplicate_review_activity a
+          INNER JOIN public.v71_duplicate_review_cases c ON c.id = a.case_id
+          ORDER BY a.created_at DESC
+          LIMIT 3000
+        `;
+        return send(res, 200, {
+          ok: true, environment: 'neon-v71-staging',
+          cases: cases || [], notes: notes || [], activity: activity || [],
+        });
+      }
+
+      const body = parseBody(req);
+      if (!body || typeof body.action !== 'string') return send(res, 400, { ok: false, error: 'รูปแบบคำขอไม่ถูกต้อง' });
+
+      if (body.action === 'sync_cases') {
+        if (!Array.isArray(body.case_keys) || body.case_keys.length > 250 ||
+            body.case_keys.some((key) => !validKey(key))) {
+          return send(res, 400, { ok: false, error: 'รายการกรณีตรวจสอบไม่ถูกต้อง' });
+        }
+        let created = 0;
+        for (const key of [...new Set(body.case_keys)]) {
+          const rows = await sql`
+            INSERT INTO public.v71_duplicate_review_cases (case_key, created_by, updated_by)
+            VALUES (${key}, ${auth.userId}, ${auth.userId})
+            ON CONFLICT (case_key) DO NOTHING
+            RETURNING id
+          `;
+          if (rows?.length) {
+            created++;
+            await sql`
+              INSERT INTO public.v71_duplicate_review_activity
+                (case_id, action, detail, actor)
+              VALUES (${rows[0].id}, 'case_created', 'เพิ่มกรณีตรวจสอบจากรายการที่พบในเครื่อง', ${auth.userId})
+            `;
+          }
+        }
+        return send(res, 200, { ok: true, environment: 'neon-v71-staging', created });
+      }
+
+      const key = body.case_key;
+      if (!validKey(key)) return send(res, 400, { ok: false, error: 'รหัสกรณีตรวจสอบไม่ถูกต้อง' });
+      const existing = await sql`SELECT id, status, assigned_to FROM public.v71_duplicate_review_cases WHERE case_key = ${key} LIMIT 1`;
+      if (!existing?.length) return send(res, 404, { ok: false, error: 'ไม่พบกรณีตรวจสอบ กรุณาซิงก์รายการก่อน' });
+      const caseId = existing[0].id;
+
+      if (body.action === 'set_status') {
+        if (!STATUS.has(body.status)) return send(res, 400, { ok: false, error: 'สถานะไม่ถูกต้อง' });
+        const old = existing[0].status;
+        await sql.transaction([
+          sql`UPDATE public.v71_duplicate_review_cases
+              SET status = ${body.status}, updated_by = ${auth.userId},
+                  updated_at = now(), version = version + 1
+              WHERE id = ${caseId}`,
+          sql`INSERT INTO public.v71_duplicate_review_activity
+              (case_id, action, old_value, new_value, actor)
+              VALUES (${caseId}, 'status_changed', ${old}, ${body.status}, ${auth.userId})`,
+        ]);
+        return send(res, 200, { ok: true, environment: 'neon-v71-staging' });
+      }
+
+      if (body.action === 'assign') {
+        const assignee = typeof body.assigned_to === 'string' ? body.assigned_to.trim() : '';
+        if (!assignee || assignee.length > 120 || /[\\u0000-\\u001f\\u007f]/.test(assignee)) {
+          return send(res, 400, { ok: false, error: 'ชื่อผู้รับผิดชอบไม่ถูกต้อง' });
+        }
+        const old = existing[0].assigned_to || '';
+        await sql.transaction([
+          sql`UPDATE public.v71_duplicate_review_cases
+              SET assigned_to = ${assignee}, assigned_by = ${auth.userId},
+                  assigned_at = now(), updated_by = ${auth.userId},
+                  updated_at = now(), version = version + 1
+              WHERE id = ${caseId}`,
+          sql`INSERT INTO public.v71_duplicate_review_activity
+              (case_id, action, old_value, new_value, actor)
+              VALUES (${caseId}, 'assigned', ${old}, ${assignee}, ${auth.userId})`,
+        ]);
+        return send(res, 200, { ok: true, environment: 'neon-v71-staging' });
+      }
+
+      if (body.action === 'add_note') {
+        const note = typeof body.note_text === 'string' ? body.note_text.trim() : '';
+        if (!note || note.length > 4000 || /[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]/.test(note) || !noFullNationalId(note)) {
+          return send(res, 400, { ok: false, error: 'บันทึกไม่ถูกต้อง หรือมีเลขบัตรประชาชน 13 หลัก กรุณาลบข้อมูลอ่อนไหวก่อนบันทึก' });
+        }
+        await sql.transaction([
+          sql`INSERT INTO public.v71_duplicate_review_notes (case_id, note_text, created_by)
+              VALUES (${caseId}, ${note}, ${auth.userId})`,
+          sql`INSERT INTO public.v71_duplicate_review_activity
+              (case_id, action, detail, actor)
+              VALUES (${caseId}, 'note_added', 'เพิ่มบันทึกผลการตรวจสอบ', ${auth.userId})`,
+          sql`UPDATE public.v71_duplicate_review_cases
+              SET updated_by = ${auth.userId}, updated_at = now(), version = version + 1
+              WHERE id = ${caseId}`,
+        ]);
+        return send(res, 201, { ok: true, environment: 'neon-v71-staging' });
+      }
+
+      return send(res, 400, { ok: false, error: 'ไม่รองรับคำสั่งนี้' });
+    } catch (error) {
+      return send(res, 500, { ok: false, error: 'เกิดข้อผิดพลาดในการทำงานกับฐานข้อมูลทดสอบ' });
+    }
+  };
+}
+
+module.exports = createHandler();
+module.exports.createHandler = createHandler;
+module.exports.stagingOnly = stagingOnly;
+module.exports.validKey = validKey;
+module.exports.noFullNationalId = noFullNationalId;
