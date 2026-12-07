@@ -5606,7 +5606,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
  }
  A.duplicateReviewCenter=center;
  A.dupReviewAssign=async d=>{
-  const key=txt(d.key),rv=get(key);if(!rv)return;
+  const key=txt(d.key);let rv=get(key);if(!rv){rv={key,status:'open',notes:[],activity:[]};S.duplicateReviews.push(rv)}
   const n=window.prompt('ระบุชื่อผู้รับผิดชอบ',rv.assignedTo||'');if(n===null)return;
   const value=n.trim();if(!value)return;
   rv.assignedTo=value;save();
@@ -5615,7 +5615,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   center(true);
  };
  A.dupReviewNote=async d=>{
-  const key=txt(d.key),rv=get(key);if(!rv)return;
+  const key=txt(d.key);let rv=get(key);if(!rv){rv={key,status:'open',notes:[],activity:[]};S.duplicateReviews.push(rv)}
   const n=window.prompt('บันทึกผลตรวจสอบ ห้ามใส่เลขบัตรประชาชน ชื่อ หรือข้อมูลส่วนบุคคล');if(n===null)return;
   const value=n.trim();if(!value)return;if(value.length>4000||/\d{13}/.test(value)){toast('ข้อความไม่ถูกต้องหรือมีเลขบัตร 13 หลัก','bad');return}
   if(!Array.isArray(rv.notes))rv.notes=[];rv.notes.push({text:value,by:who(),at:new Date().toLocaleString('th-TH')});save();
