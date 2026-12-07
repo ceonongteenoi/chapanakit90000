@@ -52,7 +52,12 @@ function validKey(key) {
 }
 
 function noFullNationalId(text) {
-  return !/(?:^|\D)\d{13}(?:\D|$)/.test(text);
+  const normalized = String(text || '')
+    .normalize('NFKC')
+    .replace(/[๐-๙]/g, (digit) => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(digit)))
+    .replace(/\\p{Cf}/gu, '');
+  // Reject 13-digit identifiers even when separated by common spaces or hyphens.
+  return !/(?:^|[^0-9])[0-9](?:[\\s().\\-–—]*[0-9]){12}(?:[^0-9]|$)/u.test(normalized);
 }
 
 function createHandler(deps = {}) {
@@ -142,14 +147,11 @@ function createHandler(deps = {}) {
           if (!isAdmin && item.scopes.length === 0) continue;
           const initialStatus = item.status;
           const scopes = item.scopes;
-          const rows = await sql`
-            INSERT INTO public.v71_duplicate_review_cases (case_key, status, tambon_scopes, created_by, updated_by)
+          let rows = await sql`
+            INSERT INTO public.v71_duplicate_review_cases
+              (case_key, status, tambon_scopes, created_by, updated_by)
             VALUES (${key}, ${initialStatus}, ${scopes}, ${auth.userId}, ${auth.userId})
-            ON CONFLICT (case_key) DO UPDATE SET
-              tambon_scopes = ARRAY(SELECT DISTINCT unnest(
-                COALESCE(public.v71_duplicate_review_cases.tambon_scopes, ARRAY[]::text[]) || EXCLUDED.tambon_scopes
-              )),
-              updated_by = EXCLUDED.updated_by, updated_at = now()
+            ON CONFLICT (case_key) DO NOTHING
             RETURNING id
           `;
           if (rows?.length) {
@@ -158,6 +160,21 @@ function createHandler(deps = {}) {
               INSERT INTO public.v71_duplicate_review_activity
                 (case_id, action, detail, actor)
               VALUES (${rows[0].id}, 'case_created', 'เพิ่มกรณีตรวจสอบจากรายการที่พบในเครื่อง', ${auth.userId})
+            `;
+          } else {
+            // Repeated syncs must not create duplicate "case_created" activity events.
+            rows = await sql`
+              UPDATE public.v71_duplicate_review_cases
+              SET tambon_scopes = ARRAY(
+                    SELECT DISTINCT unnest(
+                      COALESCE(tambon_scopes, ARRAY[]::text[]) || ${scopes}::text[]
+                    )
+                  ),
+                  updated_by = ${auth.userId},
+                  updated_at = now()
+              WHERE case_key = ${key}
+                AND NOT (COALESCE(tambon_scopes, ARRAY[]::text[]) @> ${scopes}::text[])
+              RETURNING id
             `;
           }
         }
