@@ -5554,8 +5554,8 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
  }
  function cases(){
   const all=[];
-  (S.members||[]).forEach(m=>all.push({id:m.id,idc:m.idc||'',name:m.fullname||full(m),dob:m.dob||''}));
-  (S.apps||[]).forEach(a=>{if(a&&a.data&&!['approved','rejected','withdrawn'].includes(a.status))all.push({id:a.id,idc:a.data.idc||'',name:full(a.data),dob:a.data.dob||''})});
+  (S.members||[]).forEach(m=>all.push({id:m.id,idc:m.idc||'',name:m.fullname||full(m),dob:m.dob||'',tambon:m.tambon||''}));
+  (S.apps||[]).forEach(a=>{if(a&&a.data&&!['approved','rejected','withdrawn'].includes(a.status))all.push({id:a.id,idc:a.data.idc||'',name:full(a.data),dob:a.data.dob||'',tambon:a.data.tambon||''})});
   const ids=new Map(),names=new Map();
   all.forEach(r=>{const id=txt(r.idc).replace(/\D/g,'');if(id){if(!ids.has(id))ids.set(id,[]);ids.get(id).push(r)}
    const n=normName(r.name||'');if(n){if(!names.has(n))names.set(n,[]);names.get(n).push(r)}});
@@ -5568,7 +5568,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
  async function sync(){
   if(busy)return false;busy=true;
   try{
-   const cs=cases(), pairs=[];for(const c of cs)pairs.push({key:await hash(c.key),status:(get(c.key)||{}).status||'open'});
+   const cs=cases(), pairs=[];for(const c of cs)pairs.push({key:await hash(c.key),status:(get(c.key)||{}).status||'open',scopes:[...new Set(c.records.map(r=>r.tambon).filter(Boolean))]});
    await api('POST',{action:'sync_cases',cases:pairs});
    const remote=await api('GET'), local=new Map();
    for(const c of cs)local.set(await hash(c.key),c.key);
