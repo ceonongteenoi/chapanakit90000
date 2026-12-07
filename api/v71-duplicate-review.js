@@ -3,7 +3,7 @@
 const REVIEW_ROLES = new Set(['admin', 'executive', 'treasurer']);
 const STATUS = new Set(['open', 'reviewing', 'closed', 'escalated']);
 const KEY_RE = /^DUP-(?:high|warn)-[A-Za-z0-9._:|\-]{1,500}$/;
-const MAX_BODY = 24000;
+const MAX_BODY = 65536;
 
 function send(res, status, body) {
   return res.status(status).json(body);
@@ -143,8 +143,14 @@ function createHandler(deps = {}) {
 
       const key = body.case_key;
       if (!validKey(key)) return send(res, 400, { ok: false, error: 'รหัสกรณีตรวจสอบไม่ถูกต้อง' });
-      const existing = await sql`SELECT id, status, assigned_to FROM public.v71_duplicate_review_cases WHERE case_key = ${key} LIMIT 1`;
-      if (!existing?.length) return send(res, 404, { ok: false, error: 'ไม่พบกรณีตรวจสอบ กรุณาซิงก์รายการก่อน' });
+      let existing = await sql`SELECT id, status, assigned_to FROM public.v71_duplicate_review_cases WHERE case_key = ${key} LIMIT 1`;
+      if (!existing?.length) {
+        await sql`INSERT INTO public.v71_duplicate_review_cases (case_key, created_by, updated_by)
+                  VALUES (${key}, ${auth.userId}, ${auth.userId})
+                  ON CONFLICT (case_key) DO NOTHING`;
+        existing = await sql`SELECT id, status, assigned_to FROM public.v71_duplicate_review_cases WHERE case_key = ${key} LIMIT 1`;
+      }
+      if (!existing?.length) return send(res, 409, { ok: false, error: 'ไม่สามารถเตรียมกรณีตรวจสอบได้ กรุณาลองอีกครั้ง' });
       const caseId = existing[0].id;
 
       if (body.action === 'set_status') {
