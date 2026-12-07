@@ -116,15 +116,16 @@ function createHandler(deps = {}) {
       if (!body || typeof body.action !== 'string') return send(res, 400, { ok: false, error: 'รูปแบบคำขอไม่ถูกต้อง' });
 
       if (body.action === 'sync_cases') {
-        if (!Array.isArray(body.case_keys) || body.case_keys.length > 250 ||
-            body.case_keys.some((key) => !validKey(key))) {
+        if (!Array.isArray(body.cases) || body.cases.length > 250 ||
+            body.cases.some((item) => !item || !validKey(item.key) || !STATUS.has(item.status || 'open'))) {
           return send(res, 400, { ok: false, error: 'รายการกรณีตรวจสอบไม่ถูกต้อง' });
         }
         let created = 0;
-        for (const key of [...new Set(body.case_keys)]) {
+        const uniqueCases = new Map(body.cases.map((item) => [item.key, item.status || 'open']));
+        for (const [key, initialStatus] of uniqueCases.entries()) {
           const rows = await sql`
-            INSERT INTO public.v71_duplicate_review_cases (case_key, created_by, updated_by)
-            VALUES (${key}, ${auth.userId}, ${auth.userId})
+            INSERT INTO public.v71_duplicate_review_cases (case_key, status, created_by, updated_by)
+            VALUES (${key}, ${initialStatus}, ${auth.userId}, ${auth.userId})
             ON CONFLICT (case_key) DO NOTHING
             RETURNING id
           `;
