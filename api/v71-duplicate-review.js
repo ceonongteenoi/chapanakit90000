@@ -2,6 +2,7 @@
 
 const REVIEW_ROLES = new Set(['admin', 'executive', 'treasurer']);
 const STATUS = new Set(['open', 'reviewing', 'closed', 'escalated']);
+const TAMBONS = new Set(['บ้านเหล่า', 'หนองบัว', 'ป่าแฝก', 'ดอนตาล']);
 const KEY_RE = /^[a-f0-9]{64}$/;
 const MAX_BODY = 65536;
 
@@ -83,12 +84,21 @@ function createHandler(deps = {}) {
       if (!access || access.is_active !== true || !REVIEW_ROLES.has(access.app_role)) {
         return send(res, 403, { ok: false, error: 'บัญชีนี้ยังไม่ได้รับสิทธิ์จัดการศูนย์ตรวจสอบข้อมูลซ้ำในระบบทดสอบ' });
       }
+      const isAdmin = access.app_role === 'admin';
+      const scopeRows = isAdmin ? [] : await sql`
+        SELECT tambon FROM public.v71_duplicate_review_user_scopes WHERE user_id = ${auth.userId}
+      `;
+      const allowedScopes = (scopeRows || []).map((r) => r.tambon).filter((t) => TAMBONS.has(t));
+      if (!isAdmin && allowedScopes.length === 0) {
+        return send(res, 403, { ok: false, error: 'บัญชีนี้ยังไม่ได้กำหนดสิทธิ์เข้าถึงตำบล กรุณาให้ผู้ดูแลกำหนดสิทธิ์ก่อน' });
+      }
 
       if (req.method === 'GET') {
         const cases = await sql`
           SELECT id, case_key, status, assigned_to, assigned_by, assigned_at,
-                 created_by, created_at, updated_by, updated_at, version
+                 created_by, created_at, updated_by, updated_at, version, tambon_scopes
           FROM public.v71_duplicate_review_cases
+          WHERE ${isAdmin} OR tambon_scopes && ${allowedScopes}::text[]
           ORDER BY updated_at DESC
           LIMIT 500
         `;
@@ -96,6 +106,7 @@ function createHandler(deps = {}) {
           SELECT n.case_id, n.note_text, n.created_by, n.created_at
           FROM public.v71_duplicate_review_notes n
           INNER JOIN public.v71_duplicate_review_cases c ON c.id = n.case_id
+          WHERE ${isAdmin} OR c.tambon_scopes && ${allowedScopes}::text[]
           ORDER BY n.created_at DESC
           LIMIT 2000
         `;
@@ -103,6 +114,7 @@ function createHandler(deps = {}) {
           SELECT a.case_id, a.action, a.old_value, a.new_value, a.detail, a.actor, a.created_at
           FROM public.v71_duplicate_review_activity a
           INNER JOIN public.v71_duplicate_review_cases c ON c.id = a.case_id
+          WHERE ${isAdmin} OR c.tambon_scopes && ${allowedScopes}::text[]
           ORDER BY a.created_at DESC
           LIMIT 3000
         `;
@@ -117,16 +129,27 @@ function createHandler(deps = {}) {
 
       if (body.action === 'sync_cases') {
         if (!Array.isArray(body.cases) || body.cases.length > 250 ||
-            body.cases.some((item) => !item || !validKey(item.key) || !STATUS.has(item.status || 'open'))) {
+            body.cases.some((item) => !item || !validKey(item.key) || !STATUS.has(item.status || 'open') ||
+              !Array.isArray(item.scopes) || item.scopes.length === 0 || item.scopes.some((scope) => !TAMBONS.has(scope)))) {
           return send(res, 400, { ok: false, error: 'รายการกรณีตรวจสอบไม่ถูกต้อง' });
         }
         let created = 0;
-        const uniqueCases = new Map(body.cases.map((item) => [item.key, item.status || 'open']));
-        for (const [key, initialStatus] of uniqueCases.entries()) {
+        const uniqueCases = new Map(body.cases.map((item) => [item.key, {
+          status: item.status || 'open',
+          scopes: [...new Set(item.scopes)].filter((scope) => isAdmin || allowedScopes.includes(scope)),
+        }]));
+        for (const [key, item] of uniqueCases.entries()) {
+          if (!isAdmin && item.scopes.length === 0) continue;
+          const initialStatus = item.status;
+          const scopes = item.scopes;
           const rows = await sql`
-            INSERT INTO public.v71_duplicate_review_cases (case_key, status, created_by, updated_by)
-            VALUES (${key}, ${initialStatus}, ${auth.userId}, ${auth.userId})
-            ON CONFLICT (case_key) DO NOTHING
+            INSERT INTO public.v71_duplicate_review_cases (case_key, status, tambon_scopes, created_by, updated_by)
+            VALUES (${key}, ${initialStatus}, ${scopes}, ${auth.userId}, ${auth.userId})
+            ON CONFLICT (case_key) DO UPDATE SET
+              tambon_scopes = ARRAY(SELECT DISTINCT unnest(
+                COALESCE(public.v71_duplicate_review_cases.tambon_scopes, ARRAY[]::text[]) || EXCLUDED.tambon_scopes
+              )),
+              updated_by = EXCLUDED.updated_by, updated_at = now()
             RETURNING id
           `;
           if (rows?.length) {
@@ -152,6 +175,13 @@ function createHandler(deps = {}) {
       }
       if (!existing?.length) return send(res, 409, { ok: false, error: 'ไม่สามารถเตรียมกรณีตรวจสอบได้ กรุณาลองอีกครั้ง' });
       const caseId = existing[0].id;
+      const caseScopeRows = await sql`
+        SELECT tambon_scopes FROM public.v71_duplicate_review_cases WHERE id = ${caseId} LIMIT 1
+      `;
+      const caseScopes = caseScopeRows?.[0]?.tambon_scopes || [];
+      if (!isAdmin && !caseScopes.some((scope) => allowedScopes.includes(scope))) {
+        return send(res, 404, { ok: false, error: 'ไม่พบกรณีตรวจสอบ หรือไม่มีสิทธิ์เข้าถึงกรณีนี้' });
+      }
 
       if (body.action === 'set_status') {
         if (!STATUS.has(body.status)) return send(res, 400, { ok: false, error: 'สถานะไม่ถูกต้อง' });
