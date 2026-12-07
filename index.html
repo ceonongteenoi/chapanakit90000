@@ -2333,6 +2333,56 @@ V.dashboard=function(){
    S.apps.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,8).map(a=>'<tr data-act="appView" data-id="'+a.id+'"><td class="mono sm">'+a.no+'</td><td>'+esc(who(a))+'</td><td class="sm">'+CH[a.channel]+'</td><td>'+aPill(a.status)+'</td><td class="sm">'+thD(a.createdAt)+'</td></tr>').join('')+'</tbody></table></div></div>'+
    '<div class="card an"><div class="ch">'+ic('shield')+'<h3>กิจกรรมล่าสุด (Audit)</h3><div class="acts">'+(can('audit.view')?'<button class="btn t" data-act="nav" data-page="audit">ทั้งหมด</button>':'')+'</div></div>'+
    S.audit.slice(-8).reverse().map(a=>'<div class="row sm" style="padding:7px 0;border-bottom:1px dashed var(--ln)"><span class="pill p-mute mono">'+esc(a.action)+'</span><span class="grow">'+esc(a.detail)+'</span><span class="fa xs nw">'+thT(a.at)+'</span></div>').join('')+'</div></div>'};
+/* ===== V71 Professional: Executive Command Center (read-only operational analytics) ===== */
+V.executive=function(){
+  const active=S.members.filter(m=>m.status==='ปกติ');
+  const current=series(12).slice(-1)[0]||{inc:0,exp:0};
+  const openClaims=S.claims.filter(c=>['submitted','verified','approved'].includes(c.status));
+  const pendingApps=S.apps.filter(a=>['pending','verified','returned'].includes(a.status));
+  const overdue=active.filter(m=>fin(m).owedAmt>0);
+  const totalOverdue=sum(overdue,m=>fin(m).owedAmt);
+  const rows=TAMBON.map((name,i)=>{
+    const members=S.members.filter(m=>m.tambon===name&&m.status!=='เก็บถาวร');
+    const live=members.filter(m=>m.status==='ปกติ');
+    const memberIds=new Set(members.map(m=>m.id));
+    const income=sum(S.pays.filter(p=>!p.voided&&memberIds.has(p.memberId)&&String(p.date||'').slice(0,7)===Y+'-'+pad(MO+1,2)),p=>p.amount);
+    const expenses=sum(S.exps.filter(x=>!x.voided&&String(x.date||'').slice(0,7)===Y+'-'+pad(MO+1,2)&&((IDX.f.get(x.fundId)||{}).tambon===name)),x=>x.amount);
+    const due=members.filter(m=>m.status==='ปกติ'&&fin(m).owedAmt>0);
+    const apps=S.apps.filter(a=>a.data&&a.data.tambon===name&&['pending','verified','returned'].includes(a.status)).length;
+    const claims=S.claims.filter(c=>{const m=IDX.m.get(c.memberId);return m&&m.tambon===name&&['submitted','verified','approved'].includes(c.status)}).length;
+    return {name,color:'var(--c'+(i+1)+')',members:members.length,active:live.length,income,expenses,due:due.length,owed:sum(due,m=>fin(m).owedAmt),apps,claims};
+  });
+  const max=Math.max(1,...rows.map(r=>r.members));
+  const online=navigator.onLine;
+  const auth=!!(SB&&SB.cfg&&SB.cfg.sess);
+  const db=V70_DIAG&&V70_DIAG.result?'อ่านจำนวนตารางล่าสุดแล้ว':'ยังไม่มีผลตรวจนับฐานข้อมูล';
+  let used=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);used+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}
+  const health=[
+    {label:'เครือข่ายอุปกรณ์',value:online?'ออนไลน์':'ออฟไลน์',ok:online,desc:'สถานะการเชื่อมต่ออินเทอร์เน็ตของอุปกรณ์'},
+    {label:'Supabase Auth',value:auth?'มีเซสชัน':'ยังไม่เชื่อมบัญชี',ok:auth,desc:'การเข้าสู่ระบบฐานข้อมูลกลาง'},
+    {label:'ฐานข้อมูล v67',value:db,ok:!!V70_DIAG.result,desc:'ข้อมูลจากการตรวจนับล่าสุดเท่านั้น'},
+    {label:'ข้อมูลในอุปกรณ์',value:(used/1024).toFixed(1)+' KB',ok:used<3.5*1024*1024,desc:'ขนาด localStorage โดยประมาณ ไม่ใช่พื้นที่ฐานข้อมูลกลาง'}
+  ];
+  return head('Executive Command Center','ภาพรวมผู้บริหาร · เปรียบเทียบ 4 ตำบล · ข้อมูลอ่านอย่างเดียว',
+    '<button class="btn s" data-act="nav" data-page="reports">'+ic('chart')+' รายงานละเอียด</button>'+
+    (can('backup.manage')?'<button class="btn s" data-act="nav" data-page="cloud">'+ic('database')+' ฐานข้อมูล</button>':''))+
+  '<div class="grid g6" style="margin-bottom:14px">'+
+    kpi('สมาชิกปัจจุบัน',active.length,'int','จากสมาชิกทั้งหมด '+S.members.length+' ราย','var(--c3)')+
+    kpi('รายรับเดือนนี้',current.inc,'money0','รายการรับชำระที่บันทึกไว้','var(--c1)')+
+    kpi('รายจ่ายเดือนนี้',current.exp,'money0','รายการค่าใช้จ่ายที่บันทึกไว้','var(--c4)')+
+    kpi('ใบสมัครรอดำเนินการ',pendingApps.length,'int','รอตรวจ / ส่งกลับแก้ไข','var(--c5)')+
+    kpi('คำร้องเคลมรอดำเนินการ',openClaims.length,'int','ยื่น / ตรวจสอบ / อนุมัติ','var(--c2)')+
+    kpi('ยอดค้างชำระ',totalOverdue,'money0',overdue.length+' สมาชิก','var(--c8)')+
+  '</div>'+
+  '<div class="grid g2" style="margin-bottom:14px"><div class="card an"><div class="ch">'+ic('landmark')+'<h3>เปรียบเทียบผลการดำเนินงาน 4 ตำบล</h3></div><div class="tw"><table class="t"><thead><tr><th>ตำบล</th><th class="num">สมาชิก</th><th class="num">คุ้มครอง</th><th class="num">รับชำระเดือนนี้</th><th class="num">ค้างชำระ</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><b>'+esc(r.name)+'</b></td><td class="num mono">'+r.members.toLocaleString('th-TH')+'</td><td class="num mono">'+r.active.toLocaleString('th-TH')+'</td><td class="num mono">'+money0(r.income)+'</td><td class="num mono">'+r.due.toLocaleString('th-TH')+' / '+money0(r.owed)+'</td></tr>').join('')+'</tbody><tfoot><tr><th>รวม 4 ตำบล</th><th class="num">'+rows.reduce((a,r)=>a+r.members,0).toLocaleString('th-TH')+'</th><th class="num">'+rows.reduce((a,r)=>a+r.active,0).toLocaleString('th-TH')+'</th><th class="num">'+money0(rows.reduce((a,r)=>a+r.income,0))+'</th><th class="num">'+money0(rows.reduce((a,r)=>a+r.owed,0))+'</th></tr></tfoot></table></div><p class="xs fa">รายรับคำนวณจากรายการชำระที่ผูกกับสมาชิกในตำบลนั้น · รายจ่ายแสดงในรายละเอียดด้านล่างเมื่อกองทุนมีการระบุตำบล</p></div>'+
+  '<div class="card an"><div class="ch">'+ic('chart')+'<h3>จำนวนสมาชิกแยกตามตำบล</h3></div>'+rows.map(r=>'<div style="margin:13px 0"><div class="row sm"><b>'+esc(r.name)+'</b><span class="grow"></span><span class="mono">'+r.members.toLocaleString('th-TH')+' ราย</span></div><div style="height:9px;border-radius:99px;background:var(--track);overflow:hidden;margin-top:6px"><div style="height:100%;width:'+(r.members/max*100).toFixed(1)+'%;background:'+r.color+';border-radius:99px"></div></div></div>').join('')+'</div></div>'+
+  '<div class="grid g2" style="margin-bottom:14px"><div class="card an"><div class="ch">'+ic('clipboard-list')+'<h3>ภาระงานค้าง</h3></div>'+[
+    ['ใบสมัครที่ต้องติดตาม',pendingApps.length,'applications'],['สมาชิกค้างชำระ',overdue.length,'finance'],['คำร้องเคลมที่ยังไม่ปิด',openClaims.length,'claims']
+  ].map(x=>'<div class="row" style="padding:10px 0;border-bottom:1px dashed var(--ln)"><span class="grow">'+x[0]+'</span><b class="mono">'+x[1].toLocaleString('th-TH')+'</b><button class="btn t s" data-act="nav" data-page="'+x[2]+'">เปิดดู</button></div>').join('')+'</div>'+
+  '<div class="card an"><div class="ch">'+ic('activity')+'<h3>System Health Monitor</h3></div>'+health.map(h=>'<div class="row" style="padding:8px 0;border-bottom:1px dashed var(--ln);align-items:flex-start"><span class="pill '+(h.ok?'p-ok':'p-warn')+'">'+(h.ok?'ปกติ':'ตรวจสอบ')+'</span><div class="grow"><b>'+esc(h.label)+'</b><div class="xs fa">'+esc(h.desc)+'</div></div><span class="sm" style="text-align:right;max-width:48%">'+esc(h.value)+'</span></div>').join('')+'<p class="xs fa" style="margin-top:10px">ตัวชี้วัดนี้เป็นการตรวจสถานะฝั่งอุปกรณ์และเซสชัน ไม่ใช่การรับรองความพร้อมใช้งานของ Supabase หรือระบบสำรองข้อมูล</p></div></div>'+
+  '<div class="card an"><div class="ch">'+ic('shield-check')+'<h3>ข้อควรทราบด้านข้อมูล</h3></div><div class="bn warn">หน้านี้เป็นรายงานอ่านอย่างเดียว และคำนวณจากข้อมูลที่แอปโหลดอยู่ในขณะนี้ ระบบ V71 ยังไม่ได้เปิดเขียนธุรกรรมลงตาราง normalized v67 จึงไม่ควรใช้ตัวเลขหน้านี้เป็นหลักฐานปิดบัญชีหรือยืนยันยอดฐานข้อมูลกลาง</div></div>';
+};
+
 /* members */
 function mFilter(){
   const f=ui.m;let a=S.members.slice();
@@ -2727,7 +2777,7 @@ V.portal=function(){
   return head('พอร์ทัลสมาชิก · '+m.fullname,'ข้อมูลของท่านถูกปิดบังตาม PDPA','<button class="btn s" data-act="memberCard" data-id="'+m.id+'">'+ic('card')+' พิมพ์บัตรสมาชิก</button>')+
    '<div class="tabs" style="max-width:720px;margin-bottom:13px">'+tabs.map(t=>'<button class="'+(ui.pt===t[0]?'on':'')+'" data-act="pTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+body};
 /* ===== shell ===== */
-const NAV=[{g:'งานประจำวัน'},{p:'dashboard',i:'dash',t:'ภาพรวม'},
+const NAV=[{g:'งานประจำวัน'},{p:'dashboard',i:'dash',t:'ภาพรวม'},{p:'executive',i:'chart',t:'Executive Center',perm:'report.export'},
  {p:'applications',i:'inbox',t:'รับสมัคร/ใบสมัคร',perm:'app.view',badge:()=>S.apps.filter(a=>a.status==='pending').length,hot:true},
  {p:'members',i:'users',t:'ทะเบียนสมาชิก',perm:'member.view'},
  {p:'finance',i:'wallet',t:'การเงินกองทุน',perm:'fin.view',badge:()=>S.members.filter(m=>m.status==='ปกติ'&&fin(m).owedAmt>0).length},
