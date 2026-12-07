@@ -55,9 +55,9 @@ function noFullNationalId(text) {
   const normalized = String(text || '')
     .normalize('NFKC')
     .replace(/[๐-๙]/g, (digit) => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(digit)))
-    .replace(/\\p{Cf}/gu, '');
+    .replace(/\p{Cf}/gu, '');
   // Reject 13-digit identifiers even when separated by common spaces or hyphens.
-  return !/(?:^|[^0-9])[0-9](?:[\\s().\\-–—]*[0-9]){12}(?:[^0-9]|$)/u.test(normalized);
+  return !/(?:^|[^0-9])[0-9](?:[\s().\-–—]*[0-9]){12}(?:[^0-9]|$)/u.test(normalized);
 }
 
 function createHandler(deps = {}) {
