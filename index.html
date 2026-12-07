@@ -1488,7 +1488,7 @@ a{color:#14599E}:focus-visible{outline-color:#D6A84F}
   <div class="lart">
     <div class="embers" id="embers"></div>
     <svg class="flame" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF6A00"/><stop offset=".55" stop-color="#FFB020"/><stop offset="1" stop-color="#FFE9A8"/></linearGradient></defs><path d="M32 4c9 12 3 17 8 22 4 4 8 2 8-4 6 8 8 15 8 21 0 12-11 19-24 19S8 55 8 43c0-13 12-20 16-30 2-5 5-7 8-9z" fill="url(#fg)"/><path d="M32 34c4 5 6 8 6 12a6 6 0 11-12 0c0-4 2-7 6-12z" fill="#FFF3D0" opacity=".9"/></svg>
-    <h1>ฌาปนกิจ<br><span>4 ตำบล · MEMBER PORTAL</span></h1>
+    <span>ฌาปนกิจ 4 ตำบล · MEMBER PORTAL</span></h1>
     <div class="row wrap"><span class="b90">เงินช่วยเหลือ 90,000 บาท / ราย</span><span class="pill p-mag">สแกนบัตรประชาชนรับสมัคร</span></div>
     <div class="lstats" id="lstats"></div>
     <ul class="lpts">
@@ -1660,7 +1660,7 @@ function seed(){
   const FF=['บัวเรียน','สมศรี','คำหล้า','จันทร์เพ็ญ','หนูพิน','มาลี','ประภา','วิไล','อรุณี','ทองสุข','สุนีย์','ละออง','พิสมัย','จันทร์ทา','บุญเรือน','สายฝน','นงคราญ','สำอาง','ประหยัด','ลำไย'];
   const LN=['ศรีสุภา','วงค์ษา','พิมพ์พา','บุญมา','แสงดาว','อินทร์แก้ว','ดอนไพร','สุวรรณ','พุ่มทอง','จันทร์เพ็ง','นามวงศ์','โคตรศรี','ดวงดี','รักไทย','ใจซื่อ','มั่นหมาย','ทรัพย์เพิ่ม','บุญช่วย','หนองแสง','ป่าแฝก'];
   const REL=['บุตร','คู่สมรส','บิดา','มารดา','พี่น้อง'],dAgo=n=>{const d=new Date(NOW);d.setDate(d.getDate()-n);return iso(d)};
-  const s={version:52,createdAt:isoNow(),settings:{org:'กลุ่มฌาปนกิจ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:90000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:true,sig:true,docs:false,keep:false,keepDays:30}},
+  const s={version:52,createdAt:isoNow(),settings:{org:'กลุ่มฌาปนกิจ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:100,000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:true,sig:true,docs:false,keep:false,keepDays:30}},
    funds:[{id:'F1',name:'กองทุนกลาง ฌาปนกิจ 4 ตำบล',tambon:'รวม 4 ตำบล',opening:980000,active:true,note:'กองทุนหลัก จ่ายเงินช่วยเหลือ 90,000 บาท/ราย'},
     {id:'F2',name:'กองทุนเสริม บ้านเหล่า',tambon:'บ้านเหล่า',opening:145000,active:true,note:'สวัสดิการเพิ่มเติมระดับตำบล'},
     {id:'F3',name:'กองทุนเสริม หนองบัว',tambon:'หนองบัว',opening:118000,active:true,note:'สวัสดิการเพิ่มเติมระดับตำบล'},
@@ -1730,11 +1730,11 @@ function seed(){
     const c={id:uid('c'),no:'CLM-'+(Y+543)+'-'+pad(s.counters.claim,3),memberId:m.id,fundId:'F1',deathDate:dd,cause,beneIndex:0,beneName:m.beneficiaries[0].name,beneRel:m.beneficiaries[0].rel,beneIdc:m.beneficiaries[0].idc,bank:'ธนาคารเพื่อการเกษตรและสหกรณ์การเกษตร',account:pad(ri(0,999999999),10),certNo:'มร.'+pad(ri(10000,99999),5),
       docs:{deathCert:k<6,idDeceased:k<6,idBenef:k<5,bankBook:k<4,houseReg:k<5},status:dSt[k],approved:null,override:'',createdAt:dd+'T11:00:00',by:'usa123',timeline:[{at:dd+'T11:00:00',by:'อนุชา บุญช่วย',act:'ยื่นเรื่องเคลม',note:'รับเอกสารจากญาติที่ทำการ'}]};
     if(['verified','approved','paid'].includes(c.status))c.timeline.push({at:dAgo(Math.max(1,dn-3))+'T14:20:00',by:'อนุชา บุญช่วย',act:'ตรวจเอกสารครบถ้วน',note:'เอกสาร 5 รายการครบ'});
-    if(['approved','paid'].includes(c.status)){c.approved=90000;c.timeline.push({at:dAgo(Math.max(1,dn-5))+'T09:40:00',by:'สมชาย ใจซื่อ',act:'อนุมัติจ่าย',note:'พ้นระยะรอคอยและชำระครบ'})}
+    if(['approved','paid'].includes(c.status)){c.approved=100,000;c.timeline.push({at:dAgo(Math.max(1,dn-5))+'T09:40:00',by:'สมชาย ใจซื่อ',act:'อนุมัติจ่าย',note:'พ้นระยะรอคอยและชำระครบ'})}
     if(c.status==='paid'){
       const pd=dAgo(Math.max(0,dn-7));c.payout={date:pd,method:'โอนธนาคาร',ref:'TRF'+pad(ri(100000,999999),6)};
       c.timeline.push({at:pd+'T10:05:00',by:'ประภา ทรัพย์เพิ่ม',act:'สั่งจ่ายแล้ว',note:'โอนเข้าบัญชีผู้รับผลประโยชน์'});
-      s.counters.expense++;s.exps.push({id:uid('e'),no:'EX'+(Y+543)+'-'+pad(s.counters.expense,5),fundId:'F1',type:'claim',amount:90000,date:pd,payee:c.beneName,claimId:c.id,note:'จ่ายฌาปนกิจ '+m.fullname,voided:false,by:'money01',at:pd+'T10:05:00'});
+      s.counters.expense++;s.exps.push({id:uid('e'),no:'EX'+(Y+543)+'-'+pad(s.counters.expense,5),fundId:'F1',type:'claim',amount:100,000,date:pd,payee:c.beneName,claimId:c.id,note:'จ่ายฌาปนกิจ '+m.fullname,voided:false,by:'money01',at:pd+'T10:05:00'});
       s.counters.levy++;const lv={id:uid('l'),no:'LV-'+(Y+543)+'-'+pad(s.counters.levy,2),claimId:c.id,per:50,members:s.members.filter(x=>x.status==='ปกติ').length,date:pd,status:k===0?'open':'closed',note:'เรียกเก็บตามข้อบังคับ หมวด 4 ข้อ 12'};
       s.levies.push(lv);c.levyId=lv.id;
       s.members.filter(x=>x.status==='ปกติ').forEach((x,xi)=>{if(xi%9<(k===0?6:8))addPay(x,'levy',50,pd,'F1',lv.id)});
@@ -4042,7 +4042,7 @@ const V67Adapter = (() => {
     }
     return out;
   }
-  const defaultSettings = () => ({org:'กลุ่มฌาปนกิจ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:90000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:false,sig:true,docs:false,keep:false,keepDays:30}});
+  const defaultSettings = () => ({org:'กลุ่มฌาปนกิจ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:100,000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:false,sig:true,docs:false,keep:false,keepDays:30}});
   const names=['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'];
   // Lightweight diagnostics: ask PostgREST for an exact count without downloading table rows.
   async function counts() {
@@ -4701,7 +4701,7 @@ F.staffLogin=async f=>{
   '<h3 style="margin-top:14px">ค่าบำรุงรายเดือน ปี พ.ศ. '+(KS.yr+543)+'</h3><div class="row" style="gap:6px"><button type="button" class="btn s" data-act="v65KYr" data-y="'+(KS.yr-1)+'">ปีก่อน</button><button type="button" class="btn s" data-act="v65KYr" data-y="'+(KS.yr+1)+'">ปีถัดไป</button></div><div class="kmo">'+THM.map((t,i)=>mp.has(i+1)?'<div class="ok">'+t+'<br>จ่ายแล้ว<br><span style="font-size:11px">'+thD(mp.get(i+1))+'</span></div>':'<div>'+t+'<br>ยังไม่มีรายการ</div>').join('')+'</div>'+
   '<h3>รายการชำระล่าสุด</h3>'+(pays.length?'<div class="tw"><table class="t"><tbody>'+pays.map(p=>'<tr><td>'+thD(p.date)+'</td><td>'+esc(PT[p.type]||p.type)+'</td><td class="num">'+money0(p.amount)+'</td><td class="sm mono">'+esc(p.no)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="sm mu">ยังไม่มีรายการชำระในระบบ</p>')+
   '<button type="button" class="btn primary" style="margin-top:14px;width:100%" data-act="v65KDone">เสร็จสิ้น (ล้างหน้าจอ)</button></div>'};
- const draw=()=>{if(!ov)return;ov.innerHTML=kHtml();clearTimeout(KS.t);if(KS.m)KS.t=setTimeout(()=>{KS.m=null;draw()},90000)};
+ const draw=()=>{if(!ov)return;ov.innerHTML=kHtml();clearTimeout(KS.t);if(KS.m)KS.t=setTimeout(()=>{KS.m=null;draw()},100,000)};
  A.v65Kiosk=()=>{if(!need('member.view'))return;const c=prompt('ตั้งรหัสสำหรับออกจากโหมดตู้ (อย่างน้อย 6 ตัวอักษร) — เจ้าหน้าที่เท่านั้นที่ต้องรู้');if(c===null)return;if(c.length<6)return toast('รหัสต้องมีอย่างน้อย 6 ตัวอักษร','bad');
   KS.hash=H(c);KS.m=null;KS.tries=0;ov=document.createElement('div');ov.id='v65k';document.body.appendChild(ov);draw();KS.keep=setInterval(()=>{if(sess)sess.act=Date.now()},20000);audit('kiosk.start',sess.username,'เปิดโหมดตู้ตรวจสอบสมาชิก')};
  A.v65KExit=()=>{const c=prompt('ใส่รหัสออกจากโหมดตู้');if(c===null)return;if(H(c)!==KS.hash)return toast('รหัสไม่ถูกต้อง','bad');clearInterval(KS.keep);clearTimeout(KS.t);KS.m=null;if(ov){ov.remove();ov=null}audit('kiosk.end',sess&&sess.username,'ปิดโหมดตู้')};
