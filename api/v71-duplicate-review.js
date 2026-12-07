@@ -2,7 +2,7 @@
 
 const REVIEW_ROLES = new Set(['admin', 'executive', 'treasurer']);
 const STATUS = new Set(['open', 'reviewing', 'closed', 'escalated']);
-const KEY_RE = /^DUP-(?:high|warn)-[A-Za-z0-9._:|\-]{1,500}$/;
+const KEY_RE = /^[a-f0-9]{64}$/;
 const MAX_BODY = 65536;
 
 function send(res, status, body) {
