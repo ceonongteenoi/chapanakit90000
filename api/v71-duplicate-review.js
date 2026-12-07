@@ -2,7 +2,7 @@
 
 const REVIEW_ROLES = new Set(['admin', 'executive', 'treasurer']);
 const STATUS = new Set(['open', 'reviewing', 'closed', 'escalated']);
-const KEY_RE = /^DUP-(?:high|warn)-[A-Za-z0-9._:|\\-]{1,500}$/;
+const KEY_RE = /^DUP-(?:high|warn)-[A-Za-z0-9._:|\-]{1,500}$/;
 const MAX_BODY = 24000;
 
 function send(res, status, body) {
@@ -28,13 +28,13 @@ function parseBody(req) {
 
 async function authenticate(req, env, fetchImpl) {
   const header = req.headers?.authorization || req.headers?.Authorization || '';
-  const match = /^Bearer\\s+(.+)$/i.exec(header);
+  const match = /^Bearer\s+(.+)$/i.exec(header);
   if (!match) return { ok: false, status: 401, error: 'กรุณาเข้าสู่ระบบก่อนใช้งาน' };
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
     return { ok: false, status: 503, error: 'ระบบยืนยันตัวตนยังตั้งค่าไม่ครบ' };
   }
   try {
-    const response = await fetchImpl(env.SUPABASE_URL.replace(/\\/$/, '') + '/auth/v1/user', {
+    const response = await fetchImpl(env.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/user', {
       headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + match[1] },
       signal: AbortSignal.timeout(8000),
     });
@@ -51,7 +51,7 @@ function validKey(key) {
 }
 
 function noFullNationalId(text) {
-  return !/(?:^|\\D)\\d{13}(?:\\D|$)/.test(text);
+  return !/(?:^|\D)\d{13}(?:\D|$)/.test(text);
 }
 
 function createHandler(deps = {}) {
@@ -164,7 +164,7 @@ function createHandler(deps = {}) {
 
       if (body.action === 'assign') {
         const assignee = typeof body.assigned_to === 'string' ? body.assigned_to.trim() : '';
-        if (!assignee || assignee.length > 120 || /[\\u0000-\\u001f\\u007f]/.test(assignee)) {
+        if (!assignee || assignee.length > 120 || /[\u0000-\u001f\u007f]/.test(assignee)) {
           return send(res, 400, { ok: false, error: 'ชื่อผู้รับผิดชอบไม่ถูกต้อง' });
         }
         const old = existing[0].assigned_to || '';
@@ -183,7 +183,7 @@ function createHandler(deps = {}) {
 
       if (body.action === 'add_note') {
         const note = typeof body.note_text === 'string' ? body.note_text.trim() : '';
-        if (!note || note.length > 4000 || /[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]/.test(note) || !noFullNationalId(note)) {
+        if (!note || note.length > 4000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(note) || !noFullNationalId(note)) {
           return send(res, 400, { ok: false, error: 'บันทึกไม่ถูกต้อง หรือมีเลขบัตรประชาชน 13 หลัก กรุณาลบข้อมูลอ่อนไหวก่อนบันทึก' });
         }
         await sql.transaction([
