@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: 20
       - name: Run V71 regression tests
-        run: node --test tests/v71-duplicate-review.test.js
+        run: node --test tests/v71-duplicate-review.test.js tests/v71-application-rules.test.js
+      - name: Check inline application scripts
+        run: node tests/check-inline-scripts.js
       - name: Check API syntax
         run: node --check api/v71-duplicate-review.js
