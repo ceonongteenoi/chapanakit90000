@@ -11,7 +11,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
 test('age-60 paired-beneficiary rule keeps 45 inclusive and rejects over 45', () => {
   const match = source.match(/const pairAgePass=\(ageA,ageB\)=>([^;]+);/);
   assert.ok(match, 'pair age validator must exist in the application');
-  const pairAgePass = vm.runInNewContext('(' + match[1] + ')');
+  const pairAgePass = vm.runInNewContext('(ageA,ageB)=>(' + match[1] + ')');
   assert.equal(pairAgePass(60, 45), true);
   assert.equal(pairAgePass(60, 46), false);
   assert.equal(pairAgePass(59, 60), false);
