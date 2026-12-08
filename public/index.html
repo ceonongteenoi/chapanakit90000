@@ -5439,7 +5439,8 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   const baseValidate=validate;
   validate=function(d,draft){
     const errors=baseValidate(d,draft);
-    const currentApp=W.editId?IDX.a.get(W.editId):null;\n    const applicantAge=d.dob?ageAtDate(d.dob,currentApp&&currentApp.createdAt||iso(NOW)):null;
+    const currentApp=W.editId?IDX.a.get(W.editId):null;
+    const applicantAge=d.dob?ageAtDate(d.dob,currentApp&&currentApp.createdAt||iso(NOW)):null;
     if(!draft&&applicantAge===60&&!W.pairGroupId)errors.push('ตามข้อ 1.1 ผู้สมัครอายุ 60 ปีต้องสมัครคู่กับผู้รับผลประโยชน์ ซึ่งต้องสมัครเป็นสมาชิกด้วยและมีอายุไม่เกิน 45 ปี');
     if(!draft&&W.pairGroupId){
       const partner=W.pairPartner;
