@@ -60,6 +60,17 @@ function noFullNationalId(text) {
   return !/(?:^|[^0-9])[0-9](?:[\s().\-–—]*[0-9]){12}(?:[^0-9]|$)/u.test(normalized);
 }
 
+function validUserId(id) {
+  return typeof id === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+}
+
+function normalizeScopes(scopes) {
+  if (!Array.isArray(scopes) || scopes.length > TAMBONS.size ||
+      scopes.some((scope) => typeof scope !== 'string' || !TAMBONS.has(scope))) return null;
+  return [...new Set(scopes)];
+}
+
 function createHandler(deps = {}) {
   const env = deps.env || process.env;
   const fetchImpl = deps.fetchImpl || global.fetch;
@@ -132,6 +143,47 @@ function createHandler(deps = {}) {
       const body = parseBody(req);
       if (!body || typeof body.action !== 'string') return send(res, 400, { ok: false, error: 'รูปแบบคำขอไม่ถูกต้อง' });
 
+      if (body.action === 'list_user_scopes') {
+        if (!isAdmin) return send(res, 403, { ok: false, error: 'เฉพาะผู้ดูแลระบบเท่านั้นที่จัดการสิทธิ์ตำบลได้' });
+        const rows = await sql`
+          SELECT a.user_id, a.app_role, a.is_active,
+                 COALESCE(array_agg(s.tambon) FILTER (WHERE s.tambon IS NOT NULL), ARRAY[]::text[]) AS tambon_scopes
+          FROM public.v70_dev_access a
+          LEFT JOIN public.v71_duplicate_review_user_scopes s ON s.user_id = a.user_id
+          GROUP BY a.user_id, a.app_role, a.is_active
+          ORDER BY a.app_role, a.user_id
+          LIMIT 500
+        `;
+        return send(res, 200, { ok: true, environment: 'neon-v71-staging', users: rows || [] });
+      }
+
+      if (body.action === 'set_user_scopes') {
+        if (!isAdmin) return send(res, 403, { ok: false, error: 'เฉพาะผู้ดูแลระบบเท่านั้นที่จัดการสิทธิ์ตำบลได้' });
+        const targetUserId = body.user_id;
+        const scopes = normalizeScopes(body.tambon_scopes);
+        if (!validUserId(targetUserId) || scopes === null) {
+          return send(res, 400, { ok: false, error: 'รหัสผู้ใช้หรือขอบเขตตำบลไม่ถูกต้อง' });
+        }
+        const targets = await sql`
+          SELECT app_role, is_active FROM public.v70_dev_access
+          WHERE user_id = ${targetUserId} LIMIT 1
+        `;
+        const target = targets?.[0];
+        if (!target || target.is_active !== true || !['executive', 'treasurer'].includes(target.app_role)) {
+          return send(res, 400, { ok: false, error: 'กำหนดสิทธิ์ได้เฉพาะบัญชีเจ้าหน้าที่ที่เปิดใช้งานและมีบทบาท Executive หรือ Treasurer' });
+        }
+        await sql.transaction([
+          sql`DELETE FROM public.v71_duplicate_review_user_scopes
+              WHERE user_id = ${targetUserId}
+                AND NOT (tambon = ANY(${scopes}::text[]))`,
+          ...scopes.map((tambon) => sql`INSERT INTO public.v71_duplicate_review_user_scopes
+              (user_id, tambon, created_by)
+              VALUES (${targetUserId}, ${tambon}, ${auth.userId})
+              ON CONFLICT (user_id, tambon) DO NOTHING`),
+        ]);
+        return send(res, 200, { ok: true, environment: 'neon-v71-staging', user_id: targetUserId, tambon_scopes: scopes });
+      }
+
       if (body.action === 'sync_cases') {
         if (!Array.isArray(body.cases) || body.cases.length > 250 ||
             body.cases.some((item) => !item || !validKey(item.key) || !STATUS.has(item.status || 'open') ||
@@ -183,14 +235,8 @@ function createHandler(deps = {}) {
 
       const key = body.case_key;
       if (!validKey(key)) return send(res, 400, { ok: false, error: 'รหัสกรณีตรวจสอบไม่ถูกต้อง' });
-      let existing = await sql`SELECT id, status, assigned_to FROM public.v71_duplicate_review_cases WHERE case_key = ${key} LIMIT 1`;
-      if (!existing?.length) {
-        await sql`INSERT INTO public.v71_duplicate_review_cases (case_key, created_by, updated_by)
-                  VALUES (${key}, ${auth.userId}, ${auth.userId})
-                  ON CONFLICT (case_key) DO NOTHING`;
-        existing = await sql`SELECT id, status, assigned_to FROM public.v71_duplicate_review_cases WHERE case_key = ${key} LIMIT 1`;
-      }
-      if (!existing?.length) return send(res, 409, { ok: false, error: 'ไม่สามารถเตรียมกรณีตรวจสอบได้ กรุณาลองอีกครั้ง' });
+      const existing = await sql`SELECT id, status, assigned_to FROM public.v71_duplicate_review_cases WHERE case_key = ${key} LIMIT 1`;
+      if (!existing?.length) return send(res, 404, { ok: false, error: 'ไม่พบกรณีตรวจสอบ กรุณาซิงก์รายการก่อนดำเนินการ' });
       const caseId = existing[0].id;
       const caseScopeRows = await sql`
         SELECT tambon_scopes FROM public.v71_duplicate_review_cases WHERE id = ${caseId} LIMIT 1
@@ -264,3 +310,5 @@ module.exports.createHandler = createHandler;
 module.exports.stagingOnly = stagingOnly;
 module.exports.validKey = validKey;
 module.exports.noFullNationalId = noFullNationalId;
+module.exports.validUserId = validUserId;
+module.exports.normalizeScopes = normalizeScopes;
