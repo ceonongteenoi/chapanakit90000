@@ -2261,7 +2261,7 @@ function renderWiz(skipSync){
       '<div class="field" style="margin:0"><label>การชำระ</label><select class="input" data-wfee="paid" data-onchange="wizFee"><option value="1"'+(d.fee.paid?' selected':'')+'>ชำระแล้ว</option><option value="0"'+(!d.fee.paid?' selected':'')+'>ยังไม่ชำระ</option></select></div>'+
       '<div class="field" style="margin:0"><label>วันที่จ่าย</label><input class="input" type="date" data-wfee="date" value="'+esc(d.fee.date)+'" data-onchange="wizFee"></div>'+
       '<div class="field" style="margin:0"><label>วิธี</label><select class="input" data-wfee="method" data-onchange="wizFee">'+METHOD.map(x=>'<option'+(d.fee.method===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'+
-      '<label class="chk'+(d.couple?' on':'')+'" style="margin-top:10px"><input type="checkbox" data-wf="couple"'+(d.couple?' checked':'')+' data-onchange="wizCouple"> สมัครพร้อมคู่สมรส</label></div>'+
+      '<label class="chk'+(d.couple?' on':'')+'" style="margin-top:10px"><input type="checkbox" data-wf="couple"'+(d.couple?' checked':'')+(W.pairGroupId?' disabled':'')+' data-onchange="wizCouple"> '+(W.pairGroupId?'สมัครพร้อมผู้รับผลประโยชน์ (บังคับตามเงื่อนไขสมัครคู่)':'สมัครพร้อมคู่สมรส')+'</label></div>'+
       '<label class="chk'+(d.consent?' on':'')+'"><input type="checkbox" data-wf="consent"'+(d.consent?' checked':'')+' data-onchange="wizConsent"> ผู้สมัครยินยอมให้เก็บ ใช้ เปิดเผยข้อมูลส่วนบุคคลและรูปบัตรเพื่อการดำเนินงานกองทุนตาม PDPA <b>*</b></label>'+
       '<label class="chk'+(d.readAck?' on':'')+'" style="margin-top:8px"><input type="checkbox" data-wf="readAck"'+(d.readAck?' checked':'')+' data-onchange="wizRead"> ข้าพเจ้าได้อ่านข้อมูลในใบสมัครทั้งหมดครบถ้วนและถูกต้องแล้ว ขอลงลายมือชื่อรับรองด้านล่าง <b>*</b></label>'+
       (can('app.decide')?'<label class="chk'+(W.auto?' on':'')+'" style="margin-top:8px"><input type="checkbox" data-wauto'+(W.auto?' checked':'')+' data-onchange="wizAuto"> อนุมัติเป็นสมาชิกทันทีหลังยื่น (สิทธิ์ประธาน)</label>':'')+
@@ -3524,7 +3524,7 @@ const EXCLUDE=[{k:"5.1",t:"ผู้สมัครซ้ำซ้อน",meetin
  {k:"5.6",t:"เสียชีวิตจากภัยพิบัติ (รัฐบาลประกาศหรือไม่ประกาศก็ตาม)",meeting:true},
  {k:"5.8",t:"โรคระบาดที่รัฐบาลประกาศ เช่น โควิด 19",meeting:true}];
 const BACK=[{n:"1.",h:true,t:"หลักเกณฑ์ในการรับสมัครสมาชิก"},
- {n:"1.1",t:"ค่าสมัครแรกเข้าคนละ 200 บาท กลุ่มฌาปนกิจฯ รับสมัครสมาชิกที่สุขภาพแข็งแรงไม่เป็นโรคร้ายแรง โรคมะเร็ง โรคหัวใจ โรคไต โรคเอดส์ โรคตับแข็ง โรคเบาหวาน (ตัดอวัยวะ) รับสมัครสมาชิกฯ ใหม่ที่อายุ 15-60 ปี (อายุ 60 ปี ทายาทผู้รับผลประโยชน์ต้องสมัครคู่มาด้วยอายุไม่เกิน 45 ปี)"},
+ {n:"1.1",t:"ค่าสมัครแรกเข้าคนละ 200 บาท กลุ่มฌาปนกิจฯ รับสมัครสมาชิกที่สุขภาพแข็งแรงไม่เป็นโรคร้ายแรง โรคมะเร็ง โรคหัวใจ โรคไต โรคเอดส์ โรคตับแข็ง โรคเบาหวาน (ตัดอวัยวะ) รับสมัครสมาชิกฯ ใหม่ที่อายุ 15-60 ปี (ผู้สมัครอายุ 60 ปีต้องให้ทายาทผู้รับผลประโยชน์สมัครเป็นสมาชิกคู่ด้วย โดยผู้สมัครคู่ต้องอายุไม่เกิน 45 ปี)"},
  {n:"1.2",t:"เอกสารประกอบใบสมัคร สำเนาบัตรประชาชน สำเนาทะเบียนบ้าน ผู้สมัครและผู้รับผลประโยชน์ คนละ 1 ชุด พร้อมเซ็นสำเนาถูกต้องทุกใบ"},
  {n:"1.3",t:"กลุ่มฌาปนกิจฯ ไม่รับสมัครสมาชิกฯ บัตรประชาชนหมดอายุ"},
  {n:"1.4",t:"กลุ่มฌาปนกิจฯ ไม่รับสมัครสมาชิกฯ มีปัญหาสุขภาพ ช่วยเหลือตัวเองไม่ได้ ป่วยติดเตียง และเป็นโรคร้ายแรงดังกล่าวข้างต้น"},
@@ -3716,7 +3716,7 @@ function checks(d,others){
    {id:"nid",t:"เลขบัตรประชาชน 13 หลัก",ok:/^\d{13}$/.test(d.nid||""),hard:true,cl:"—",note:d.nid?mask(d.nid):"ยังไม่กรอก"},
    {id:"sum",t:"หลักตรวจสอบเลขบัตร (Checksum)",ok:sumOk,hard:S.settings.auto.checksum,cl:"1.3",note:sumOk?"ถูกต้องตามอัลกอริทึมกระทรวงมหาดไทย":"หลักที่ 13 ไม่สัมพันธ์กับ 12 หลักแรก"},
    {id:"age",t:"อายุ 15–60 ปี",ok:a>=15&&a<=60,hard:true,cl:"1.1",note:a?a+" ปี":"ยังไม่ระบุวันเกิด"},
-   {id:"c60",t:"อายุ 60 ต้องสมัครคู่ (≤ 45 ปี)",ok:a<60||(!!c0.name&&+c0.age>0&&+c0.age<=45),hard:true,cl:"1.1",note:a>=60?(c0.name?("ผู้สมัครคู่ "+(c0.age||"?")+" ปี"):"ยังไม่ได้ระบุผู้สมัครคู่"):"ไม่เข้าเงื่อนไขข้อนี้"},
+   {id:"c60",t:"อายุ 60 ปี: ผู้รับผลประโยชน์ต้องสมัครเป็นสมาชิกคู่และอายุไม่เกิน 45 ปี",ok:a<60||(!!c0.name&&+c0.age>0&&+c0.age<=45),hard:true,cl:"1.1",note:a>=60?(c0.name?("ผู้สมัครคู่ "+(c0.age||"?")+" ปี"):"ยังไม่ได้ระบุผู้สมัครคู่"):"ไม่เข้าเงื่อนไขข้อนี้"},
    {id:"health",t:"ไม่เป็นโรคร้ายแรง 6 โรค",ok:!dz,hard:true,cl:"1.1",note:dz?DISEASES.filter(([k])=>d.health[k]).map(x=>x[1]).join(", "):"ผ่านการคัดกรอง"},
    {id:"self",t:"ช่วยเหลือตัวเองได้ / ไม่ติดเตียง",ok:!d.health.bedridden&&!d.health.selfcare,hard:true,cl:"1.4",note:(d.health.bedridden||d.health.selfcare)?"เข้าข่ายไม่รับสมัคร":"ปกติ"},
    {id:"exp",t:"บัตรประชาชนไม่หมดอายุ",ok:!!d.nidExpiry&&d.nidExpiry>=join,hard:true,cl:"1.3",note:d.nidExpiry?"หมดอายุ "+fd(d.nidExpiry):"ยังไม่ระบุวันหมดอายุบัตร"},
@@ -3736,7 +3736,7 @@ function verdictOf(d,others){
 function fv(v,w){return`<span class="fv" style="min-width:${w||60}px">${v?esc(v):"&nbsp;"}</span>`;}
 function sealSVG(color,dt){return`<svg class="seal" viewBox="0 0 140 140"><g fill="none" stroke="${color}" stroke-width="2.4"><circle cx="70" cy="70" r="64"/><circle cx="70" cy="70" r="55" stroke-width="1.2"/></g>
  <path id="sa" d="M70 70 m -44 0 a 44 44 0 1 1 88 0" fill="none"/>
- <text fill="${color}" font-family="Sarabun" font-size="11.5" font-weight="700"><textPath href="#sa" startOffset="50%" text-anchor="middle">ฌาปนกิจ 110,000 บาท 4 ตำบล</textPath></text>
+ <text fill="${color}" font-family="Sarabun" font-size="11.5" font-weight="700"><textPath href="#sa" startOffset="50%" text-anchor="middle">กลุ่มฌาปนกิจ 90,000 บาท 4 ตำบล</textPath></text>
  <text x="70" y="66" text-anchor="middle" fill="${color}" font-family="Sarabun" font-size="15" font-weight="700">รับใบสมัคร</text>
  <text x="70" y="84" text-anchor="middle" fill="${color}" font-family="Sarabun" font-size="10.5">ฉบับ ${EDITION}</text>
  <text x="70" y="100" text-anchor="middle" fill="${color}" font-family="Sarabun" font-size="10">${esc(dt)}</text>
@@ -3752,7 +3752,7 @@ function paperFront(d){
   <div class="aside">- ด้านหน้า -</div><img class="logo" src="${LOGO_IMG}" alt="">
   <div class="t1">ใบสมัครฉบับที่ ${EDITION} ( กรณีพิเศษ )</div>
   <div class="t2">ฌาปนกิจ 110,000 บาท 4 ตำบล &nbsp; ค่าสมัครแรกเข้า 200 บาท</div>
-  <div class="t2">รับสมัครสมาชิกอายุ 15-60 ปี (อายุ 60 ปี ทายาทผู้รับผลประโยชน์ต้องสมัครคู่มาด้วยอายุไม่เกิน 45 ปี)</div>
+  <div class="t2">รับสมัครสมาชิกอายุ 15-60 ปี (ผู้สมัครอายุ 60 ปีต้องให้ทายาทผู้รับผลประโยชน์สมัครเป็นสมาชิกคู่ด้วย โดยผู้สมัครคู่ต้องอายุไม่เกิน 45 ปี)</div>
   <div class="t2">และบุคคลที่ประธานพิจารณาให้รับสมัครเป็นกรณีพิเศษโดยมีเงื่อนไข</div>
   <div class="t2">เริ่มรับสมัครวันที่ 1 เดือนสิงหาคม พ.ศ.2569 <u>ถึง</u> วันที่ 31 เดือนมกราคม พ.ศ.2570</div>
   <div class="arow cen">วันที่ ${d.blankForm?ff("",0,80):ff(jd.getDate(),0,80)} เดือน ${d.blankForm?ff("",0,270):ff(MTH[jd.getMonth()],0,190)} พ.ศ. ${d.blankForm?ff("",0,110):ff(jd.getFullYear()+543,0,110)}</div>
@@ -3791,6 +3791,8 @@ const PP={side:'both',z:1,d:null,t:''};
 const ppOthers=ex=>S.members.filter(m=>m.id!==ex).map(m=>({id:m.id,nid:m.idc}));
 function appToAF(a){const x=a.data,d=AF.blank(),b=(x.dob||'').split('-').map(Number),h=x.health||{},bn=x.beneficiaries||x.benes||[],jd=(a.createdAt||'').slice(0,10)||iso(NOW),sg=k=>/^data:/.test((a.sig||{})[k]||'')?a.sig[k]:'';
   Object.assign(d,{id:a.id,prefix:x.prefix||'นาย',name:((x.first||'')+' '+(x.last||'')).trim(),nid:x.idc||'',bd:b[2]||'',bm:b[1]||'',by:b[0]?b[0]+543:'',age:b[0]?AF.ageAt(x.dob,jd):'',joinDate:jd,ack:(x.readAck!==undefined?!!x.readAck:!!x.consent),ackAt:x.readAckAt||'',agent:x.agent||''});
+  const pairMate=a&&a.pairGroupId?S.apps.find(q=>q.id!==a.id&&q.pairGroupId===a.pairGroupId):null;
+  if(pairMate&&pairMate.data)d.couple[0]={name:[pairMate.data.prefix,pairMate.data.first,pairMate.data.last].filter(Boolean).join(' '),age:pairMate.data.dob?AF.ageAt(pairMate.data.dob,jd):''};
   d.addr=Object.assign(d.addr,{no:/หมู่/.test(x.addr||'')?'':(x.addr||''),moo:x.moo||'',tambon:x.tambon||'',tel:x.phone||''});
   d.health={cancer:!!h.cancer,heart:!!h.heart,kidney:!!h.kidney,aids:!!h.aids,liver:!!h.liver,diabetes:!!h.diabetes,bedridden:!!(h.bed||h.bedridden),selfcare:!!h.selfcare};
   d.bens=[0,1].map(i=>({name:(bn[i]||{}).name||'',addr:'',rel:(bn[i]||{}).rel||(bn[i]||{}).relation||'',tel:(bn[i]||{}).phone||''}));
@@ -5165,6 +5167,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   const normName=v=>String(v||'').replace(/\s+/g,'').replace(/^(นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.)/,'').toLowerCase();
   const full=(p)=>[p&&p.prefix,p&&p.first,p&&p.last].filter(Boolean).join(' ').trim();
   const ageLabel=d=>d?ageOf(d):null;
+  const pairAgePass=(ageA,ageB)=>Number.isInteger(ageA)&&Number.isInteger(ageB)&&!((ageA===60&&ageB>45)||(ageB===60&&ageA>45));
   const memberLabel=m=>(m.code||'')+' · '+(m.fullname||((m.prefix||'')+(m.first||'')+' '+(m.last||'')))+' · '+(m.tambon||'ไม่ระบุตำบล');
   const memberOptions=(selected)=>'<option value="">เลือกสมาชิก</option>'+S.members.filter(m=>m.status!=='เก็บถาวร').map(m=>'<option value="'+esc(m.id)+'"'+(selected===m.id?' selected':'')+'>'+esc(memberLabel(m))+'</option>').join('');
   const bannerLocal='<div class="bn warn" style="margin-top:10px"><div><b>ขอบเขตการตรวจสอบในรอบนี้</b><br>หน้าจอนี้ตรวจเทียบได้เฉพาะข้อมูลที่โหลดอยู่ในเครื่อง/บัญชีนี้ การตรวจเลขบัตรซ้ำข้ามกรรมการและทั้ง 4 ตำบล รวมถึงการกำหนดสิทธิ์รายสมาชิก ต้องต่อบริการฝั่งเซิร์ฟเวอร์และ RLS ก่อนใช้งานจริง</div></div>';
@@ -5189,7 +5192,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
       '<p class="sm mu" style="margin:0 0 12px">เลือกขั้นตอนที่ต้องการ ระบบจะเปิดแบบฟอร์มที่เหมาะสม</p>'+ 
       '<div class="grid g2">'+
       '<button class="card" style="text-align:left;cursor:pointer" data-act="intakeGeneral"><div class="ch">'+ic('user')+'<h3>1. สมัครสมาชิกทั่วไป</h3></div><div class="sm fa">สมัคร 1 คน และระบุผู้รับผลประโยชน์</div></button>'+
-      '<button class="card" style="text-align:left;cursor:pointer;border:1px solid var(--c1)" data-act="intakePair"><div class="ch">'+ic('users')+'<h3>2. สมัครสมาชิกแบบคู่</h3></div><div class="sm fa">สร้างใบสมัครแยก 2 คน พร้อมระบุผู้รับผลประโยชน์ให้กัน</div><span class="pill p-info" style="margin-top:8px">รองรับกติกาอายุ 60 / 45 ปี</span></button>'+
+      '<button class="card" style="text-align:left;cursor:pointer;border:1px solid var(--c1)" data-act="intakePair"><div class="ch">'+ic('users')+'<h3>2. สมัครสมาชิกแบบคู่</h3></div><div class="sm fa">สร้างใบสมัครแยก 2 คน · ผู้สมัครอายุ 60 ปีต้องให้ผู้รับผลประโยชน์สมัครเป็นสมาชิกคู่ด้วย และคู่ต้องอายุไม่เกิน 45 ปี</div><span class="pill p-info" style="margin-top:8px">รองรับกติกาอายุ 60 / 45 ปี</span></button>'+
       '<button class="card" style="text-align:left;cursor:pointer" data-act="intakeBeneficiary"><div class="ch">'+ic('user-plus')+'<h3>3. เพิ่ม / เลือกผู้รับผลประโยชน์</h3></div><div class="sm fa">เลือกสมาชิกเดิม หรือเริ่มสมัครผู้รับผลประโยชน์รายใหม่</div></button>'+
       '<button class="card" style="text-align:left;cursor:pointer" data-act="memberRelCenter"><div class="ch">'+ic('git-branch')+'<h3>4. แผนผังความสัมพันธ์</h3></div><div class="sm fa">ดูความสัมพันธ์สมาชิก A → B → C และจัดการการเชื่อมโยง</div></button>'+
       '<button class="card" style="text-align:left;cursor:pointer" data-act="duplicateReviewCenter"><div class="ch">'+ic('scan-search')+'<h3>5. ศูนย์ตรวจสอบข้อมูลซ้ำ</h3></div><div class="sm fa">ค้นหาเลขบัตรซ้ำและชื่อซ้ำจากข้อมูลที่โหลดในเครื่อง</div></button>'+
@@ -5233,7 +5236,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
       '<div class="field"><label>วันเกิด</label><input class="input" id="'+key+'Dob" type="date" max="'+iso(NOW)+'"></div>'+
       '<div class="field"><label>โทรศัพท์ (ถ้ามี)</label><input class="input" id="'+key+'Phone" inputmode="tel"></div></div></div>';
     openModal('สมัครสมาชิกแบบคู่',
-      '<div class="bn info"><div><b>สมัครเป็น 2 ใบสมัครแยกกัน</b><br>ระบบจะใส่ข้อมูลผู้รับผลประโยชน์ให้อีกฝ่ายไว้ให้ แต่กรรมการต้องตรวจบัตรและข้อมูลของแต่ละคนก่อนยื่น และทั้งสองใบสมัครต้องผ่านการอนุมัติแยกกัน</div></div>'+ 
+      '<div class="bn info"><div><b>สมัครเป็น 2 ใบสมัครแยกกัน</b><br>กรณีผู้สมัครอายุ 60 ปี อีกฝ่ายต้องเป็นผู้รับผลประโยชน์ที่สมัครเป็นสมาชิกคู่ด้วย และต้องมีอายุไม่เกิน 45 ปี ระบบจะใส่ข้อมูลผู้รับผลประโยชน์ให้กัน ทั้งสองคนต้องตรวจเอกสารและผ่านการอนุมัติแยกกัน</div></div>'+ 
       '<div class="grid g2">'+fields('pairA','สมาชิกคนที่ 1 (A)',p1)+fields('pairB','สมาชิกคนที่ 2 (B)',p2)+'</div>'+bannerLocal,
       '<button class="btn ghost" data-act="intakeTypeBack">ย้อนกลับ</button><button class="btn primary" data-act="pairStart">เริ่มกรอกใบสมัคร A และ B</button>','wide');
   }
@@ -5241,7 +5244,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   function readPairPerson(k){return {prefix:$('#'+k+'Prefix').value,first:$('#'+k+'First').value.trim(),last:$('#'+k+'Last').value.trim(),idc:$('#'+k+'Id').value.replace(/\D/g,''),dob:$('#'+k+'Dob').value,phone:$('#'+k+'Phone').value.trim()}}
   function localIdDuplicate(id){return S.members.some(m=>m.idc&&m.idc===id)||S.apps.some(a=>a.status==='pending'&&a.data&&a.data.idc===id)}
   function fillPerson(p,benef){
-    W.data=Object.assign(blank(),{idc:p.idc,prefix:p.prefix,first:p.first,last:p.last,dob:p.dob,phone:p.phone||'',tambon:TAMBON[0],funds:S.funds.filter(f=>f.active).slice(0,1).map(f=>f.id),consent:false,readAck:false,
+    W.data=Object.assign(blank(),{idc:p.idc,prefix:p.prefix,first:p.first,last:p.last,dob:p.dob,phone:p.phone||'',tambon:TAMBON[0],funds:S.funds.filter(f=>f.active).slice(0,1).map(f=>f.id),couple:true,consent:false,readAck:false,
       beneficiaries:[{name:full(benef),rel:'ผู้รับผลประโยชน์ / สมัครคู่',phone:benef.phone||'',idc:benef.idc,age:benef.dob?ageOf(benef.dob):''}]});
     W.mode='manual';W.step=3;W.pairGroupId=pairFlow.groupId;W.pairRole=pairFlow.step;W.pairPartner=benef;W.parse={conf:{},mode:'pair-prefill'};W.card=null;W.docs=[];W.sig=null;
     renderWiz(true);
@@ -5256,8 +5259,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
     if(b.idc&&localIdDuplicate(b.idc))errs.push('เลขบัตร B พบซ้ำในข้อมูลที่เปิดอยู่');
     if(errs.length){toast(errs.join(' · '),'bad');return}
     const aa=ageOf(a.dob),ba=ageOf(b.dob);
-    if(aa===60&&ba>45){toast('ตามข้อบังคับ ผู้รับผลประโยชน์ที่สมัครคู่กับผู้มีอายุ 60 ปี ต้องอายุไม่เกิน 45 ปี','bad');return}
-    if(ba===60&&aa>45){toast('ตามข้อบังคับ ผู้รับผลประโยชน์ที่สมัครคู่กับผู้มีอายุ 60 ปี ต้องอายุไม่เกิน 45 ปี','bad');return}
+    if(!pairAgePass(aa,ba)){toast('ตามข้อ 1.1 ผู้รับผลประโยชน์ที่สมัครคู่กับผู้มีอายุ 60 ปี ต้องมีอายุไม่เกิน 45 ปี','bad');return}
     pairFlow={groupId:'PAIR-'+uid('g'),a,b,step:'A',appA:null,ses:{count:0,start:Date.now()}};
     closeModal();openIntake();fillPerson(a,b);toast('เตรียมใบสมัคร A แล้ว — ตรวจสอบข้อมูลและเอกสารก่อนยื่น','info');
   }
@@ -5288,6 +5290,10 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   const baseApprove=approve;
   approve=function(id,silent){
     const a=IDX.a.get(id);
+    if(a&&a.data&&a.data.dob&&ageOf(a.data.dob)===60&&!a.pairGroupId){
+      if(!silent)toast('ยังอนุมัติไม่ได้: ผู้สมัครอายุ 60 ปีต้องมีใบสมัครคู่ของผู้รับผลประโยชน์ และผู้สมัครคู่ต้องอายุไม่เกิน 45 ปี','warn');
+      return false;
+    }
     if(a&&a.pairGroupId){
       const mate=S.apps.find(x=>x.id!==a.id&&x.pairGroupId===a.pairGroupId);
       if(!mate||!['pending','approved'].includes(mate.status)||!screen(mate.data,mate.id).ok){
@@ -5298,7 +5304,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
         (mate.data.beneficiaries||[]).some(b=>b.idc&&b.idc===a.data.idc);
       if(!reciprocal){if(!silent)toast('ข้อมูลผู้รับผลประโยชน์ของ A และ B ยังไม่เชื่อมโยงกันครบ','warn');return false;}
       const ageA=a.data.dob?ageOf(a.data.dob):null,ageB=mate.data.dob?ageOf(mate.data.dob):null;
-      if((ageA===60&&ageB>45)||(ageB===60&&ageA>45)){if(!silent)toast('ไม่ผ่านเงื่อนไขอายุผู้สมัครคู่ตามข้อบังคับ','bad');return false;}
+      if(!pairAgePass(ageA,ageB)){if(!silent)toast('ไม่ผ่านข้อ 1.1: ผู้รับผลประโยชน์ที่สมัครคู่กับผู้มีอายุ 60 ปีต้องมีอายุไม่เกิน 45 ปี','bad');return false;}
     }
     const approved=baseApprove(id,silent);
     // When both applications in a pair are approved, persist the reciprocal
@@ -5416,8 +5422,19 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   const baseValidate=validate;
   validate=function(d,draft){
     const errors=baseValidate(d,draft);
-    if(!draft&&d.dob&&ageOf(d.dob)===60&&!W.pairGroupId)errors.push('ตามข้อบังคับ ผู้สมัครอายุ 60 ปี ต้องสมัครพร้อมผู้รับผลประโยชน์เป็นสมาชิกคู่ และผู้รับผลประโยชน์ต้องอายุไม่เกิน 45 ปี');
-    if(!draft&&W.pairGroupId&&W.pairPartner&&d.dob&&ageOf(d.dob)===60&&W.pairPartner.dob&&ageOf(W.pairPartner.dob)>45)errors.push('ผู้รับผลประโยชน์ที่สมัครคู่กับผู้มีอายุ 60 ปี ต้องอายุไม่เกิน 45 ปี');
+    const applicantAge=d.dob?ageOf(d.dob):null;
+    if(!draft&&applicantAge===60&&!W.pairGroupId)errors.push('ตามข้อ 1.1 ผู้สมัครอายุ 60 ปีต้องสมัครคู่กับผู้รับผลประโยชน์ ซึ่งต้องสมัครเป็นสมาชิกด้วยและมีอายุไม่เกิน 45 ปี');
+    if(!draft&&W.pairGroupId){
+      const partner=W.pairPartner;
+      if(!partner||!partner.idc||!partner.dob)errors.push('ข้อมูลผู้สมัครคู่ไม่ครบ กรุณาระบุเลขบัตรและวันเกิดของผู้รับผลประโยชน์');
+      else{
+        const partnerId=String(partner.idc).replace(/\D/g,'');
+        const isNamedBeneficiary=(d.beneficiaries||[]).some(b=>String(b.idc||'').replace(/\D/g,'')===partnerId);
+        if(!isNamedBeneficiary)errors.push('ผู้สมัครคู่ต้องเป็นบุคคลเดียวกับผู้รับผลประโยชน์ โดยตรวจสอบจากเลขบัตรประชาชน');
+        const partnerAge=ageOf(partner.dob);
+        if(!pairAgePass(applicantAge,partnerAge))errors.push('ตามข้อ 1.1 ผู้รับผลประโยชน์ที่สมัครคู่กับผู้มีอายุ 60 ปีต้องมีอายุไม่เกิน 45 ปี');
+      }
+    }
     return errors;
   };
   // Add local relationship data to undo snapshots so user can reverse preview-mode edits.
