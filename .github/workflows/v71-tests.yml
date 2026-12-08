@@ -1,0 +1,37 @@
+name: V71 Preview API tests
+
+on:
+  push:
+    branches:
+      - v71-neon-sync
+    paths:
+      - 'api/v71-duplicate-review.js'
+      - 'tests/v71-duplicate-review.test.js'
+      - '.github/workflows/v71-tests.yml'
+  pull_request:
+    branches:
+      - v71-neon-sync
+    paths:
+      - 'api/v71-duplicate-review.js'
+      - 'tests/v71-duplicate-review.test.js'
+      - '.github/workflows/v71-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  v71-api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm ci
+      - name: Run V71 regression tests
+        run: node --test tests/v71-duplicate-review.test.js
+      - name: Check API syntax
+        run: node --check api/v71-duplicate-review.js
