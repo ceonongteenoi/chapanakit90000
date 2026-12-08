@@ -32,3 +32,21 @@ test('staging API is disabled outside Vercel Preview', () => {
   assert.equal(stagingOnly({ ...base, VERCEL_ENV: 'production' }), false);
   assert.equal(stagingOnly({ ...base, VERCEL_ENV: 'preview', V71_NEON_DATABASE_URL: 'postgres://localhost/db' }), false);
 });
+
+test('accepts a valid Supabase UUID for scope assignment', () => {
+  const { validUserId } = require('../api/v71-duplicate-review');
+  assert.equal(validUserId('123e4567-e89b-42d3-a456-426614174000'), true);
+  assert.equal(validUserId('not-a-uuid'), false);
+});
+
+test('normalizes valid tambon scopes and removes duplicates', () => {
+  const { normalizeScopes } = require('../api/v71-duplicate-review');
+  assert.deepEqual(normalizeScopes(['บ้านเหล่า', 'หนองบัว', 'บ้านเหล่า']), ['บ้านเหล่า', 'หนองบัว']);
+});
+
+test('rejects unknown or excessive tambon scopes', () => {
+  const { normalizeScopes } = require('../api/v71-duplicate-review');
+  assert.equal(normalizeScopes(['จังหวัดอื่น']), null);
+  assert.equal(normalizeScopes(['บ้านเหล่า', 'หนองบัว', 'ป่าแฝก', 'ดอนตาล', 'บ้านเหล่า']), null);
+  assert.equal(normalizeScopes('บ้านเหล่า'), null);
+});
