@@ -29,8 +29,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install dependencies
-        run: npm ci
       - name: Run V71 regression tests
         run: node --test tests/v71-duplicate-review.test.js
       - name: Check API syntax
