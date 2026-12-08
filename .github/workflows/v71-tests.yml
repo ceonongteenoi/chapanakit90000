@@ -4,17 +4,9 @@ on:
   push:
     branches:
       - v71-neon-sync
-    paths:
-      - 'api/v71-duplicate-review.js'
-      - 'tests/v71-duplicate-review.test.js'
-      - '.github/workflows/v71-tests.yml'
   pull_request:
     branches:
       - v71-neon-sync
-    paths:
-      - 'api/v71-duplicate-review.js'
-      - 'tests/v71-duplicate-review.test.js'
-      - '.github/workflows/v71-tests.yml'
 
 permissions:
   contents: read
