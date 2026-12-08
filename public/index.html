@@ -5598,6 +5598,9 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   const status=document.createElement('div');status.className='xs fa';status.style.marginTop='8px';
   status.textContent=busy?'กำลังซิงก์…':lastError?'ซิงก์ไม่สำเร็จ: '+lastError+' (ข้อมูลล่าสุดยังอยู่ในอุปกรณ์)':synced?'ซิงก์กับ Neon Staging แล้ว':'กำลังตรวจสอบการซิงก์';
   if(!root.querySelector('[data-v71r08-status]')){status.setAttribute('data-v71r08-status','1');root.appendChild(status)}
+  if(sess&&sess.role==='admin'&&!root.querySelector('[data-v71r08-scopes]')){
+   const adminBtn=document.createElement('button');adminBtn.className='btn s soft';adminBtn.setAttribute('data-act','dupReviewScopes');adminBtn.setAttribute('data-v71r08-scopes','1');adminBtn.style.marginTop='8px';adminBtn.textContent='จัดการสิทธิ์ตำบล (ผู้ดูแล)';root.appendChild(adminBtn);
+  }
  }
  function center(skip){
   if(typeof can==='function'&&!can('member.view')){need('member.view');return}
@@ -5629,7 +5632,34 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   hash(key).then(k=>api('POST',{action:'set_status',case_key:k,status:d.status})).then(()=>{lastError='';synced=true})
    .catch(e=>{lastError=txt(e.message||e);toast('เปลี่ยนสถานะในเครื่องแล้ว แต่ซิงก์ไม่สำเร็จ','warn')});
  };
- window.__v71Round07={version:'08',storage:'local-cache+neon-staging',piiSentToNeon:false};
+ async function showScopeManager(){
+ if(!sess||sess.role!=='admin'){toast('เมนูนี้สำหรับผู้ดูแลระบบ','warn');return}
+ try{
+  const result=await api('POST',{action:'list_user_scopes'});
+  const users=result.users||[];
+  const rows=users.map(u=>{
+   const scopes=Array.isArray(u.tambon_scopes)?u.tambon_scopes:[];
+   const role=({executive:'ผู้บริหาร',treasurer:'เหรัญญิก',admin:'ผู้ดูแลระบบ'})[u.app_role]||u.app_role||'ไม่ระบุ';
+   const canEdit=u.is_active===true&&['executive','treasurer'].includes(u.app_role);
+   return '<div class="sect" style="margin-bottom:8px"><div class="row wrap" style="justify-content:space-between"><b>'+escv(role)+'</b><span class="pill '+(u.is_active?'p-ok':'p-bad')+'">'+(u.is_active?'เปิดใช้งาน':'ปิดใช้งาน')+'</span></div><div class="xs fa mono" style="margin:5px 0;word-break:break-all">'+escv(u.user_id)+'</div><div class="sm">สิทธิ์ตำบล: '+escv(scopes.join(', ')||'ยังไม่ได้กำหนด')+'</div>'+(canEdit?'<button class="btn s soft" style="margin-top:7px" data-act="dupReviewEditScope" data-user-id="'+escv(u.user_id)+'" data-scopes="'+escv(scopes.join(','))+'">กำหนดสิทธิ์ตำบล</button>':'')+'</div>';
+  }).join('');
+  openModal('จัดการสิทธิ์ตำบล · V71 Staging', '<div class="bn warn">จัดการเฉพาะสิทธิ์ในฐานข้อมูลทดสอบ Neon เท่านั้น ไม่เปลี่ยนสิทธิ์ Production</div><p class="xs fa">กำหนดได้เฉพาะบัญชี Executive และ Treasurer ที่เปิดใช้งาน ระบบจะแสดง User ID เพื่อระบุบัญชีโดยไม่เปิดเผยอีเมลหรือข้อมูลสมาชิก</p>'+(rows||'<div class="empty">ไม่พบบัญชีเจ้าหน้าที่ในระบบทดสอบ</div>'), '<button class="btn ghost" data-act="modalClose">ปิด</button>', 'wide');
+ }catch(e){toast('เปิดรายการสิทธิ์ไม่ได้: '+txt(e.message||e),'bad')}
+}
+A.dupReviewScopes=showScopeManager;
+A.dupReviewEditScope=async d=>{
+ if(!sess||sess.role!=='admin'){toast('เมนูนี้สำหรับผู้ดูแลระบบ','warn');return}
+ const choices='บ้านเหล่า, หนองบัว, ป่าแฝก, ดอนตาล';
+ const raw=window.prompt('ระบุตำบลที่อนุญาต คั่นด้วยเครื่องหมายจุลภาค\\n'+choices+'\\nเว้นว่างทั้งหมด = ถอนสิทธิ์ตำบล',d.scopes||'');
+ if(raw===null)return;
+ const scopes=raw.split(',').map(x=>x.trim()).filter(Boolean);
+ try{
+  await api('POST',{action:'set_user_scopes',user_id:txt(d.userId),tambon_scopes:scopes});
+  toast('บันทึกสิทธิ์ตำบลใน V71 Staging แล้ว','ok');
+  showScopeManager();
+ }catch(e){toast('บันทึกสิทธิ์ไม่สำเร็จ: '+txt(e.message||e),'bad')}
+};
+window.__v71Round07={version:'08',storage:'local-cache+neon-staging',piiSentToNeon:false};
 })();
 </script>
 
