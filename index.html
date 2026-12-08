@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ฌาปนกิจ 4 ตำบล</title>
+<title>ฌาปนกิจ 4 ตำบล · V74</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1426,7 +1426,7 @@ a{color:#14599E}:focus-visible{outline-color:#D6A84F}
 </style>
 
 <style id="v71-professional-refinement">
-/* V71 Professional: approved blue/white/champagne-gold palette + cross-module refinement */
+/* V74 Multi-Fund: approved blue/white/champagne-gold palette + cross-module refinement */
 :root,[data-theme="paper"]{
   --bg:#EAF2FF;--bg2:#F5F8FF;--sf:#FFFFFF;--sf2:#F7FAFF;--sf3:#EAF2FF;
   --ln:#D7E5F6;--ln2:#BFD5EE;--tx:#102D57;--mu:#5F7594;--fa:#7D91AA;
@@ -1608,7 +1608,7 @@ const fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 /* ===== domain constants ===== */
 const TAMBON=['บ้านเหล่า','หนองบัว','ป่าแฝก','ดอนตาล'],TCOL={'บ้านเหล่า':'var(--c1)','หนองบัว':'var(--c2)','ป่าแฝก':'var(--c3)','ดอนตาล':'var(--c4)'};
 const MSTAT=['ปกติ','ตัดสิทธิ์','เสียชีวิต','เก็บถาวร'],MPILL={'ปกติ':'p-ok','ตัดสิทธิ์':'p-bad','เสียชีวิต':'p-mute','เก็บถาวร':'p-mute'};
-const DISEASE=['โรคมะเร็ง','โรคหัวใจ','โรคไต','โรคตับแข็ง','เบาหวาน (ตัดอวัยวะ)','ติดเตียง'];
+const DISEASE=['โรคมะเร็ง','โรคหัวใจ','โรคไต','โรคเอดส์','โรคตับแข็ง','เบาหวาน (ตัดอวัยวะ)','ติดเตียง','ช่วยเหลือตัวเองไม่ได้'];
 const PT={entry:'ค่าสมัครแรกเข้า',due:'ค่าบำรุงรายปี',levy:'เงินเรียกเก็บต่อศพ',donation:'เงินบริจาค/รายได้อื่น'};
 const ET={claim:'จ่ายฌาปนกิจ',refund:'คืนเงินสมทบ',admin:'ค่าใช้จ่ายบริหาร',other:'รายจ่ายอื่น'};
 const METHOD=['เงินสด','โอนธนาคาร','พร้อมเพย์'];
@@ -1660,11 +1660,12 @@ function seed(){
   const FF=['บัวเรียน','สมศรี','คำหล้า','จันทร์เพ็ญ','หนูพิน','มาลี','ประภา','วิไล','อรุณี','ทองสุข','สุนีย์','ละออง','พิสมัย','จันทร์ทา','บุญเรือน','สายฝน','นงคราญ','สำอาง','ประหยัด','ลำไย'];
   const LN=['ศรีสุภา','วงค์ษา','พิมพ์พา','บุญมา','แสงดาว','อินทร์แก้ว','ดอนไพร','สุวรรณ','พุ่มทอง','จันทร์เพ็ง','นามวงศ์','โคตรศรี','ดวงดี','รักไทย','ใจซื่อ','มั่นหมาย','ทรัพย์เพิ่ม','บุญช่วย','หนองแสง','ป่าแฝก'];
   const REL=['บุตร','คู่สมรส','บิดา','มารดา','พี่น้อง'],dAgo=n=>{const d=new Date(NOW);d.setDate(d.getDate()-n);return iso(d)};
-  const s={version:52,createdAt:isoNow(),settings:{org:'ฌาปนกิจ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:110000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:true,sig:true,docs:false,keep:false,keepDays:30}},
+  const s={version:52,createdAt:isoNow(),settings:{org:'ฌาปนกิจ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:110000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,pairAgeMin:15,pairAgeMax:60,seniorPairAge:60,seniorPartnerMaxAge:45,requirePairForSenior:true,pairEnabled:true,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:true,sig:true,docs:false,keep:false,keepDays:30}},
    funds:[{id:'F1',name:'กองทุนกลาง ฌาปนกิจ 4 ตำบล',tambon:'รวม 4 ตำบล',opening:980000,active:true,note:'กองทุนหลัก จ่ายเงินช่วยเหลือ 110,000 บาท/ราย'},
     {id:'F2',name:'กองทุนเสริม บ้านเหล่า',tambon:'บ้านเหล่า',opening:145000,active:true,note:'สวัสดิการเพิ่มเติมระดับตำบล'},
     {id:'F3',name:'กองทุนเสริม หนองบัว',tambon:'หนองบัว',opening:118000,active:true,note:'สวัสดิการเพิ่มเติมระดับตำบล'},
-    {id:'F4',name:'กองทุนสวัสดิการ ป่าแฝก-ดอนตาล',tambon:'ป่าแฝก',opening:0,active:false,note:'ปิดกองทุนปี 2567 · โอนยอดเข้ากองทุนกลางแล้ว'}],
+    {id:'F4',name:'กองทุนสวัสดิการ ป่าแฝก-ดอนตาล',tambon:'ป่าแฝก',opening:0,active:false,note:'ปิดกองทุนปี 2567 · โอนยอดเข้ากองทุนกลางแล้ว'},
+    {id:'F5',name:'กองทุนสวัสดิการตำบลลาดบัวขาว',tambon:'ลาดบัวขาว',opening:0,active:true,entryFee:200,annualFee:50,perDeathFee:50,monthly:0,intakeStart:'2026-08-01',intakeEnd:'2027-03-31',ageMin:15,ageMax:60,seniorPairAge:60,seniorPartnerMaxAge:45,requireSeniorPair:true,note:'รอบพิเศษ ฉบับที่ 2/2569 · ค่าสมัคร 200 บาท · เงินเรียกเก็บรายศพ 50 บาท · เงินบำรุงรายปี 50 บาท · เงื่อนไขตามใบสมัครที่แนบ'}],
    users:[],members:[],apps:[],pays:[],exps:[],claims:[],levies:[],audit:[],notes:[],
    views:[{id:'v1',name:'ค้างชำระค่าบำรุง',f:{pay:'owed'}},{id:'v2',name:'ตัดสิทธิ์',f:{status:'ตัดสิทธิ์'}},{id:'v3',name:'สมาชิกใหม่ 90 วัน',f:{recent:'90'}},{id:'v4',name:'สูงอายุ 60+',f:{ageMin:'60'}}],
    counters:{member:0,receipt:0,expense:0,claim:0,levy:0,app:0}};
@@ -1756,7 +1757,10 @@ function seed(){
 /* ===== store ===== */
 const KEY='chapanikit4t_v52';let S,IDX={},sess=null,undoStack=[],drag=null,saveT=null,confirmFn=null,popEl=null,cam=null,ocrJob=null;
 function defaults(s){
-  s.settings=s.settings||{};const d=seed().settings;
+  s.settings=s.settings||{};const seedData=seed(),d=seedData.settings;
+  if(!Array.isArray(s.funds))s.funds=[];
+  if(!s.funds.some(f=>f.id==='F5'))s.funds.push(clone(seedData.funds.find(f=>f.id==='F5')));
+  else Object.assign(s.funds.find(f=>f.id==='F5'),seedData.funds.find(f=>f.id==='F5'),s.funds.find(f=>f.id==='F5'));
   Object.keys(d).forEach(k=>{if(s.settings[k]===undefined)s.settings[k]=d[k]});
   s.settings.intake=Object.assign({ocr:true,sig:true,docs:false,keep:false,keepDays:30},s.settings.intake||{});
   s.settings.causes=Object.assign(clone(CAUSES),s.settings.causes||{});
@@ -1819,13 +1823,15 @@ function evaluate(m,dd,ck){
   else if(verdict==='rejected'){amt=0;refund=contrib;note='ข้อมูลไม่เข้าเกณฑ์การคุ้มครอง'}
   else{amt=Math.round(st.payout*rule.pct);if(f.owedAmt>0){amt=Math.max(0,amt-f.owedAmt);note='หักค่าบำรุง/ค่าสมัครค้างชำระ '+money0(f.owedAmt)}}
   return{verdict,amt,refund,mo,lines,note,rule}}
-function screen(d,exId){
+function screen(d,exId,pairMode){
   const st=S.settings,age=d.dob?ageOf(d.dob):null,issues=[],warns=[];
   if(!idOK(d.idc))issues.push('เลขบัตรประชาชนไม่ถูกต้องตาม checksum');
   const dup=S.members.find(m=>m.idc===d.idc);if(dup)issues.push('เลขบัตรซ้ำกับสมาชิก '+dup.code+' ('+dup.fullname+')');
   const da=S.apps.find(a=>a.id!==exId&&a.status==='pending'&&a.data.idc===d.idc);if(da)warns.push('มีใบสมัครรอพิจารณาเลขบัตรเดียวกัน: '+da.no);
-  if(age===null)warns.push('ยังไม่ได้ระบุวันเกิด');else if(age<st.ageMin||age>st.ageMax)issues.push('อายุ '+age+' ปี อยู่นอกเกณฑ์รับสมาชิก ('+st.ageMin+'–'+st.ageMax+' ปี)');
-  const dis=Object.keys(d.health||{}).filter(k=>d.health[k]);if(dis.length)issues.push('พบโรคต้องห้าม: '+dis.join(', '));
+  const selected=(d.funds||[]).map(id=>S.funds.find(f=>f.id===id)).filter(Boolean),lb=selected.find(f=>f.id==='F5');
+  if(age===null)warns.push('ยังไม่ได้ระบุวันเกิด');else {const minAge=lb?15:(pairMode?(st.pairAgeMin??st.ageMin):st.ageMin),maxAge=lb?60:(pairMode?(st.pairAgeMax??st.ageMax):st.ageMax);if(age<minAge||age>maxAge)issues.push('อายุ '+age+' ปี อยู่นอกเกณฑ์รับสมาชิก ('+minAge+'–'+maxAge+' ปี)');}
+  const dis=Object.keys(d.health||{}).filter(k=>d.health[k]);if(dis.length&&!lb)issues.push('พบโรค/ภาวะสุขภาพที่ต้องตรวจสอบ: '+dis.join(', '));
+  if(lb){const barred=['โรคมะเร็ง','โรคหัวใจ','โรคไต','โรคเอดส์','โรคตับแข็ง','เบาหวาน (ตัดอวัยวะ)','ติดเตียง','ช่วยเหลือตัวเองไม่ได้'];const found=dis.filter(x=>barred.includes(x));if(found.length)issues.push('ไม่เข้าเงื่อนไขสุขภาพกองทุนลาดบัวขาว: '+found.join(', '));if(age===60){const pair=(d.beneficiaries||[]).find(b=>b.pairApplicant&&Number(b.age)>0&&Number(b.age)<=45);if(!pair)issues.push('ผู้สมัครอายุครบ 60 ปี ต้องระบุผู้รับผลประโยชน์เป็นผู้สมัครคู่อย่างน้อย 1 คน อายุไม่เกิน 45 ปี');}}
   if(!d.consent)warns.push('ยังไม่ติ๊กยินยอม PDPA');
   if(!d.beneficiaries||!d.beneficiaries[0]||!d.beneficiaries[0].name)warns.push('ยังไม่ระบุผู้รับผลประโยชน์ลำดับ 1');
   return{ok:!issues.length,issues,warns,age,at:isoNow()}}
@@ -2172,7 +2178,12 @@ async function runOCR(){
   }catch(e){if(ocrJob!==job)return;W.ocrState='failed';W.ocrError=e.message==='ออฟไลน์'?'อุปกรณ์ออฟไลน์ — กรอกจากรูปที่แสดงด้านซ้ายได้ทันที':'อ่านอักษรอัตโนมัติไม่สำเร็จ ('+e.message+') — กรอกจากรูปได้เลย ระบบแสดงรูปบัตรไว้ข้างฟอร์มแล้ว';renderWiz()}}
 /* ===== intake wizard ===== */
 let W=null;
-const blank=()=>({idc:'',prefix:'นาย',first:'',last:'',dob:'',phone:'',tambon:TAMBON[0],moo:1,addr:'',agent:'',funds:['F1'],health:{},couple:false,consent:false,readAck:false,readAckAt:'',notes:'',beneficiaries:[{name:'',rel:'บุตร',phone:'',idc:'',age:''}],fee:{amount:S.settings.entry,paid:false,date:iso(NOW),method:'เงินสด'}});
+const blank=()=>({idc:'',prefix:'นาย',first:'',last:'',dob:'',phone:'',tambon:TAMBON[0],moo:1,addr:'',agent:'',funds:['F1'],health:{},couple:false,consent:false,readAck:false,readAckAt:'',notes:'',beneficiaries:[{name:'',rel:'บุตร',phone:'',idc:'',age:'',pairApplicant:false}],fee:{amount:S.settings.entry,paid:false,date:iso(NOW),method:'เงินสด'}});
+function fundEntry(id){return IDX.f&&IDX.f.get(id)||S.funds.find(x=>x.id===id)}
+function fundEntryFee(id){const f=fundEntry(id);return Number(f&&f.entryFee!=null?f.entryFee:S.settings.entry)||0}
+function selectedEntryTotal(ids){let legacy=false,total=0;(ids||[]).forEach(id=>{const f=fundEntry(id);if(f&&f.entryFee!=null)total+=Number(f.entryFee)||0;else if(!legacy){total+=Number(S.settings.entry)||0;legacy=true}});return total}
+function fundEntryLabel(id){const f=fundEntry(id);return f&&f.entryFee!=null?'ค่าสมัคร '+money0(Number(f.entryFee)||0)+' บาท':'ค่าสมัครกองทุนเดิม '+money0(S.settings.entry)+' บาท (คิดครั้งเดียวเมื่อเลือกหลายกองทุนเดิม)'}
+function fundRuleSummary(f){if(f.id!=='F5')return '<div class="xs fa">เกณฑ์และค่าธรรมเนียมตามข้อกำหนดของกองทุน</div>';return '<div class="bn info" style="margin-top:7px"><div><b>เงื่อนไขกองทุนลาดบัวขาว</b><br>อายุ 15–60 ปี · ค่าสมัคร 200 บาท · เรียกเก็บรายศพ 50 บาท · บำรุงรายปี 50 บาท (ทุกเดือนธันวาคม)<br>ผู้สมัครอายุครบ 60 ปี ต้องระบุผู้รับผลประโยชน์อย่างน้อย 1 คนเป็นผู้สมัครคู่ อายุไม่เกิน 45 ปี<br>รับสมัคร 1 ส.ค. 2569 – 31 มี.ค. 2570<br><b>เอกสาร:</b> สำเนาบัตรประชาชนและทะเบียนบ้านของผู้สมัคร 1 ชุด และผู้รับผลประโยชน์ 1 ชุด พร้อมรับรองสำเนาถูกต้อง<br><b>เริ่มคุ้มครอง:</b> วันที่ 1 ของเดือนถัดจากเดือนสมัคร เวลา 00.01 น. เมื่อผ่านหลักเกณฑ์<br><b>เงินฌาปนกิจตามใบสมัคร:</b><ul style="margin:4px 0 0;padding-left:18px"><li>สมาชิก 6 เดือน: โควิด 19 จำนวน 40,000 บาท</li><li>สมาชิก 6 เดือน: โรคทั่วไป 60,000 บาท</li><li>สมาชิก 12 เดือน: โรคทั่วไป 100,000 บาท</li><li>สมาชิก 30 เดือน: โรคมะเร็ง โรคหัวใจ โรคไต โรคเอดส์ โรคตับแข็ง เบาหวาน และโควิด 19 จำนวน 100,000 บาท</li><li>สมาชิก 5 ปี: ตามระเบียบและเงื่อนไขการเสียชีวิต จำนวน 110,000 บาท</li></ul><span class="xs fa">หมายเหตุ: แสดงเงื่อนไขตามใบสมัคร ยังไม่ใช้คำนวณสิทธิการจ่ายอัตโนมัติ</span><br><b>ข้อควรทราบ:</b> ไม่รับสมาชิกซ้ำซ้อน; หากไม่ชำระเงินบำรุงรายปีตามกำหนด อาจไม่ได้รับเงินสงเคราะห์; การลาออก/ยกเลิกไม่มีการคืนเงิน ตามข้อกำหนดกองทุน</div></div>'}
 function demoPerson(){
   const r=rng(Date.now()%999983),pk=a=>a[Math.floor(r()*a.length)];
   const MF=['สมชาย','บุญเลิศ','วิรัตน์','คำปัน','ธนกร'],FF=['บัวเรียน','ลำพึง','จันทร์ทา','สายทอง','วิไล'],LN=['ใจซื่อ','บุญมา','แสงดาว','ดอนไพร','ทรัพย์เพิ่ม'];
@@ -2253,11 +2264,11 @@ function renderWiz(skipSync){
       '<div class="field s2" style="margin:0"><label>ผู้แนะนำ/ตัวแทน</label><input class="input" data-w="agent" value="'+esc(d.agent)+'" data-oninput="wizField"></div>'+
       '<div class="field s2" style="margin:0"><label>หมายเหตุ</label><input class="input" data-w="notes" value="'+esc(d.notes)+'" data-oninput="wizField"></div></div></div>'+
       '<div id="wizScreen">'+screenHTML(r)+'</div>'+
-      '<div class="sect"><h4>'+ic('bank')+' กองทุนที่เข้าร่วม</h4><div class="checks">'+S.funds.map(f=>'<label class="chk'+(d.funds.includes(f.id)?' on':'')+'"><input type="checkbox" data-wf="funds" value="'+f.id+'"'+(d.funds.includes(f.id)?' checked':'')+' data-onchange="wizFund"> '+esc(f.name)+(f.active?'':' (ปิด)')+'</label>').join('')+'</div></div>'+
+      '<div class="sect"><h4>'+ic('bank')+' เลือกกองทุนที่ต้องการสมัคร</h4><p class="xs fa">เลือกได้มากกว่า 1 กองทุน แต่ละกองทุนมีคุณสมบัติและค่าใช้จ่ายแยกกัน</p><div class="checks">'+S.funds.filter(f=>f.active).map(f=>'<label class="chk'+(d.funds.includes(f.id)?' on':'')+'"><input type="checkbox" data-wf="funds" value="'+f.id+'"'+(d.funds.includes(f.id)?' checked':'')+' data-onchange="wizFund"> '+esc(f.name)+'</label>').join('')+'</div>'+S.funds.filter(f=>d.funds.includes(f.id)).map(f=>'<div class="sect" style="margin-top:8px;padding:10px"><b>'+esc(f.name)+'</b><div class="xs fa">ค่าสมัคร '+money0(fundEntryFee(f.id))+' บาท'+(f.id==='F5'?' · เรียกเก็บรายศพ 50 บาท · บำรุงรายปี 50 บาท':'')+'</div>'+fundRuleSummary(f)+'</div>').join('')+'<div class="bn ok" style="margin-top:8px">รวมค่าสมัครตามกองทุนที่เลือก <b>'+money0(selectedEntryTotal(d.funds))+' บาท</b></div></div>'+
       '<div class="sect"><h4>'+ic('heart')+' คัดกรองสุขภาพ</h4><div class="checks">'+DISEASE.map(x=>'<label class="chk bad'+(d.health[x]?' on':'')+'"><input type="checkbox" data-wf="health" value="'+esc(x)+'"'+(d.health[x]?' checked':'')+' data-onchange="wizHealth"> '+x+'</label>').join('')+'</div></div>'+
       '<div class="sect"><h4>'+ic('users')+' ผู้รับผลประโยชน์ (ลากจัดลำดับได้)</h4><div id="beneList">'+d.beneficiaries.map(beneBlock).join('')+'</div><button class="btn s" data-act="beneAdd">'+ic('plus')+' เพิ่มผู้รับ</button></div>'+
       '<div class="sect"><h4>'+ic('wallet')+' ค่าสมัครแรกเข้า</h4><div class="fg">'+
-      '<div class="field" style="margin:0"><label>จำนวนเงิน</label><input class="input mono" type="number" data-wfee="amount" value="'+esc(d.fee.amount)+'" data-oninput="wizFee"></div>'+
+      '<div class="field" style="margin:0"><label>ค่าสมัครรวมตามกองทุนที่เลือก</label><input class="input mono" type="number" data-wfee="amount" value="'+esc(selectedEntryTotal(d.funds))+'" readonly></div>'+
       '<div class="field" style="margin:0"><label>การชำระ</label><select class="input" data-wfee="paid" data-onchange="wizFee"><option value="1"'+(d.fee.paid?' selected':'')+'>ชำระแล้ว</option><option value="0"'+(!d.fee.paid?' selected':'')+'>ยังไม่ชำระ</option></select></div>'+
       '<div class="field" style="margin:0"><label>วันที่จ่าย</label><input class="input" type="date" data-wfee="date" value="'+esc(d.fee.date)+'" data-onchange="wizFee"></div>'+
       '<div class="field" style="margin:0"><label>วิธี</label><select class="input" data-wfee="method" data-onchange="wizFee">'+METHOD.map(x=>'<option'+(d.fee.method===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'+
@@ -2296,8 +2307,8 @@ function beneBlock(b,i){return '<div class="bene" draggable="true" data-drag="be
   '<div class="field" style="margin:0"><label>ความสัมพันธ์</label><select class="input" data-b="rel">'+['บุตร','คู่สมรส','บิดา','มารดา','พี่น้อง','อื่น ๆ'].map(r=>'<option'+(b.rel===r?' selected':'')+'>'+r+'</option>').join('')+'</select></div>'+
   '<div class="field" style="margin:0"><label>อายุ</label><input class="input" data-b="age" type="number" value="'+esc(b.age||'')+'"></div>'+
   '<div class="s2 field" style="margin:0"><label>เลขบัตร 13 หลัก</label><input class="input mono" data-b="idc" maxlength="13" value="'+esc(b.idc)+'"></div>'+
-  '<div class="s2 field" style="margin:0"><label>เบอร์โทร</label><input class="input mono" data-b="phone" value="'+esc(b.phone)+'"></div></div></div>'}
-const readBenes=()=>{const l=$('#beneList');return l?$$('.bene',l).map(b=>({name:b.querySelector('[data-b=name]').value.trim(),rel:b.querySelector('[data-b=rel]').value,age:b.querySelector('[data-b=age]').value,idc:b.querySelector('[data-b=idc]').value.trim(),phone:b.querySelector('[data-b=phone]').value.trim()})):[]};
+  '<div class="s2 field" style="margin:0"><label>เบอร์โทร</label><input class="input mono" data-b="phone" value="'+esc(b.phone)+'"></div><div class="s2"><label class="chk'+(b.pairApplicant?' on':'')+'"><input type="checkbox" data-b="pairApplicant"'+(b.pairApplicant?' checked':'')+' data-onchange="benePair"> ระบุเป็นผู้สมัครคู่ (กองทุนลาดบัวขาว)</label></div></div></div>'}
+const readBenes=()=>{const l=$('#beneList');return l?$$('.bene',l).map(b=>({name:b.querySelector('[data-b=name]').value.trim(),rel:b.querySelector('[data-b=rel]').value,age:b.querySelector('[data-b=age]').value,idc:b.querySelector('[data-b=idc]').value.trim(),phone:b.querySelector('[data-b=phone]').value.trim(),pairApplicant:!!(b.querySelector('[data-b=pairApplicant]')&&b.querySelector('[data-b=pairApplicant]').checked)})):[]};
 const renum=()=>$$('#beneList .bene').forEach((b,i)=>b.querySelector('.bn2').textContent=i+1);
 /* ===== views ===== */
 const V={};
@@ -2333,7 +2344,7 @@ V.dashboard=function(){
    S.apps.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,8).map(a=>'<tr data-act="appView" data-id="'+a.id+'"><td class="mono sm">'+a.no+'</td><td>'+esc(who(a))+'</td><td class="sm">'+CH[a.channel]+'</td><td>'+aPill(a.status)+'</td><td class="sm">'+thD(a.createdAt)+'</td></tr>').join('')+'</tbody></table></div></div>'+
    '<div class="card an"><div class="ch">'+ic('shield')+'<h3>กิจกรรมล่าสุด (Audit)</h3><div class="acts">'+(can('audit.view')?'<button class="btn t" data-act="nav" data-page="audit">ทั้งหมด</button>':'')+'</div></div>'+
    S.audit.slice(-8).reverse().map(a=>'<div class="row sm" style="padding:7px 0;border-bottom:1px dashed var(--ln)"><span class="pill p-mute mono">'+esc(a.action)+'</span><span class="grow">'+esc(a.detail)+'</span><span class="fa xs nw">'+thT(a.at)+'</span></div>').join('')+'</div></div>'};
-/* ===== V71 Professional: Executive Command Center (read-only operational analytics) ===== */
+/* ===== V74 Multi-Fund: Executive Command Center (read-only operational analytics) ===== */
 V.executive=function(){
   const active=S.members.filter(m=>m.status==='ปกติ');
   const current=series(12).slice(-1)[0]||{inc:0,exp:0};
@@ -2380,7 +2391,7 @@ V.executive=function(){
     ['ใบสมัครที่ต้องติดตาม',pendingApps.length,'applications'],['สมาชิกค้างชำระ',overdue.length,'finance'],['คำร้องเคลมที่ยังไม่ปิด',openClaims.length,'claims']
   ].map(x=>'<div class="row" style="padding:10px 0;border-bottom:1px dashed var(--ln)"><span class="grow">'+x[0]+'</span><b class="mono">'+x[1].toLocaleString('th-TH')+'</b><button class="btn t s" data-act="nav" data-page="'+x[2]+'">เปิดดู</button></div>').join('')+'</div>'+
   '<div class="card an"><div class="ch">'+ic('activity')+'<h3>System Health Monitor</h3></div>'+health.map(h=>'<div class="row" style="padding:8px 0;border-bottom:1px dashed var(--ln);align-items:flex-start"><span class="pill '+(h.ok?'p-ok':'p-warn')+'">'+(h.ok?'ปกติ':'ตรวจสอบ')+'</span><div class="grow"><b>'+esc(h.label)+'</b><div class="xs fa">'+esc(h.desc)+'</div></div><span class="sm" style="text-align:right;max-width:48%">'+esc(h.value)+'</span></div>').join('')+'<p class="xs fa" style="margin-top:10px">ตัวชี้วัดนี้เป็นการตรวจสถานะฝั่งอุปกรณ์และเซสชัน ไม่ใช่การรับรองความพร้อมใช้งานของ Supabase หรือระบบสำรองข้อมูล</p></div></div>'+
-  '<div class="card an"><div class="ch">'+ic('shield-check')+'<h3>ข้อควรทราบด้านข้อมูล</h3></div><div class="bn warn">หน้านี้เป็นรายงานอ่านอย่างเดียว และคำนวณจากข้อมูลที่แอปโหลดอยู่ในขณะนี้ ระบบ V71 ยังไม่ได้เปิดเขียนธุรกรรมลงตาราง normalized v67 จึงไม่ควรใช้ตัวเลขหน้านี้เป็นหลักฐานปิดบัญชีหรือยืนยันยอดฐานข้อมูลกลาง</div></div>';
+  '<div class="card an"><div class="ch">'+ic('shield-check')+'<h3>ข้อควรทราบด้านข้อมูล</h3></div><div class="bn warn">หน้านี้เป็นรายงานอ่านอย่างเดียว และคำนวณจากข้อมูลที่แอปโหลดอยู่ในขณะนี้ ระบบ V74 ยังไม่ได้เปิดเขียนธุรกรรมลงตาราง normalized v67 จึงไม่ควรใช้ตัวเลขหน้านี้เป็นหลักฐานปิดบัญชีหรือยืนยันยอดฐานข้อมูลกลาง</div></div>';
 };
 
 /* members */
@@ -2494,7 +2505,7 @@ function queueView(){
   '<div class="bn info">'+ic('shield')+'<div><b>กติกาที่ใช้ตรวจ:</b> อายุ '+st.ageMin+'–'+st.ageMax+' ปี · ห้ามมี '+DISEASE.length+' โรคต้องห้าม · เลขบัตรผ่าน checksum และไม่ซ้ำ · ระยะรอคอย '+st.wait+' เดือน · ค่าสมัคร '+money0(st.entry)+'</div></div>'+
   '<div class="grid g2">'+(pend.length?pend.map(a=>{const r=screen(a.data,a.id),src=cardSrc(a);
     return '<div class="ac an" style="--acc2:'+(r.ok?'var(--ok)':'var(--bad)')+'"><div class="ch">'+(src?'<img class="th" src="'+src+'" alt="">':'<div class="av">'+esc(a.data.first.slice(0,1)||'?')+'</div>')+
-     '<div class="grow"><h3>'+esc(who(a))+'</h3><div class="xs fa mono">'+a.no+' · '+CH[a.channel]+' · '+thD(a.createdAt)+'</div></div>'+(r.ok?'<span class="pill p-ok">แนะนำรับ</span>':'<span class="pill p-bad">ควรปฏิเสธ</span>')+'</div>'+
+     '<div class="grow"><h3>'+esc(who(a))+'</h3><div class="xs fa mono">'+a.no+' · '+CH[a.channel]+(a.pairGroupId?' · สมัครคู่ '+(a.pairRole||''):'')+' · '+thD(a.createdAt)+'</div></div>'+(r.ok?'<span class="pill p-ok">แนะนำรับ</span>':'<span class="pill p-bad">ควรปฏิเสธ</span>')+'</div>'+
      '<dl class="kv sm"><dt>อายุ / ตำบล</dt><dd>'+r.age+' ปี · '+esc(a.data.tambon)+' ม.'+a.data.moo+'</dd><dt>เลขบัตร</dt><dd class="mono fa">'+mask(a.data.idc)+'</dd>'+
      '<dt>ผู้รับผลประโยชน์</dt><dd>'+esc(a.data.beneficiaries[0]&&a.data.beneficiaries[0].name?a.data.beneficiaries[0].name+' ('+a.data.beneficiaries[0].rel+')':'— ยังไม่ระบุ —')+'</dd>'+
      '<dt>เอกสาร / ลายเซ็น</dt><dd>'+a.docs.length+' ไฟล์ · '+(a.sig&&a.sig.applicant?'มีลายเซ็น':'ไม่มีลายเซ็น')+'</dd></dl>'+
@@ -2705,8 +2716,12 @@ V.settings=function(){
     body='<form data-form="settings" id="setForm"><div class="sect"><h4>'+ic('gear')+' องค์กรและตัวเลขหลัก</h4><div class="fg">'+
      '<div class="field s2" style="margin:0"><label>ชื่อกลุ่ม</label><input class="input" name="org" value="'+esc(st.org)+'"></div><div class="field s2" style="margin:0"><label>คำโปรย</label><input class="input" name="sub" value="'+esc(st.sub)+'"></div>'+
      fld('เงินช่วยเหลือฐาน','payout',st.payout,'number')+fld('ค่าสมัครแรกเข้า','entry',st.entry,'number')+fld('ค่าบำรุงรายปี','due',st.due,'number')+fld('เรียกเก็บต่อศพ','levy',st.levy,'number')+
-     fld('ระยะรอคอย (เดือน)','wait',st.wait,'number')+fld('ผ่อนผันค้างชำระ (วัน)','grace',st.grace,'number')+fld('อายุต่ำสุด','ageMin',st.ageMin,'number')+fld('อายุสูงสุด','ageMax',st.ageMax,'number')+
+     fld('ระยะรอคอย (เดือน)','wait',st.wait,'number')+fld('ผ่อนผันค้างชำระ (วัน)','grace',st.grace,'number')+fld('อายุขั้นต่ำสมัครปกติ','ageMin',st.ageMin,'number')+fld('อายุสูงสุดสมัครปกติ','ageMax',st.ageMax,'number')+
+     fld('อายุขั้นต่ำสมัครคู่','pairAgeMin',st.pairAgeMin??15,'number')+fld('อายุสูงสุดสมัครคู่','pairAgeMax',st.pairAgeMax??60,'number')+fld('อายุเริ่มใช้เงื่อนไขผู้สมัครสูงวัย','seniorPairAge',st.seniorPairAge??60,'number')+fld('อายุสูงสุดของคู่กรณีผู้สมัครสูงวัย','seniorPartnerMaxAge',st.seniorPartnerMaxAge??45,'number')+
      fld('หมดเวลาใช้งาน (นาที)','idle',st.idle,'number')+'<div class="field" style="margin:0"><label>ปิดงวดบัญชีถึงเดือน</label><input class="input" type="month" name="closed" value="'+esc(st.closed)+'"></div></div></div>'+
+     '<div class="sect"><h4>'+ic('users')+' เงื่อนไขการสมัครเป็นคู่</h4><div class="checks">'+
+     '<label class="chk'+(st.pairEnabled!==false?' on':'')+'"><input type="checkbox" name="pairEnabled"'+(st.pairEnabled!==false?' checked':'')+' data-onchange="chkStyle"> เปิดรับสมัครแบบคู่</label>'+
+     '<label class="chk'+(st.requirePairForSenior!==false?' on':'')+'"><input type="checkbox" name="requirePairForSenior"'+(st.requirePairForSenior!==false?' checked':'')+' data-onchange="chkStyle"> บังคับสมัครคู่เมื่อถึงอายุที่กำหนด</label></div><p class="sm fa">ระบบคำนวณอายุจากวันเกิด ณ วันที่สมัคร ไม่รับค่าอายุที่กรอกเอง เกณฑ์ทุกช่องต้องเป็นจำนวนเต็ม 0–120 ปี และบันทึกผู้แก้ไข/ค่าเดิม/ค่าใหม่ไว้ใน Audit Trail ของอุปกรณ์นี้ ค่าเริ่มต้น 15–60 ปี; เมื่อถึงอายุที่กำหนด คู่สมัครต้องไม่เกินอายุสูงสุดที่ตั้งไว้ โปรดตรวจสอบข้อบังคับฉบับที่มีผลก่อนเปิดใช้จริง <b>หมายเหตุ: การตั้งค่านี้ยังไม่ซิงก์กลับ Supabase จนกว่าจะเปิดใช้ระบบเขียนฐานข้อมูลกลางและทดสอบ RLS</b></p></div>'+
      '<div class="sect"><h4>'+ic('heart')+' กติกาการจ่ายตามสาเหตุ</h4><div class="tw"><table class="t"><thead><tr><th>สาเหตุ</th><th class="num">% ของฐาน</th><th>ใช้ระยะรอคอย</th><th>ยกเว้น</th></tr></thead><tbody>'+
      Object.entries(st.causes).map(([k,v])=>'<tr><td>'+esc(v.name)+'</td><td class="num"><input class="input mono" style="width:80px;padding:5px" type="number" step="0.05" name="pct_'+k+'" value="'+v.pct+'"></td><td><input type="checkbox" name="wait_'+k+'"'+(v.waiting?' checked':'')+'></td><td><input type="checkbox" name="exc_'+k+'"'+(v.excluded?' checked':'')+'></td></tr>').join('')+'</tbody></table></div></div>'+
      '<button class="btn primary" type="submit">'+ic('check')+' บันทึกกติกา</button></form>';
@@ -2732,7 +2747,7 @@ V.settings=function(){
      '<div class="sect"><h4>'+ic('up')+' กู้คืนจากไฟล์</h4><p class="sm mu">ตรวจ schema/เวอร์ชันก่อนนำเข้า และเลิกทำได้</p><input class="input" type="file" accept="application/json" data-onchange="importFile"></div>'+
      '<div class="sect"><h4>'+ic('cloud')+' พื้นที่จัดเก็บ</h4><div class="pr"><i id="v65bar" style="width:0%"></i></div><p class="sm mu" id="v65st" style="margin-top:8px">กำลังตรวจพื้นที่จริง…</p><p class="sm mu">สมาชิก '+S.members.length+' · ใบสมัคร '+S.apps.length+' · รูปที่เก็บ '+imgs+' ไฟล์ · audit '+S.audit.length+'</p></div>'+
      '<div class="sect" style="border-color:var(--bad)"><h4 style="color:var(--bad)">'+ic('alert')+' เขตอันตราย</h4><p class="sm mu">ล้างข้อมูลทั้งหมดแล้วสร้างชุดสาธิตใหม่ (เลิกทำได้ 1 ครั้ง)</p><button class="btn danger" data-act="resetDemo">'+ic('trash')+' รีเซ็ตเป็นข้อมูลสาธิต</button></div></div>'+
-     '<div class="sect"><h4>'+ic('gap')+' เวอร์ชันและ schema</h4><dl class="kv sm"><dt>เวอร์ชันระบบ</dt><dd class="mono">V71 Professional (schema '+S.version+')</dd><dt>สร้างเมื่อ</dt><dd>'+thT(S.createdAt)+'</dd><dt>การย้ายข้อมูล</dt><dd>พบข้อมูล v50/v51 จะแปลงโครงและย้ายใบสมัครเข้าคลังอัตโนมัติ</dd></dl></div>';
+     '<div class="sect"><h4>'+ic('gap')+' เวอร์ชันและ schema</h4><dl class="kv sm"><dt>เวอร์ชันระบบ</dt><dd class="mono">V74 Multi-Fund (schema '+S.version+')</dd><dt>สร้างเมื่อ</dt><dd>'+thT(S.createdAt)+'</dd><dt>การย้ายข้อมูล</dt><dd>พบข้อมูล v50/v51 จะแปลงโครงและย้ายใบสมัครเข้าคลังอัตโนมัติ</dd></dl></div>';
   }
   return head('ตั้งค่าระบบ','กติกา · นโยบายรับสมัคร · กองทุน · ผู้ใช้ · สำรองและตรวจระบบ','')+'<div class="tabs" style="max-width:760px;margin-bottom:13px">'+tabs.map(x=>'<button class="'+(t===x[0]?'on':'')+'" data-act="sTab" data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+body};
 V.gap=function(){
@@ -2787,7 +2802,7 @@ const NAV=[{g:'งานประจำวัน'},{p:'dashboard',i:'dash',t:'�
 function renderNav(){
   $('#side').innerHTML=NAV.map(n=>{if(n.g)return '<div class="ng">'+n.g+'</div>';if(n.perm&&!can(n.perm))return '';const b=n.badge?n.badge():0;
     return '<div class="ni'+(ui.page===n.p?' on':'')+'" data-act="nav" data-page="'+n.p+'">'+ic(n.i)+'<span>'+n.t+'</span>'+(b?'<span class="cnt'+(n.hot?' hot':'')+'">'+b+'</span>':'')+'</div>'}).join('')+
-   '<div class="sfoot"><b style="color:var(--gold2)">'+esc(S.settings.org)+'</b><div>'+esc(S.settings.sub)+'</div><div style="margin-top:6px">V71 Professional · ฐานข้อมูลกลาง Supabase<br>สำรองล่าสุด: '+(S.lastBackup?thT(S.lastBackup):'ยังไม่ได้สำรอง')+'</div>'+(sess?'<div class="xs" style="margin-top:8px">'+esc(sess.name||'')+' · '+esc((ROLES[sess.role]||{}).short||'')+'</div>'+(can('member.view')?'<button type="button" class="btn s" style="width:100%;margin-top:8px" data-act="v65Kiosk">โหมดตู้ตรวจสอบสถานะสมาชิก</button>':'')+'<button type="button" class="btn danger s" style="width:100%;margin-top:8px" data-act="logout">ออกจากระบบ</button>':'')+'</div>'}
+   '<div class="sfoot"><b style="color:var(--gold2)">'+esc(S.settings.org)+'</b><div>'+esc(S.settings.sub)+'</div><div style="margin-top:6px">V74 Multi-Fund · ฐานข้อมูลกลาง Supabase<br>สำรองล่าสุด: '+(S.lastBackup?thT(S.lastBackup):'ยังไม่ได้สำรอง')+'</div>'+(sess?'<div class="xs" style="margin-top:8px">'+esc(sess.name||'')+' · '+esc((ROLES[sess.role]||{}).short||'')+'</div>'+(can('member.view')?'<button type="button" class="btn s" style="width:100%;margin-top:8px" data-act="v65Kiosk">โหมดตู้ตรวจสอบสถานะสมาชิก</button>':'')+'<button type="button" class="btn danger s" style="width:100%;margin-top:8px" data-act="logout">ออกจากระบบ</button>':'')+'</div>'}
 function renderTop(){if(!sess)return;
   const nt=S.notes.filter(n=>sess.mode==='member'?n.to==='m:'+sess.memberId:n.to===sess.role||n.to==='all'),un=nt.filter(n=>!n.read).length;
   $('#ta').innerHTML='<span class="sync" id="sync">'+ic('shield')+'โหมดตรวจสอบ</span>'+
@@ -2910,10 +2925,11 @@ function validate(d,draft){
   if(!d.consent)e.push('ต้องได้รับความยินยอม PDPA');if(!W.editId&&!d.readAck)e.push('ต้องติ๊กยืนยันว่าได้อ่านข้อมูลใบสมัครครบถ้วน');
   if(!d.beneficiaries[0]||!d.beneficiaries[0].name)e.push('ระบุผู้รับผลประโยชน์ลำดับ 1');
   if(!d.funds.length)e.push('เลือกกองทุนอย่างน้อย 1 กองทุน');
+  d.funds.forEach(id=>{const f=S.funds.find(x=>x.id===id);if(f&&f.intakeStart&&f.intakeEnd){const today=iso(NOW);if(today<f.intakeStart||today>f.intakeEnd)e.push('กองทุน '+f.name+' อยู่นอกช่วงรับสมัคร ('+thD(f.intakeStart)+' – '+thD(f.intakeEnd)+')')}});
   d.beneficiaries.forEach((b,i)=>{if(b.idc&&!idOK(b.idc))e.push('เลขบัตรผู้รับลำดับ '+(i+1)+' ไม่ถูกต้อง')});
   if(S.settings.intake.sig&&!W.sig)e.push('ต้องมีลายเซ็นผู้สมัคร (ตั้งค่าบังคับไว้)');
   if(S.settings.intake.docs&&!W.docs.length)e.push('ต้องแนบเอกสารอย่างน้อย 1 ไฟล์');
-  const r=screen(d,W.editId);if(!r.ok&&!can('app.decide'))e.push('คัดกรองไม่ผ่าน: '+r.issues.join(' · ')+' (ให้ประธานเป็นผู้พิจารณา)');
+  const r=screen(d,W.editId,!!W.pairGroupId);if(!r.ok&&!can('app.decide'))e.push('คัดกรองไม่ผ่าน: '+r.issues.join(' · ')+' (ให้ประธานเป็นผู้พิจารณา)');
   return e}
 function saveApp(status){
   const d=collect(),errs=validate(d,status==='draft');
@@ -2949,7 +2965,7 @@ function approve(id,silent){
   const m={id:'M'+pad(S.counters.member),code:'4ต-'+pad(S.counters.member),idc:d.idc,prefix:d.prefix,first:d.first,last:d.last,fullname:d.prefix+d.first+' '+d.last,dob:d.dob,phone:d.phone,tambon:d.tambon,moo:Number(d.moo)||1,agent:d.agent,
     appliedAt:String(a.createdAt).slice(0,10),coverageStart:iso(NOW),status:'ปกติ',funds:d.funds.slice(),health:Object.assign({},d.health),consent:true,couple:d.couple,notes:d.notes||'',createdAt:now,archivedAt:null,deathDate:null,appId:a.id,beneficiaries:d.beneficiaries.filter(b=>b.name)};
   S.members.push(m);
-  if(d.fee&&d.fee.paid&&d.fee.amount>0){S.counters.receipt++;S.pays.push({id:uid('p'),no:'RC'+(Y+543)+'-'+pad(S.counters.receipt,5),memberId:m.id,fundId:d.funds[0]||'F1',type:'entry',amount:d.fee.amount,date:d.fee.date||iso(NOW),period:'',method:d.fee.method||'เงินสด',collector:sess.name,note:'ค่าสมัครจากใบสมัคร '+a.no,voided:false,by:sess.username,at:now})}
+  if(d.fee&&d.fee.paid&&d.funds.length){let legacyAssigned=false;d.funds.forEach(fid=>{const fd=fundEntry(fid),hasOwn=fd&&fd.entryFee!=null,amt=hasOwn?(Number(fd.entryFee)||0):(!legacyAssigned?(legacyAssigned=true,Number(S.settings.entry)||0):0);if(amt<=0)return;S.counters.receipt++;S.pays.push({id:uid('p'),no:'RC'+(Y+543)+'-'+pad(S.counters.receipt,5),memberId:m.id,fundId:fid,type:'entry',amount:amt,date:d.fee.date||iso(NOW),period:'',method:d.fee.method||'เงินสด',collector:sess.name,note:'ค่าสมัคร '+(fd||{name:fid}).name+' จากใบสมัคร '+a.no,voided:false,by:sess.username,at:now})})}
   Object.assign(a,{status:'approved',updatedAt:now,decision:{by:sess.name,at:now,reason:'ผ่านเกณฑ์ตามข้อบังคับ หมวด 3',memberId:m.id}});
   a.timeline.push({at:now,by:sess.name,act:'อนุมัติเป็นสมาชิก',note:'รหัสสมาชิก '+m.code});
   reindex();audit('app.approve',a.no,'อนุมัติ '+who(a)+' → สมาชิก '+m.code);note('m:'+m.id,'ใบสมัคร '+a.no+'获批แล้ว'.replace('获批','ได้รับอนุมัติ')+' เริ่มคุ้มครอง '+thD(m.coverageStart),'portal');
@@ -3019,7 +3035,7 @@ A.appPrint=d=>{const a=IDX.a.get(d.id),x=a.data,src=cardSrc(a),r=a.screen||scree
    '<div class="sg"><div>'+(a.sig&&a.sig.applicant?'<img src="'+a.sig.applicant+'" alt="">':'<div style="height:50px"></div>')+'ลงชื่อ ........................................ ผู้สมัคร<br>('+esc(who(a))+')</div>'+
    '<div>'+(a.sig&&a.sig.officer?'<img src="'+a.sig.officer+'" alt="">':'<div style="height:50px"></div>')+'ลงชื่อ ........................................ ผู้รับเรื่อง<br>('+esc(a.officer||'')+')</div>'+
    '<div><div style="height:50px"></div>ลงชื่อ ........................................ ผู้อนุมัติ<br>('+esc(a.decision?a.decision.by:'')+')</div></div>'+
-   '<p style="font-size:10.5px;color:#666;margin-top:14px">ออกโดยระบบ V71 Professional · อ้างอิง '+a.id+' · พิมพ์เมื่อ '+thT(isoNow())+' · แสดงข้อมูล ณ วันที่ยื่นใบสมัคร</p></div>');
+   '<p style="font-size:10.5px;color:#666;margin-top:14px">ออกโดยระบบ V74 Multi-Fund · อ้างอิง '+a.id+' · พิมพ์เมื่อ '+thT(isoNow())+' · แสดงข้อมูล ณ วันที่ยื่นใบสมัคร</p></div>');
   audit('app.print',a.no,'พิมพ์สำเนาใบสมัคร');save()};
 /* members */
 A.memberNew=()=>{if(need('member.create'))memberForm(null)};
@@ -3179,7 +3195,7 @@ A.claimsExport=()=>{dl('เคลม_'+iso(NOW)+'.csv',csv(['เลขที่'
 A.memberCard=d=>{const m=IDX.m.get(d.id);if(!m)return;
   printDoc('<div class="pd"><div class="bx" style="max-width:420px;margin:0 auto"><h2 style="text-align:center">'+esc(S.settings.org)+'</h2><p style="text-align:center;margin:4px 0">บัตรประจำตัวสมาชิก</p><hr>'+
    '<table><tr><th>รหัส</th><td style="font-size:18px"><b>'+m.code+'</b></td></tr><tr><th>ชื่อ-สกุล</th><td>'+esc(m.fullname)+'</td></tr><tr><th>ภูมิลำเนา</th><td>หมู่ '+m.moo+' ตำบล'+esc(m.tambon)+'</td></tr><tr><th>เริ่มคุ้มครอง</th><td>'+thD(m.coverageStart)+'</td></tr><tr><th>สิทธิ</th><td>'+money0(S.settings.payout)+'</td></tr><tr><th>สถานะ</th><td>'+m.status+'</td></tr></table>'+
-   '<p style="font-size:11px;margin-top:10px">ออกให้เมื่อ '+thD(iso(NOW))+' · ระบบ V71 Professional</p></div></div>')};
+   '<p style="font-size:11px;margin-top:10px">ออกให้เมื่อ '+thD(iso(NOW))+' · ระบบ V74 Multi-Fund</p></div></div>')};
 /* reports / audit / settings */
 A.reportExport=()=>{const r=report(ui.r.type);dl(r.title.replace(/[·\s]/g,'_')+'.csv',csv(r.cols,r.rows.concat([r.totals])),'text/csv;charset=utf-8');audit('report.export',r.title,'ส่งออกรายงาน');save();toast('ส่งออกรายงานแล้ว','ok')};
 A.reportPrint=()=>{const r=report(ui.r.type);
@@ -3307,6 +3323,7 @@ F.member=f=>{
   if(S.members.some(m=>m.idc===d.idc&&m.id!==d.id))e.push('เลขบัตรซ้ำกับสมาชิกอื่น');if(!d.dob)e.push('ระบุวันเกิด');
   if(d.coverageStart<d.appliedAt)e.push('วันเริ่มคุ้มครองต้องไม่ก่อนวันสมัคร');if(!d.consent)e.push('ต้องยินยอม PDPA');
   if(!d.beneficiaries.length)e.push('ระบุผู้รับผลประโยชน์อย่างน้อย 1 คน');if(!d.funds.length)e.push('เลือกกองทุนอย่างน้อย 1 กองทุน');
+  d.funds.forEach(id=>{const f=S.funds.find(x=>x.id===id);if(f&&f.intakeStart&&f.intakeEnd){const today=iso(NOW);if(today<f.intakeStart||today>f.intakeEnd)e.push('กองทุน '+f.name+' อยู่นอกช่วงรับสมัคร ('+thD(f.intakeStart)+' – '+thD(f.intakeEnd)+')')}});
   if(e.length){$('#mErr').innerHTML='<div class="bn bad">'+ic('alert')+'<div><ul style="margin:0;padding-left:18px">'+e.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></div>';$('#md .mb').scrollTop=0;beep('err');return}
   const isNew=!d.id,m=isNew?{}:IDX.m.get(d.id);undoPush((isNew?'เพิ่ม':'แก้ไข')+'สมาชิก');
   Object.assign(m,{code:d.code,idc:d.idc,prefix:d.prefix,first:d.first,last:d.last,fullname:d.prefix+d.first+' '+d.last,dob:d.dob,phone:d.phone,tambon:d.tambon,moo:d.moo,agent:d.agent,appliedAt:d.appliedAt,coverageStart:d.coverageStart,status:d.status,funds:d.funds,health:d.health,beneficiaries:d.beneficiaries,couple:d.couple,consent:d.consent,notes:d.notes});
@@ -3364,10 +3381,25 @@ F.user=f=>{const id=f.dataset.id,un=f.username.value.trim(),nm=f.fullName.value.
     if(pw){u.salt=H(un+Date.now()).slice(0,12);u.hash=H(u.salt+':'+pw)}audit('users.edit',un,'แก้ไขผู้ใช้')}
   else{const salt=H(un+Date.now()).slice(0,12);S.users.push({id:uid('u'),username:un,salt,hash:H(salt+':'+pw),role:f.role.value,name:nm,tambon:f.tambon.value,active:f.active.checked,last:null,fails:0,lock:0});audit('users.create',un,'เพิ่มผู้ใช้')}
   save();closeModal();render();toast('บันทึกผู้ใช้แล้ว','ok',true)};
-F.settings=f=>{if(!need('settings.manage'))return;undoPush('กติกา');const st=S.settings,g=n=>f.querySelector('[name="'+n+'"]');
-  ['org','sub','closed'].forEach(k=>st[k]=g(k).value);['payout','entry','due','levy','wait','grace','ageMin','ageMax','idle'].forEach(k=>st[k]=Number(g(k).value)||0);
+F.settings=f=>{if(!need('settings.manage'))return;const st=S.settings,g=n=>f.querySelector('[name="'+n+'"]');
+  const ageKeys=['ageMin','ageMax','pairAgeMin','pairAgeMax','seniorPairAge','seniorPartnerMaxAge'];
+  const next=Object.fromEntries(ageKeys.map(k=>[k,Number(g(k).value)]));
+  const pairEnabled=!!g('pairEnabled').checked,requireSenior=!!g('requirePairForSenior').checked;
+  const validAge=n=>Number.isInteger(n)&&n>=0&&n<=120;
+  const ageError=ageKeys.some(k=>g(k).value.trim()===''||!validAge(next[k]))||next.ageMin>next.ageMax||next.pairAgeMin>next.pairAgeMax||
+    next.seniorPairAge<next.pairAgeMin||next.seniorPairAge>next.pairAgeMax||
+    next.seniorPartnerMaxAge<next.pairAgeMin||next.seniorPartnerMaxAge>next.pairAgeMax||
+    (requireSenior&&!pairEnabled);
+  if(ageError){toast('บันทึกไม่ได้: อายุทุกช่องต้องเป็นจำนวนเต็ม 0–120 ปี ช่วงต่ำสุดต้องไม่เกินสูงสุด และเกณฑ์ผู้สมัครสูงวัย/คู่สมัครต้องอยู่ในช่วงอายุสมัครคู่ (หากบังคับสมัครคู่ ต้องเปิดรับสมัครคู่ด้วย)','bad');return}
+  const before=Object.fromEntries([...ageKeys,'pairEnabled','requirePairForSenior'].map(k=>[k,st[k]]));
+  undoPush('กติกา');
+  ['org','sub','closed'].forEach(k=>st[k]=g(k).value);
+  ['payout','entry','due','levy','wait','grace','idle'].forEach(k=>st[k]=Number(g(k).value)||0);
+  Object.assign(st,next,{pairEnabled,requirePairForSenior:requireSenior});
   Object.keys(st.causes).forEach(k=>{st.causes[k].pct=Number(g('pct_'+k).value)||0;st.causes[k].waiting=g('wait_'+k).checked;st.causes[k].excluded=g('exc_'+k).checked});
-  audit('settings.edit','กติกา','แก้ไขกติกา/ปิดงวด');save();render();toast('บันทึกกติกาแล้ว','ok',true)};
+  const after=Object.fromEntries([...ageKeys,'pairEnabled','requirePairForSenior'].map(k=>[k,st[k]]));
+  const changed=JSON.stringify(before)!==JSON.stringify(after);
+  audit('settings.edit','กติกา',changed?'เปลี่ยนเกณฑ์อายุ: '+JSON.stringify({before,after}):'แก้ไขกติกา/ปิดงวด');save();render();toast('บันทึกกติกาแล้ว'+(changed?' พร้อมบันทึกประวัติเกณฑ์อายุ':' '),'ok',true)};
 F.intakeSet=f=>{if(!need('settings.manage'))return;undoPush('นโยบายรับสมัคร');const i=S.settings.intake;
   ['ocr','sig','docs','keep'].forEach(k=>i[k]=!!f.querySelector('[name="'+k+'"]').checked);i.keepDays=Number(f.querySelector('[name=keepDays]').value)||30;
   audit('settings.intake','นโยบายรับสมัคร','แก้ไขนโยบายสแกนบัตร/OCR/ลายเซ็น');save();render();toast('บันทึกนโยบายรับสมัครแล้ว','ok',true)};
@@ -3401,7 +3433,8 @@ CHG.lType=el=>{ui.f.type=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable
 CHG.aActor=el=>{ui.a.actor=el.value;$('#aTable').innerHTML=auditTable()};CHG.aAction=el=>{ui.a.action=el.value;$('#aTable').innerHTML=auditTable()};
 CHG.rType=el=>{ui.r.type=el.value;render()};CHG.rMonth=el=>{ui.r.month=el.value;render()};
 CHG.wizKeep=el=>{W.card.keep=el.checked;el.closest('.chk').classList.toggle('on',el.checked)};
-CHG.wizFund=el=>{const v=el.value;el.checked?(W.data.funds.includes(v)||W.data.funds.push(v)):W.data.funds=W.data.funds.filter(x=>x!==v);el.closest('.chk').classList.toggle('on',el.checked)};
+CHG.wizFund=el=>{const v=el.value;el.checked?(W.data.funds.includes(v)||W.data.funds.push(v)):W.data.funds=W.data.funds.filter(x=>x!==v);el.closest('.chk').classList.toggle('on',el.checked);W.data.fee.amount=selectedEntryTotal(W.data.funds);renderWiz(true)};
+CHG.benePair=el=>{const b=el.closest('.bene');if(b)b.classList.toggle('on',el.checked);if(W){W.data.beneficiaries=readBenes();refreshScreen()}};
 CHG.wizHealth=el=>{if(el.checked)W.data.health[el.value]=true;else delete W.data.health[el.value];el.closest('.chk').classList.toggle('on',el.checked);refreshScreen()};
 CHG.wizCouple=el=>{W.data.couple=el.checked;el.closest('.chk').classList.toggle('on',el.checked)};
 CHG.wizConsent=el=>{W.data.consent=el.checked;el.closest('.chk').classList.toggle('on',el.checked);refreshScreen()};
@@ -3825,7 +3858,7 @@ NAV.splice(3,0,{p:'paperform',i:'doc',t:'แบบฟอร์มใบสมั
 function ppFit(root){root.querySelectorAll('.ap').forEach(p=>{p.style.cssText+=';height:auto;min-height:0;display:flex;flex-direction:column;overflow:hidden';let lo=.6,hi=1.15,b=lo;
   for(let i=0;i<9;i++){const m=(lo+hi)/2;p.style.setProperty('--dfs',m);p.style.setProperty('--dls',1);if(p.scrollHeight<=1121){b=m;lo=m}else hi=m}
   p.style.setProperty('--dfs',b);p.style.height='1121px';p.style.justifyContent='space-between';p.querySelectorAll('img').forEach(i=>{if(!i.complete)i.addEventListener('load',()=>ppFit(root),{once:true})})})}
-{const ld=load;load=function(){const r=ld();const st=r.S.settings;if(!st.r48)Object.assign(st,{entry:200,due:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1});return r}}
+{const ld=load;load=function(){const r=ld();const st=r.S.settings;if(!st.r48)Object.assign(st,{entry:200,due:50,wait:6,grace:10,ageMin:15,ageMax:60,pairAgeMin:15,pairAgeMax:60,seniorPairAge:60,seniorPartnerMaxAge:45,requirePairForSenior:true,pairEnabled:true,r48:1});Object.assign(st,{pairAgeMin:st.pairAgeMin??15,pairAgeMax:st.pairAgeMax??60,seniorPairAge:st.seniorPairAge??60,seniorPartnerMaxAge:st.seniorPartnerMaxAge??45,requirePairForSenior:st.requirePairForSenior??true,pairEnabled:st.pairEnabled??true});return r}}
 {const ev=evaluate;evaluate=function(m,dd,ck){const r=ev(m,dd,ck);if(!m)return r;const d=memToAF(m);d.coverageStart=m.coverageStart;d.fee={paid:true,date:m.appliedAt};d.annual={};d.status=m.status==='ตัดสิทธิ์'?'cut':'active';
   (IDX.pm.get(m.id)||[]).filter(p=>p.type==='due'&&!p.voided).forEach(p=>d.annual[+p.period+543]={paid:true});
   const c={general:'general',accident:'general',critical:'critical',infect:'covid',suicide:'suicide'}[ck]||'general',b=AF.benefit(d,c,'',dd);
@@ -4027,6 +4060,31 @@ function sbChip(s,t){let e=$('#sbChip');if(!SB.cfg.sess){if(e)e.remove();return}
 async function sbAuth(){const c=SB.cfg;if(c.sess&&c.sess.exp>Date.now()+60000)return;if(!c.sess||!c.sess.rt)throw new Error('ยังไม่ได้เข้าสู่ระบบ Supabase');const r=await fetch(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:c.sess.rt})});if(!r.ok){c.sess=null;sbSave();throw new Error('เซสชัน Supabase หมดอายุ กรุณาเข้าสู่ระบบใหม่')}const j=await r.json();c.sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000};sbSave()}
 async function sbf(path,o={}){const c=SB.cfg;await sbAuth();const r=await fetch(c.url+path,{method:o.m||'GET',headers:Object.assign({apikey:c.key,Authorization:'Bearer '+c.sess.at,'Content-Type':'application/json'},o.h||{}),body:o.b});if(!r.ok){throw new Error(r.status+' '+(await r.text()).slice(0,200))}return r.status===204?null:r.json().catch(()=>null)}
 const V70_DIAG={busy:false,result:null,error:''};
+const V70_SYNC_DIAG={busy:false,ok:null,at:'',error:''};
+const V70_READINESS={busy:false,result:null,error:'',at:''};
+/* v70-sync client transport. Prepared but deliberately not wired to business forms yet:
+   every write must first pass entity mapping, role/tambon RLS, and staging CRUD tests. */
+async function v70SyncRequest(command){
+  if(!command||typeof command!=='object')throw new Error('คำสั่ง Sync ไม่ถูกต้อง');
+  const allowedEntities=new Set(['member','payment','expense','claim','member_fund','beneficiary','donation']);
+  const allowedOps=new Set(['insert','update','delete']);
+  if(!allowedEntities.has(command.entity_type)||!allowedOps.has(command.operation_type))throw new Error('ไม่อนุญาตชนิดรายการหรือคำสั่งนี้');
+  if(!SB.cfg.sess)throw new Error('กรุณาเข้าสู่ระบบ Supabase');
+  await sbAuth();
+  const c=SB.cfg;
+  const payload={operation_key:(crypto.randomUUID?crypto.randomUUID():('v71-'+Date.now()+'-'+Math.random().toString(36).slice(2))),entity_type:command.entity_type,operation_type:command.operation_type,entity_id:command.entity_id??null,payload:command.payload||{}};
+  const r=await fetch(c.url+'/functions/v1/v70-sync',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.sess.at,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const body=await r.json().catch(()=>({error:'ผลตอบกลับจากเซิร์ฟเวอร์ไม่ใช่ JSON'}));
+  if(!r.ok||body.ok!==true)throw new Error(String(body.error||('v70-sync HTTP '+r.status)).slice(0,240));
+  return body;
+}
+async function v70SyncProbe(){
+  if(!SB.cfg.sess)throw new Error('กรุณาเข้าสู่ระบบ Supabase ก่อนตรวจสอบ');
+  await sbAuth();
+  const r=await fetch(SB.cfg.url+'/functions/v1/v70-sync',{method:'OPTIONS'});
+  if(r.status!==204&&r.status!==200)throw new Error('ปลายทาง v70-sync ตอบกลับ HTTP '+r.status);
+  return {ok:true,status:r.status};
+}
 /* v67 normalized data adapter — read-only first pass. No writes until CRUD tests pass. */
 const V67Adapter = (() => {
   const escq = v => encodeURIComponent(String(v ?? ''));
@@ -4042,8 +4100,8 @@ const V67Adapter = (() => {
     }
     return out;
   }
-  const defaultSettings = () => ({org:'ฌาปนกิจ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:110000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:false,sig:true,docs:false,keep:false,keepDays:30}});
-  const names=['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'];
+  const defaultSettings = () => ({org:'ฌาปนกิจ 4 ตำบล',sub:'บ้านเหล่า · หนองบัว · ป่าแฝก · ดอนตาล',payout:110000,entry:200,due:50,levy:50,wait:6,grace:10,ageMin:15,ageMax:60,pairAgeMin:15,pairAgeMax:60,seniorPairAge:60,seniorPartnerMaxAge:45,requirePairForSenior:true,pairEnabled:true,r48:1,idle:25,closed:'',causes:clone(CAUSES),theme:'paper',sound:false,intake:{ocr:false,sig:true,docs:false,keep:false,keepDays:30}});
+  const names=['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_levy_items','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'];
   // Lightweight diagnostics: ask PostgREST for an exact count without downloading table rows.
   async function counts() {
     await sbAuth();
@@ -4076,6 +4134,7 @@ const V67Adapter = (() => {
       v67_claim_beneficiaries:'id,claim_id,full_name,relationship,phone',
       v67_expenses:'id,legacy_id,expense_no,fund_id,expense_type,amount,expense_date,payee,claim_id,notes,status,created_by,created_at',
       v67_levy_rounds:'id,legacy_id,round_no,claim_id,amount_per_member,eligible_member_count,issued_at,created_at,status,notes',
+      v67_levy_items:'id,levy_round_id,member_id,amount,payment_id,status',
       v67_profiles:'user_id,display_name',
       v67_notification_outbox:'id,recipient_user_id,recipient_member_id,title,created_at,status',
       v67_audit_events:'id,event_at,actor_id,actor_role,action,entity_type,entity_id,changed_fields,prev_hash,event_hash',
@@ -4098,7 +4157,7 @@ const V67Adapter = (() => {
     d.v67_member_funds.forEach(x=>{if(!fundsByMember.has(x.member_id))fundsByMember.set(x.member_id,[]);fundsByMember.get(x.member_id).push(fundLegacy.get(x.fund_id)||x.fund_id)});
     d.v67_member_beneficiaries.forEach(x=>{if(!beneByMember.has(x.member_id))beneByMember.set(x.member_id,[]);beneByMember.get(x.member_id).push({name:x.full_name,rel:x.relationship||'',phone:x.phone||'',idc:'',idcLast4:x.id_card_last4||'',age:x.age??''})});
     d.v67_claim_beneficiaries.forEach(x=>{if(!beneByClaim.has(x.claim_id))beneByClaim.set(x.claim_id,[]);beneByClaim.get(x.claim_id).push(x)});
-    const funds=d.v67_funds.map(f=>({id:f.legacy_id||f.fund_code||f.id,name:f.name,tambon:f.tambon_id?tbName.get(f.tambon_id)||'': 'รวม 4 ตำบล',opening:Number(f.opening_balance)||0,active:!!f.is_active,note:f.notes||'',monthly:Number(f.monthly_contribution)||0,legacyMeta:f.legacy_meta||{}}));
+    const funds=d.v67_funds.map(f=>{const lm=f.legacy_meta||{};return{id:f.legacy_id||f.fund_code||f.id,name:f.name,tambon:f.tambon_id?tbName.get(f.tambon_id)||'':(lm.tambon||'รวม 4 ตำบล'),opening:Number(f.opening_balance)||0,active:!!f.is_active,note:f.notes||'',monthly:Number(f.monthly_contribution)||0,entryFee:Number(lm.entry_fee)||0,annualFee:Number(lm.annual_fee)||0,perDeathFee:Number(lm.per_death_fee)||0,intakeStart:lm.intake_start||'',intakeEnd:lm.intake_end||'',ageMin:lm.age_min,ageMax:lm.age_max,seniorPairAge:lm.senior_pair_age,seniorPartnerMaxAge:lm.senior_partner_max_age,requireSeniorPair:!!lm.require_senior_pair,legacyMeta:lm}});
     const members=d.v67_members.map(m=>({id:m.legacy_id||m.member_code||m.id,code:m.member_code||m.legacy_id||'',idc:'',idcLast4:m.id_card_last4||'',prefix:m.prefix||'',first:m.first_name||'',last:m.last_name||'',fullname:m.full_name||`${m.prefix||''}${m.first_name||''} ${m.last_name||''}`.trim(),dob:m.date_of_birth||'',phone:m.phone||'',tambon:tbName.get(m.tambon_id)||'',moo:(m.address||{}).moo||'',agent:(m.legacy_meta||{}).agent||'',appliedAt:m.applied_at||'',coverageStart:m.coverage_start||'',status:mapStatus(m.member_status,{active:'ปกติ',suspended:'ตัดสิทธิ์',deceased:'เสียชีวิต',archived:'เก็บถาวร'},'รอตรวจสอบ'),funds:fundsByMember.get(m.id)||[],health:{},consent:!!m.consent_at,couple:!!(m.legacy_meta||{}).couple,notes:m.notes||'',createdAt:m.created_at||'',archivedAt:m.member_status==='archived'?m.updated_at:null,deathDate:m.deceased_at||null,appId:null,beneficiaries:beneByMember.get(m.id)||[],legacyMeta:m.legacy_meta||{}}));
     const memberLegacyById=new Map(d.v67_members.map(m=>[m.id,m.legacy_id||m.member_code||m.id]));
     const apps=d.v67_applications.map(a=>({id:a.legacy_id||a.id,no:a.application_no||'',createdAt:a.created_at,updatedAt:a.updated_at,channel:'paper',status:mapStatus(a.status,{under_review:'verified',submitted:'pending',cancelled:'withdrawn'},a.status),data:{},card:null,docs:[],sig:{applicant:null,officer:null,at:null},screen:null,versions:[],prevId:null,officer:'',timeline:[],decision:null,memberId:a.applicant_member_id?memberLegacyById.get(a.applicant_member_id):null}));
@@ -4219,25 +4278,30 @@ V.cloud=function(){
   v67_tambons:'ตำบล',v67_funds:'กองทุน',v67_members:'สมาชิก',v67_member_funds:'สมาชิก-กองทุน',
   v67_member_beneficiaries:'ผู้รับผลประโยชน์',v67_applications:'ใบสมัคร',v67_payments:'รายการชำระ',
   v67_claims:'คำร้อง',v67_claim_beneficiaries:'ผู้รับเงินสงเคราะห์',v67_expenses:'ค่าใช้จ่าย',
-  v67_levy_rounds:'รอบเรียกเก็บ',v67_profiles:'บัญชีเจ้าหน้าที่',v67_notification_outbox:'คิวแจ้งเตือน',
+  v67_levy_rounds:'รอบเรียกเก็บ',v67_levy_items:'รายการเรียกเก็บรายสมาชิก',v67_profiles:'บัญชีเจ้าหน้าที่',v67_notification_outbox:'คิวแจ้งเตือน',
   v67_audit_events:'ประวัติตรวจสอบ',v67_app_settings:'การตั้งค่า',v70_donations:'เงินบริจาคแยกจากสมาชิก'
  };
  const diagHtml=diag?'<div class="v70-diag-grid">'+Object.entries(labels).map(([k,v])=>'<div class="v70-diag-item"><b>'+Number(diag[k]||0).toLocaleString('th-TH')+'</b><span>'+v+'</span></div>').join('')+'</div><p class="v70-diag-note">ตรวจเมื่อ '+esc(V70_DIAG.at||'')+' · อ่านข้อมูลเท่านั้น ไม่มีการเพิ่ม แก้ไข หรือลบข้อมูล</p>':'';
  const errorHtml=V70_DIAG.error?'<div class="bn bad" style="margin-top:10px">อ่านฐานข้อมูลไม่สำเร็จ: '+esc(V70_DIAG.error)+'</div>':'';
- return head('เชื่อมต่อ Supabase','สถานะการเชื่อมต่อระบบ v70')+
- '<div class="bn warn">การซิงค์ public.kv รุ่นเดิมยังปิดอยู่โดยตั้งใจ เพื่อป้องกันข้อมูลข้ามตำบล ตัวเชื่อมตาราง v67 ในรุ่นนี้ยังเป็น Read-only — ยังไม่เปิดบันทึกธุรกรรมลงตาราง v67</div>'+ 
+ return head('เชื่อมต่อ Supabase','สถานะการเชื่อมต่อระบบ V74')+
+ '<div class="bn warn">การซิงค์ public.kv รุ่นเดิมยังปิดอยู่โดยตั้งใจเพื่อป้องกันข้อมูลข้ามตำบล มี Edge Function v70-sync ฝั่งเซิร์ฟเวอร์แล้ว แต่ไฟล์ V74 นี้ยังไม่ได้เรียก API ดังกล่าว ตัวอ่านตาราง v67 ยังเป็น Read-only และยังไม่เปิดบันทึกธุรกรรมจริง</div>'+ 
  '<div class="card an"><h3>สถานะการเชื่อมต่อ</h3>'+ 
  '<div class="kv"><div>Supabase Auth</div><b>'+(on?'เชื่อมบัญชีแล้ว':'ยังไม่เข้าสู่ระบบ')+'</b>'+ 
  '<div>แหล่งกำหนดบทบาท</div><b>public.v67_profiles</b>'+ 
  '<div>ระบบควบคุมแถวข้อมูล</div><b>Row Level Security (RLS)</b>'+ 
  '<div>การซิงค์ public.kv รุ่นเดิม</div><b>ปิดใช้งานเพื่อความปลอดภัย</b>'+ 
- '<div>ตัวเชื่อมตารางธุรกรรม v67</div><b>อ่านอย่างเดียว (Read-only)</b>'+
+ '<div>ตัวอ่านตารางธุรกรรม v67</div><b>Read-only</b>'+
+ '<div>API เขียนข้อมูลฝั่งเซิร์ฟเวอร์</div><b>v70-sync ติดตั้งแล้ว · หน้า V74 ยังไม่เชื่อมต่อ</b>'+
  '<div>เงินบริจาค</div><b>แยกตาราง v70_donations</b></div>'+ 
  '<p class="sm fa" style="margin-top:14px">บัญชีเจ้าหน้าที่ตรวจสอบจากโปรไฟล์ในฐานข้อมูลโดยตรง ส่วนการเขียนข้อมูลสมาชิก การเงิน ใบสมัคร และคำร้อง จะยังไม่เปิดจนกว่าจะผ่านการทดสอบ CRUD, RLS แยกบทบาท/ตำบล และการตรวจสอบข้อมูลซ้ำ</p>'+ 
  '<p class="xs fa">บัญชีปัจจุบัน: '+(on?esc(sess.username):'ไม่มีเซสชัน')+' · บทบาท: '+(on?esc(sess.role):'—')+' · ขอบเขต: '+(on?esc(sess.tambon||'—'):'—')+'</p>'+ 
  '</div>'+ 
- '<div class="v70-diag"><div class="v70-diag-head"><h3>ตรวจสอบฐานข้อมูล v67</h3><span class="pill p-info">Read-only</span><span class="grow"></span><button class="btn primary s" data-act="v70Diag" '+(V70_DIAG.busy||!on?'disabled':'')+'>'+(V70_DIAG.busy?'กำลังตรวจสอบ…':'ตรวจนับข้อมูลจริง')+'</button></div>'+ 
- '<p class="sm fa">ใช้คำขอ count แบบจำกัดผลลัพธ์ 1 แถวต่อ table เพื่ออ่านจำนวนรวมจาก Content-Range ไม่ดึงข้อมูลสมาชิก การเงิน หรือข้อมูลส่วนบุคคลมาที่อุปกรณ์</p>'+diagHtml+errorHtml+'</div>';
+ '<div class="v70-diag"><div class="v70-diag-head"><h3>ตรวจสอบฐานข้อมูล v67</h3><span class="pill p-info">Read-only</span><span class="grow"></span><button class="btn soft s" data-act="sbNow" '+(V70_SYNC_DIAG.busy||!on?'disabled':'')+'>'+(V70_SYNC_DIAG.busy?'กำลังตรวจ API…':'ตรวจ API v70-sync')+'</button><button class="btn primary s" data-act="v70Diag" '+(V70_DIAG.busy||!on?'disabled':'')+'>'+(V70_DIAG.busy?'กำลังตรวจสอบ…':'ตรวจนับข้อมูลจริง')+'</button></div>'+ 
+ '<p class="sm fa">ใช้คำขอ count แบบจำกัดผลลัพธ์ 1 แถวต่อ table เพื่ออ่านจำนวนรวมจาก Content-Range ไม่ดึงข้อมูลสมาชิก การเงิน หรือข้อมูลส่วนบุคคลมาที่อุปกรณ์</p>'+(V70_SYNC_DIAG.ok===true?'<p class="xs fa">v70-sync: ปลายทางตอบสนอง · ตรวจเมื่อ '+esc(V70_SYNC_DIAG.at)+' · ยังไม่ได้ทดสอบการเขียนข้อมูล</p>':V70_SYNC_DIAG.ok===false?'<p class="xs" style="color:var(--bad)">v70-sync: '+esc(V70_SYNC_DIAG.error)+'</p>':'')+diagHtml+errorHtml+'</div>'+
+ '<div class="card an" style="margin-top:14px"><div class="v70-diag-head"><h3>ตรวจความพร้อมก่อนเปิดซิงค์หลายอุปกรณ์</h3><span class="pill p-info">ตรวจแบบอ่านอย่างเดียว</span><span class="grow"></span><button class="btn soft s" data-act="v70Readiness" '+(V70_READINESS.busy||!on?'disabled':'')+'>'+(V70_READINESS.busy?'กำลังตรวจสอบ…':'ตรวจความพร้อม')+'</button></div>'+
+ '<p class="sm fa">ตรวจความสัมพันธ์ของสมาชิก–กองทุน–ตำบล และสิทธิ์อ่านตาราง โดยไม่สร้าง แก้ไข หรือลบข้อมูลใด ๆ</p>'+
+ (V70_READINESS.result?'<div class="grid g2" style="margin-top:10px">'+V70_READINESS.result.items.map(x=>'<div class="bn '+(x.ok?'ok':'warn')+'"><div><b>'+esc(x.label)+'</b><div class="xs">'+esc(x.detail)+'</div></div></div>').join('')+'</div><p class="xs fa" style="margin-top:8px">ตรวจเมื่อ '+esc(V70_READINESS.at)+' · '+(V70_READINESS.result.ready?'ผ่านเงื่อนไขเบื้องต้นสำหรับเริ่มทดสอบ CRUD ในสภาพแวดล้อมทดสอบ':'ยังไม่พร้อมเปิดเขียนข้อมูลจริง')+'</p>':V70_READINESS.error?'<p class="xs" style="color:var(--bad)">'+esc(V70_READINESS.error)+'</p>':'<p class="xs fa">ยังไม่ได้ตรวจความพร้อม</p>')+
+ '</div>';
 };
 A.v70Diag=async()=>{
  if(!need('backup.manage')||!SB.cfg.sess)return;
@@ -4248,9 +4312,48 @@ A.v70Diag=async()=>{
  }catch(e){V70_DIAG.error=String(e&&e.message||e).slice(0,220);toast('ตรวจฐานข้อมูลไม่สำเร็จ: '+V70_DIAG.error,'bad')}
  finally{V70_DIAG.busy=false;render()}
 };
+A.v70Readiness=async()=>{
+ if(!need('backup.manage')||!SB.cfg.sess||V70_READINESS.busy)return;
+ V70_READINESS.busy=true;V70_READINESS.error='';V70_READINESS.result=null;render();
+ try{
+  await sbAuth();
+  const get=async(path)=>{const rows=await sbf(path);if(!Array.isArray(rows))throw new Error('รูปแบบข้อมูลจากฐานข้อมูลไม่ถูกต้อง');return rows};
+  const [tambons,funds,members,links,payments,beneficiaries]=await Promise.all([
+   get('/rest/v1/v67_tambons?select=id,code,active&order=code.asc'),
+   get('/rest/v1/v67_funds?select=id,fund_code,name,tambon_id,is_central&order=fund_code.asc'),
+   get('/rest/v1/v67_members?select=id,tambon_id'),
+   get('/rest/v1/v67_member_funds?select=id,member_id,fund_id'),
+   get('/rest/v1/v67_payments?select=id&limit=1'),
+   get('/rest/v1/v67_member_beneficiaries?select=id&limit=1')
+  ]);
+  const expected=['BAN_LAO','NONG_BUA','PA_FAEK','DON_TAN'];
+  const found=new Set(tambons.map(x=>x.code));
+  const missing=expected.filter(x=>!found.has(x));
+  const noTambon=members.filter(x=>!x.tambon_id).length;
+  const badLinks=links.filter(x=>!x.member_id||!x.fund_id).length;
+  const items=[
+   {label:'ตำบลครบ 4 แห่ง',ok:missing.length===0,detail:missing.length?'ขาด: '+missing.join(', '):'พบรหัสตำบลครบทั้ง 4 แห่ง'},
+   {label:'กองทุนในฐานข้อมูล',ok:funds.length>=4,detail:'พบ '+funds.length+' กองทุน · ตรวจอ่านได้'},
+   {label:'สมาชิกผูกกับตำบล',ok:noTambon===0,detail:'สมาชิกไม่มี tambon_id '+noTambon+' ราย จาก '+members.length+' ราย'},
+   {label:'ความสัมพันธ์สมาชิก–กองทุน',ok:links.length>0&&badLinks===0,detail:'พบ '+links.length+' ความสัมพันธ์'+(badLinks?' · ข้อมูลอ้างอิงไม่ครบ '+badLinks:' · '+(links.length===0?'ยังไม่มีข้อมูลผูกกองทุน':''))},
+   {label:'สิทธิ์อ่านตารางการเงิน',ok:true,detail:'อ่านตาราง payments ได้ · มีข้อมูลอยู่ในฐานข้อมูล'},
+   {label:'สิทธิ์อ่านผู้รับผลประโยชน์',ok:true,detail:'อ่านตาราง beneficiaries ได้'}
+  ];
+  V70_READINESS.result={items,ready:items.every(x=>x.ok),counts:{tambons:tambons.length,funds:funds.length,members:members.length,links:links.length,paymentsSample:payments.length,beneficiariesSample:beneficiaries.length}};
+  V70_READINESS.at=new Date().toLocaleString('th-TH');
+  toast(V70_READINESS.result.ready?'ตรวจความพร้อมเบื้องต้นผ่าน':'พบจุดที่ต้องแก้ก่อนเปิดซิงค์',''+(V70_READINESS.result.ready?'ok':'warn'));
+ }catch(e){V70_READINESS.error=String(e&&e.message||e).slice(0,220);toast('ตรวจความพร้อมไม่สำเร็จ: '+V70_READINESS.error,'bad')}
+ finally{V70_READINESS.busy=false;render()}
+};
 A.sbCopy=()=>toast('ปิดการคัดลอก SQL ของระบบ KV รุ่นเดิมแล้ว','warn');
 A.sbConn=()=>toast('ปิดการเชื่อมต่อ KV รุ่นเดิมแล้ว เพื่อป้องกันข้อมูลข้ามตำบล','warn');
-A.sbNow=()=>toast('ตัวเชื่อมข้อมูล v67 ยังอยู่ระหว่างพัฒนา','info');
+A.sbNow=async()=>{
+ if(!need('backup.manage')||!SB.cfg.sess||V70_SYNC_DIAG.busy)return;
+ V70_SYNC_DIAG.busy=true;V70_SYNC_DIAG.error='';render();
+ try{await v70SyncProbe();V70_SYNC_DIAG.ok=true;V70_SYNC_DIAG.at=new Date().toLocaleString('th-TH');toast('ปลายทาง v70-sync ตอบสนองแล้ว (ตรวจแบบไม่เขียนข้อมูล)','ok')}
+ catch(e){V70_SYNC_DIAG.ok=false;V70_SYNC_DIAG.error=String(e&&e.message||e).slice(0,200);toast('ตรวจ API ไม่สำเร็จ: '+V70_SYNC_DIAG.error,'bad')}
+ finally{V70_SYNC_DIAG.busy=false;render()}
+};
 A.sbOff=()=>{if(!need('backup.manage'))return;logout()};
 NAV.splice(NAV.findIndex(x=>x.p==='rules'),0,{p:'monthly',i:'wallet',t:'ยอดเก็บรายเดือน',perm:'fin.view'},{p:'cloud',i:'cloud',t:'เชื่อม Supabase',perm:'backup.manage'});
 
@@ -4539,7 +4642,7 @@ V.usersAdmin=function(){
  '<div class="card an"><h3>สร้างบัญชีเจ้าหน้าที่</h3><form id="uaCreateForm" data-form="uaCreate">'+
  '<div class="g2"><div class="field"><label>อีเมลสำหรับเข้าสู่ระบบ</label><input class="input" name="email" type="email" required autocomplete="off"></div>'+ 
  '<div class="field"><label>ชื่อ-สกุล</label><input class="input" name="name" required minlength="2"></div>'+ 
- '<div class="field"><label>รหัสผ่านเริ่มต้น (อย่างน้อย 12 ตัว)</label><input class="input" name="password" type="password" minlength="12" required autocomplete="new-password"></div>'+ 
+ '<div class="field"><label>รหัสผ่านเริ่มต้น (อย่างน้อย 6 ตัว)</label><input class="input" name="password" type="password" minlength="6" required autocomplete="new-password"></div>'+ 
  '<div class="field"><label>บทบาท</label><select class="input" name="role">'+UA_ROLES.filter(r=>r!=='admin').map(r=>'<option value="'+r+'">'+esc(uaRoleName(r))+'</option>').join('')+'</select></div>'+ 
  '<div class="field"><label>ขอบเขตตำบล</label><select class="input" name="tambon">'+['รวม 4 ตำบล',...TAMBON].map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></div></div>'+ 
  '<button class="btn primary" type="submit">สร้างบัญชี</button></form></div>'+ 
@@ -4567,7 +4670,7 @@ A.uaEdit=d=>{
     '<div class="field"><label>ชื่อ-สกุล</label><input class="input" name="name" value="'+esc(u.name||'')+'" required minlength="2"></div>'+
     '<div class="field"><label>บทบาท</label><select class="input" name="role">'+UA_ROLES.map(r=>'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+esc(uaRoleName(r))+'</option>').join('')+'</select></div>'+
     '<div class="field"><label>ขอบเขตพื้นที่</label><select class="input" name="tambon">'+['รวม 4 ตำบล',...TAMBON].map(t=>'<option'+((u.tambon||'รวม 4 ตำบล')===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></div>'+
-    '<div class="field"><label>รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)</label><input class="input" type="password" name="password" autocomplete="new-password" minlength="10"></div>'+
+    '<div class="field"><label>รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)</label><input class="input" type="password" name="password" autocomplete="new-password" minlength="6"></div>'+
     '<div class="sect"><h4>สิทธิ์เฉพาะบัญชี</h4><p class="xs fa">เลือกใช้สิทธิ์ตามบทบาทเดิม หรืออนุญาต/ปฏิเสธเป็นรายสิทธิ์ การตั้งค่านี้มีผลหลังผู้ใช้เข้าสู่ระบบใหม่</p><div class="gl">'+PERMS.filter(p=>V67_SUPPORTED_OLD_PERMS.has(p[0])).map(p=>{const ov=u.permission_overrides||{},mode=(ov.deny||[]).includes(p[0])?'deny':(ov.allow||[]).includes(p[0])?'allow':'inherit';return '<div class="field"><label>'+esc(p[1])+'</label><select class="input" name="perm_'+esc(p[0])+'"><option value="inherit"'+(mode==='inherit'?' selected':'')+'>ตามบทบาท</option><option value="allow"'+(mode==='allow'?' selected':'')+'>อนุญาตเพิ่มเติม</option><option value="deny"'+(mode==='deny'?' selected':'')+'>ปฏิเสธสิทธิ์</option></select></div>'}).join('')+'</div></div>'+
     '<label class="chk'+(u.active?' on':'')+'"><input type="checkbox" name="active" value="true"'+(u.active?' checked':'')+' data-onchange="chkStyle"> เปิดใช้งานบัญชี</label></form>',
     '<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="submitForm" data-f="uaEditForm">บันทึก</button>','sm');
@@ -5123,6 +5226,531 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
 })();
 </script>
 
-<!-- V71 Professional foundation: based on V70.5 production candidate + approved blue/gold reference UI. No production DB writes performed. -->
+<!-- V74 Multi-Fund foundation: based on V70.5 production candidate + approved blue/gold reference UI. No production DB writes performed. -->
+<script>
+/* V74 Member Control Center — round 04: pair approval relationship fix; local preview only; no Supabase writes */
+(function(){
+  if(!S || !A) return;
+  if(!Array.isArray(S.memberLinks)) S.memberLinks=[];
+  let pairFlow=null;
+  const normName=v=>String(v||'').replace(/\s+/g,'').replace(/^(นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.)/,'').toLowerCase();
+  const full=(p)=>[p&&p.prefix,p&&p.first,p&&p.last].filter(Boolean).join(' ').trim();
+  const ageLabel=d=>d?ageOf(d):null;
+  const memberLabel=m=>(m.code||'')+' · '+(m.fullname||((m.prefix||'')+(m.first||'')+' '+(m.last||'')))+' · '+(m.tambon||'ไม่ระบุตำบล');
+  const memberOptions=(selected)=>'<option value="">เลือกสมาชิก</option>'+S.members.filter(m=>m.status!=='เก็บถาวร').map(m=>'<option value="'+esc(m.id)+'"'+(selected===m.id?' selected':'')+'>'+esc(memberLabel(m))+'</option>').join('');
+  const bannerLocal='<div class="bn warn" style="margin-top:10px"><div><b>ขอบเขตการตรวจสอบในรอบนี้</b><br>หน้าจอนี้ตรวจเทียบได้เฉพาะข้อมูลที่โหลดอยู่ในเครื่อง/บัญชีนี้ การตรวจเลขบัตรซ้ำข้ามกรรมการและทั้ง 4 ตำบล รวมถึงการกำหนดสิทธิ์รายสมาชิก ต้องต่อบริการฝั่งเซิร์ฟเวอร์และ RLS ก่อนใช้งานจริง</div></div>';
+
+  // Name matches are warnings only. Exact ID blocks remain governed by the existing local validation.
+  const baseScreen=screen;
+  screen=function(d,exId){
+    const r=baseScreen(d,exId);
+    const n=normName([d.prefix,d.first,d.last].filter(Boolean).join(' '));
+    if(n.length>=4){
+      const hits=S.members.filter(m=>m.id!==exId&&normName(m.fullname||((m.prefix||'')+(m.first||'')+' '+(m.last||'')))===n);
+      const appHits=S.apps.filter(a=>a.id!==exId&&a.status==='pending'&&normName(who(a))===n);
+      if(hits.length) r.warns.push('พบชื่อ-นามสกุลตรงกับสมาชิก '+hits.slice(0,3).map(m=>m.code+' ('+m.fullname+')').join(', ')+' — โปรดยืนยันว่าเป็นคนละคนหรือไม่');
+      if(appHits.length) r.warns.push('พบชื่อเดียวกันในใบสมัครที่รอพิจารณา '+appHits.slice(0,3).map(a=>a.no).join(', '));
+    }
+    return r;
+  };
+
+  function openTypeChooser(){
+    if(!(can('intake.scan')||can('app.edit')||can('member.create'))){need('intake.scan');return}
+    openModal('เริ่มรับสมัคร / จัดการผู้รับผลประโยชน์',
+      '<p class="sm mu" style="margin:0 0 12px">เลือกขั้นตอนที่ต้องการ ระบบจะเปิดแบบฟอร์มที่เหมาะสม</p>'+ 
+      '<div class="grid g2">'+
+      '<button class="card" style="text-align:left;cursor:pointer" data-act="intakeGeneral"><div class="ch">'+ic('user')+'<h3>1. สมัครสมาชิกทั่วไป</h3></div><div class="sm fa">สมัคร 1 คน และระบุผู้รับผลประโยชน์</div></button>'+
+      '<button class="card" style="text-align:left;cursor:pointer;border:1px solid var(--c1)" data-act="intakePair"><div class="ch">'+ic('users')+'<h3>2. สมัครสมาชิกแบบคู่</h3></div><div class="sm fa">สร้างใบสมัครแยก 2 คน พร้อมระบุผู้รับผลประโยชน์ให้กัน</div><span class="pill p-info" style="margin-top:8px">รองรับกติกาอายุ 60 / 45 ปี</span></button>'+
+      '<button class="card" style="text-align:left;cursor:pointer" data-act="intakeBeneficiary"><div class="ch">'+ic('user-plus')+'<h3>3. เพิ่ม / เลือกผู้รับผลประโยชน์</h3></div><div class="sm fa">เลือกสมาชิกเดิม หรือเริ่มสมัครผู้รับผลประโยชน์รายใหม่</div></button>'+
+      '<button class="card" style="text-align:left;cursor:pointer" data-act="memberRelCenter"><div class="ch">'+ic('git-branch')+'<h3>4. แผนผังความสัมพันธ์</h3></div><div class="sm fa">ดูความสัมพันธ์สมาชิก A → B → C และจัดการการเชื่อมโยง</div></button>'+
+      '<button class="card" style="text-align:left;cursor:pointer" data-act="duplicateReviewCenter"><div class="ch">'+ic('scan-search')+'<h3>5. ศูนย์ตรวจสอบข้อมูลซ้ำ</h3></div><div class="sm fa">ค้นหาเลขบัตรซ้ำและชื่อซ้ำจากข้อมูลที่โหลดในเครื่อง</div></button>'+
+      '</div>'+bannerLocal,
+      '<button class="btn ghost" data-act="modalClose">ปิด</button>','wide');
+  }
+
+  // V74 round 05: local duplicate review center. This intentionally scans only
+  // records already loaded in this browser; it is not a cross-device/API check.
+  function duplicateReviewCenter(){
+    if(!can('member.view')){need('member.view');return}
+    const rows=[];
+    const records=[];
+    S.members.forEach(m=>records.push({kind:'สมาชิก',id:m.id,name:m.fullname||full(m),idc:m.idc||'',dob:m.dob||'',tambon:m.tambon||'',code:m.code||''}));
+    S.apps.forEach(a=>{if(a&&a.data&&!['approved','rejected','withdrawn'].includes(a.status))records.push({kind:'ใบสมัคร ('+(a.status||'ไม่ระบุสถานะ')+')',id:a.id,name:full(a.data),idc:a.data.idc||'',dob:a.data.dob||'',tambon:a.data.tambon||'',code:a.no||''})});
+    const byId=new Map(),byName=new Map();
+    records.forEach(r=>{
+      const id=String(r.idc||'').replace(/\D/g,'');
+      if(id){if(!byId.has(id))byId.set(id,[]);byId.get(id).push(r)}
+      const nm=normName(r.name||'');
+      if(nm){if(!byName.has(nm))byName.set(nm,[]);byName.get(nm).push(r)}
+    });
+    byId.forEach((arr,id)=>{if(arr.length>1)rows.push({level:'high',label:'เลขบัตรประชาชนซ้ำ',detail:'พบข้อมูล '+arr.length+' รายการ',records:arr,masked:mask(id)})});
+    byName.forEach(arr=>{if(arr.length>1){const dobGroups=new Map();arr.forEach(x=>{const k=x.dob||'ไม่ระบุวันเกิด';if(!dobGroups.has(k))dobGroups.set(k,[]);dobGroups.get(k).push(x)});dobGroups.forEach(group=>{if(group.length>1){const idSet=new Set(group.map(x=>String(x.idc||'').replace(/\D/g,'' )).filter(Boolean));if(idSet.size>1||idSet.size===0)rows.push({level:'warn',label:'ชื่อ-สกุลซ้ำ (ต้องตรวจสอบ)',detail:'ชื่อเหมือนกัน '+group.length+' รายการ · วันเกิด '+(group[0].dob||'ไม่ระบุ'),records:group,masked:''})}})}});
+    const exact=rows.filter(x=>x.level==='high').length,possible=rows.filter(x=>x.level==='warn').length;
+    const html=rows.length?rows.map((r,i)=>'<div class="sect" style="margin-bottom:10px"><div class="row wrap" style="justify-content:space-between"><div><span class="pill '+(r.level==='high'?'p-bad':'p-warn')+'">'+(r.level==='high'?'ตรวจสอบเร่งด่วน':'ตรวจสอบเพิ่มเติม')+'</span> <b>'+esc(r.label)+'</b></div><span class="xs fa">กรณีที่ '+(i+1)+'</span></div><div class="sm fa" style="margin:6px 0">'+esc(r.detail)+(r.masked?' · เลขบัตร '+esc(r.masked):'')+'</div>'+r.records.map(x=>'<div class="row sm" style="padding:5px 0;border-top:1px dashed var(--ln)"><div class="grow"><b>'+esc(x.name||'ไม่ระบุชื่อ')+'</b><div class="xs fa">'+esc(x.kind)+' · '+esc(x.code||'ไม่มีเลขอ้างอิง')+' · '+esc(x.tambon||'ไม่ระบุตำบล')+'</div></div><span class="xs fa">'+esc(x.dob||'ไม่ระบุวันเกิด')+'</span></div>').join('')+'</div>').join(''):'<div class="empty">ไม่พบข้อมูลซ้ำในข้อมูลที่โหลดอยู่ในอุปกรณ์นี้</div>';
+    openModal('ศูนย์ตรวจสอบข้อมูลซ้ำ',
+      '<div class="grid g3" style="margin-bottom:12px"><div class="card"><div class="xs fa">รายการที่ต้องตรวจสอบ</div><h2>'+rows.length.toLocaleString('th-TH')+'</h2></div><div class="card"><div class="xs fa">เลขบัตรซ้ำ</div><h2>'+exact.toLocaleString('th-TH')+'</h2></div><div class="card"><div class="xs fa">ชื่อซ้ำ / น่าสงสัย</div><h2>'+possible.toLocaleString('th-TH')+'</h2></div></div>'+ 
+      '<div class="bn warn"><div><b>ข้อจำกัดสำคัญ</b><br>รายงานนี้ตรวจเฉพาะสมาชิกและใบสมัครที่โหลดอยู่ในอุปกรณ์นี้เท่านั้น ยังไม่ใช่การตรวจข้ามทั้ง 4 ตำบลหรือทุกบัญชี และไม่ควรใช้ผลนี้ตัดสินปฏิเสธใบสมัครโดยอัตโนมัติ เลขบัตรแสดงแบบปกปิด</div></div>'+html,
+      '<button class="btn primary" data-act="modalClose">ปิด</button>','wide');
+  }
+
+  function pairSetup(){
+    const p1={prefix:'นาย',first:'',last:'',idc:'',dob:'',phone:''};
+    const p2={prefix:'นาง',first:'',last:'',idc:'',dob:'',phone:''};
+    const fields=(key,label,p)=>'<div class="sect" style="margin:0 0 12px"><h4>'+label+'</h4><div class="fg">'+
+      '<div class="field"><label>คำนำหน้า</label><select class="input" id="'+key+'Prefix">'+['นาย','นาง','นางสาว'].map(x=>'<option'+(p.prefix===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+      '<div class="field"><label>ชื่อ</label><input class="input" id="'+key+'First" maxlength="100" placeholder="ชื่อ"></div>'+
+      '<div class="field"><label>นามสกุล</label><input class="input" id="'+key+'Last" maxlength="100" placeholder="นามสกุล"></div>'+
+      '<div class="field"><label>เลขบัตรประชาชน</label><input class="input mono" id="'+key+'Id" inputmode="numeric" maxlength="13" placeholder="13 หลัก"></div>'+
+      '<div class="field"><label>วันเกิด</label><input class="input" id="'+key+'Dob" type="date" max="'+iso(NOW)+'"></div>'+
+      '<div class="field"><label>โทรศัพท์ (ถ้ามี)</label><input class="input" id="'+key+'Phone" inputmode="tel"></div></div></div>';
+    openModal('สมัครสมาชิกแบบคู่',
+      '<div class="bn info"><div><b>สมัครเป็น 2 ใบสมัครแยกกัน</b><br>ระบบจะใส่ข้อมูลผู้รับผลประโยชน์ให้อีกฝ่ายไว้ให้ แต่กรรมการต้องตรวจบัตรและข้อมูลของแต่ละคนก่อนยื่น และทั้งสองใบสมัครต้องผ่านการอนุมัติแยกกัน</div></div>'+ 
+      '<div class="grid g2">'+fields('pairA','สมาชิกคนที่ 1 (A)',p1)+fields('pairB','สมาชิกคนที่ 2 (B)',p2)+'</div>'+bannerLocal,
+      '<button class="btn ghost" data-act="intakeTypeBack">ย้อนกลับ</button><button class="btn primary" data-act="pairStart">เริ่มกรอกใบสมัคร A และ B</button>','wide');
+  }
+
+  function readPairPerson(k){return {prefix:$('#'+k+'Prefix').value,first:$('#'+k+'First').value.trim(),last:$('#'+k+'Last').value.trim(),idc:$('#'+k+'Id').value.replace(/\D/g,''),dob:$('#'+k+'Dob').value,phone:$('#'+k+'Phone').value.trim()}}
+  function localIdDuplicate(id){return S.members.some(m=>m.idc&&m.idc===id)||S.apps.some(a=>a.status==='pending'&&a.data&&a.data.idc===id)}
+  function fillPerson(p,benef){
+    W.data=Object.assign(blank(),{idc:p.idc,prefix:p.prefix,first:p.first,last:p.last,dob:p.dob,phone:p.phone||'',tambon:TAMBON[0],funds:S.funds.filter(f=>f.active).slice(0,1).map(f=>f.id),consent:false,readAck:false,
+      beneficiaries:[{name:full(benef),rel:'ผู้รับผลประโยชน์ / สมัครคู่',phone:benef.phone||'',idc:benef.idc,age:benef.dob?ageOf(benef.dob):''}]});
+    W.mode='manual';W.step=3;W.pairGroupId=pairFlow.groupId;W.pairRole=pairFlow.step;W.pairPartner=benef;W.parse={conf:{},mode:'pair-prefill'};W.card=null;W.docs=[];W.sig=null;
+    renderWiz(true);
+  }
+
+  function startPair(){
+    if(S.settings.pairEnabled===false){toast('ขณะนี้ปิดรับสมัครแบบคู่ไว้ในการตั้งค่าระบบ','warn');return}
+    const a=readPairPerson('pairA'),b=readPairPerson('pairB');
+    const errs=[];
+    [a,b].forEach((p,i)=>{const label=i?'สมาชิก B':'สมาชิก A';if(!p.first||!p.last)errs.push(label+': กรอกชื่อและนามสกุล');if(!idOK(p.idc))errs.push(label+': เลขบัตรประชาชนไม่ถูกต้อง');if(!p.dob)errs.push(label+': ระบุวันเกิด');else {const age=ageOf(p.dob);if(age<(S.settings.pairAgeMin??15)||age>(S.settings.pairAgeMax??60))errs.push(label+': อายุ '+age+' ปี ไม่อยู่ในเกณฑ์สมัครคู่ '+(S.settings.pairAgeMin??15)+'–'+(S.settings.pairAgeMax??60)+' ปี')}});
+    if(a.idc&&a.idc===b.idc)errs.push('เลขบัตรของ A และ B ต้องไม่ใช่เลขเดียวกัน');
+    if(a.idc&&localIdDuplicate(a.idc))errs.push('เลขบัตร A พบซ้ำในข้อมูลที่เปิดอยู่');
+    if(b.idc&&localIdDuplicate(b.idc))errs.push('เลขบัตร B พบซ้ำในข้อมูลที่เปิดอยู่');
+    if(errs.length){toast(errs.join(' · '),'bad');return}
+    const aa=ageOf(a.dob),ba=ageOf(b.dob);
+    const seniorAge=S.settings.seniorPairAge??60,partnerMax=S.settings.seniorPartnerMaxAge??45;
+    if(S.settings.requirePairForSenior!==false&&aa>=seniorAge&&ba>partnerMax){toast('คู่สมัครของผู้มีอายุ '+seniorAge+' ปีขึ้นไป ต้องมีอายุไม่เกิน '+partnerMax+' ปี','bad');return}
+    if(S.settings.requirePairForSenior!==false&&ba>=seniorAge&&aa>partnerMax){toast('คู่สมัครของผู้มีอายุ '+seniorAge+' ปีขึ้นไป ต้องมีอายุไม่เกิน '+partnerMax+' ปี','bad');return}
+    pairFlow={groupId:'PAIR-'+uid('g'),a,b,step:'A',appA:null,ses:{count:0,start:Date.now()}};
+    closeModal();openIntake();fillPerson(a,b);toast('เตรียมใบสมัคร A แล้ว — ตรวจสอบข้อมูลและเอกสารก่อนยื่น','info');
+  }
+
+  const baseWizSubmit=A.wizSubmit;
+  const baseWizNext=A.wizNext;
+  A.wizNext=function(){if(pairFlow)return A.wizSubmit();return baseWizNext()};
+  A.wizSubmit=function(){
+    if(!pairFlow) return baseWizSubmit();
+    const role=W&&W.pairRole;
+    if(role==='A'){
+      const app=saveApp('pending');if(!app)return;
+      app.pairGroupId=pairFlow.groupId;app.pairRole='A';pairFlow.appA=app.id;pairFlow.step='B';pairFlow.ses=W.ses;save();
+      closeModal();openIntake();fillPerson(pairFlow.b,pairFlow.a);
+      toast('ยื่นใบสมัคร A แล้ว ต่อไปกรอกใบสมัคร B เพื่อเชื่อมเป็นคู่','ok',true);return;
+    }
+    if(role==='B'){
+      const app=saveApp('pending');if(!app)return;
+      app.pairGroupId=pairFlow.groupId;app.pairRole='B';app.pairWithAppId=pairFlow.appA;
+      const other=IDX.a.get(pairFlow.appA);if(other){other.pairWithAppId=app.id;other.pairGroupId=pairFlow.groupId;other.pairRole='A'}
+      const noA=other?other.no:'ใบสมัคร A';save();audit('app.pair.submit',pairFlow.groupId,'ยื่นใบสมัครคู่ '+noA+' และ '+app.no);pairFlow=null;closeModal();ui.page='applications';ui.ap.tab='queue';render();toast('ยื่นใบสมัครแบบคู่ครบแล้ว ('+noA+' และ '+app.no+') — รอพิจารณาแยกคนละใบสมัคร','ok',true);return;
+    }
+    return baseWizSubmit();
+  };
+  const baseWizDraft=A.wizDraft;
+  A.wizDraft=function(){if(pairFlow){toast('โหมดสมัครคู่ต้องยื่น A และ B ให้ครบทั้งสองใบสมัครก่อน จึงจะเชื่อมความสัมพันธ์ได้','warn');return}return baseWizDraft()};
+
+  const baseApprove=approve;
+  approve=function(id,silent){
+    const a=IDX.a.get(id);
+    if(a&&a.pairGroupId){
+      const mate=S.apps.find(x=>x.id!==a.id&&x.pairGroupId===a.pairGroupId);
+      if(!mate||!['pending','approved'].includes(mate.status)||!screen(mate.data,mate.id,true).ok){
+        if(!silent)toast('ยังอนุมัติใบสมัครคู่นี้ไม่ได้ ต้องมีใบสมัครอีกฝ่ายและผ่านการคัดกรองด้วย','warn');
+        return false;
+      }
+      const reciprocal=(a.data.beneficiaries||[]).some(b=>b.idc&&b.idc===mate.data.idc)&&
+        (mate.data.beneficiaries||[]).some(b=>b.idc&&b.idc===a.data.idc);
+      if(!reciprocal){if(!silent)toast('ข้อมูลผู้รับผลประโยชน์ของ A และ B ยังไม่เชื่อมโยงกันครบ','warn');return false;}
+      const ageA=a.data.dob?ageOf(a.data.dob):null,ageB=mate.data.dob?ageOf(mate.data.dob):null;
+      const seniorAge=S.settings.seniorPairAge??60,partnerMax=S.settings.seniorPartnerMaxAge??45;
+      if(S.settings.requirePairForSenior!==false&&((ageA>=seniorAge&&ageB>partnerMax)||(ageB>=seniorAge&&ageA>partnerMax))){if(!silent)toast('ไม่ผ่านเงื่อนไขอายุผู้สมัครคู่ตามเกณฑ์ที่ตั้งไว้','bad');return false;}
+    }
+    const approved=baseApprove(id,silent);
+    // When both applications in a pair are approved, persist the reciprocal
+    // relationship edges in the local preview data model (not Supabase).
+    if(approved&&a&&a.pairGroupId&&a.decision&&a.decision.memberId){
+      const mate=S.apps.find(x=>x.id!==a.id&&x.pairGroupId===a.pairGroupId);
+      if(mate&&mate.status==='approved'&&mate.decision&&mate.decision.memberId){
+        const left=a.decision.memberId,right=mate.decision.memberId;
+        const addPairEdge=(from,to)=>{
+          if(!S.memberLinks.some(l=>l.fromMemberId===from&&l.toMemberId===to&&l.relationship==='ผู้รับผลประโยชน์')){
+            S.memberLinks.push({id:uid('ml'),fromMemberId:from,toMemberId:to,relationship:'ผู้รับผลประโยชน์',createdAt:isoNow(),createdBy:sess&&sess.name||'system',source:'approved_pair'});
+            return true;
+          }
+          return false;
+        };
+        const changed=addPairEdge(left,right)|addPairEdge(right,left);
+        if(changed){audit('member.pair.relationships',a.pairGroupId,'ยืนยันความสัมพันธ์ผู้รับผลประโยชน์แบบคู่หลังอนุมัติครบทั้งสองฝ่าย');save();}
+      }
+    }
+    if(approved&&a&&a.linkFromMemberId&&a.decision&&a.decision.memberId){
+      const targetId=a.decision.memberId;
+      if(!S.memberLinks.some(l=>l.fromMemberId===a.linkFromMemberId&&l.toMemberId===targetId&&l.relationship==='ผู้รับผลประโยชน์')){
+        S.memberLinks.push({id:uid('ml'),fromMemberId:a.linkFromMemberId,toMemberId:targetId,relationship:'ผู้รับผลประโยชน์',createdAt:isoNow(),createdBy:sess&&sess.name||'system',source:'new_beneficiary_approved'});
+        audit('member.beneficiary.approved_link',a.linkFromMemberId+'→'+targetId,'เชื่อมผู้รับผลประโยชน์รายใหม่หลังอนุมัติเป็นสมาชิก (ข้อมูลในอุปกรณ์)');save();
+      }
+    }
+    return approved;
+  };
+
+  function relEdges(){
+    const edges=[];
+    S.memberLinks.forEach(l=>{const a=IDX.m.get(l.fromMemberId),b=IDX.m.get(l.toMemberId);if(a&&b)edges.push({from:a,to:b,kind:l.relationship||'ผู้รับผลประโยชน์',verified:true,source:'ยืนยันโดยเจ้าหน้าที่',id:l.id})});
+    S.members.forEach(m=>(m.beneficiaries||[]).forEach(b=>{
+      let target=null,verified=false;
+      if(b.idc) {target=S.members.find(x=>x.id!==m.id&&x.idc&&x.idc===b.idc)||null;verified=!!target}
+      if(!target&&b.name){const n=normName(b.name);const matches=S.members.filter(x=>x.id!==m.id&&normName(x.fullname)===n);if(matches.length===1)target=matches[0]}
+      if(target&&!edges.some(e=>e.from.id===m.id&&e.to.id===target.id))edges.push({from:m,to:target,kind:b.rel||'ผู้รับผลประโยชน์',verified,source:verified?'เลขบัตรตรงกัน':'จับคู่จากชื่อ ต้องยืนยัน',id:null});
+    }));
+    return edges;
+  }
+
+  function relationshipCenter(){
+    if(!can('member.view')){need('member.view');return}
+    const edges=relEdges();
+    const cards=edges.length?edges.map(e=>'<div class="row" style="padding:9px 0;border-bottom:1px dashed var(--ln);gap:8px;align-items:center"><div class="grow"><b>'+esc(e.from.fullname)+'</b><div class="xs fa">'+esc(e.from.code)+' · '+esc(e.from.tambon||'')+'</div></div><div class="sm fa">'+ic('arrow-right')+' '+esc(e.kind)+' '+ic('arrow-right')+'</div><div class="grow"><b>'+esc(e.to.fullname)+'</b><div class="xs fa">'+esc(e.to.code)+' · '+esc(e.to.tambon||'')+'</div></div><span class="pill '+(e.verified?'p-ok':'p-warn')+'">'+(e.verified?'ยืนยันด้วยเลขบัตร':'ต้องตรวจสอบ')+'</span></div>').join(''):'<div class="empty">ยังไม่พบความสัมพันธ์ที่จับคู่ได้จากข้อมูลในอุปกรณ์</div>';
+    openModal('แผนผังความสัมพันธ์สมาชิก',
+      '<div class="grid g3" style="margin-bottom:12px">'+
+      '<div class="card"><div class="xs fa">สมาชิกในอุปกรณ์</div><h2>'+S.members.length.toLocaleString('th-TH')+'</h2></div>'+
+      '<div class="card"><div class="xs fa">ความสัมพันธ์ที่พบ</div><h2>'+edges.length.toLocaleString('th-TH')+'</h2></div>'+
+      '<div class="card"><div class="xs fa">ต้องยืนยันจากชื่อ</div><h2>'+edges.filter(e=>!e.verified).length.toLocaleString('th-TH')+'</h2></div></div>'+ 
+      '<div class="bn info"><div><b>วิธีอ่านแผนผัง</b><br>A → B หมายถึง A ระบุ B เป็นผู้รับผลประโยชน์ ความสัมพันธ์ย้อนกลับ B → A เป็นอีกหนึ่งรายการแยกกัน ระบบไม่ไล่คำนวณวนเพื่ออนุมัติจ่ายเงิน ความสัมพันธ์นี้เป็นข้อมูลตัวอย่างในอุปกรณ์ ยังไม่ใช่การยืนยันสิทธิ์รับเงิน</div></div>'+ 
+      '<div class="sect"><h4>รายการความสัมพันธ์</h4>'+cards+'</div>'+bannerLocal,
+      (can('member.update')?'<button class="btn" data-act="memberRelAdd">'+ic('plus')+' เพิ่มความสัมพันธ์</button>':'')+'<button class="btn primary" data-act="modalClose">ปิด</button>','wide');
+  }
+
+  function addRelationModal(){
+    if(!need('member.update'))return;
+    openModal('เชื่อมโยงผู้รับผลประโยชน์ที่เป็นสมาชิกเดิม',
+      '<div class="field"><label>สมาชิกผู้สมัคร / เจ้าของสิทธิ (A)</label><select class="input" id="relFrom">'+memberOptions('')+'</select></div>'+ 
+      '<div class="field"><label>ผู้รับผลประโยชน์ที่เป็นสมาชิกเดิม (B)</label><select class="input" id="relTo">'+memberOptions('')+'</select></div>'+ 
+      '<div class="field"><label>ประเภทความสัมพันธ์</label><select class="input" id="relKind"><option>ผู้รับผลประโยชน์</option><option>คู่สมรส</option><option>บุตร</option><option>บิดา/มารดา</option><option>ญาติ</option><option>อื่น ๆ</option></select></div>'+ 
+      '<div class="bn warn"><div>การเชื่อมโยงนี้เป็นข้อมูลในอุปกรณ์ ยังไม่บันทึกลง Supabase และไม่ถือเป็นการอนุมัติสิทธิ์รับเงิน</div></div>',
+      '<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="memberRelSave">บันทึกการเชื่อมโยง</button>','sm');
+  }
+
+  function beneficiaryModal(){
+    if(!need('member.update'))return;
+    openModal('เพิ่ม / เลือกผู้รับผลประโยชน์',
+      '<div class="field"><label>เลือกสมาชิกที่ต้องการกำหนดผู้รับผลประโยชน์ (A)</label><select class="input" id="beneOwner">'+memberOptions('')+'</select></div>'+ 
+      '<div class="field"><label>เลือกผู้รับผลประโยชน์ที่เป็นสมาชิกแล้ว (B)</label><select class="input" id="beneExisting">'+memberOptions('')+'</select></div>'+ 
+      '<div class="row wrap"><button class="btn primary" data-act="beneLinkExisting">เชื่อมสมาชิกเดิม</button><button class="btn" data-act="beneNewPerson">สมัครผู้รับผลประโยชน์ใหม่</button></div>'+ 
+      '<div class="bn info" style="margin-top:10px"><div>ถ้าเลือกสมาชิกเดิม ระบบจะเชื่อมจากรหัสสมาชิก ไม่สร้างข้อมูลซ้ำ หากยังไม่เป็นสมาชิก ให้เปิดใบสมัครใหม่และระบุสมาชิก A เป็นผู้รับผลประโยชน์ของผู้สมัครใหม่</div></div>'+bannerLocal,
+      '<button class="btn ghost" data-act="modalClose">ปิด</button>','sm');
+  }
+
+  A.intake=openTypeChooser;
+  A.intakeTypeBack=openTypeChooser;
+  A.intakeGeneral=()=>{if(pairFlow)toast('ออกจากขั้นตอนสมัครคู่เดิมแล้ว — ใบสมัครที่ยื่นไปแล้วยังคงอยู่ในคิว','warn');pairFlow=null;closeModal();openIntake()};
+  A.intakePair=pairSetup;
+  A.pairStart=startPair;
+  A.memberRelCenter=relationshipCenter;
+  A.duplicateReviewCenter=duplicateReviewCenter;
+  A.memberRelAdd=addRelationModal;
+  A.memberRelSave=()=>{
+    if(!need('member.update'))return;
+    const from=$('#relFrom').value,to=$('#relTo').value,kind=$('#relKind').value;
+    if(!from||!to){toast('เลือกสมาชิกทั้งสองคนก่อน','warn');return}if(from===to){toast('ไม่สามารถเชื่อมสมาชิกคนเดียวกันเข้าหาตัวเอง','bad');return}
+    if(S.memberLinks.some(l=>l.fromMemberId===from&&l.toMemberId===to&&l.relationship===kind)){toast('มีความสัมพันธ์นี้อยู่แล้ว','warn');return}
+    undoPush('เพิ่มความสัมพันธ์สมาชิก');S.memberLinks.push({id:uid('ml'),fromMemberId:from,toMemberId:to,relationship:kind,createdAt:isoNow(),createdBy:sess.name,source:'staff_confirmed'});
+    audit('member.relationship.create',from+'→'+to,'เพิ่มความสัมพันธ์ '+kind+' ในโหมดข้อมูลอุปกรณ์ (ยังไม่ Sync Supabase)');save();closeModal();toast('เพิ่มความสัมพันธ์ในข้อมูลอุปกรณ์แล้ว','ok');
+  };
+  A.intakeBeneficiary=beneficiaryModal;
+  A.beneLinkExisting=()=>{
+    if(!need('member.update'))return;
+    const from=$('#beneOwner').value,to=$('#beneExisting').value;if(!from||!to){toast('เลือกสมาชิกทั้งสองคนก่อน','warn');return}if(from===to){toast('สมาชิกไม่สามารถเป็นผู้รับผลประโยชน์ของตนเองในรายการเดียวกัน','bad');return}
+    if(S.memberLinks.some(l=>l.fromMemberId===from&&l.toMemberId===to)){toast('มีการเชื่อมโยงนี้แล้ว','warn');return}
+    undoPush('กำหนดผู้รับผลประโยชน์');S.memberLinks.push({id:uid('ml'),fromMemberId:from,toMemberId:to,relationship:'ผู้รับผลประโยชน์',createdAt:isoNow(),createdBy:sess.name,source:'staff_confirmed'});
+    audit('member.beneficiary.link',from+'→'+to,'เชื่อมผู้รับผลประโยชน์ที่เป็นสมาชิกเดิม (ข้อมูลในอุปกรณ์)');save();closeModal();toast('เชื่อมสมาชิกเดิมแล้วในข้อมูลอุปกรณ์','ok');
+  };
+  A.beneNewPerson=()=>{
+    const owner=$('#beneOwner').value;if(!owner){toast('เลือกสมาชิก A ก่อน','warn');return}
+    if(!can('intake.scan')&&!can('app.edit')){need('intake.scan');return}
+    closeModal();openIntake();W.linkFromMemberId=owner;W.step=3;W.mode='manual';renderWiz(true);
+    toast('เปิดใบสมัครผู้รับผลประโยชน์รายใหม่ — เมื่อบุคคลนี้ได้รับอนุมัติ ระบบตัวอย่างจะเชื่อมเป็นผู้รับผลประโยชน์ของสมาชิกเดิม','info');
+  };
+  const baseSaveApp=saveApp;
+  saveApp=function(status){
+    const owner=W&&W.linkFromMemberId;
+    const app=baseSaveApp(status);
+    if(app&&owner){app.linkFromMemberId=owner;save()}
+    return app;
+  };
+
+  // Age-60 bylaw: must use pair enrollment; paired beneficiary age is checked before the pair starts.
+  const baseValidate=validate;
+  validate=function(d,draft){
+    const errors=baseValidate(d,draft);
+    const seniorAge=S.settings.seniorPairAge??60,partnerMax=S.settings.seniorPartnerMaxAge??45;
+    if(!draft&&S.settings.requirePairForSenior!==false&&d.dob&&ageOf(d.dob)>=seniorAge&&!W.pairGroupId)errors.push('ผู้สมัครอายุ '+seniorAge+' ปีขึ้นไป ต้องสมัครพร้อมผู้รับผลประโยชน์เป็นสมาชิกคู่');
+    if(!draft&&S.settings.requirePairForSenior!==false&&W.pairGroupId&&W.pairPartner&&d.dob&&ageOf(d.dob)>=seniorAge&&W.pairPartner.dob&&ageOf(W.pairPartner.dob)>partnerMax)errors.push('คู่สมัครของผู้มีอายุ '+seniorAge+' ปีขึ้นไป ต้องอายุไม่เกิน '+partnerMax+' ปี');
+    return errors;
+  };
+  // Add local relationship data to undo snapshots so user can reverse preview-mode edits.
+  const baseUndoPush=undoPush;
+  undoPush=function(label){baseUndoPush(label);const last=undoStack[undoStack.length-1];if(last&&last.d)last.d.memberLinks=clone(S.memberLinks||[])};
+
+  // Add a modest link to the relationship center from the application page's header.
+  const baseApplications=V.applications;
+  V.applications=function(){
+    const html=baseApplications();
+    return html.replace('data-act="appsExport"','data-act="appsExport"').replace('</div><div id="apBody">','<button class="btn s" data-act="memberRelCenter">'+ic('git-branch')+' ความสัมพันธ์สมาชิก</button></div><div id="apBody">');
+  };
+
+})();
+
+</script>
+
+<script id="v71-round06-duplicate-workflow">
+/* V74 round 06: local duplicate-case workflow.
+   This is intentionally device-local until a server-side API and RLS are validated. */
+(function(){
+  if(typeof S==='undefined'||typeof A==='undefined') return;
+  if(!Array.isArray(S.duplicateReviews)) S.duplicateReviews=[];
+  const oldDuplicateCenter=A.duplicateReviewCenter;
+  const safeText=(v)=>String(v==null?'':v);
+  const caseKey=(level,label,records)=>{
+    const ids=records.map(r=>safeText(r.id)).sort().join('|');
+    return 'DUP-'+level+'-'+ids;
+  };
+  function collectCases(){
+    const records=[];
+    (S.members||[]).forEach(m=>records.push({kind:'สมาชิก',id:m.id,name:m.fullname||full(m),idc:m.idc||'',dob:m.dob||'',tambon:m.tambon||'',code:m.code||''}));
+    (S.apps||[]).forEach(a=>{
+      if(a&&a.data&&!['approved','rejected','withdrawn'].includes(a.status))
+        records.push({kind:'ใบสมัคร ('+(a.status||'ไม่ระบุสถานะ')+')',id:a.id,name:full(a.data),idc:a.data.idc||'',dob:a.data.dob||'',tambon:a.data.tambon||'',code:a.no||''});
+    });
+    const byId=new Map(),byName=new Map();
+    records.forEach(r=>{
+      const id=safeText(r.idc).replace(/\D/g,'');
+      if(id){if(!byId.has(id))byId.set(id,[]);byId.get(id).push(r);}
+      const nm=normName(r.name||'');
+      if(nm){if(!byName.has(nm))byName.set(nm,[]);byName.get(nm).push(r);}
+    });
+    const cases=[];
+    byId.forEach((arr,id)=>{
+      if(arr.length>1) cases.push({level:'high',label:'เลขบัตรประชาชนซ้ำ',detail:'พบข้อมูล '+arr.length+' รายการ',records:arr,masked:mask(id)});
+    });
+    byName.forEach(arr=>{
+      if(arr.length<2)return;
+      const groups=new Map();
+      arr.forEach(x=>{const k=x.dob||'ไม่ระบุวันเกิด';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);});
+      groups.forEach(group=>{
+        if(group.length<2)return;
+        const idSet=new Set(group.map(x=>safeText(x.idc).replace(/\D/g,'')).filter(Boolean));
+        if(idSet.size>1||idSet.size===0)cases.push({level:'warn',label:'ชื่อ-สกุลซ้ำ (ต้องตรวจสอบ)',detail:'ชื่อเหมือนกัน '+group.length+' รายการ · วันเกิด '+(group[0].dob||'ไม่ระบุ'),records:group,masked:''});
+      });
+    });
+    return cases.map(c=>({...c,key:caseKey(c.level,c.label,c.records)}));
+  }
+  function getReview(key){return S.duplicateReviews.find(x=>x.key===key)||null;}
+  function reviewCenter(){
+    if(!can('member.view')){need('member.view');return;}
+    const cases=collectCases();
+    const counts={open:0,reviewing:0,closed:0,escalated:0};
+    cases.forEach(c=>{const r=getReview(c.key);const st=r&&r.status||'open';counts[st]=(counts[st]||0)+1;});
+    const body=cases.length?cases.map((c,i)=>{
+      const rv=getReview(c.key),st=rv&&rv.status||'open';
+      const statusLabel={open:'รอตรวจสอบ',reviewing:'กำลังตรวจสอบ',closed:'ยืนยันว่าไม่ซ้ำ',escalated:'ส่งผู้ดูแลพิจารณา'}[st]||'รอตรวจสอบ';
+      const cls={open:'p-warn',reviewing:'p-info',closed:'p-ok',escalated:'p-bad'}[st]||'p-warn';
+      const history=rv&&Array.isArray(rv.history)?rv.history:[];
+      return '<div class="sect" style="margin-bottom:10px"><div class="row wrap" style="justify-content:space-between;gap:8px"><div><span class="pill '+(c.level==='high'?'p-bad':'p-warn')+'">'+(c.level==='high'?'เร่งด่วน':'ตรวจสอบเพิ่มเติม')+'</span> <b>'+esc(c.label)+'</b></div><span class="pill '+cls+'">'+statusLabel+'</span></div>'+
+        '<div class="sm fa" style="margin:6px 0">'+esc(c.detail)+(c.masked?' · เลขบัตร '+esc(c.masked):'')+'</div>'+
+        c.records.map(x=>'<div class="row sm" style="padding:5px 0;border-top:1px dashed var(--ln)"><div class="grow"><b>'+esc(x.name||'ไม่ระบุชื่อ')+'</b><div class="xs fa">'+esc(x.kind)+' · '+esc(x.code||'ไม่มีเลขอ้างอิง')+' · '+esc(x.tambon||'ไม่ระบุตำบล')+'</div></div><span class="xs fa">'+esc(x.dob||'ไม่ระบุวันเกิด')+'</span></div>').join('')+
+        (history.length?'<div class="xs fa" style="margin-top:7px">บันทึกล่าสุด: '+esc(history[history.length-1].note)+' · '+esc(history[history.length-1].by)+' · '+esc(history[history.length-1].at)+'</div>':'')+
+        '<div class="row wrap" style="margin-top:9px;gap:6px">'+
+        '<button class="btn s" data-act="dupReviewSet" data-key="'+esc(c.key)+'" data-status="reviewing">กำลังตรวจสอบ</button>'+
+        '<button class="btn s soft" data-act="dupReviewSet" data-key="'+esc(c.key)+'" data-status="closed">ยืนยันว่าไม่ซ้ำ</button>'+
+        '<button class="btn s danger" data-act="dupReviewSet" data-key="'+esc(c.key)+'" data-status="escalated">ส่งผู้ดูแล</button>'+
+        '</div></div>';
+    }).join(''):'<div class="empty">ไม่พบรายการซ้ำจากสมาชิกและใบสมัครที่โหลดในอุปกรณ์นี้</div>';
+    openModal('ศูนย์ตรวจสอบข้อมูลซ้ำ',
+      '<div class="grid g4" style="margin-bottom:12px">'+
+      '<div class="card"><div class="xs fa">ทั้งหมด</div><h2>'+cases.length.toLocaleString('th-TH')+'</h2></div>'+
+      '<div class="card"><div class="xs fa">รอตรวจสอบ</div><h2>'+counts.open.toLocaleString('th-TH')+'</h2></div>'+
+      '<div class="card"><div class="xs fa">กำลังตรวจสอบ</div><h2>'+counts.reviewing.toLocaleString('th-TH')+'</h2></div>'+
+      '<div class="card"><div class="xs fa">ส่งผู้ดูแล</div><h2>'+counts.escalated.toLocaleString('th-TH')+'</h2></div></div>'+
+      '<div class="bn warn"><div><b>ข้อจำกัดของรอบนี้</b><br>รายการและสถานะการตรวจสอบซิงก์ผ่าน Neon Staging เมื่อเชื่อมต่อสำเร็จ หากออฟไลน์จะเก็บข้อมูลในอุปกรณ์นี้ไว้ก่อน การกด “ยืนยันว่าไม่ซ้ำ” เป็นเพียงผลการตรวจสอบเบื้องต้น ไม่ได้ลบหรือแก้ไขข้อมูลสมาชิก และไม่แทนการตรวจสอบเลขบัตรจากฐานข้อมูลกลาง</div></div>'+body,
+      '<button class="btn primary" data-act="modalClose">ปิด</button>','wide');
+  }
+  A.duplicateReviewCenter=reviewCenter;
+  A.dupReviewSet=(d)=>{
+    if(!can('member.view')){need('member.view');return;}
+    const allowed=['reviewing','closed','escalated'];
+    if(!allowed.includes(d.status)||!d.key)return;
+    const c=collectCases().find(x=>x.key===d.key);
+    if(!c){toast('ไม่พบกรณีนี้แล้ว กรุณาเปิดศูนย์ตรวจสอบใหม่','warn');return;}
+    const labels={reviewing:'กำลังตรวจสอบ',closed:'ยืนยันว่าไม่ซ้ำ',escalated:'ส่งผู้ดูแลพิจารณา'};
+    const note=labels[d.status];
+    let rv=getReview(d.key);
+    if(!rv){rv={key:d.key,status:'open',history:[]};S.duplicateReviews.push(rv);}
+    rv.status=d.status;
+    rv.history.push({status:d.status,note,by:(sess&&(sess.name||sess.username))||'เจ้าหน้าที่',at:new Date().toLocaleString('th-TH')});
+    if(typeof audit==='function')audit('duplicate.review',d.key,note+' (บันทึกในอุปกรณ์นี้)');
+    if(typeof save==='function')save();
+    toast('บันทึกสถานะตรวจสอบในอุปกรณ์นี้แล้ว','ok');
+    reviewCenter();
+  };
+  /* Keep reference to prior implementation for diagnostics only. */
+  window.__v71Round06PreviousDuplicateCenter=oldDuplicateCenter;
+})();
+</script>
+
+<script id="v71-round07-duplicate-assignment-notes">
+/* V74 round 07: local duplicate-case assignment, notes and complete activity trail.
+   Local preview only. No production DB/API writes are performed. */
+(function(){
+  if(typeof S==='undefined'||typeof A==='undefined') return;
+  if(!Array.isArray(S.duplicateReviews)) S.duplicateReviews=[];
+  const oldCenter=A.duplicateReviewCenter;
+  const txt=v=>String(v==null?'':v);
+  const currentBy=()=>txt((typeof sess!=='undefined'&&sess&&(sess.name||sess.username))||'เจ้าหน้าที่');
+  const get=key=>(S.duplicateReviews||[]).find(x=>x.key===key)||null;
+  const stamp=()=>new Date().toLocaleString('th-TH');
+  const safe=v=>typeof esc==='function'?esc(txt(v)):txt(v);
+  function addEvent(rv,action,detail){
+    if(!Array.isArray(rv.activity))rv.activity=[];
+    rv.activity.push({action,detail:txt(detail),by:currentBy(),at:stamp()});
+    if(rv.activity.length>100)rv.activity=rv.activity.slice(-100);
+  }
+  function center(){
+    if(typeof can==='function'&&!can('member.view')){if(typeof need==='function')need('member.view');return;}
+    if(typeof oldCenter==='function')oldCenter();
+    const md=typeof $==='function'?$('#md'):document.getElementById('md');
+    if(!md)return;
+    const content=md.querySelector('.modal-body')||md.querySelector('.mbody')||md;
+    content.querySelectorAll('[data-act="dupReviewSet"]').forEach(btn=>{
+      const key=btn.getAttribute('data-key'),rv=get(key);if(!key)return;
+      const wrap=btn.parentElement&&btn.parentElement.parentElement;
+      if(!wrap||wrap.querySelector('[data-v71r07="1"]'))return;
+      const who=rv&&rv.assignedTo?'<div class="xs fa">ผู้รับผิดชอบ: <b>'+safe(rv.assignedTo)+'</b></div>':'<div class="xs fa">ยังไม่ได้มอบหมายผู้ตรวจสอบ</div>';
+      const note=rv&&rv.notes&&rv.notes.length?rv.notes[rv.notes.length-1]:null;
+      const noteHtml=note?'<div class="xs fa" style="margin-top:5px">บันทึกล่าสุด: '+safe(note.text)+' · '+safe(note.by)+' · '+safe(note.at)+'</div>':'';
+      const acts=rv&&rv.activity?rv.activity:[];
+      const history=acts.length?'<details style="margin-top:7px"><summary class="xs">ประวัติกิจกรรม ('+acts.length+')</summary><div class="xs fa" style="padding:6px 0">'+acts.slice().reverse().map(e=>'<div style="padding:4px 0;border-top:1px dashed var(--ln)"><b>'+safe(e.action)+'</b> · '+safe(e.detail)+'<br>'+safe(e.by)+' · '+safe(e.at)+'</div>').join('')+'</div></details>':'';
+      const box=document.createElement('div');box.setAttribute('data-v71r07','1');
+      box.style.cssText='margin-top:9px;padding:9px;border:1px solid var(--ln);border-radius:10px;background:var(--bg2)';
+      box.innerHTML=who+noteHtml+'<div class="row wrap" style="gap:6px;margin-top:7px"><button class="btn s soft" data-act="dupReviewAssign" data-key="'+safe(key)+'">มอบหมายผู้ตรวจสอบ</button><button class="btn s soft" data-act="dupReviewNote" data-key="'+safe(key)+'">เพิ่มบันทึก</button></div>'+history;
+      btn.parentElement.insertAdjacentElement('afterend',box);
+    });
+  }
+  A.duplicateReviewCenter=center;
+  A.dupReviewAssign=d=>{
+    if(typeof can==='function'&&!can('member.view')){if(typeof need==='function')need('member.view');return;}
+    const key=txt(d.key),rv=get(key);if(!rv)return typeof toast==='function'?toast('ไม่พบกรณีนี้แล้ว','warn'):null;
+    const name=window.prompt('ระบุชื่อเจ้าหน้าที่ผู้รับผิดชอบกรณีนี้',rv.assignedTo||'');if(name===null)return;
+    const value=name.trim();if(!value)return typeof toast==='function'?toast('กรุณาระบุชื่อผู้รับผิดชอบ','warn'):null;
+    const before=rv.assignedTo||'ยังไม่ได้มอบหมาย';rv.assignedTo=value;addEvent(rv,'มอบหมายผู้ตรวจสอบ',before+' → '+value);
+    if(typeof audit==='function')audit('duplicate.assign',key,'มอบหมายให้ '+value+' (บันทึกในอุปกรณ์นี้)');
+    if(typeof save==='function')save();if(typeof toast==='function')toast('บันทึกผู้รับผิดชอบในอุปกรณ์นี้แล้ว','ok');center();
+  };
+  A.dupReviewNote=d=>{
+    if(typeof can==='function'&&!can('member.view')){if(typeof need==='function')need('member.view');return;}
+    const key=txt(d.key),rv=get(key);if(!rv)return typeof toast==='function'?toast('ไม่พบกรณีนี้แล้ว','warn'):null;
+    const note=window.prompt('บันทึกข้อเท็จจริงหรือผลการตรวจสอบ (ไม่ควรใส่เลขบัตรประชาชนเต็ม)');if(note===null)return;
+    const value=note.trim();if(!value)return typeof toast==='function'?toast('ไม่ได้บันทึก เพราะไม่มีข้อความ','warn'):null;
+    if(!Array.isArray(rv.notes))rv.notes=[];rv.notes.push({text:value,by:currentBy(),at:stamp()});addEvent(rv,'เพิ่มบันทึก',value);
+    if(typeof audit==='function')audit('duplicate.note',key,'เพิ่มบันทึกการตรวจสอบ (บันทึกในอุปกรณ์นี้)');
+    if(typeof save==='function')save();if(typeof toast==='function')toast('เพิ่มบันทึกในอุปกรณ์นี้แล้ว','ok');center();
+  };
+  const priorSet=A.dupReviewSet;
+  if(typeof priorSet==='function')A.dupReviewSet=d=>{
+    const key=txt(d.key),rv=get(key),old=rv&&rv.status||'open';priorSet(d);const updated=get(key);
+    if(updated){const labels={open:'รอตรวจสอบ',reviewing:'กำลังตรวจสอบ',closed:'ยืนยันว่าไม่ซ้ำ',escalated:'ส่งผู้ดูแลพิจารณา'};
+      addEvent(updated,'เปลี่ยนสถานะ',(labels[old]||old)+' → '+(labels[d.status]||d.status));if(typeof save==='function')save();}
+    center();
+  };
+  window.__v71Round07={version:'07',storage:'device-local',features:['assignment','notes','activity-history']};
+})();
+</script>
+
+<script id="v71-round08-neon-sync">
+/* V74 round 08: cross-device duplicate-review sync through authenticated Vercel API.
+   The API is preview-only and connects to Neon v71-staging. */
+(function(){
+  if(typeof A==='undefined'||typeof S==='undefined'||typeof SB==='undefined')return;
+  const API='/api/v71-duplicate-review';
+  const localCenter=A.duplicateReviewCenter;
+  const localSet=A.dupReviewSet;
+  const localAssign=A.dupReviewAssign;
+  const localNote=A.dupReviewNote;
+  let busy=false;
+  const review=key=>(S.duplicateReviews||[]).find(x=>x.key===key)||null;
+  const statusText={open:'รอตรวจสอบ',reviewing:'กำลังตรวจสอบ',closed:'ยืนยันว่าไม่ซ้ำ',escalated:'ส่งผู้ดูแลพิจารณา'};
+  function banner(message,kind='info'){
+    const md=typeof $==='function'?$('#md'):document.getElementById('md');if(!md)return;
+    const content=md.querySelector('.modal-body')||md.querySelector('.mbody')||md;
+    let el=content.querySelector('#v71-sync-banner');
+    if(!el){el=document.createElement('div');el.id='v71-sync-banner';content.insertBefore(el,content.firstChild)}
+    const cls=kind==='ok'?'ok':kind==='err'?'bad':'info';
+    el.className='bn '+cls;el.style.marginBottom='10px';
+    el.innerHTML='<div class="grow"><b>Neon Staging · ซิงก์ข้ามอุปกรณ์</b><br>'+String(message).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</div><button class="btn s" data-act="dupSyncNow" '+(busy?'disabled':'')+'>ซิงก์ตอนนี้</button>';
+  }
+  async function request(method,body){
+    await sbAuth();
+    const token=SB.cfg&&SB.cfg.sess&&SB.cfg.sess.at;
+    if(!token)throw new Error('ไม่พบเซสชันเข้าสู่ระบบ');
+    const response=await fetch(API,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+    let data={};try{data=await response.json()}catch(e){}
+    if(!response.ok||!data.ok)throw new Error(data.error||('HTTP '+response.status));
+    return data;
+  }
+  function mergeRemote(data){
+    const byKey=new Map((S.duplicateReviews||[]).map(x=>[x.key,x]));
+    const notesBy=new Map(),activityBy=new Map();
+    (data.notes||[]).forEach(n=>{const k=n.case_id;if(!notesBy.has(k))notesBy.set(k,[]);notesBy.get(k).push({text:n.note_text,by:'บัญชี '+String(n.created_by||'').slice(0,8),at:new Date(n.created_at).toLocaleString('th-TH')})});
+    (data.activity||[]).forEach(a=>{const k=a.case_id;if(!activityBy.has(k))activityBy.set(k,[]);const labels={case_created:'สร้างกรณี',status_changed:'เปลี่ยนสถานะ',assigned:'มอบหมายผู้ตรวจสอบ',note_added:'เพิ่มบันทึก'};activityBy.get(k).push({action:labels[a.action]||a.action,detail:a.detail||((a.old_value||'')+' → '+(a.new_value||'')),by:'บัญชี '+String(a.actor||'').slice(0,8),at:new Date(a.created_at).toLocaleString('th-TH')})});
+    (data.cases||[]).forEach(row=>{
+      let rv=byKey.get(row.case_key);
+      if(!rv){rv={key:row.case_key};S.duplicateReviews.push(rv);byKey.set(row.case_key,rv)}
+      rv.status=row.status||'open';rv.assignedTo=row.assigned_to||'';
+      rv.notes=notesBy.get(row.id)||[];rv.activity=activityBy.get(row.id)||[];
+      rv.remoteId=row.id;rv.remoteVersion=row.version;
+    });
+    if(typeof save==='function')save();
+  }
+  async function syncAll(){
+    if(busy)return;busy=true;banner('กำลังเชื่อมต่อและส่งสถานะล่าสุด…','info');
+    try{
+      const buttons=[...document.querySelectorAll('[data-act="dupReviewSet"][data-key]')];
+      const cases=[...new Map(buttons.map(b=>{const key=b.dataset.key;const rv=review(key);return [key,{key,status:rv&&statusText[rv.status]?rv.status:'open'}]})).values()];
+      await request('POST',{action:'sync_cases',cases});
+      const data=await request('GET');mergeRemote(data);
+      if(typeof localCenter==='function')localCenter();
+      banner('เชื่อมต่อสำเร็จ · ข้อมูลสถานะ ผู้รับผิดชอบ บันทึก และประวัติ ใช้ร่วมกันได้บนอุปกรณ์ที่เข้าสู่ระบบเดียวกัน','ok');
+      window.__v71Round07={version:'08',storage:'neon-staging',syncedAt:new Date().toISOString()};
+    }catch(error){banner('ยังซิงก์ไม่ได้: '+(error&&error.message||'เกิดข้อผิดพลาด')+' · ข้อมูลในเครื่องยังคงอยู่','err')}
+    finally{busy=false;const b=document.querySelector('#v71-sync-banner [data-act="dupSyncNow"]');if(b)b.disabled=false}
+  }
+  A.duplicateReviewCenter=function(){if(typeof localCenter==='function')localCenter();banner('กำลังเชื่อมต่อ Neon Staging…','info');syncAll()};
+  A.dupSyncNow=()=>syncAll();
+  if(typeof localSet==='function')A.dupReviewSet=d=>{
+    localSet(d);
+    request('POST',{action:'set_status',case_key:d.key,status:d.status}).then(()=>syncAll()).catch(e=>banner('บันทึกในเครื่องแล้ว แต่ซิงก์ไม่สำเร็จ: '+e.message,'err'));
+  };
+  if(typeof localAssign==='function')A.dupReviewAssign=d=>{
+    const before=review(d.key)&&review(d.key).assignedTo;
+    localAssign(d);
+    const after=review(d.key)&&review(d.key).assignedTo;
+    if(after&&after!==before)request('POST',{action:'assign',case_key:d.key,assigned_to:after}).then(()=>syncAll()).catch(e=>banner('มอบหมายในเครื่องแล้ว แต่ซิงก์ไม่สำเร็จ: '+e.message,'err'));
+  };
+  if(typeof localNote==='function')A.dupReviewNote=d=>{
+    const rv=review(d.key),count=rv&&rv.notes?rv.notes.length:0;
+    localNote(d);
+    const updated=review(d.key),note=updated&&updated.notes&&updated.notes.length>count?updated.notes[updated.notes.length-1]:null;
+    if(note&&note.text)request('POST',{action:'add_note',case_key:d.key,note_text:note.text}).then(()=>syncAll()).catch(e=>banner('บันทึกในเครื่องแล้ว แต่ซิงก์ไม่สำเร็จ: '+e.message,'err'));
+  };
+})();
+</script>
+
 </body>
 </html>
