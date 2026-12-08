@@ -11,7 +11,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
 test('age-60 paired-beneficiary rule keeps 45 inclusive and rejects over 45', () => {
   const match = source.match(/const pairAgePass=\(ageA,ageB\)=>([^;]+);/);
   assert.ok(match, 'pair age validator must exist in the application');
-  const pairAgePass = vm.runInNewContext('(' + match[2] + ')');
+  const pairAgePass = vm.runInNewContext('(' + match[1] + ')');
   assert.equal(pairAgePass(60, 45), true);
   assert.equal(pairAgePass(60, 46), false);
   assert.equal(pairAgePass(59, 60), false);
@@ -33,7 +33,7 @@ test('submission requires paired applicant to match beneficiary ID', () => {
 
 test('age-60 standalone application cannot be submitted or approved', () => {
   assert.match(source, /applicantAge===60&&!W\.pairGroupId/);
-  assert.match(source, /ageOf\(a\.data\.dob\)===60&&!a\.pairGroupId/);
+  assert.match(source, /ageAtDate\(a\.data\.dob,a\.createdAt\)===60&&!a\.pairGroupId/);
 });
 
 test('approval validates the paired member age rule', () => {
