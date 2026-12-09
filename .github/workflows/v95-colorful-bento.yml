@@ -1,0 +1,20 @@
+name: V95 Colorful Bento visual checks
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'colorful-bento-magic-ui.css'
+      - 'v95-preview.html'
+      - 'tests/v95-colorful-bento.test.mjs'
+      - '.github/workflows/v95-colorful-bento.yml'
+  push:
+    branches: [v95-colorful-bento-magic-ui]
+jobs:
+  visual-layer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v95-colorful-bento.test.mjs
