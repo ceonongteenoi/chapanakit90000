@@ -2057,7 +2057,7 @@ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01
 const ic=(n,st='')=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"'+(st?' style="'+st+'"':'')+'>'+(ICO[n]||'')+'</svg>';
 const ui={page:'dashboard',m:{q:'',tambon:'',status:'',fund:'',pay:'',recent:'',ageMin:'',sort:'code',dir:1,page:1,size:25,sel:new Set(),hideArch:true},
  ap:{tab:'queue',q:'',status:'',channel:'',tambon:'',from:'',to:'',sort:'date',dir:-1,page:1,size:20,sel:new Set()},
- f:{tab:'ledger',q:'',kind:'',fund:'',type:'',page:1,size:25},c:{q:''},a:{q:'',actor:'',action:''},r:{type:'monthly',month:Y+'-'+pad(MO+1,2)},g:{cat:'',ver:''},s:{tab:'rules'},dw:null,pt:'overview'};
+ f:{tab:'ledger',q:'',kind:'',fund:'',type:'',from:'',to:'',voidState:'',page:1,size:25},c:{q:''},a:{q:'',actor:'',action:''},r:{type:'monthly',month:Y+'-'+pad(MO+1,2)},g:{cat:'',ver:''},s:{tab:'rules'},dw:null,pt:'overview'};
 function toast(msg,type='info',undoable){
   const col={ok:'var(--ok)',bad:'var(--bad)',warn:'var(--warn)',info:'var(--info)'},icn={ok:'check',bad:'alert',warn:'alert',info:'bell'};
   const el=document.createElement('div');el.className='toast';el.style.setProperty('--tc',col[type]||col.info);
@@ -2491,14 +2491,15 @@ V.executive=function(){
 
 /* members */
 function mFilter(){
-  const f=ui.m;let a=S.members.slice();
+  const f=ui.m;let a=S.members.slice(),q=searchKey(f.q);
   if(f.hideArch&&!f.status)a=a.filter(m=>m.status!=='เก็บถาวร');
-  if(f.q){const q=f.q.toLowerCase().replace(/\s/g,'');a=a.filter(m=>(m.fullname+m.code+m.idc+m.phone+m.tambon).toLowerCase().replace(/\s/g,'').includes(q))}
-  if(f.tambon)a=a.filter(m=>m.tambon===f.tambon);if(f.status)a=a.filter(m=>m.status===f.status);if(f.fund)a=a.filter(m=>m.funds.includes(f.fund));
+  if(q)a=a.filter(m=>searchKey([m.fullname,m.code,m.idc,m.phone,m.tambon,m.moo].join(' ')).includes(q));
+  if(f.tambon)a=a.filter(m=>m.tambon===f.tambon);if(f.status)a=a.filter(m=>m.status===f.status);if(f.fund)a=a.filter(m=>(Array.isArray(m.funds)?m.funds:[]).includes(f.fund));
   if(f.pay==='owed')a=a.filter(m=>fin(m).owedAmt>0);if(f.pay==='clear')a=a.filter(m=>fin(m).owedAmt===0);
-  if(f.recent)a=a.filter(m=>days(m.appliedAt,iso(NOW))<=Number(f.recent));if(f.ageMin)a=a.filter(m=>ageOf(m.dob)>=Number(f.ageMin));
-  a.sort((x,y)=>{let p,q;switch(f.sort){case 'name':p=x.fullname;q=y.fullname;break;case 'age':p=ageOf(x.dob);q=ageOf(y.dob);break;case 'tambon':p=x.tambon;q=y.tambon;break;case 'status':p=x.status;q=y.status;break;case 'applied':p=x.appliedAt;q=y.appliedAt;break;case 'owed':p=fin(x).owedAmt;q=fin(y).owedAmt;break;default:p=x.code;q=y.code}
-    return (typeof p==='number'?p-q:String(p).localeCompare(String(q),'th'))*f.dir});return a}
+  if(f.recent)a=a.filter(m=>{const d=dateKey(m.appliedAt),now=dateKey(iso(NOW));return d&&days(d,now)<=Number(f.recent)});
+  if(f.ageMin)a=a.filter(m=>ageOf(m.dob)>=Number(f.ageMin));
+  a.sort((x,y)=>{let p,q;switch(f.sort){case 'name':p=x.fullname;q=y.fullname;break;case 'age':p=ageOf(x.dob);q=ageOf(y.dob);break;case 'tambon':p=x.tambon;q=y.tambon;break;case 'status':p=x.status;q=y.status;break;case 'applied':p=dateKey(x.appliedAt);q=dateKey(y.appliedAt);break;case 'owed':p=fin(x).owedAmt;q=fin(y).owedAmt;break;default:p=x.code;q=y.code}
+    const c=typeof p==='number'?p-q:String(p??'').localeCompare(String(q??''),'th',{numeric:true,sensitivity:'base'});return c*f.dir||String(x.id).localeCompare(String(y.id))});return a}
 const viewFilters=()=>{const o={};['tambon','status','fund','pay','recent','ageMin'].forEach(k=>{if(ui.m[k])o[k]=ui.m[k]});return o};
 V.members=function(){const f=ui.m;
   return head('ทะเบียนสมาชิก','ค้นหา กรอง เรียง และจัดการสมาชิกทั้ง 4 ตำบล · เลขบัตรถูกปิดบังตาม PDPA',
@@ -2581,12 +2582,14 @@ function memberForm(id){
    '<label class="chk'+(v.consent?' on':'')+'"><input type="checkbox" name="consent"'+(v.consent?' checked':'')+' data-onchange="chkStyle"> ยินยอม PDPA <b>*</b></label></form>';
   openModal(m?'แก้ไขสมาชิก '+v.code:'เพิ่มสมาชิกเอง',body,'<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="submitForm" data-f="mForm">'+ic('check')+' บันทึก</button>');focusModal()}
 /* applications */
+function searchKey(v){return String(v==null?'':v).normalize('NFKC').replace(/[๐-๙]/g,d=>String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d))).toLocaleLowerCase('th').replace(/[\\s\\-_.()]/g,'')}
+function dateKey(v){const t=String(v||'');if(/^\\d{4}-\\d{2}-\\d{2}/.test(t))return t.slice(0,10);const d=new Date(t);return isNaN(d)?'':d.toISOString().slice(0,10)}
 function aFilter(){
-  const f=ui.ap;let a=S.apps.slice();
-  if(f.q){const q=f.q.toLowerCase();a=a.filter(x=>(x.no+who(x)+x.data.idc+(x.officer||'')).toLowerCase().includes(q))}
-  if(f.status)a=a.filter(x=>x.status===f.status);if(f.channel)a=a.filter(x=>x.channel===f.channel);if(f.tambon)a=a.filter(x=>x.data.tambon===f.tambon);
-  if(f.from)a=a.filter(x=>String(x.createdAt).slice(0,10)>=f.from);if(f.to)a=a.filter(x=>String(x.createdAt).slice(0,10)<=f.to);
-  a.sort((x,y)=>{let p,q;switch(f.sort){case 'name':p=who(x);q=who(y);break;case 'status':p=x.status;q=y.status;break;case 'channel':p=x.channel;q=y.channel;break;case 'no':p=x.no;q=y.no;break;default:p=x.createdAt;q=y.createdAt}return String(p).localeCompare(String(q),'th')*f.dir});return a}
+  const f=ui.ap;let a=S.apps.slice(),q=searchKey(f.q);
+  if(q)a=a.filter(x=>searchKey([x.no,who(x),x.data&&x.data.idc,x.data&&x.data.phone,x.data&&x.data.tambon,x.officer,x.channel].join(' ')).includes(q));
+  if(f.status)a=a.filter(x=>x.status===f.status);if(f.channel)a=a.filter(x=>x.channel===f.channel);if(f.tambon)a=a.filter(x=>(x.data||{}).tambon===f.tambon);
+  if(f.from)a=a.filter(x=>dateKey(x.createdAt)>=f.from);if(f.to)a=a.filter(x=>dateKey(x.createdAt)<=f.to);
+  a.sort((x,y)=>{let p,q;switch(f.sort){case 'name':p=who(x);q=who(y);break;case 'status':p=x.status;q=y.status;break;case 'channel':p=x.channel;q=y.channel;break;case 'no':p=x.no;q=y.no;break;default:p=dateKey(x.createdAt);q=dateKey(y.createdAt)}const c=String(p??'').localeCompare(String(q??''),'th',{numeric:true,sensitivity:'base'});return c*f.dir||String(x.id).localeCompare(String(y.id))});return a}
 V.v85center=function(){
   const active=S.members.filter(m=>m.status==='ปกติ').length;
   const pending=S.apps.filter(a=>a.status==='pending').length;
@@ -2704,8 +2707,10 @@ function ledgerAll(){const r=[];
   S.pays.forEach(p=>r.push({kind:'in',id:p.id,no:p.no,date:p.date,fundId:p.fundId,type:p.type,label:PT[p.type]+(p.period&&p.type==='due'?' ปี '+p.period:''),amount:p.amount,who:p.memberId?mName(p.memberId):'ผู้บริจาค/รายได้อื่น',method:p.method,voided:p.voided,obj:p}));
   S.exps.forEach(x=>r.push({kind:'out',id:x.id,no:x.no,date:x.date,fundId:x.fundId,type:x.type,label:ET[x.type],amount:x.amount,who:x.payee,method:'—',voided:x.voided,obj:x}));
   return r.sort((a,b)=>b.date.localeCompare(a.date)||b.no.localeCompare(a.no))}
-function ledgerRows(){const f=ui.f;let r=ledgerAll();if(f.kind)r=r.filter(x=>x.kind===f.kind);if(f.fund)r=r.filter(x=>x.fundId===f.fund);if(f.type)r=r.filter(x=>x.type===f.type);
-  if(f.q){const q=f.q.toLowerCase();r=r.filter(x=>(x.no+x.who+x.label).toLowerCase().includes(q))}return r}
+function ledgerRows(){const f=ui.f;let r=ledgerAll(),q=searchKey(f.q);if(f.kind)r=r.filter(x=>x.kind===f.kind);if(f.fund)r=r.filter(x=>x.fundId===f.fund);if(f.type)r=r.filter(x=>x.type===f.type);
+  if(f.from)r=r.filter(x=>dateKey(x.date)>=f.from);if(f.to)r=r.filter(x=>dateKey(x.date)<=f.to);
+  if(f.voidState==='active')r=r.filter(x=>!x.voided);if(f.voidState==='void')r=r.filter(x=>!!x.voided);
+  if(q)r=r.filter(x=>searchKey([x.no,x.who,x.label,x.method,(IDX.f.get(x.fundId)||{}).name,x.date].join(' ')).includes(q));return r}
 V.finance=function(){const tabs=[['ledger','สมุดรายวัน'],['arrears','ค้างชำระ'],['levy','เรียกเก็บต่อศพ'],['funds','สรุปกองทุน']];
   return head('การเงินกองทุน','รายรับ–รายจ่ายตรวจสอบย้อนหลังได้ · ห้ามลบรายการ ยกเลิกต้องระบุเหตุผล',
    (can('fin.receive')?'<button class="btn primary s" data-act="payNew">'+ic('plus')+' รับชำระ</button>':'')+(can('fin.expense')?'<button class="btn s" data-act="expNew">'+ic('plus')+' บันทึกรายจ่าย</button>':'')+'<button class="btn s ghost" data-act="ledgerExport">'+ic('down')+' CSV</button>')+
@@ -2714,11 +2719,11 @@ const fBody=()=>ui.f.tab==='ledger'?ledgerView():ui.f.tab==='arrears'?arrearsVie
 function ledgerView(){const f=ui.f;
   return (S.settings.closed?'<div class="bn info">'+ic('shield')+'<div>ปิดงวดบัญชีถึง <b>'+S.settings.closed+'</b> แล้ว — รายการก่อนงวดนั้นถูกล็อก</div></div>':'')+
    '<div class="tb"><input class="input search" placeholder="ค้นหา เลขที่ / ชื่อ / ประเภท" value="'+esc(f.q)+'" data-oninput="lSearch">'+sel('lKind','รับและจ่าย',[['in','รายรับ'],['out','รายจ่าย']],f.kind)+
-   sel('lFund','ทุกกองทุน',S.funds.map(x=>[x.id,x.name]),f.fund)+sel('lType','ทุกประเภท',[...Object.entries(PT),...Object.entries(ET)],f.type)+'</div><div id="lTable">'+ledgerTable()+'</div>'}
+   sel('lFund','ทุกกองทุน',S.funds.map(x=>[x.id,x.name]),f.fund)+sel('lType','ทุกประเภท',[...Object.entries(PT),...Object.entries(ET)],f.type)+'<input class="input" type="date" value="'+f.from+'" data-onchange="lFrom" title="ตั้งแต่วันที่"><input class="input" type="date" value="'+f.to+'" data-onchange="lTo" title="ถึงวันที่">'+sel('lVoid','ทุกสถานะรายการ',[['active','เฉพาะรายการปกติ'],['void','เฉพาะรายการยกเลิก']],f.voidState)+'</div><div id="lTable">'+ledgerTable()+'</div>'}
 function ledgerTable(){
   const rows=ledgerRows(),f=ui.f,pages=Math.max(1,Math.ceil(rows.length/f.size));if(f.page>pages)f.page=pages;
   const page=rows.slice((f.page-1)*f.size,f.page*f.size),inc=sum(rows.filter(r=>r.kind==='in'&&!r.voided),r=>r.amount),out=sum(rows.filter(r=>r.kind==='out'&&!r.voided),r=>r.amount);
-  return '<div class="grid g4" style="margin-bottom:11px">'+kpi('รายรับตามตัวกรอง',inc,'money0',rows.filter(r=>r.kind==='in').length+' รายการ','var(--c3)')+kpi('รายจ่ายตามตัวกรอง',out,'money0',rows.filter(r=>r.kind==='out').length+' รายการ','var(--c4)')+kpi('สุทธิ',inc-out,'money0','รายรับ − รายจ่าย','var(--c1)')+kpi('เงินกองทุนรวม',balance(),'money0','ทุกกองที่เปิดใช้','var(--c2)')+'</div>'+
+  return '<div class="grid g4" style="margin-bottom:11px">'+kpi('รายรับตามตัวกรอง',inc,'money0',rows.filter(r=>r.kind==='in'&&!r.voided).length+' รายการปกติ · ยกเลิก '+rows.filter(r=>r.kind==='in'&&r.voided).length,'var(--c3)')+kpi('รายจ่ายตามตัวกรอง',out,'money0',rows.filter(r=>r.kind==='out'&&!r.voided).length+' รายการปกติ · ยกเลิก '+rows.filter(r=>r.kind==='out'&&r.voided).length,'var(--c4)')+kpi('สุทธิ',inc-out,'money0','รายรับ − รายจ่าย','var(--c1)')+kpi('เงินกองทุนรวม',balance(),'money0','ทุกกองที่เปิดใช้','var(--c2)')+'</div>'+
    '<div class="tw"><table class="t"><thead><tr><th>วันที่</th><th>เลขที่</th><th>ประเภท</th><th>รายการ</th><th>กองทุน</th><th>วิธี</th><th class="num">รับ</th><th class="num">จ่าย</th><th></th></tr></thead><tbody>'+
    (page.length?page.map(r=>'<tr class="'+(r.voided?'void':'')+'"><td class="sm nw">'+thD(r.date)+(locked(r.date)?' <span class="pill p-mute">ล็อก</span>':'')+'</td><td class="mono sm">'+r.no+'</td><td><span class="pill '+(r.kind==='in'?'p-ok':'p-mag')+'">'+r.label+'</span></td>'+
     '<td class="sm">'+esc(r.who)+(r.voided?'<div class="xs" style="color:var(--bad)">ยกเลิก: '+esc(r.obj.voidReason||'')+'</div>':'')+'</td><td class="xs fa">'+esc((IDX.f.get(r.fundId)||{name:'—'}).name.replace('กองทุน',''))+'</td><td class="sm">'+esc(r.method)+'</td>'+
@@ -2743,7 +2748,7 @@ function fundsView(){return '<div class="grid g2">'+S.funds.map((f,i)=>{const st
   '<div class="row wrap" style="margin-top:10px">'+(can('settings.manage')?'<button class="btn s" data-act="fundEdit" data-id="'+f.id+'">'+ic('edit')+' แก้ไข</button>':'')+'<button class="btn s ghost" data-act="fundReport" data-id="'+f.id+'">'+ic('print')+' Statement</button></div></div>'}).join('')+'</div>'}
 /* claims */
 function claimBoard(){
-  const q=ui.c.q.toLowerCase(),list=S.claims.filter(c=>!q||(c.no+mName(c.memberId)).toLowerCase().includes(q));
+  const q=searchKey(ui.c.q),list=S.claims.filter(c=>!q||searchKey([c.no,mName(c.memberId),c.deathDate,c.certNo].join(' ')).includes(q));
   return '<div class="row wrap" style="margin-bottom:11px">'+[['submitted','p-info','ยื่น'],['verified','p-vio','ตรวจเอกสาร'],['approved','p-warn','อนุมัติ'],['paid','p-ok','จ่ายแล้ว'],['rejected','p-bad','ปฏิเสธ']].map(x=>'<span class="pill '+x[1]+'">'+x[2]+' '+list.filter(c=>c.status===x[0]).length+'</span>').join('')+'</div>'+
   '<div class="kb">'+CCOL.map(col=>{const items=list.filter(c=>c.status===col[0]).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
     return '<div class="kc" data-drop="col:'+col[0]+'"><h4><i style="width:9px;height:9px;border-radius:3px;background:'+col[2]+';display:inline-block"></i>'+col[1]+'<span class="n">'+items.length+'</span></h4>'+
@@ -2811,7 +2816,7 @@ V.reports=function(){const r=report(ui.r.type);
   (r.rows.length?r.rows.slice(0,200).map(row=>'<tr>'+row.map(v=>'<td'+(typeof v==='number'?' class="num"':'')+'>'+(typeof v==='number'?money0(v):esc(v))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+r.cols.length+'"><div class="empty">ไม่มีข้อมูล</div></td></tr>')+
   '</tbody><tfoot><tr>'+r.totals.map(v=>'<td'+(typeof v==='number'?' class="num"':'')+'>'+(typeof v==='number'?money0(v):esc(v))+'</td>').join('')+'</tr></tfoot></table></div></div>'};
 function auditTable(){const f=ui.a;let r=S.audit.slice().reverse();
-  if(f.q)r=r.filter(a=>(a.detail+a.target+a.action+a.actor).toLowerCase().includes(f.q.toLowerCase()));
+  if(f.q){const q=searchKey(f.q);r=r.filter(a=>searchKey([a.detail,a.target,a.action,a.actor,a.role,a.at].join(' ')).includes(q))};
   if(f.actor)r=r.filter(a=>a.actor===f.actor);if(f.action)r=r.filter(a=>a.action===f.action);
   return '<div class="tw"><table class="t"><thead><tr><th>เวลา</th><th>ผู้ทำรายการ</th><th>บทบาท</th><th>การกระทำ</th><th>อ้างอิง</th><th>รายละเอียด</th><th>hash</th></tr></thead><tbody>'+
   (r.length?r.slice(0,300).map(a=>'<tr><td class="sm nw">'+thT(a.at)+'</td><td class="sm">'+esc(a.actor)+'</td><td><span class="pill p-mute">'+esc((ROLES[a.role]||{short:a.role}).short)+'</span></td><td class="mono sm" style="color:var(--gold2)">'+esc(a.action)+'</td><td class="mono sm">'+esc(a.target)+'</td><td class="sm">'+esc(a.detail)+'</td><td class="mono xs fa" data-tip="'+a.hash+'">'+a.hash.slice(0,10)+'…</td></tr>').join(''):'<tr><td colspan="7"><div class="empty">ไม่พบบันทึก</div></td></tr>')+'</tbody></table></div>'}
@@ -3142,7 +3147,7 @@ A.offSigSave=d=>{if(!window.__osig){toast('ยังไม่ได้เซ็�
 A.apTab=d=>{ui.ap.tab=d.t;ui.ap.page=1;render()};
 A.apSort=d=>{if(ui.ap.sort===d.k)ui.ap.dir*=-1;else{ui.ap.sort=d.k;ui.ap.dir=1}$('#apTable').innerHTML=archiveTable()};
 A.apPage=d=>{ui.ap.page+=Number(d.d);$('#apTable').innerHTML=archiveTable()};
-A.apReset=()=>{Object.assign(ui.ap,{q:'',status:'',channel:'',tambon:'',from:'',to:'',page:1});ui.ap.sel.clear();render()};
+A.apReset=()=>{Object.assign(ui.ap,{q:'',status:'',channel:'',tambon:'',from:'',to:'',sort:'date',dir:-1,page:1});ui.ap.sel.clear();render()};
 A.apSel=(d,el)=>{el.checked?ui.ap.sel.add(d.id):ui.ap.sel.delete(d.id);$('#apTable').innerHTML=archiveTable();apBulk()};
 A.apSelAll=(d,el)=>{aFilter().slice((ui.ap.page-1)*ui.ap.size,ui.ap.page*ui.ap.size).forEach(a=>el.checked?ui.ap.sel.add(a.id):ui.ap.sel.delete(a.id));$('#apTable').innerHTML=archiveTable();apBulk()};
 A.apClear=()=>{ui.ap.sel.clear();$('#apTable').innerHTML=archiveTable();apBulk()};
@@ -3571,11 +3576,11 @@ CHG.mSize=el=>{ui.m.size=Number(el.value)||25;ui.m.page=1;mTable()};
 CHG.apStatus=el=>{ui.ap.status=el.value;ui.ap.page=1;$('#apTable').innerHTML=archiveTable()};
 CHG.apChannel=el=>{ui.ap.channel=el.value;ui.ap.page=1;$('#apTable').innerHTML=archiveTable()};
 CHG.apTambon=el=>{ui.ap.tambon=el.value;ui.ap.page=1;$('#apTable').innerHTML=archiveTable()};
-CHG.apFrom=el=>{ui.ap.from=el.value;$('#apTable').innerHTML=archiveTable()};CHG.apTo=el=>{ui.ap.to=el.value;$('#apTable').innerHTML=archiveTable()};
+CHG.apFrom=el=>{ui.ap.from=el.value;ui.ap.page=1;$('#apTable').innerHTML=archiveTable()};CHG.apTo=el=>{ui.ap.to=el.value;ui.ap.page=1;$('#apTable').innerHTML=archiveTable()};
 CHG.apSize=el=>{ui.ap.size=Number(el.value)||20;ui.ap.page=1;$('#apTable').innerHTML=archiveTable()};
 CHG.lKind=el=>{ui.f.kind=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
 CHG.lFund=el=>{ui.f.fund=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
-CHG.lType=el=>{ui.f.type=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
+CHG.lType=el=>{ui.f.type=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lFrom=el=>{ui.f.from=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lTo=el=>{ui.f.to=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lVoid=el=>{ui.f.voidState=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
 CHG.aActor=el=>{ui.a.actor=el.value;$('#aTable').innerHTML=auditTable()};CHG.aAction=el=>{ui.a.action=el.value;$('#aTable').innerHTML=auditTable()};
 CHG.rType=el=>{ui.r.type=el.value;render()};CHG.rMonth=el=>{ui.r.month=el.value;render()};
 CHG.wizKeep=el=>{W.card.keep=el.checked;el.closest('.chk').classList.toggle('on',el.checked)};
