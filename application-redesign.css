@@ -1,0 +1,61 @@
+/* V98 Application Redesign Preview — visual and form-layout enhancement only.
+   Keeps existing field keys, submission handlers, Supabase/Neon behavior, and records unchanged. */
+.v98-primary-column,.v98-support-column{min-width:0;display:flex;flex-direction:column;gap:12px}
+.v98-form-intro{display:flex;flex-direction:column;gap:3px;padding:17px 19px;border:1px solid #cbdde5;border-radius:15px;background:linear-gradient(120deg,#eaf4fa,#f8fbfd 58%,#eef7f5);box-shadow:0 8px 22px rgba(19,62,91,.06)}
+.v98-form-intro strong{font-family:'Bai Jamjuree','IBM Plex Sans Thai',sans-serif;font-size:19px;color:#183e60}
+.v98-form-intro>span:last-child{font-size:12px;color:#587184}
+.v98-kicker{font-size:10px;letter-spacing:1.25px;font-weight:700;color:#147b83}
+.v98-field-root{display:block!important}
+.v98-field-group{margin:0 0 13px;padding:13px;border:1px solid #dce7ec;border-radius:13px;background:#fff}
+.v98-field-heading{display:flex;flex-direction:column;gap:2px;margin-bottom:11px;padding-bottom:9px;border-bottom:1px solid #e5edf0}
+.v98-field-heading strong{font-family:'Bai Jamjuree','IBM Plex Sans Thai',sans-serif;color:#204d70;font-size:14px}
+.v98-field-heading span{font-size:11px;color:#738895}
+.v98-fields-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 12px}
+.v98-fields-grid .field{min-width:0}
+.v98-fields-grid .field.s2{grid-column:span 2}
+.v98-fields-grid .field label{display:block;margin-bottom:4px;color:#405d70;font-size:12px;font-weight:650}
+.v98-fields-grid .input,.v98-fields-grid input.input,.v98-fields-grid select.input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbd9e0;border-radius:9px;background:#fbfdfe;color:#1458a8!important;font-family:'Sarabun','IBM Plex Sans Thai',sans-serif;font-size:16px;font-weight:600;box-shadow:none}
+.v98-fields-grid .input:focus{outline:3px solid rgba(20,88,168,.12);border-color:#397ab7;background:#fff}
+.v98-fields-grid .input[readonly]{color:#536b79!important;background:#f0f4f6}
+.v98-fields-grid .input::placeholder{color:#9aabb6;font-weight:400}
+.v98-fields-grid .field .xs{margin-top:4px}
+.v98-support-column>.sect{background:#f8fbfc;border-color:#dce7ec}
+.v98-support-column>.sect>h4{color:#24577b}
+.v98-support-column .sig{height:155px;background:linear-gradient(#fff,#fafdff);border:1px dashed #7fabc9;touch-action:none}
+.v98-consent-panel{display:flex;flex-direction:column;gap:9px;padding:14px;border:1px solid #d6e3e9;border-left:4px solid #16877e;border-radius:12px;background:#f6fafb}
+.v98-consent-panel>strong{color:#204d70;font-family:'Bai Jamjuree','IBM Plex Sans Thai',sans-serif;font-size:14px}
+.v98-consent-panel .chk{align-items:flex-start;line-height:1.5;background:#fff;border-color:#dce7ec;color:#355366}
+.v98-consent-panel .chk input{margin-top:3px}
+.bene{border:1px solid #d8e5ec!important;border-radius:12px!important;background:#fff!important;padding:12px!important;margin:8px 0!important}
+.bene .bh{color:#24577b;font-weight:700}
+.lb-bene-grid .input{color:#1458a8!important;font-size:16px}
+.lb-entry{color:#1458a8!important;font-family:'Sarabun','IBM Plex Sans Thai',sans-serif;font-weight:600}
+.lb-entry::placeholder{color:#9aabb6!important}
+#sigPad{touch-action:none}
+.lb-original-page .ov{color:#1458a8!important;font-family:'Sarabun','IBM Plex Sans Thai',sans-serif;font-weight:600}
+.lb-entered,.lb-line b{color:#1458a8!important}
+@media(min-width:1100px){
+  .v98-fields-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .v98-fields-grid .field.s2{grid-column:span 2}
+}
+@media(max-width:900px){
+  .wcols{grid-template-columns:minmax(0,1fr)!important}
+  .v98-support-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .v98-support-column>.sect{min-width:0}
+}
+@media(max-width:620px){
+  .v98-form-intro{padding:14px}
+  .v98-form-intro strong{font-size:17px}
+  .v98-field-group{padding:11px}
+  .v98-fields-grid{grid-template-columns:minmax(0,1fr)!important}
+  .v98-fields-grid .field.s2{grid-column:1!important}
+  .v98-support-column{display:flex}
+  .v98-fields-grid .input,.v98-fields-grid input.input,.v98-fields-grid select.input{font-size:16px;min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){
+  .v98-form-intro,.v98-field-group{transition:none!important;animation:none!important}
+}
+@media print{
+  .v98-form-intro,.v98-field-group,.v98-consent-panel{box-shadow:none!important}
+  .v98-kicker{display:none}
+}
