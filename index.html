@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ฌาปนกิจ 4 ตำบล · V89 (Auto Sync Status)</title>
+<title>ฌาปนกิจ 4 ตำบล · V91 (Filter Date Hardening)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2496,7 +2496,7 @@ function mFilter(){
   if(q)a=a.filter(m=>searchKey([m.fullname,m.code,m.idc,m.phone,m.tambon,m.moo].join(' ')).includes(q));
   if(f.tambon)a=a.filter(m=>m.tambon===f.tambon);if(f.status)a=a.filter(m=>m.status===f.status);if(f.fund)a=a.filter(m=>(Array.isArray(m.funds)?m.funds:[]).includes(f.fund));
   if(f.pay==='owed')a=a.filter(m=>fin(m).owedAmt>0);if(f.pay==='clear')a=a.filter(m=>fin(m).owedAmt===0);
-  if(f.recent)a=a.filter(m=>{const d=dateKey(m.appliedAt),now=dateKey(iso(NOW));return d&&days(d,now)<=Number(f.recent)});
+  if(f.recent)a=a.filter(m=>{const d=dateKey(m.appliedAt),now=dateKey(iso(NOW));if(!d)return false;const ageDays=days(d,now);return ageDays>=0&&ageDays<=Number(f.recent)});
   if(f.ageMin)a=a.filter(m=>ageOf(m.dob)>=Number(f.ageMin));
   a.sort((x,y)=>{let p,q;switch(f.sort){case 'name':p=x.fullname;q=y.fullname;break;case 'age':p=ageOf(x.dob);q=ageOf(y.dob);break;case 'tambon':p=x.tambon;q=y.tambon;break;case 'status':p=x.status;q=y.status;break;case 'applied':p=dateKey(x.appliedAt);q=dateKey(y.appliedAt);break;case 'owed':p=fin(x).owedAmt;q=fin(y).owedAmt;break;default:p=x.code;q=y.code}
     const c=typeof p==='number'?p-q:String(p??'').localeCompare(String(q??''),'th',{numeric:true,sensitivity:'base'});return c*f.dir||String(x.id).localeCompare(String(y.id))});return a}
@@ -2706,7 +2706,7 @@ function appDrawer(id,tab){
 function ledgerAll(){const r=[];
   S.pays.forEach(p=>r.push({kind:'in',id:p.id,no:p.no,date:p.date,fundId:p.fundId,type:p.type,label:PT[p.type]+(p.period&&p.type==='due'?' ปี '+p.period:''),amount:p.amount,who:p.memberId?mName(p.memberId):'ผู้บริจาค/รายได้อื่น',method:p.method,voided:p.voided,obj:p}));
   S.exps.forEach(x=>r.push({kind:'out',id:x.id,no:x.no,date:x.date,fundId:x.fundId,type:x.type,label:ET[x.type],amount:x.amount,who:x.payee,method:'—',voided:x.voided,obj:x}));
-  return r.sort((a,b)=>b.date.localeCompare(a.date)||b.no.localeCompare(a.no))}
+  return r.sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date))||String(b.no||'').localeCompare(String(a.no||'')))}
 function ledgerRows(){const f=ui.f;let r=ledgerAll(),q=searchKey(f.q);if(f.kind)r=r.filter(x=>x.kind===f.kind);if(f.fund)r=r.filter(x=>x.fundId===f.fund);if(f.type)r=r.filter(x=>x.type===f.type);
   if(f.from)r=r.filter(x=>dateKey(x.date)>=f.from);if(f.to)r=r.filter(x=>dateKey(x.date)<=f.to);
   if(f.voidState==='active')r=r.filter(x=>!x.voided);if(f.voidState==='void')r=r.filter(x=>!!x.voided);
