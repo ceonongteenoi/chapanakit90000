@@ -25,12 +25,12 @@ The query was run against `v92-sync-staging` and returned 39 diagnostic rows:
 | Expected Production public tables | 25 |
 | Actual staging public tables | 38 |
 | Missing Production tables | 1 |
-| Extra staging tables | 13 |
+| Extra staging tables | 14 |
 | Expected tables with RLS disabled | 24 |
 | Expected tables with zero policies | 24 |
 | Expected tables matching the basic RLS/count baseline | 0 |
 
-The missing table is `kv`. The 13 extra tables are:
+The missing table is `kv`. The 14 extra tables are:
 
 - `schema_migrations`
 - `v70_audit_events`
@@ -46,8 +46,6 @@ The missing table is `kv`. The 13 extra tables are:
 - `v71_duplicate_review_cases`
 - `v71_duplicate_review_notes`
 - `v71_duplicate_review_user_scopes`
-
-**Correction:** the list above contains 14 names; the query's actual extra-table count is 13. Re-run the inventory query before using this document as a release artifact.
 
 All 24 present Production-baseline tables other than `kv` have RLS disabled and zero policies in this staging branch. `v70_sync_operations` is among them, so its expected deny boundary is absent here.
 
