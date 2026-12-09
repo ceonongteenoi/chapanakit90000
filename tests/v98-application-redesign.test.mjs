@@ -13,6 +13,7 @@ test('V98 groups existing application keys without renaming data fields',()=>{
     assert.ok(html.includes("'"+key+"'")||html.includes('"'+key+'"'),'missing field key '+key);
   }
   assert.match(html,/V98-APPLICATION-REDESIGN/);
+  assert.match(html,/typeof W==='undefined' \|\| !W \|\| W\.step!==3/);
   assert.match(html,/data-wf="consent"/);
   assert.match(html,/data-wf="readAck"/);
 });
