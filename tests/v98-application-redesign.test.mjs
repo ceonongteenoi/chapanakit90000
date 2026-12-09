@@ -27,3 +27,12 @@ test('V98 is responsive and respects reduced motion and print',()=>{
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css,/@media print/);
 });
+
+test('V98.2 visibly refreshes the initial login and all authenticated pages',()=>{
+  assert.match(html,/application-redesign\.css\?v=98\.2/);
+  assert.match(css,/#login\.login\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css,/#login \.lcard\{[\s\S]*?border-radius:24px/);
+  assert.match(css,/body::after[\s\S]*?V98 · DESIGN PREVIEW/);
+  assert.match(css,/#app \.main\{[\s\S]*?padding:90px 28px 82px/);
+  assert.match(css,/#app \.kpi\{[\s\S]*?background:linear-gradient/);
+});
