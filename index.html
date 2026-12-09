@@ -5946,7 +5946,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   if(typeof renderWiz!=='function') return;
   const renderWizV97=renderWiz;
   function enhanceApplicationForm(){
-    if(!window.W || W.step!==3) return;
+    if(typeof W==='undefined' || !W || W.step!==3) return;
     const modal=document.getElementById('md')||document;
     const wcols=modal.querySelector('.wcols');
     if(!wcols || wcols.dataset.v98Enhanced==='1') return;
