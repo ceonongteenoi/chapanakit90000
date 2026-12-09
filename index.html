@@ -2582,8 +2582,8 @@ function memberForm(id){
    '<label class="chk'+(v.consent?' on':'')+'"><input type="checkbox" name="consent"'+(v.consent?' checked':'')+' data-onchange="chkStyle"> ยินยอม PDPA <b>*</b></label></form>';
   openModal(m?'แก้ไขสมาชิก '+v.code:'เพิ่มสมาชิกเอง',body,'<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="submitForm" data-f="mForm">'+ic('check')+' บันทึก</button>');focusModal()}
 /* applications */
-function searchKey(v){return String(v==null?'':v).normalize('NFKC').replace(/[๐-๙]/g,d=>String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d))).toLocaleLowerCase('th').replace(/[\\s\\-_.()]/g,'')}
-function dateKey(v){const t=String(v||'');if(/^\\d{4}-\\d{2}-\\d{2}/.test(t))return t.slice(0,10);const d=new Date(t);return isNaN(d)?'':d.toISOString().slice(0,10)}
+function searchKey(v){return String(v==null?'':v).normalize('NFKC').replace(/[๐-๙]/g,d=>String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d))).toLocaleLowerCase('th').replace(/[\s\-_.()]/g,'')}
+function dateKey(v){const t=String(v||'');if(/^\d{4}-\d{2}-\d{2}/.test(t))return t.slice(0,10);const d=new Date(t);return isNaN(d)?'':d.toISOString().slice(0,10)}
 function aFilter(){
   const f=ui.ap;let a=S.apps.slice(),q=searchKey(f.q);
   if(q)a=a.filter(x=>searchKey([x.no,who(x),x.data&&x.data.idc,x.data&&x.data.phone,x.data&&x.data.tambon,x.officer,x.channel].join(' ')).includes(q));
@@ -2719,7 +2719,7 @@ const fBody=()=>ui.f.tab==='ledger'?ledgerView():ui.f.tab==='arrears'?arrearsVie
 function ledgerView(){const f=ui.f;
   return (S.settings.closed?'<div class="bn info">'+ic('shield')+'<div>ปิดงวดบัญชีถึง <b>'+S.settings.closed+'</b> แล้ว — รายการก่อนงวดนั้นถูกล็อก</div></div>':'')+
    '<div class="tb"><input class="input search" placeholder="ค้นหา เลขที่ / ชื่อ / ประเภท" value="'+esc(f.q)+'" data-oninput="lSearch">'+sel('lKind','รับและจ่าย',[['in','รายรับ'],['out','รายจ่าย']],f.kind)+
-   sel('lFund','ทุกกองทุน',S.funds.map(x=>[x.id,x.name]),f.fund)+sel('lType','ทุกประเภท',[...Object.entries(PT),...Object.entries(ET)],f.type)+'<input class="input" type="date" value="'+f.from+'" data-onchange="lFrom" title="ตั้งแต่วันที่"><input class="input" type="date" value="'+f.to+'" data-onchange="lTo" title="ถึงวันที่">'+sel('lVoid','ทุกสถานะรายการ',[['active','เฉพาะรายการปกติ'],['void','เฉพาะรายการยกเลิก']],f.voidState)+'</div><div id="lTable">'+ledgerTable()+'</div>'}
+   sel('lFund','ทุกกองทุน',S.funds.map(x=>[x.id,x.name]),f.fund)+sel('lType','ทุกประเภท',[...Object.entries(PT),...Object.entries(ET)],f.type)+'<input class="input" type="date" value="'+f.from+'" data-onchange="lFrom" title="ตั้งแต่วันที่"><input class="input" type="date" value="'+f.to+'" data-onchange="lTo" title="ถึงวันที่">'+sel('lVoid','ทุกสถานะรายการ',[['active','เฉพาะรายการปกติ'],['void','เฉพาะรายการยกเลิก']],f.voidState)+'<button class="btn s ghost" data-act="lReset">ล้างตัวกรอง</button></div><div id="lTable">'+ledgerTable()+'</div>'}
 function ledgerTable(){
   const rows=ledgerRows(),f=ui.f,pages=Math.max(1,Math.ceil(rows.length/f.size));if(f.page>pages)f.page=pages;
   const page=rows.slice((f.page-1)*f.size,f.page*f.size),inc=sum(rows.filter(r=>r.kind==='in'&&!r.voided),r=>r.amount),out=sum(rows.filter(r=>r.kind==='out'&&!r.voided),r=>r.amount);
@@ -3147,7 +3147,7 @@ A.offSigSave=d=>{if(!window.__osig){toast('ยังไม่ได้เซ็�
 A.apTab=d=>{ui.ap.tab=d.t;ui.ap.page=1;render()};
 A.apSort=d=>{if(ui.ap.sort===d.k)ui.ap.dir*=-1;else{ui.ap.sort=d.k;ui.ap.dir=1}$('#apTable').innerHTML=archiveTable()};
 A.apPage=d=>{ui.ap.page+=Number(d.d);$('#apTable').innerHTML=archiveTable()};
-A.apReset=()=>{Object.assign(ui.ap,{q:'',status:'',channel:'',tambon:'',from:'',to:'',sort:'date',dir:-1,page:1});ui.ap.sel.clear();render()};
+A.apReset=()=>{Object.assign(ui.ap,{q:'',status:'',channel:'',tambon:'',from:'',to:'',sort:'date',dir:-1,page:1});ui.ap.sel.clear();render()};A.lReset=()=>{Object.assign(ui.f,{q:'',kind:'',fund:'',type:'',from:'',to:'',voidState:'',page:1});$('#fBody').innerHTML=fBody()};
 A.apSel=(d,el)=>{el.checked?ui.ap.sel.add(d.id):ui.ap.sel.delete(d.id);$('#apTable').innerHTML=archiveTable();apBulk()};
 A.apSelAll=(d,el)=>{aFilter().slice((ui.ap.page-1)*ui.ap.size,ui.ap.page*ui.ap.size).forEach(a=>el.checked?ui.ap.sel.add(a.id):ui.ap.sel.delete(a.id));$('#apTable').innerHTML=archiveTable();apBulk()};
 A.apClear=()=>{ui.ap.sel.clear();$('#apTable').innerHTML=archiveTable();apBulk()};
