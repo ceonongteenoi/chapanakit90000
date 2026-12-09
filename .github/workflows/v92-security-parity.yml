@@ -1,0 +1,29 @@
+name: V92 security parity SQL safety
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "neon/tests/v92_security_parity_inventory.sql"
+      - "tests/v92-security-parity-readonly.mjs"
+      - ".github/workflows/v92-security-parity.yml"
+  push:
+    branches: [v92-security-parity-inventory]
+    paths:
+      - "neon/tests/v92_security_parity_inventory.sql"
+      - "tests/v92-security-parity-readonly.mjs"
+      - ".github/workflows/v92-security-parity.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  readonly-sql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify diagnostics remain read-only
+        run: node tests/v92-security-parity-readonly.mjs
