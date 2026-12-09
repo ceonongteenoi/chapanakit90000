@@ -1,0 +1,18 @@
+name: V97 Mixed Design Preview
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'mixed-design-preview.css'
+      - 'tests/v97-mixed-design.test.mjs'
+      - '.github/workflows/v97-mixed-design-preview.yml'
+jobs:
+  visual-layer-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v97-mixed-design.test.mjs
