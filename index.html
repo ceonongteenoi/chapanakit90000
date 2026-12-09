@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ฌาปนกิจ 4 ตำบล · V91 (Filter Date Hardening)</title>
+<title>ฌาปนกิจ 4 ตำบล · V98 Application Redesign Preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1510,6 +1510,7 @@ a{color:#14599E}:focus-visible{outline-color:#D6A84F}
 
   <link rel="stylesheet" href="/modern-professional-ui.css?v=93">
   <link rel="stylesheet" href="/mixed-design-preview.css?v=97">
+<link rel="stylesheet" href="/application-redesign.css?v=98">
 </head>
 <body>
 <div class="bg"></div><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
@@ -2388,7 +2389,7 @@ function idHint(){const h=$('#wizIdHint');if(!h||!W)return;const v=W.data.idc;
 function refreshScreen(){const b=$('#wizScreen');if(b)b.innerHTML=screenHTML(screen(W.data,W.editId));idHint()}
 function bindSig(){
   const c=$('#sigPad');if(!c)return;const x=c.getContext('2d');
-  const paint=()=>{x.clearRect(0,0,c.width,c.height);x.strokeStyle='#1B2340';x.lineWidth=3.2;x.lineCap='round';x.lineJoin='round';
+  const paint=()=>{x.clearRect(0,0,c.width,c.height);x.strokeStyle='#1458A8';x.lineWidth=3.2;x.lineCap='round';x.lineJoin='round';
     W.strokes.forEach(s=>{if(s.length<2)return;x.beginPath();x.moveTo(s[0].x,s[0].y);s.forEach(p=>x.lineTo(p.x,p.y));x.stroke()})};
   paint();let on=false,cur=null;const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*(c.width/r.width),y:(e.clientY-r.top)*(c.height/r.height)}};
   c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);on=true;cur=[pos(e)];W.strokes.push(cur);paint()};
@@ -5935,6 +5936,84 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
     const updated=review(d.key),note=updated&&updated.notes&&updated.notes.length>count?updated.notes[updated.notes.length-1]:null;
     if(note&&note.text)request('POST',{action:'add_note',case_key:d.key,note_text:note.text}).then(()=>syncAll()).catch(e=>banner('บันทึกในเครื่องแล้ว แต่ซิงก์ไม่สำเร็จ: '+e.message,'err'));
   };
+})();
+</script>
+
+
+<!-- V98-APPLICATION-REDESIGN: presentation-only intake layout; preserves existing data keys and submit handlers. -->
+<script id="v98-application-redesign">
+(function(){
+  if(typeof renderWiz!=='function') return;
+  const renderWizV97=renderWiz;
+  function enhanceApplicationForm(){
+    if(!window.W || W.step!==3) return;
+    const modal=document.getElementById('md')||document;
+    const wcols=modal.querySelector('.wcols');
+    if(!wcols || wcols.dataset.v98Enhanced==='1') return;
+    const oldCols=Array.from(wcols.children);
+    if(oldCols.length<2) return;
+    const allSections=oldCols.flatMap(col=>Array.from(col.children).filter(n=>n.classList&&n.classList.contains('sect')));
+    const findSection=needle=>allSections.find(sec=>(sec.querySelector('h4')?.textContent||'').includes(needle));
+    const formSection=modal.querySelector('#wizFields')?.closest('.sect');
+    const fundSection=findSection('เลือกกองทุน');
+    const healthSection=findSection('คัดกรองสุขภาพ');
+    const beneficiarySection=findSection('ผู้รับผลประโยชน์');
+    const feeSection=findSection('ค่าสมัครแรกเข้า');
+    const screen=modal.querySelector('#wizScreen');
+    if(!formSection) return;
+    const primary=document.createElement('div'); primary.className='v98-primary-column';
+    const support=document.createElement('aside'); support.className='v98-support-column';
+    const intro=document.createElement('div'); intro.className='v98-form-intro';
+    intro.innerHTML='<span class="v98-kicker">MEMBERSHIP APPLICATION</span><strong>ใบสมัครสมาชิกกองทุนสวัสดิการ</strong><span>กรอกข้อมูลตามลำดับ ตรวจทานก่อนยื่น และสามารถย้อนกลับมาแก้ไขได้</span>';
+    primary.appendChild(intro);
+    const fields=modal.querySelector('#wizFields');
+    if(fields){
+      const oldNodes=Array.from(fields.children);
+      const fieldByKey={};
+      oldNodes.forEach(node=>{
+        const control=node.matches?.('[data-w]')?node:node.querySelector?.('[data-w]');
+        const key=control?.dataset?.w;
+        if(key) fieldByKey[key]=node;
+      });
+      const groups=[
+        {title:'01 · วันที่สมัคร',desc:'ระบุวันที่ใช้ในใบสมัคร',keys:['applyDate']},
+        {title:'02 · ข้อมูลประจำตัวผู้สมัคร',desc:'ข้อมูลบัตรประชาชน ชื่อ และวันเกิด',keys:['idc','prefix','first','last','dob','age','idExpiry','spouse','nationality']},
+        {title:'03 · ที่อยู่และช่องทางติดต่อ',desc:'กรอกที่อยู่ให้ครบเพื่อใช้ติดต่อและจัดส่งเอกสาร',keys:['houseNo','moo','soi','road','tambon','district','province','phone','addr']},
+        {title:'04 · ข้อมูลประกอบการรับสมัคร',desc:'ข้อมูลเจ้าหน้าที่และหมายเหตุเพิ่มเติม',keys:['agent','notes']}
+      ];
+      fields.classList.add('v98-field-root');
+      oldNodes.forEach(n=>{if(n.classList?.contains('lb-form-section'))n.remove()});
+      groups.forEach(g=>{
+        const card=document.createElement('section'); card.className='v98-field-group';
+        const heading=document.createElement('div'); heading.className='v98-field-heading';
+        heading.innerHTML='<strong>'+g.title+'</strong><span>'+g.desc+'</span>';
+        const grid=document.createElement('div'); grid.className='v98-fields-grid';
+        g.keys.forEach(key=>{if(fieldByKey[key])grid.appendChild(fieldByKey[key])});
+        card.append(heading,grid); fields.appendChild(card);
+      });
+    }
+    primary.appendChild(formSection);
+    if(screen) primary.appendChild(screen);
+    [fundSection,healthSection,beneficiarySection,feeSection].forEach(n=>{if(n)primary.appendChild(n)});
+    const consentLabels=[];
+    modal.querySelectorAll('label.chk').forEach(label=>{
+      if(label.querySelector('[data-wf="consent"],[data-wf="readAck"],[data-wauto]')) consentLabels.push(label);
+    });
+    if(consentLabels.length){
+      const panel=document.createElement('section');panel.className='v98-consent-panel';
+      const h=document.createElement('strong');h.textContent='05 · การรับทราบและยืนยันข้อมูล';
+      panel.appendChild(h);consentLabels.forEach(n=>panel.appendChild(n));primary.appendChild(panel);
+    }
+    oldCols[0].querySelectorAll(':scope > .sect').forEach(n=>support.appendChild(n));
+    const sig=Array.from(allSections).find(sec=>(sec.querySelector('h4')?.textContent||'').includes('ลายเซ็น'));
+    if(sig && !support.contains(sig)) support.appendChild(sig);
+    wcols.replaceChildren(primary,support);
+    wcols.dataset.v98Enhanced='1';
+    const sigCanvas=modal.querySelector('#sigPad');
+    if(sigCanvas) sigCanvas.setAttribute('aria-label','พื้นที่ลงลายมือชื่อด้วยหมึกสีน้ำเงิน');
+  }
+  renderWiz=function(skipSync){renderWizV97(skipSync);enhanceApplicationForm()};
+  window.renderWiz=renderWiz;
 })();
 </script>
 
