@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const css=readFileSync(new URL('../application-redesign.css',import.meta.url),'utf8');
+test('V98 application redesign is loaded after the V97 visual layer',()=>{
+  assert.match(html,/mixed-design-preview\.css\?v=97/);
+  assert.match(html,/application-redesign\.css\?v=98/);
+  assert.ok(html.indexOf('application-redesign.css?v=98')>html.indexOf('mixed-design-preview.css?v=97'));
+});
+test('V98 groups existing application keys without renaming data fields',()=>{
+  for(const key of ['applyDate','idc','prefix','first','last','dob','age','idExpiry','spouse','nationality','houseNo','moo','soi','road','tambon','district','province','phone','addr','agent','notes']){
+    assert.ok(html.includes("'"+key+"'")||html.includes('"'+key+'"'),'missing field key '+key);
+  }
+  assert.match(html,/V98-APPLICATION-REDESIGN/);
+  assert.match(html,/data-wf="consent"/);
+  assert.match(html,/data-wf="readAck"/);
+});
+test('typed and handwritten application entries use blue ink',()=>{
+  assert.match(html,/x\.strokeStyle='#1458A8'/);
+  assert.match(css,/color:#1458a8!important/);
+  assert.match(css,/\.sig\{height:155px/);
+});
+test('V98 is responsive and respects reduced motion and print',()=>{
+  assert.match(css,/@media\(max-width:620px\)/);
+  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css,/@media print/);
+});
