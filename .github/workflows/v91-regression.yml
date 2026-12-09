@@ -1,0 +1,29 @@
+name: V91.1 regression checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "tests/v91-regression.mjs"
+      - ".github/workflows/v91-regression.yml"
+  push:
+    branches: [v91-1-regression-checks]
+    paths:
+      - "index.html"
+      - "tests/v91-regression.mjs"
+      - ".github/workflows/v91-regression.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Static regression checks
+        run: node tests/v91-regression.mjs
