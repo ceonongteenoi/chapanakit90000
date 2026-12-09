@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+  .filter(([, attrs, body]) => !/\bsrc\s*=/.test(attrs) && !/\btype\s*=\s*["']application\/(?:ld\+)?json["']/i.test(attrs) && body.trim());
+
+assert.ok(inlineScripts.length > 0, 'ต้องพบ inline JavaScript อย่างน้อยหนึ่งบล็อก');
+for (let i = 0; i < inlineScripts.length; i++) {
+  const [, , body] = inlineScripts[i];
+  assert.doesNotThrow(() => new vm.Script(body, { filename: 'index.html:inline-' + (i + 1) }),
+    'inline script block ' + (i + 1) + ' ต้อง parse ผ่าน');
+}
+
+const has = (pattern, message) => assert.match(html, pattern, message);
+
+// Member filtering: search, archive, tambon/status/fund/payment, recent-date and stable sorting.
+has(/function mFilter\s*\(\)/, 'ต้องมีตัวกรองทะเบียนสมาชิก');
+has(/if\(f\.hideArch&&!f\.status\)a=a\.filter\(m=>m\.status!=='เก็บถาวร'\)/, 'ต้องซ่อนสมาชิกเก็บถาวรตามค่าเริ่มต้น');
+has(/if\(f\.recent\)a=a\.filter\(m=>\{[\s\S]{0,300}ageDays>=0&&ageDays<=Number\(f\.recent\)/, 'ช่วงสมาชิกใหม่ต้องรวมวันปัจจุบันและตัดวันที่อนาคต/วันที่ผิด');
+has(/String\(x\.id\)\.localeCompare\(String\(y\.id\)\)/, 'การเรียงสมาชิกต้องมี tie-breaker ที่คงที่');
+has(/data-act="mReset"/, 'ต้องมีปุ่มล้างตัวกรองสมาชิก');
+
+// Application queue/archive filtering and inclusive date boundaries.
+has(/function aFilter\s*\(\)/, 'ต้องมีตัวกรองใบสมัคร');
+has(/if\(f\.from\)a=a\.filter\(x=>dateKey\(x\.createdAt\)>=f\.from\)/, 'วันเริ่มต้นใบสมัครต้องเป็น inclusive');
+has(/if\(f\.to\)a=a\.filter\(x=>dateKey\(x\.createdAt\)<=f\.to\)/, 'วันสิ้นสุดใบสมัครต้องเป็น inclusive');
+has(/String\(x\.id\)\.localeCompare\(String\(y\.id\)\)/, 'การเรียงใบสมัครต้องมี tie-breaker ที่คงที่');
+
+// Finance ledger: date/fund/type/kind/status/search filters, stable date order and bounded paging.
+has(/function ledgerRows\s*\(\)/, 'ต้องมีตัวกรองสมุดรายวัน');
+has(/if\(f\.from\)r=r\.filter\(x=>dateKey\(x\.date\)>=f\.from\)/, 'วันเริ่มต้นสมุดรายวันต้องเป็น inclusive');
+has(/if\(f\.to\)r=r\.filter\(x=>dateKey\(x\.date\)<=f\.to\)/, 'วันสิ้นสุดสมุดรายวันต้องเป็น inclusive');
+has(/if\(f\.voidState==='active'\)r=r\.filter\(x=>!x\.voided\)/, 'ต้องกรองรายการปกติได้');
+has(/if\(f\.voidState==='void'\)r=r\.filter\(x=>!!x\.voided\)/, 'ต้องกรองรายการยกเลิกได้');
+has(/const page=rows\.slice\(\(f\.page-1\)\*f\.size,f\.page\*f\.size\)/, 'สมุดรายวันต้องแบ่งหน้า');
+has(/if\(f\.page>pages\)f\.page=pages/, 'เมื่อผลกรองลดลงต้องปรับหน้าปัจจุบันไม่ให้เกินหน้าสุดท้าย');
+
+// Responsive layout and reduced-motion/print behavior.
+has(/@media\(max-width:1100px\)/, 'ต้องมี breakpoint สำหรับ tablet/mobile');
+has(/@media\(max-width:820px\)/, 'ต้องมี breakpoint สำหรับ mobile');
+has(/@media\(max-width:520px\)/, 'ต้องมี breakpoint สำหรับจอแคบ');
+has(/@media\(prefers-reduced-motion:reduce\)/, 'ต้องรองรับ reduced motion');
+has(/@media print/, 'ต้องมี print stylesheet');
+
+console.log('V91.1 regression checks: PASS');
+console.log('Inline JavaScript blocks parsed: ' + inlineScripts.length);
+console.log('Coverage: member filters, application date filters, finance ledger filters/pagination, responsive and print rules.');
+console.log('Note: static regression only; browser interaction, Supabase RLS and multi-device sync require separate acceptance tests.');
