@@ -59,3 +59,136 @@
   .v98-form-intro,.v98-field-group,.v98-consent-panel{box-shadow:none!important}
   .v98-kicker{display:none}
 }
+
+
+/* V98.2 — unmistakable all-page visual refresh.
+   Preview-only styling: no markup, workflow, records, or backend behavior changed. */
+:root{
+  --v98-ink:#18364B;--v98-navy:#102B45;--v98-teal:#087F78;
+  --v98-mint:#DDF2EC;--v98-gold:#D5A34B;--v98-line:#D5E1E5;
+}
+body{background:#EAF0F2!important;color:#203747!important}
+body::after{
+  content:"V98 · DESIGN PREVIEW";
+  position:fixed;right:14px;bottom:12px;z-index:120;
+  padding:6px 11px;border-radius:999px;background:#102B45;color:#fff;
+  border:1px solid rgba(255,255,255,.25);box-shadow:0 5px 18px rgba(16,43,69,.2);
+  font:700 10px/1.2 'IBM Plex Mono',monospace;letter-spacing:.7px;
+  pointer-events:none
+}
+#login.login{
+  min-height:100svh!important;
+  grid-template-columns:minmax(0,1.12fr) minmax(420px,.88fr)!important;
+  background:#EDF3F4!important;
+  gap:0!important
+}
+#login .lart{
+  min-height:100svh;padding:clamp(34px,5.2vw,76px)!important;
+  justify-content:center!important;gap:24px!important;
+  background:
+    radial-gradient(ellipse at 82% 16%,rgba(47,184,166,.24),transparent 34%),
+    radial-gradient(ellipse at 12% 92%,rgba(213,163,75,.19),transparent 36%),
+    linear-gradient(145deg,#102B45 0%,#173D58 58%,#0C625F 100%)!important;
+  border:0!important;isolation:isolate
+}
+#login .lart::after{
+  content:"";position:absolute;right:-110px;bottom:-190px;width:480px;height:480px;
+  border:1px solid rgba(255,255,255,.13);border-radius:50%;
+  box-shadow:0 0 0 38px rgba(255,255,255,.035),0 0 0 82px rgba(255,255,255,.025);
+  pointer-events:none
+}
+#login .lart h1{
+  max-width:700px!important;font-size:clamp(38px,5vw,64px)!important;
+  line-height:1.08!important;letter-spacing:-.04em!important;color:#fff!important
+}
+#login .lart h1 span{
+  display:inline-block;margin-top:8px;font-size:.48em;letter-spacing:.18em;
+  background:linear-gradient(90deg,#E6C47D,#F7E6BD)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important
+}
+#login .flame{width:88px!important;height:88px!important;filter:drop-shadow(0 12px 24px rgba(213,163,75,.32))!important}
+#login .b90{
+  border:1px solid rgba(225,197,135,.55)!important;background:rgba(213,163,75,.15)!important;
+  color:#F5DCA8!important;padding:9px 15px!important
+}
+#login .lstats{gap:32px!important;padding-top:8px}
+#login .lstats b{font-size:27px!important;color:#F2D89F!important}
+#login .lpts{gap:13px!important;max-width:620px!important}
+#login .lpts li{font-size:14px!important;color:#D6E5E9!important;line-height:1.65}
+#login .lpts li .ic{color:#6CD4BE!important}
+#login .lpan{
+  min-height:100svh;padding:clamp(24px,5vw,70px)!important;
+  background:linear-gradient(145deg,#F7FAFA,#E8F0F2)!important;
+  position:relative
+}
+#login .lcard{
+  width:min(470px,100%)!important;padding:clamp(24px,3vw,36px)!important;
+  border:1px solid #DCE7E9!important;border-radius:24px!important;
+  background:#fff!important;box-shadow:0 28px 75px rgba(18,48,67,.16)!important
+}
+#login .lcard::before{height:5px!important;background:linear-gradient(90deg,#087F78,#55B7A6,#D5A34B)!important}
+#login .tabs{padding:6px!important;gap:5px!important;background:#EEF3F4!important;border:1px solid #E0E9EB!important}
+#login .tabs button{padding:11px 8px!important;color:#58717E!important;border-radius:9px!important;font-weight:650!important}
+#login .tabs button.on{
+  background:linear-gradient(135deg,#0D8D82,#086B68)!important;color:#fff!important;
+  box-shadow:0 5px 13px rgba(8,127,120,.2)!important
+}
+#login .field{gap:7px!important;margin-top:16px!important}
+#login .field label{font-size:13px!important;color:#314F60!important;font-weight:650!important}
+#login .input,#login select.input{
+  min-height:48px!important;padding:12px 14px!important;border:1px solid #CFDDE1!important;
+  border-radius:11px!important;background:#FBFDFD!important;color:#1458A8!important;
+  font-size:16px!important
+}
+#login .input:focus{border-color:#168F85!important;box-shadow:0 0 0 4px rgba(8,127,120,.12)!important}
+#login .btn.primary{
+  min-height:49px!important;border-radius:11px!important;
+  background:linear-gradient(120deg,#0D8D82,#086B68)!important;
+  box-shadow:0 8px 20px rgba(8,127,120,.22)!important
+}
+#login .lcard .xs{line-height:1.65!important}
+#app .top{height:68px!important;padding-inline:20px!important}
+#app .side{
+  top:68px!important;width:258px!important;
+  background:linear-gradient(180deg,#102B45 0%,#173D58 58%,#0C625F 100%)!important
+}
+#app .main{margin-left:258px!important;padding:90px 28px 82px!important;max-width:1720px!important}
+#app .ph{padding:0 0 17px 16px!important;border-bottom:1px solid #D7E3E6!important;position:relative}
+#app .ph::before{
+  content:"";position:absolute;left:0;top:2px;bottom:17px;width:5px;border-radius:5px;
+  background:linear-gradient(180deg,#0D8D82,#D5A34B)
+}
+#app .ph h2{font-size:clamp(24px,2.3vw,32px)!important;color:#18364B!important}
+#app .card,#app .sect,#app .panel,#app .box,#app .kpi{
+  border:1px solid #DCE6E9!important;border-radius:17px!important;
+  box-shadow:0 9px 28px rgba(20,50,69,.07)!important
+}
+#app .kpi{padding:17px!important;background:linear-gradient(145deg,#fff,#F7FAFA)!important}
+#app .kpi .vl{font-size:27px!important;color:#123E51!important}
+#app .kpi::after{height:4px!important;background:linear-gradient(90deg,#0D8D82,#D5A34B)!important}
+#app .btn.primary{background:linear-gradient(120deg,#0D8D82,#086B68)!important;color:#fff!important}
+#app .tw{border-radius:14px!important;box-shadow:0 5px 18px rgba(20,50,69,.045)}
+#app .t th{background:#E7F0F1!important;color:#315563!important;padding:12px 13px!important}
+#app .t td{padding:11px 13px!important}
+#app .t tbody tr:hover{background:#EAF6F3!important}
+@media(max-width:900px){
+  #login.login{grid-template-columns:minmax(0,1fr)!important}
+  #login .lart{min-height:auto!important;padding:34px 24px!important;gap:16px!important}
+  #login .lart h1{font-size:clamp(34px,8vw,48px)!important}
+  #login .lpts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important}
+  #login .lpan{min-height:auto!important;padding:24px 16px 42px!important}
+  #login .lcard{width:min(520px,100%)!important}
+  #app .main{margin-left:0!important;padding:82px 13px 88px!important}
+  #app .side{top:0!important}
+}
+@media(max-width:560px){
+  #login .lpts{grid-template-columns:1fr!important}
+  #login .lart{padding:28px 20px!important}
+  #login .lstats{gap:18px!important}
+  #login .lcard{padding:22px 18px!important;border-radius:19px!important}
+  #app .ph{padding-left:12px!important}
+  #app .kpi{padding:13px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #login .flame{animation:none!important}
+}
