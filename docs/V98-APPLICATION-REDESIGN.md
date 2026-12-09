@@ -1,0 +1,19 @@
+# V98 Application Redesign Preview
+
+- Base: `v97-mixed-design-preview`
+- Branch: `v98-application-redesign-preview`
+- Scope: application-intake layout and visual presentation only.
+- Preserves existing `data-w` keys, beneficiary keys, draft/edit/submit handlers, document controls, OCR/camera paths, selected-fund behavior, fee fields, consent checks, and signature data URL.
+- Reorders the existing input controls into application date, applicant identity, address/contact, and supplementary details groups.
+- Reorganizes the intake workspace into a primary form column and supporting evidence/signature column.
+- Typed form values and signature strokes use blue ink; print overlays remain blue.
+- Responsive mobile layout, reduced-motion support, and print-safe styling included.
+- No Supabase, Neon, Auth, RLS, schema, production records, or environment variables changed.
+
+## Important source-document limitation
+
+The Library currently contains the two-page PDF `69.02ใบสมัครสวัสดิการ15-60.pdf`, which is explicitly titled **ฉบับที่ 2/2569 (รอบพิเศษ)**. It is not the requested ฉบับที่ 3/2569. Prior project work already established the intended data-entry order and fields, so V98 implements that improved entry workflow; however, the official two-page print background and legal/benefit clauses are not represented as verified ฉบับ 3/2569. The exact 3/2569 source must be checked before changing the official printed form or eligibility/benefit wording.
+
+## Verification
+
+Automated static tests verify stylesheet order, preservation of current form keys, blue ink, responsive styles, reduced-motion, and print rules. A browser-rendered screenshot and end-to-end form submission still need verification on the Vercel Preview.
