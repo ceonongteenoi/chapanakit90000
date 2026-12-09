@@ -22,6 +22,13 @@ test('visual layer includes responsive and reduced-motion safeguards', () => {
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
+test('V94 overrides legacy important styles and includes the login page', () => {
+  assert.match(css, /V94 cascade repair/);
+  assert.match(css, /#login \\.lart[\\s\\S]*!important/);
+  assert.match(css, /#app \\.v70-hero[\\s\\S]*!important/);
+  assert.match(html, /modern-professional-ui\\.css\\?v=94/);
+});
+
 test('visual layer only adds presentation styles and does not contain executable scripts', () => {
   assert.doesNotMatch(css, /<script\b|\beval\s*\(|\bfetch\s*\(/i);
   assert.match(css, /\.v70-menu-card/);
