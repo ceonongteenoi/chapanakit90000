@@ -24,8 +24,9 @@ Scope: catalog metadata only. No member rows, national identifiers, payment rows
 - 38 public tables; the Production `public.kv` table is missing.
 - 14 public tables exist in Neon but are not in the Production inventory.
 - All 24 expected tables that are present in Neon have RLS disabled and zero policies.
-- Nine policies exist only on the V70 preview-specific tables and are scoped to the custom `v70_api` role. These permissive preview policies are not Production policy parity.
-- No table grants were returned for the Supabase roles `anon`, `authenticated`, or `service_role` in the Neon branch.
+- Nine policies exist only on V70 preview-specific tables and are scoped to the custom `v70_api` role. These permissive preview policies are not Production policy parity.
+- The custom `v70_api` role has 33 table grants in the branch, including INSERT on `v67_payments`; because that table has RLS disabled, this staging permission is not an acceptable production authorization model.
+- No table grants were returned for the Supabase roles `anon`, `authenticated`, or `service_role` in the Neon branch. The Neon role inventory also contains only `v70_api` among those runtime role names.
 - The Neon branch does not contain the `auth`, `private`, or `extensions` schemas, nor `auth.uid()`, `private.v67_profile_role()`, or `private.v67_has_permission()`.
 
 ## Sync-specific gap
