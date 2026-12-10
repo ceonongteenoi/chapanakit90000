@@ -6001,10 +6001,17 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
       });
       const extraNodes=oldNodes.filter(node=>!node.classList?.contains('lb-form-section')&&!placed.has(node));
       if(extraNodes.length) makeFieldGroup('ข้อมูลเพิ่มเติม','เก็บช่องข้อมูลเดิมที่ไม่ได้อยู่ในกลุ่มหลักไว้โดยไม่ตัดทิ้ง',extraNodes,'v98-group-extra');
-      fields.querySelectorAll('.field').forEach(field=>{
+      fields.querySelectorAll('.field').forEach((field,index)=>{
         const control=field.querySelector('[data-w]');
         const label=field.querySelector('label');
-        if(!control) return;
+        const primaryControl=field.querySelector('input,select,textarea');
+        if(!control){
+          if(primaryControl&&label){
+            primaryControl.id=primaryControl.id||('v98-field-control-'+(index+1));
+            label.htmlFor=primaryControl.id;
+          }
+          return;
+        }
         const key=control.dataset.w;
         control.id=control.id||('v98-field-'+key);
         if(label) label.htmlFor=control.id;

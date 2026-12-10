@@ -56,3 +56,10 @@ test('V98.5 preserves unmapped fields and improves keyboard and screen-reader ac
   assert.match(css,/\.input:focus-visible/);
   assert.match(css,/\.input\[aria-invalid="true"\]/);
 });
+
+
+test('V98.6 also labels existing non-data-w controls such as the calculated age field',()=>{
+  assert.match(html,/const primaryControl=field\.querySelector\('input,select,textarea'\)/);
+  assert.match(html,/if\(!control\)\{[\s\S]*?label\.htmlFor=primaryControl\.id/);
+  assert.match(html,/id="wizAge"/);
+});

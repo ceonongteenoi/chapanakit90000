@@ -26,3 +26,13 @@ Automated static tests verify stylesheet order, preservation of current form key
 - Adds appropriate mobile keyboard hints and autocomplete tokens for common identity/contact fields.
 - Exposes the active wizard step and the main/supporting form regions to assistive technology.
 - Adds keyboard-visible focus and invalid-field styling only; does not change validation rules, stored values, fee calculations, approval logic, or submission handlers.
+
+
+## V98.6 browser verification and accessibility correction
+
+- Browser-tested the Preview at 1440px desktop and 390px mobile widths using a synthetic staff identity and intercepted/mock Supabase Auth/profile responses; no real Supabase requests or business-data writes were made.
+- Reached the application intake wizard's review/submit step using its built-in synthetic demo-card path.
+- Verified 5 field groups, 21 form controls, required-field metadata on the 5 existing required fields, blue input text, and no horizontal overflow at either viewport.
+- Found that the calculated, read-only age field (wizAge) was not included in the data-w label-association pass. V98.6 associates labels for existing non-data-w controls as well, without changing age calculation or stored data.
+- The Preview still returns a 404 for the optional /config.js script. The application continues to render using its built-in fallback configuration; all Supabase traffic in the browser test was intercepted and mocked. No live account login or real form submission was performed.
+- Full production-backed end-to-end verification remains blocked pending a dedicated test backend/account isolated from Production.
