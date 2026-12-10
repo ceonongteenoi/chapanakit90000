@@ -72,3 +72,10 @@ test('V98.7 exposes a local-only demo login only on the V98 Preview branch host'
   assert.match(html,/ไม่เข้าสู่ Supabase ไม่อ่านหรือบันทึกข้อมูลสมาชิกจริง/);
   assert.match(css,/\.v98-demo-panel/);
 });
+
+
+test('V98.7 preview demo is gated to the V98 branch hostname',()=>{
+  assert.match(html,/startsWith\('chapanakit90000-git-v98-application-rede-'\)/);
+  assert.match(html,/endsWith\('-chapanakij90000\.vercel\.app'\)/);
+  assert.match(html,/v98PreviewDemoStart/);
+});

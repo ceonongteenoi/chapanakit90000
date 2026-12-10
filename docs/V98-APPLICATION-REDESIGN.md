@@ -45,3 +45,5 @@ Automated static tests verify stylesheet order, preservation of current form key
 - The login forms for real staff/member accounts are hidden on the V98 branch Preview host to prevent accidental use of Production credentials.
 - The demo can be entered again after refresh within the same browser tab; logout clears the demo-session flag.
 - This is for visual/form-flow review only. Do not enter real identity details or treat local preview records as authoritative.
+
+- Host gating uses the dedicated V98 branch deployment alias prefix and project suffix; the production hostname does not match the gate.

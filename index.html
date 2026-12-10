@@ -6072,7 +6072,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
 /* V98.7 — isolated, local-only demo entry for this PR Preview branch.
    Never expose the demo session on Production or any other branch. */
 (function(){
-  const previewHost=/^chapanakit90000-git-v98-application-rede-[a-z0-9]+-chapanakij90000\\.vercel\\.app$/i.test(location.hostname);
+  const previewHost=location.hostname.toLowerCase().startsWith('chapanakit90000-git-v98-application-rede-')&&location.hostname.toLowerCase().endsWith('-chapanakij90000.vercel.app');
   if(!previewHost)return;
   try{
     SB.cfg.url='';SB.cfg.key='';SB.cfg.sess=null;SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true;
