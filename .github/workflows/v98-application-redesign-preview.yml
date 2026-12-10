@@ -1,0 +1,20 @@
+name: V98 Application Redesign Preview
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'application-redesign.css'
+      - 'tests/v98-application-redesign.test.mjs'
+      - 'docs/V98-APPLICATION-REDESIGN.md'
+      - '.github/workflows/v98-application-redesign-preview.yml'
+  push:
+    branches: [v98-application-redesign-preview]
+jobs:
+  application-redesign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v98-application-redesign.test.mjs
