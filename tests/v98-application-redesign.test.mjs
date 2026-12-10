@@ -7,7 +7,7 @@ const css=readFileSync(new URL('../application-redesign.css',import.meta.url),'u
 test('V98.4 stylesheet is loaded after the V97 visual layer',()=>{
   assert.match(html,/mixed-design-preview\.css\?v=97/);
   assert.match(html,/application-redesign\.css\?v=98\.4/);
-  assert.ok(html.indexOf('application-redesign.css?v=98.3')>html.indexOf('mixed-design-preview.css?v=97'));
+  assert.ok(html.indexOf('application-redesign.css?v=98.4')>html.indexOf('mixed-design-preview.css?v=97'));
 });
 
 test('V98 groups existing application keys without renaming data fields',()=>{
@@ -39,5 +39,9 @@ test('V98.4 visibly refreshes the initial login and authenticated workspace',()=
   assert.match(css,/#app \.main\{[\s\S]*?padding:90px 28px 82px/);
   assert.match(css,/#app \.kpi\{[\s\S]*?background:linear-gradient/);
   assert.match(css,/#app \.ni\.on\{[\s\S]*?inset 3px 0 #E4C47D/);
-  assert.match(css,/#app \.side\{[\s\S]*?box-shadow/);\n  assert.match(css,/\.srcs\{[\s\S]*?repeat\(4,minmax\(0,1fr\)\)/);\n  assert.match(css,/\.src\.hot\{[\s\S]*?border:2px solid #16877E/);\n  assert.match(css,/\.wst\.on\{[\s\S]*?border-color:#16877E/);\n  assert.match(css,/@media\(max-width:560px\)[\s\S]*?\.srcs\{grid-template-columns:1fr 1fr/);
+  assert.match(css,/#app \.side\{[\s\S]*?box-shadow/);
+  assert.match(css,/\.srcs\{[\s\S]*?repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(css,/\.src\.hot\{[\s\S]*?border:2px solid #16877E/);
+  assert.match(css,/\.wst\.on\{[\s\S]*?border-color:#16877E/);
+  assert.match(css,/@media\(max-width:560px\)[\s\S]*?\.srcs\{grid-template-columns:1fr 1fr/);
 });
