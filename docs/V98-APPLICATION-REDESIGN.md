@@ -17,3 +17,12 @@ The Library currently contains the two-page PDF `69.02ใบสมัครส�
 ## Verification
 
 Automated static tests verify stylesheet order, preservation of current form keys, blue ink, responsive styles, reduced-motion, and print rules. A browser-rendered screenshot and end-to-end form submission still need verification on the Vercel Preview.
+
+
+## V98.5 accessibility and preservation pass
+
+- Keeps any existing field node that is not part of the four named groups in a dedicated “ข้อมูลเพิ่มเติม” group instead of dropping it.
+- Associates visible labels with their inputs and adds accessible required-field metadata for the existing mandatory fields.
+- Adds appropriate mobile keyboard hints and autocomplete tokens for common identity/contact fields.
+- Exposes the active wizard step and the main/supporting form regions to assistive technology.
+- Adds keyboard-visible focus and invalid-field styling only; does not change validation rules, stored values, fee calculations, approval logic, or submission handlers.
