@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../application-redesign.css',import.meta.url),'utf8');
 
-test('V98.5 stylesheet is loaded after the V97 visual layer',()=>{
+test('V98.7 stylesheet is loaded after the V97 visual layer',()=>{
   assert.match(html,/mixed-design-preview\.css\?v=97/);
-  assert.match(html,/application-redesign\.css\?v=98\.5/);
+  assert.match(html,/application-redesign\.css\?v=98\.7/);
   assert.ok(html.indexOf('application-redesign.css?v=98.7')>html.indexOf('mixed-design-preview.css?v=97'));
 });
 
