@@ -45,3 +45,14 @@ test('V98.4 visibly refreshes the initial login and authenticated workspace',()=
   assert.match(css,/\.wst\.on\{[\s\S]*?border-color:#16877E/);
   assert.match(css,/@media\(max-width:560px\)[\s\S]*?\.srcs\{grid-template-columns:1fr 1fr/);
 });
+
+
+test('V98.5 preserves unmapped fields and improves keyboard and screen-reader access',()=>{
+  assert.match(html,/const extraNodes=oldNodes\.filter\(node=>!node\.classList\?\.contains\('lb-form-section'\)&&!placed\.has\(node\)\)/);
+  assert.match(html,/setAttribute\('aria-required','true'\)/);
+  assert.match(html,/label\.htmlFor=control\.id/);
+  assert.match(html,/setAttribute\('inputmode','numeric'\)/);
+  assert.match(html,/setAttribute\('aria-current','step'\)/);
+  assert.match(css,/\.input:focus-visible/);
+  assert.match(css,/\.input\[aria-invalid="true"\]/);
+});
