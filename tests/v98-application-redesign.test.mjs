@@ -5,7 +5,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../application-redesign.css',import.meta.url),'utf8');
 test('V98 application redesign is loaded after the V97 visual layer',()=>{
   assert.match(html,/mixed-design-preview\.css\?v=97/);
-  assert.match(html,/application-redesign\.css\?v=98/);
+  assert.match(html,/application-redesign\\.css\\?v=98\\.3/);
   assert.ok(html.indexOf('application-redesign.css?v=98')>html.indexOf('mixed-design-preview.css?v=97'));
 });
 test('V98 groups existing application keys without renaming data fields',()=>{
@@ -28,11 +28,11 @@ test('V98 is responsive and respects reduced motion and print',()=>{
   assert.match(css,/@media print/);
 });
 
-test('V98.2 visibly refreshes the initial login and all authenticated pages',()=>{
-  assert.match(html,/application-redesign\.css\?v=98\.2/);
+test('V98.3 visibly refreshes the initial login and all authenticated pages',()=>{
+  assert.match(html,/application-redesign\\.css\\?v=98\\.3\.2/);
   assert.match(css,/#login\.login\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css,/#login \.lcard\{[\s\S]*?border-radius:24px/);
   assert.match(css,/body::after[\s\S]*?V98 · DESIGN PREVIEW/);
   assert.match(css,/#app \.main\{[\s\S]*?padding:90px 28px 82px/);
-  assert.match(css,/#app \.kpi\{[\s\S]*?background:linear-gradient/);
+  assert.match(css,/#app \.kpi\{[\s\S]*?background:linear-gradient/);\n  assert.match(css,/#app \.ni\.on\{[\s\S]*?inset 3px 0 #E4C47D/);\n  assert.match(css,/#app \.side\{[\s\S]*?box-shadow/);
 });
