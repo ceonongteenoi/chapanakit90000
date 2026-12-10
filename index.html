@@ -5983,13 +5983,44 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
       ];
       fields.classList.add('v98-field-root');
       oldNodes.forEach(n=>{if(n.classList?.contains('lb-form-section'))n.remove()});
-      groups.forEach(g=>{
+      const placed=new Set();
+      const makeFieldGroup=(title,desc,nodes,groupId)=>{
         const card=document.createElement('section'); card.className='v98-field-group';
-        const heading=document.createElement('div'); heading.className='v98-field-heading';
-        heading.innerHTML='<strong>'+g.title+'</strong><span>'+g.desc+'</span>';
+        card.setAttribute('role','group'); card.setAttribute('aria-labelledby',groupId);
+        const heading=document.createElement('div'); heading.className='v98-field-heading'; heading.id=groupId;
+        const strong=document.createElement('strong'); strong.textContent=title;
+        const detail=document.createElement('span'); detail.textContent=desc;
+        heading.append(strong,detail);
         const grid=document.createElement('div'); grid.className='v98-fields-grid';
-        g.keys.forEach(key=>{if(fieldByKey[key])grid.appendChild(fieldByKey[key])});
+        nodes.forEach(node=>grid.appendChild(node));
         card.append(heading,grid); fields.appendChild(card);
+      };
+      groups.forEach((g,index)=>{
+        const nodes=g.keys.filter(key=>fieldByKey[key]).map(key=>{placed.add(fieldByKey[key]);return fieldByKey[key]});
+        makeFieldGroup(g.title,g.desc,nodes,'v98-group-'+(index+1));
+      });
+      const extraNodes=oldNodes.filter(node=>!node.classList?.contains('lb-form-section')&&!placed.has(node));
+      if(extraNodes.length) makeFieldGroup('ข้อมูลเพิ่มเติม','เก็บช่องข้อมูลเดิมที่ไม่ได้อยู่ในกลุ่มหลักไว้โดยไม่ตัดทิ้ง',extraNodes,'v98-group-extra');
+      fields.querySelectorAll('.field').forEach(field=>{
+        const control=field.querySelector('[data-w]');
+        const label=field.querySelector('label');
+        if(!control) return;
+        const key=control.dataset.w;
+        control.id=control.id||('v98-field-'+key);
+        if(label) label.htmlFor=control.id;
+        if(['idc','first','last','dob','tambon'].includes(key)){
+          control.setAttribute('aria-required','true');
+          control.dataset.v98Required='true';
+        }
+        const autocomplete={
+          first:'given-name',last:'family-name',dob:'bday',phone:'tel',
+          houseNo:'address-line1',district:'address-level2',province:'address-level1'
+        }[key];
+        if(autocomplete) control.setAttribute('autocomplete',autocomplete);
+        if(key==='idc'){control.setAttribute('inputmode','numeric');control.setAttribute('autocomplete','off');}
+        if(key==='phone') control.setAttribute('inputmode','tel');
+        const hint=field.querySelector('.xs');
+        if(hint && hint.id) control.setAttribute('aria-describedby',hint.id);
       });
     }
     primary.appendChild(formSection);
@@ -6009,6 +6040,18 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
     if(sig && !support.contains(sig)) support.appendChild(sig);
     wcols.replaceChildren(primary,support);
     wcols.dataset.v98Enhanced='1';
+    wcols.setAttribute('aria-label','แบบฟอร์มสมัครสมาชิกและเอกสารประกอบ');
+    primary.setAttribute('role','region'); primary.setAttribute('aria-label','ข้อมูลใบสมัครและรายละเอียดกองทุน');
+    support.setAttribute('role','region'); support.setAttribute('aria-label','เอกสารแนบและลายมือชื่อ');
+    const stepper=modal.querySelector('.ws');
+    if(stepper){
+      stepper.setAttribute('role','group'); stepper.setAttribute('aria-label','ขั้นตอนการสมัคร');
+      stepper.querySelectorAll('.wst').forEach((step,index)=>{
+        if(step.classList.contains('on')) step.setAttribute('aria-current','step');
+        else step.removeAttribute('aria-current');
+        step.setAttribute('aria-label',(index+1)+' '+(step.querySelector('span')?.textContent||''));
+      });
+    }
     const sigCanvas=modal.querySelector('#sigPad');
     if(sigCanvas) sigCanvas.setAttribute('aria-label','พื้นที่ลงลายมือชื่อด้วยหมึกสีน้ำเงิน');
   }
