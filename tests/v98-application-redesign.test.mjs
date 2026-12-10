@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../application-redesign.css',import.meta.url),'utf8');
 
-test('V98.4 stylesheet is loaded after the V97 visual layer',()=>{
+test('V98.5 stylesheet is loaded after the V97 visual layer',()=>{
   assert.match(html,/mixed-design-preview\.css\?v=97/);
   assert.match(html,/application-redesign\.css\?v=98\.4/);
-  assert.ok(html.indexOf('application-redesign.css?v=98.4')>html.indexOf('mixed-design-preview.css?v=97'));
+  assert.ok(html.indexOf('application-redesign.css?v=98.5')>html.indexOf('mixed-design-preview.css?v=97'));
 });
 
 test('V98 groups existing application keys without renaming data fields',()=>{
@@ -32,7 +32,7 @@ test('V98 is responsive and respects reduced motion and print',()=>{
   assert.match(css,/@media print/);
 });
 
-test('V98.4 visibly refreshes the initial login and authenticated workspace',()=>{
+test('V98.5 retains the all-page visual refresh the initial login and authenticated workspace',()=>{
   assert.match(css,/#login\.login\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css,/#login \.lcard\{[\s\S]*?border-radius:24px/);
   assert.match(css,/body::after[\s\S]*?V98 · DESIGN PREVIEW/);
