@@ -329,3 +329,28 @@ body::after{
 @media(prefers-reduced-motion:reduce){
   .src{transition:none!important}
 }
+
+
+/* V98.5 — accessible field relationships and safer responsive form handling. */
+.v98-field-group{scroll-margin-top:88px}
+.v98-field-heading{scroll-margin-top:88px}
+.v98-fields-grid .field label{cursor:pointer}
+.v98-fields-grid .input:focus-visible{
+  outline:3px solid rgba(8,127,120,.2)!important;
+  outline-offset:2px!important;border-color:#087F78!important
+}
+.v98-fields-grid .input[aria-invalid="true"]{
+  border-color:#B94B4B!important;background:#FFF8F7!important;
+  box-shadow:0 0 0 2px rgba(185,75,75,.08)!important
+}
+.v98-fields-grid .field [data-v98-required="true"]{scroll-margin-top:90px}
+.v98-fields-grid .field label:has(+ [aria-required="true"])::after{
+  content:"จำเป็น";display:inline-block;margin-left:6px;padding:2px 6px;
+  border-radius:5px;background:#FFF2E7;color:#9A5422;font-size:10px;font-weight:700
+}
+.v98-fields-grid .input:disabled{opacity:.65;cursor:not-allowed}
+.ws [aria-current="step"]{outline:2px solid rgba(8,127,120,.18);outline-offset:2px}
+@media(max-width:620px){
+  .v98-fields-grid .field label{font-size:13px;line-height:1.5}
+  .v98-fields-grid .field .xs{font-size:11px;line-height:1.5}
+}
