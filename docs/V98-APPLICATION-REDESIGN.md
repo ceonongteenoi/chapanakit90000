@@ -16,7 +16,7 @@ The Library currently contains the two-page PDF `69.02ใบสมัครส�
 
 ## Verification
 
-Automated static tests verify stylesheet order, preservation of current form keys, blue ink, responsive styles, reduced-motion, and print rules. A browser-rendered screenshot and end-to-end form submission still need verification on the Vercel Preview.
+Automated static tests verify stylesheet order, preservation of current form keys, blue ink, responsive styles, reduced-motion, and print rules. Browser-rendered desktop/mobile verification was completed in V98.6 using mocked authentication and synthetic demo-card data; a real form submission remains untested.
 
 
 ## V98.5 accessibility and preservation pass
