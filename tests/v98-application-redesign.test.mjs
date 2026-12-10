@@ -6,7 +6,7 @@ const css=readFileSync(new URL('../application-redesign.css',import.meta.url),'u
 
 test('V98.5 stylesheet is loaded after the V97 visual layer',()=>{
   assert.match(html,/mixed-design-preview\.css\?v=97/);
-  assert.match(html,/application-redesign\.css\?v=98\.4/);
+  assert.match(html,/application-redesign\.css\?v=98\.5/);
   assert.ok(html.indexOf('application-redesign.css?v=98.5')>html.indexOf('mixed-design-preview.css?v=97'));
 });
 
