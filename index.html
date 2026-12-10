@@ -6082,6 +6082,19 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
     sessionStorage.removeItem('mp_session');
     sess=null;
   }catch(e){}
+  const baseRender=render;
+  render=function(){
+    baseRender();
+    if(sess&&sess.previewOnly){
+      const view=document.querySelector('#app #view');
+      if(view&&!view.querySelector('.v98-demo-banner')){
+        const banner=document.createElement('div');
+        banner.className='v98-demo-banner';banner.setAttribute('role','status');
+        banner.innerHTML='<strong>V98 DEMO · ข้อมูลจำลองเท่านั้น</strong><span>ไม่เชื่อม Supabase · ไม่อ่านหรือเขียนข้อมูลจริง</span>';
+        view.prepend(banner);
+      }
+    }
+  };
   const tabs=document.querySelector('#ltabs');
   if(tabs)tabs.hidden=true;
   ['#staffForm','#memberForm','#trackForm'].forEach(sel=>{const el=document.querySelector(sel);if(el)el.hidden=true});

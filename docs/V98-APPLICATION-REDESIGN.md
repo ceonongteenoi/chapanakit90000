@@ -47,3 +47,5 @@ Automated static tests verify stylesheet order, preservation of current form key
 - This is for visual/form-flow review only. Do not enter real identity details or treat local preview records as authoritative.
 
 - Host gating uses the dedicated V98 branch deployment alias prefix and project suffix; the production hostname does not match the gate.
+
+- Adds a persistent in-app V98 DEMO banner while the synthetic session is active, so staff can distinguish the local-only preview from a real operating session.

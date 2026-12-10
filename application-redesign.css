@@ -368,3 +368,15 @@ body::after{
 .v98-demo-panel button{width:100%;min-height:48px}
 .v98-demo-panel .v98-demo-note{margin:10px 0 0;color:#9A5422;font-size:11px}
 @media(max-width:560px){.v98-demo-panel{padding:14px}.v98-demo-panel h3{font-size:16px}}
+
+
+.v98-demo-banner{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;
+  margin:0 0 14px;padding:11px 14px;border:1px solid #73BEB0;
+  border-left:5px solid #087F78;border-radius:12px;
+  background:linear-gradient(100deg,#E2F5EF,#F7FBF8);
+  color:#194C4B;font-size:12px;line-height:1.5
+}
+.v98-demo-banner strong{font:700 11px/1.4 'IBM Plex Mono',monospace;letter-spacing:.35px;color:#075F5A}
+.v98-demo-banner span{color:#45696A}
+@media(max-width:560px){.v98-demo-banner{padding:10px 11px;font-size:11px}.v98-demo-banner strong{font-size:10px}}

@@ -79,3 +79,10 @@ test('V98.7 preview demo is gated to the V98 branch hostname',()=>{
   assert.match(html,/endsWith\('-chapanakij90000\.vercel\.app'\)/);
   assert.match(html,/v98PreviewDemoStart/);
 });
+
+
+test('V98.7 displays a persistent demo-only warning inside the workspace',()=>{
+  assert.match(html,/v98-demo-banner/);
+  assert.match(html,/ไม่อ่านหรือเขียนข้อมูลจริง/);
+  assert.match(css,/\.v98-demo-banner/);
+});
