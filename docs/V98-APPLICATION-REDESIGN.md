@@ -36,3 +36,12 @@ Automated static tests verify stylesheet order, preservation of current form key
 - Found that the calculated, read-only age field (wizAge) was not included in the data-w label-association pass. V98.6 associates labels for existing non-data-w controls as well, without changing age calculation or stored data.
 - The Preview still returns a 404 for the optional /config.js script. The application continues to render using its built-in fallback configuration; all Supabase traffic in the browser test was intercepted and mocked. No live account login or real form submission was performed.
 - Full production-backed end-to-end verification remains blocked pending a dedicated test backend/account isolated from Production.
+
+
+## V98.7 isolated Preview demo access
+
+- Adds a demo-only entry button on the V98 branch Preview hostname; the guard is absent on Production and other branch hosts.
+- The demo session is local-only, uses a synthetic administrator identity, disables the Supabase URL/key/session in that Preview origin, and does not call Auth, REST, Edge Functions, or business-data APIs.
+- The login forms for real staff/member accounts are hidden on the V98 branch Preview host to prevent accidental use of Production credentials.
+- The demo can be entered again after refresh within the same browser tab; logout clears the demo-session flag.
+- This is for visual/form-flow review only. Do not enter real identity details or treat local preview records as authoritative.

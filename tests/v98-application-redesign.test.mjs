@@ -7,7 +7,7 @@ const css=readFileSync(new URL('../application-redesign.css',import.meta.url),'u
 test('V98.5 stylesheet is loaded after the V97 visual layer',()=>{
   assert.match(html,/mixed-design-preview\.css\?v=97/);
   assert.match(html,/application-redesign\.css\?v=98\.5/);
-  assert.ok(html.indexOf('application-redesign.css?v=98.5')>html.indexOf('mixed-design-preview.css?v=97'));
+  assert.ok(html.indexOf('application-redesign.css?v=98.7')>html.indexOf('mixed-design-preview.css?v=97'));
 });
 
 test('V98 groups existing application keys without renaming data fields',()=>{
@@ -62,4 +62,13 @@ test('V98.6 also labels existing non-data-w controls such as the calculated age 
   assert.match(html,/const primaryControl=field\.querySelector\('input,select,textarea'\)/);
   assert.match(html,/if\(!control\)\{[\s\S]*?label\.htmlFor=primaryControl\.id/);
   assert.match(html,/id="wizAge"/);
+});
+
+
+test('V98.7 exposes a local-only demo login only on the V98 Preview branch host',()=>{
+  assert.match(html,/chapanakit90000-git-v98-application-rede-/);
+  assert.match(html,/SB\.cfg\.url='';SB\.cfg\.key='';SB\.cfg\.sess=null/);
+  assert.match(html,/sessionStorage\.setItem\('v98_preview_demo','1'\)/);
+  assert.match(html,/ไม่เข้าสู่ Supabase ไม่อ่านหรือบันทึกข้อมูลสมาชิกจริง/);
+  assert.match(css,/\.v98-demo-panel/);
 });
