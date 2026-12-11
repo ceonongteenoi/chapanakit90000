@@ -4288,7 +4288,7 @@ const FC=new Map();
  const rd=render;render=function(){FC.clear();return rd()}}
 setTimeout(()=>{const q=S.apps.filter(a=>a.card&&a.card.generated);let i=0;const nx=()=>{if(i>=q.length)return;const a=q[i++],k=[a.data.idc,a.data.first,a.data.last,a.data.dob].join('|');if(!CARDC.has(k))CARDC.set(k,drawCard(a.data));(window.requestIdleCallback||setTimeout)(nx,{timeout:600})};nx()},2500);
 /* ลายเซ็นลื่น: เส้นโค้งต่อเนื่อง · หนาบางตามความเร็ว · จอคมชัด 2 เท่า · ไม่เลื่อนหน้าจอระหว่างเซ็น */
-function padInit(c,st,done){const R=2,LW=600,LH=240;c.width=LW*R;c.height=LH*R;c.style.touchAction='none';const x=c.getContext('2d');x.setTransform(R,0,0,R,0,0);x.lineCap='round';x.lineJoin='round';x.strokeStyle=x.fillStyle='#1B2340';
+function padInit(c,st,done){const R=2,LW=600,LH=240;c.width=LW*R;c.height=LH*R;c.style.touchAction='none';const x=c.getContext('2d');x.setTransform(R,0,0,R,0,0);x.lineCap='round';x.lineJoin='round';x.strokeStyle=x.fillStyle='#1458A8';
  const M=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
  const seg=(s,i)=>{const p=s[i-1],q=s[i],m0=i>=2?M(s[i-2],p):p,m1=M(p,q);x.lineWidth=p.w||3;x.beginPath();x.moveTo(m0.x,m0.y);x.quadraticCurveTo(p.x,p.y,m1.x,m1.y);x.stroke()};
  const tail=s=>{const n=s.length;if(n<2)return;const p=s[n-1],m=M(s[n-2],p);x.lineWidth=p.w||3;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(p.x,p.y);x.stroke()};
@@ -4699,7 +4699,7 @@ const sigSave=()=>{try{localStorage.setItem('ck58sig',JSON.stringify(SIGP))}catc
 const sigApply=()=>document.documentElement.style.setProperty('--sgs',SIGP.pr/100);sigApply();
 const SIGS=[['เล็ก',160],['กลาง',240],['ใหญ่',340],['ใหญ่มาก',440]];
 const sigBar=()=>'<div class="sigbar"><span>ขนาดช่องเซ็น</span>'+SIGS.map(s=>'<button type="button" class="chip'+(SIGP.h===s[1]?' on':'')+'" data-act="sigSize" data-h="'+s[1]+'">'+s[0]+'</button>').join('')+'<label>เส้น <input type="range" min="50" max="200" step="10" value="'+SIGP.lw*100+'" oninput="A.sigLw({v:this.value})"></label><label>ขนาดในเอกสาร <b id="sgPr">'+SIGP.pr+'%</b> <input type="range" min="50" max="200" step="10" value="'+SIGP.pr+'" oninput="A.sigPr({v:this.value})"></label></div>';
-function padInit(c,st,done){const R=2,LW=600,LH=SIGP.h;c.width=LW*R;c.height=LH*R;c.style.touchAction='none';c._st=st;c._done=done;const x=c.getContext('2d');x.setTransform(R,0,0,R,0,0);x.lineCap='round';x.lineJoin='round';x.strokeStyle=x.fillStyle='#1B2340';
+function padInit(c,st,done){const R=2,LW=600,LH=SIGP.h;c.width=LW*R;c.height=LH*R;c.style.touchAction='none';c._st=st;c._done=done;const x=c.getContext('2d');x.setTransform(R,0,0,R,0,0);x.lineCap='round';x.lineJoin='round';x.strokeStyle=x.fillStyle='#1458A8';
  const M=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
  const seg=(s,i)=>{const p=s[i-1],q=s[i],m0=i>=2?M(s[i-2],p):p,m1=M(p,q);x.lineWidth=p.w||3;x.beginPath();x.moveTo(m0.x,m0.y);x.quadraticCurveTo(p.x,p.y,m1.x,m1.y);x.stroke()};
  const tail=s=>{const n=s.length;if(n<2)return;const p=s[n-1],m=M(s[n-2],p);x.lineWidth=p.w||3;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(p.x,p.y);x.stroke()};
