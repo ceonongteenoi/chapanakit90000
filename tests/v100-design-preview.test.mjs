@@ -216,3 +216,19 @@ test('V100.13 polishes modal, drawer and member portal surfaces without changing
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css, /@media\(forced-colors:active\)/);
 });
+
+
+test('V100.14 unifies responsive search and filter toolbars across modules', () => {
+  assert.match(css, /V100\.14 — consistent search and filter toolbars across workspace modules/);
+  for (const selector of [
+    '#app .tb', '#app .tb>.input', '#app .tb>select.input',
+    '#app .tb>.input.search', '#app .tb>label', '#app .tb>.btn',
+    '#app #fBody .tb'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:900px\)/);
+  assert.match(css, /@media\(max-width:620px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /@media\(prefers-contrast:more\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+});
