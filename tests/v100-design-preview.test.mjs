@@ -324,3 +324,18 @@ test('V100.20 restores V98-inspired application typography and blue signature in
   assert.match(css, /font-size:16px!important/);
   assert.match(html, /x\.strokeStyle=x\.fillStyle='#1458A8'/);
 });
+
+
+test('V100.21 scopes the Lad Bua Khao application design and preserves blue official-form entries', () => {
+  assert.match(css, /V100\.21 — Lad Bua Khao application-specific hierarchy and print preview polish/);
+  assert.match(css, /#md\.v100-lbk-application-modal \.v98-form-intro/);
+  assert.match(css, /#md\.v100-lbk-application-modal \.v98-support-column \.sig/);
+  assert.match(css, /#md \.lb-preview\{max-width:100%;overflow-x:auto/);
+  assert.match(app, /isLbkApplication=Array\.isArray\(W\.data&&W\.data\.funds\)&&W\.data\.funds\.includes\('F5'\)/);
+  assert.match(app, /LAD BUA KHAO · WELFARE FUND/);
+  assert.match(app, /const benName=v=>\[v&&v\.prefix,v&&v\.name\]\.filter\(Boolean\)\.join\(' '\)/);
+  assert.match(app, /field\(108,385,349,benName\(b\[0\]\)\)/);
+  assert.match(app, /field\(108,461,346,benName\(b\[1\]\)\)/);
+  assert.match(app, /const ageNode=oldNodes\.find\(node=>node\.querySelector\?\.\('#wizAge'\)\)/);
+  assert.match(app, /x\.strokeStyle=x\.fillStyle='#1458A8'/);
+});
