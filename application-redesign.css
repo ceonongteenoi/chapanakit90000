@@ -906,3 +906,116 @@ body::after{
   #app #mTable .t tbody tr,#app #apTable .t tbody tr,
   #app #lTable .t tbody tr{transition:none!important}
 }
+
+
+/* V100.7 — dashboard, finance workspace and settings hierarchy.
+   Additive presentation only; all controls retain their existing handlers and fields. */
+#app #view>.tabs{
+  max-width:100%!important;gap:7px!important;padding:6px!important;
+  border:1px solid #D6E3E5!important;border-radius:14px!important;
+  background:linear-gradient(120deg,#EEF5F5,#F8FBFA)!important;
+  box-shadow:inset 0 1px #fff!important;
+}
+#app #view>.tabs button{
+  min-height:39px!important;padding:9px 14px!important;border:1px solid transparent!important;
+  border-radius:10px!important;color:#58717B!important;font-weight:700!important;
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease!important;
+}
+#app #view>.tabs button.on{
+  color:#124C59!important;border-color:#BFD8D8!important;
+  background:linear-gradient(180deg,#FFFFFF,#E7F2F0)!important;
+  box-shadow:0 3px 9px rgba(21,76,89,.09),inset 0 1px #fff!important;
+}
+#app #view>.tabs button:focus-visible,
+#app .v70-menu-card:focus-visible{
+  outline:3px solid #D29B35!important;outline-offset:3px!important;
+}
+#app #setForm .sect,#app #intForm .sect{
+  border:1px solid #D9E6E7!important;border-radius:16px!important;
+  background:linear-gradient(150deg,#FFFFFF 0%,#F5FAF9 100%)!important;
+  box-shadow:0 6px 18px rgba(18,67,76,.045)!important;
+  padding:17px!important;
+}
+#app #setForm .sect>h4,#app #intForm .sect>h4{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  padding:0 0 11px!important;margin:0 0 13px!important;
+  border-bottom:1px solid #E3ECEC!important;color:#174F5C!important;
+  font-size:15px!important;font-weight:800!important;
+}
+#app #setForm .fg,#app #intForm .fg{gap:13px!important}
+#app #setForm .field label,#app #intForm .field label{
+  color:#496873!important;font-weight:700!important;
+}
+#app #setForm .input,#app #intForm .input{
+  min-height:42px!important;border-radius:10px!important;
+  border-color:#CBDCDD!important;background:#FFFFFF!important;
+}
+#app #setForm .input:focus,#app #intForm .input:focus{
+  border-color:#16877F!important;box-shadow:0 0 0 3px rgba(22,135,127,.13)!important;
+}
+#app #setForm .checks,#app #intForm .checks{
+  gap:9px!important;padding:12px!important;border:1px solid #E0EAEA!important;
+  border-radius:12px!important;background:#F7FAFA!important;
+}
+#app #setForm .chk,#app #intForm .chk{
+  min-height:42px!important;padding:10px 12px!important;border-radius:10px!important;
+  border:1px solid #DDE8E8!important;background:#FFFFFF!important;color:#355864!important;
+}
+#app #setForm .chk.on,#app #intForm .chk.on{
+  border-color:#9CCFC5!important;background:#EAF6F2!important;color:#155C50!important;
+}
+#app #fBody .tb{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  padding:12px!important;border:1px solid #D9E6E7!important;border-radius:14px!important;
+  background:linear-gradient(120deg,#F1F7F6,#FBFDFD)!important;
+  box-shadow:0 4px 13px rgba(18,67,76,.035)!important;
+}
+#app #fBody .tb .input,#app #fBody .tb select.input{
+  min-height:41px!important;border-radius:9px!important;border-color:#CFDEDF!important;
+}
+#app #fBody .grid.g4>.kpi{
+  min-height:102px!important;border:1px solid #D8E5E6!important;
+  border-radius:14px!important;background:linear-gradient(155deg,#FFFFFF,#F1F7F6)!important;
+  box-shadow:0 5px 15px rgba(18,67,76,.05)!important;
+}
+#app #fBody .tw{
+  border:1px solid #D8E5E6!important;border-radius:14px!important;
+  box-shadow:0 7px 20px rgba(18,67,76,.045)!important;
+}
+#app #fBody .t thead th{
+  background:linear-gradient(180deg,#EAF3F2,#E1EEEC)!important;
+  color:#315C64!important;font-weight:800!important;
+}
+#app .v70-menu-card{
+  position:relative!important;isolation:isolate!important;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease!important;
+}
+#app .v70-menu-card:hover{
+  transform:translateY(-3px)!important;border-color:#8DB9C6!important;
+  box-shadow:0 15px 27px rgba(17,56,112,.16),inset 0 1px #fff!important;
+}
+#app .v70-more-details{
+  border:1px solid #D5E3E7!important;border-radius:15px!important;
+  background:linear-gradient(145deg,#FFFFFF,#F2F7FA)!important;
+  box-shadow:0 6px 17px rgba(18,67,76,.045)!important;overflow:hidden!important;
+}
+#app .v70-more-details>summary{
+  min-height:48px!important;padding:13px 16px!important;
+  color:#24596A!important;font-weight:800!important;cursor:pointer!important;
+}
+#app .v70-more-content{padding:0 14px 14px!important}
+@media(max-width:720px){
+  #app #view>.tabs{overflow-x:auto!important;flex-wrap:nowrap!important}
+  #app #view>.tabs button{flex:0 0 auto!important;white-space:nowrap!important}
+  #app #setForm .sect,#app #intForm .sect{padding:13px!important}
+  #app #fBody .tb{padding:9px!important}
+  #app #fBody .tb .input,#app #fBody .tb select.input{min-width:0!important;max-width:100%!important}
+}
+@media(max-width:390px){
+  #app #setForm .fg,#app #intForm .fg{gap:9px!important}
+  #app #fBody .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #app #fBody .grid.g4>.kpi{padding:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .v70-menu-card{transition:none!important}
+}
