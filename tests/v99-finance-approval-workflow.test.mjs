@@ -10,7 +10,7 @@ const make=()=>createFinanceApprovalCase({id:"case-1",reference:"RC-TEST-001",ki
 
 test("requires submit, treasurer review, then independent executive approval",()=>{
  let c=make();
- c=transitionFinanceApprovalCase(c,"submit",{...creator,id:"submitter-2"},{at:"2026-12-11T01:00:00.000Z"});
+ c=transitionFinanceApprovalCase(c,"submit",creator,{at:"2026-12-11T01:00:00.000Z"});
  c=transitionFinanceApprovalCase(c,"review",treasurer,{at:"2026-12-11T02:00:00.000Z",note:"ตรวจเอกสารครบ"});
  c=transitionFinanceApprovalCase(c,"approve",executive,{at:"2026-12-11T03:00:00.000Z"});
  assert.equal(c.status,"approved");
@@ -21,13 +21,13 @@ test("requires submit, treasurer review, then independent executive approval",()
 
 test("blocks creator self-review and self-approval",()=>{
  let c=make();
- c=transitionFinanceApprovalCase(c,"submit",{id:"other-collector",role:"collector"});
+ c=transitionFinanceApprovalCase(c,"submit",creator);
  assert.throws(()=>transitionFinanceApprovalCase(c,"review",creator),/ผู้สร้างรายการ/);
 });
 
 test("blocks same reviewer from final approval and blocks wrong roles",()=>{
  let c=make();
- c=transitionFinanceApprovalCase(c,"submit",{id:"submitter-2",role:"collector"});
+ c=transitionFinanceApprovalCase(c,"submit",creator);
  c=transitionFinanceApprovalCase(c,"review",treasurer);
  assert.throws(()=>transitionFinanceApprovalCase(c,"approve",treasurer),/ผู้ตรวจสอบห้าม/);
  assert.throws(()=>transitionFinanceApprovalCase(c,"approve",{id:"collector-2",role:"collector"}),/กรรมการบริหาร/);
