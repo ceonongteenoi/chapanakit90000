@@ -49,8 +49,8 @@ export function transitionFinanceApprovalCase(current, action, actor, options = 
   }
   if (action === "approve") {
     if (current.status !== "reviewed") throw new Error("อนุมัติได้เฉพาะรายการที่ผ่านการตรวจสอบแล้ว");
-    if (!["executive", "admin"].includes(r)) throw new Error("ต้องเป็นกรรมการบริหารหรือผู้ดูแลระบบจึงอนุมัติได้");
     if (who === current.reviewedBy) throw new Error("ผู้ตรวจสอบห้ามเป็นผู้อนุมัติรายการเดียวกัน");
+    if (!["executive", "admin"].includes(r)) throw new Error("ต้องเป็นกรรมการบริหารหรือผู้ดูแลระบบจึงอนุมัติได้");
     return append({ ...current, approvedBy: who, approvedAt: at }, "approved", actor, at);
   }
   if (action === "reject") {
