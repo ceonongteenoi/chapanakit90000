@@ -91,6 +91,28 @@ test("rejects missing authority, role mismatch, and separation-of-duties conflic
   assert.ok(conflict.errors.some(item => item.code === "separation_of_duties"));
 });
 
+test("rejects evidence payloads, URLs and unapproved metadata fields", () => {
+  const result = validateFinancePreApproval({
+    draft: { ...draft, evidence: [
+      { kind: "receipt", reference: "https://example.invalid/receipt" },
+      { kind: "receipt", reference: "DOC-2", dataUrl: "data:image/png;base64,abc" }
+    ] }
+  });
+  assert.ok(result.errors.some(item => item.code === "evidence.invalid"));
+});
+
+test("rejects approver role that does not match the confirmed amount band", () => {
+  const result = validateFinancePreApproval({
+    draft,
+    context: {
+      matrices: [{ ...matrix[0], bands: [{ minAmount: 0, maxAmount: null, finalApproverCount: 1, finalApproverRoles: ["treasurer"] }] }],
+      assignments, creatorId: "creator", reviewerId: "reviewer", finalApproverIds: ["approver"],
+      requireAuthority: true, policyConfirmed: true, at: "2026-06-15T10:00:00.000Z"
+    }
+  });
+  assert.ok(result.errors.some(item => item.code === "authority.approver_role"));
+});
+
 test("snapshot is deeply frozen and detects changed data or stale revision", () => {
   const mutable = { ...draft, nested: { note: "initial" } };
   const snapshot = freezeFinanceDraftSnapshot(mutable, 3);
