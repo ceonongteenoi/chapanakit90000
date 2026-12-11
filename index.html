@@ -2846,7 +2846,7 @@ function approvalInboxView(){
  return '<div class="bn warn" style="margin-bottom:12px"><b>Approval Inbox — ข้อมูลตัวอย่าง Preview เท่านั้น</b><br>รายการทั้งหมดด้านล่างเป็นข้อมูลจำลอง ไม่ใช่ธุรกรรมจริง ไม่อ่านหรือเขียน Supabase และปุ่มในหน้านี้ใช้สำหรับกรอง/ดูรายละเอียดเท่านั้น</div>'+
  '<div class="grid g4" style="margin-bottom:12px">'+kpi('รอตรวจสอบ',r.counts.submitted,'int','ตัวอย่างทั้งหมด','var(--c2)')+kpi('รออนุมัติ',r.counts.reviewed,'int','ผ่านการตรวจเอกสาร','var(--c1)')+kpi('อนุมัติแล้ว',r.counts.approved,'int','ตัวอย่างประวัติ','var(--c3)')+kpi('ปฏิเสธ',r.counts.rejected,'int','ตัวอย่างประวัติ','var(--c4)')+'</div>'+
  '<div class="card" style="margin-bottom:12px"><div class="ch"><h3>มุมมองตามบทบาท</h3><span class="pill p-vio">จำลองสิทธิ์เท่านั้น</span></div><div class="chips">'+roles.map(x=>'<button class="chip '+(f.approvalRole===x[0]?'on':'')+'" data-act="approvalRole" data-role="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
- '<div class="tb"><input class="input search" placeholder="ค้นหาเลขที่ รายละเอียด หรือกองทุน" value="'+esc(f.approvalQ)+'" data-oninput="approvalSearch">'+
+ '<div class="tb"><input class="input search" placeholder="ค้นหาเลขที่ รายละเอียด หรือกองทุน" value="'+esc(f.approvalQ)+'" data-onchange="approvalSearch">'+
  '<select class="input" data-onchange="approvalStatus"><option value="all"'+(f.approvalStatus==='all'?' selected':'')+'>ทุกสถานะ</option><option value="submitted"'+(f.approvalStatus==='submitted'?' selected':'')+'>รอตรวจสอบ</option><option value="reviewed"'+(f.approvalStatus==='reviewed'?' selected':'')+'>รออนุมัติ</option><option value="approved"'+(f.approvalStatus==='approved'?' selected':'')+'>อนุมัติแล้ว</option><option value="rejected"'+(f.approvalStatus==='rejected'?' selected':'')+'>ปฏิเสธ</option></select></div>'+
  '<div class="grid g2" style="align-items:start"><div class="tw"><table class="t"><thead><tr><th>เลขที่ / รายการ</th><th>กองทุน</th><th class="num">จำนวน</th><th>สถานะ</th></tr></thead><tbody>'+
  (r.items.length?r.items.map(c=>'<tr data-act="approvalSelect" data-id="'+c.id+'" class="'+(selected&&selected.id===c.id?'sel':'')+'"><td><b class="mono sm">'+esc(c.reference)+'</b><div class="xs fa">'+esc(c.description)+'</div></td><td class="xs">'+esc(c.fundName)+'</td><td class="num">'+money0(c.amount)+'</td><td>'+statusPill(c)+'</td></tr>').join(''):'<tr><td colspan="4"><div class="empty">ไม่พบรายการตามตัวกรอง</div></td></tr>')+
@@ -3688,7 +3688,6 @@ const IN={};
 IN.mSearch=el=>{ui.m.q=el.value;ui.m.page=1;mTable()};
 IN.apSearch=el=>{ui.ap.q=el.value;ui.ap.page=1;$('#apTable').innerHTML=archiveTable()};
 IN.lSearch=el=>{ui.f.q=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
-IN.approvalSearch=el=>{ui.f.approvalQ=el.value;$('#fBody').innerHTML=fBody()};
 IN.cSearch=el=>{ui.c.q=el.value;$('#cBoard').innerHTML=claimBoard()};
 IN.aSearch=el=>{ui.a.q=el.value;$('#aTable').innerHTML=auditTable()};
 IN.claimCalc=()=>claimCalc();IN.payCalc=()=>payCalc();IN.palSearch=el=>palResults(el.value);
@@ -3711,6 +3710,7 @@ CHG.apSize=el=>{ui.ap.size=Number(el.value)||20;ui.ap.page=1;$('#apTable').inner
 CHG.lKind=el=>{ui.f.kind=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
 CHG.lFund=el=>{ui.f.fund=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
 CHG.lType=el=>{ui.f.type=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lFrom=el=>{ui.f.from=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lTo=el=>{ui.f.to=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lVoid=el=>{ui.f.voidState=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
+CHG.approvalSearch=el=>{ui.f.approvalQ=el.value;ui.f.approvalSelected='';$('#fBody').innerHTML=fBody()};
 CHG.approvalStatus=el=>{ui.f.approvalStatus=el.value;ui.f.approvalSelected='';$('#fBody').innerHTML=fBody()};
 CHG.reconMonth=el=>{ui.f.reconMonth=el.value;$('#fBody').innerHTML=reconciliationView()};CHG.reconFund=el=>{ui.f.reconFund=el.value;$('#fBody').innerHTML=reconciliationView()};
 CHG.aActor=el=>{ui.a.actor=el.value;$('#aTable').innerHTML=auditTable()};CHG.aAction=el=>{ui.a.action=el.value;$('#aTable').innerHTML=auditTable()};
