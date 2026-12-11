@@ -165,3 +165,13 @@
 - Added static regression assertions for semantic variants, notification controls, safe-area behavior, and accessibility media queries.
 - GitHub Actions and Cloudflare Preview build must be checked against the final branch head before declaring the preview ready. Browser and assistive-technology QA remain outstanding.
 - Preview branch only. No Production deployment, database writes, schema/RLS/secrets changes, PR merge, or production data access.
+
+
+## V100.11 — mobile navigation state clarity
+
+- Refined the existing mobile navigation dock with a clearer selected-state surface, icon/label hierarchy, focus outline, subtle separation from page content, and safe-area spacing.
+- Added narrow-screen typography and spacing adjustments plus reduced-motion and forced-colors handling.
+- CSS-only changes to the existing navigation markup and its existing active class. No navigation routes, event handlers, role checks, authentication, data keys, API calls, or business rules changed.
+- Added source-level regression assertions for the dock selectors, selected state, safe area, reduced motion, and forced colors.
+- Cloudflare Preview build and browser/device visual QA remain to be checked against the resulting commit.
+- Preview branch only; no Production deployment, database writes, schema/RLS/secrets changes, or production data access.
