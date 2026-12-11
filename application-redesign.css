@@ -534,3 +534,81 @@ body::after{
   #app .main{margin:0!important;padding:0!important}
   #app .card,#app .sect,#app .kpi{box-shadow:none!important;break-inside:avoid}
 }
+
+
+/* V100.1 — interaction, accessibility, and narrow-screen hardening.
+   Additive CSS only: no event handlers, form names, data keys, or API behavior changed. */
+:where(button,.btn,[role="button"],input,select,textarea){
+  -webkit-tap-highlight-color:transparent;
+}
+#app :where(button,.btn,[role="button"]){min-height:40px}
+#app :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  min-height:44px;max-width:100%;
+}
+#app :where(input[type="checkbox"],input[type="radio"]){
+  accent-color:#087F78;width:17px;height:17px;flex:0 0 auto;
+}
+#app :where(label){line-height:1.45}
+#app :where(.field,.v98-fields-grid .field){min-width:0}
+#app :where(.field label,.v98-fields-grid .field label){overflow-wrap:anywhere}
+#app :where(input,select,textarea,button):disabled,
+#app :where([aria-disabled="true"]){
+  cursor:not-allowed!important;opacity:.58;
+}
+#app :where(input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]){
+  border-color:#B42335!important;box-shadow:0 0 0 3px rgba(180,35,53,.12)!important;
+}
+#app :where(.tw,.table-wrap,.table-responsive){
+  max-width:100%;overscroll-behavior-inline:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#app :where(.t th,#app .t td){overflow-wrap:anywhere}
+#app :where(.btn,.ib,.ni,.chip,.tabs button){touch-action:manipulation}
+#app :where(a){text-underline-offset:3px}
+#app :where(.empty,[role="status"],[aria-live]){
+  overflow-wrap:anywhere;
+}
+:where(:focus-visible){
+  outline:3px solid #087F78!important;outline-offset:3px!important;
+}
+::selection{background:rgba(8,127,120,.2);color:inherit}
+@media(max-width:620px){
+  #app :where(.ph .acts){display:flex;flex-wrap:wrap;gap:7px}
+  #app :where(.ph .acts .btn){flex:1 1 auto}
+  #app :where(.tb){align-items:stretch}
+  #app :where(.tb .input,#app .tb select.input){min-width:0;max-width:100%}
+  #app :where(.kv,.mp-kv){grid-template-columns:minmax(92px,.38fr) minmax(0,1fr)}
+  #app :where(.v100-audit-row){overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  #app :where(.top){gap:6px;padding-inline:8px}
+  #app :where(.brand){min-width:0}
+  #app :where(.brand small){display:none}
+  #app :where(.main){padding-inline:8px!important}
+  #app :where(.kpi .vl){font-size:19px!important}
+  #app :where(.btn){padding-inline:9px}
+}
+@media(prefers-contrast:more){
+  #app :where(.card,.sect,.panel,.box,.kpi,.tw,.input,select.input,textarea.input){
+    border-color:#526976!important;
+  }
+  #app :where(.mu,.fa,.field label,.ch .sub){color:#344F5D!important}
+  #app :where(.pill,.v100-status){border-width:2px}
+}
+@media(forced-colors:active){
+  #app :where(.btn,.chip,.tabs button,.input,select.input,textarea.input,.card,.sect,.panel){
+    border:1px solid ButtonText;
+  }
+  #app :where(.ni.on,.tabs button.on){outline:2px solid Highlight}
+}
+@media(prefers-reduced-motion:reduce){
+  #app :where(*),#app :where(*::before),#app :where(*::after){
+    scroll-behavior:auto!important;animation-duration:.01ms!important;
+    animation-iteration-count:1!important;transition-duration:.01ms!important;
+  }
+}
+@media print{
+  #app :where(button,.btn,.ib,.toast,.pop,.scrim,.toasts){display:none!important}
+  #app :where(.tw){max-height:none!important;overflow:visible!important}
+  #app :where(.t th){position:static!important}
+}
