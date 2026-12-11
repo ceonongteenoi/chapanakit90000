@@ -11,7 +11,7 @@
 1. Added the V100 design-token layer to the already-linked `application-redesign.css`.
 2. Refined existing workspace cards, KPI cards, tables, form controls, buttons, focus states, modal surfaces, navigation, and print behavior.
 3. Added reusable visual patterns for upcoming KPI summaries, audit rows, sync progress, status indicators, filter bars, and safety callouts.
-4. Kept the changes CSS-only. No HTML structure, application payload, API call, auth behavior, database schema, RLS policy, or production record was changed.
+4. The visual refresh itself is CSS-only. A separate, narrowly scoped Preview-host guard was added to the shared HTML bootstrap: on the V100 branch host it disables Supabase credentials/session, hides real login forms, and exposes only the local synthetic demo entry. No HTML form structure, application payload, production authentication behavior, API call, database schema, RLS policy, or production record was changed.
 
 ## Full requested scope — delivery plan
 
@@ -56,4 +56,6 @@
 - Static test confirms the V100 style layer and required responsive/accessibility patterns exist.
 - Existing V98 and V99 source files remain unchanged by this commit.
 - CSS is attached through the existing stylesheet link; no index.html rewrite is needed.
-- Browser-rendered visual QA is still required before approval. The GitHub preview build must be checked after the PR workflow runs.
+- GitHub Actions static safety test passed on the latest V100 commit.
+- The initial Vercel preview build succeeded before the Preview-host guard was added. The subsequent Vercel build was rate-limited by the Free-plan daily deployment quota; the currently reachable Vercel alias may therefore still serve the earlier commit and must not be treated as the final V100 preview.
+- Browser-rendered visual QA is still required after a fresh Vercel Preview build becomes available.
