@@ -6220,8 +6220,9 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   const previewHostname=location.hostname.toLowerCase();
   const isV98Preview=previewHostname.startsWith('chapanakit90000-git-v98-application-rede-')&&previewHostname.endsWith('-chapanakij90000.vercel.app');
   const isV100Preview=previewHostname.startsWith('chapanakit90000-git-v100-design-preview-')&&previewHostname.endsWith('-chapanakij90000.vercel.app');
-  const previewHost=isV98Preview||isV100Preview;
-  const previewVersion=isV100Preview?'V100':'V98';
+  const isV100WorkersPreview=previewHostname.startsWith('v100-design-preview-chapanakit90000.')&&previewHostname.endsWith('.workers.dev');
+  const previewHost=isV98Preview||isV100Preview||isV100WorkersPreview;
+  const previewVersion=(isV100Preview||isV100WorkersPreview)?'V100':'V98';
   if(!previewHost)return;
   try{
     SB.cfg.url='';SB.cfg.key='';SB.cfg.sess=null;SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true;
