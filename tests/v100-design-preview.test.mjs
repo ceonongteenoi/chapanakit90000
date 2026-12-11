@@ -1,0 +1,173 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const css = readFileSync(new URL('../application-redesign.css', import.meta.url), 'utf8');
+const plan = readFileSync(new URL('../docs/V100-DESIGN-ROADMAP.md', import.meta.url), 'utf8');
+
+test('V100 design system tokens and preview layer exist', () => {
+  assert.match(css, /V100 — design-system refresh foundation/);
+  assert.match(css, /--v100-primary:#087F78/);
+  assert.match(css, /--v100-accent:#D5A34B/);
+});
+
+test('V100 covers responsive and accessibility foundations', () => {
+  assert.match(css, /@media\(max-width:1100px\)/);
+  assert.match(css, /@media\(max-width:620px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /@media print/);
+});
+
+test('V100 reusable module patterns cover audit, sync, filters, and status', () => {
+  for (const selector of [
+    '.v100-metric-grid', '.v100-audit-row', '.v100-sync-track',
+    '.v100-filter-bar', '.v100-status', '.v100-callout'
+  ]) assert.ok(css.includes(selector), selector);
+});
+
+test('roadmap records all ten requested feature areas and production safety gates', () => {
+  for (const phrase of [
+    'Backup status', 'audit history', 'permission matrix', 'Sync monitor',
+    'LINE notification', 'Cross-fund duplicate', 'Reports by fund',
+    'Document vault', 'No Production migrations', 'Do not use Neon'
+  ]) assert.ok(plan.includes(phrase), phrase);
+});
+
+test('preview slice documents that no data or backend behavior was changed', () => {
+  assert.match(plan, /visual refresh itself is CSS-only/);
+  assert.match(plan, /No HTML form structure, application payload, production authentication behavior, API call, database schema, RLS policy, or production record was changed/);
+});
+
+
+test('V100.1 improves touch targets, validation states, and narrow-screen layout', () => {
+  assert.match(css, /#app :where\(button,\.btn,\[role="button"\]\)\{min-height:40px\}/);
+  assert.match(css, /input\[aria-invalid="true"\]/);
+  assert.match(css, /@media\(max-width:380px\)/);
+  assert.match(css, /overscroll-behavior-inline:contain/);
+});
+
+test('V100.1 includes high-contrast, forced-colors, and reduced-motion fallbacks', () => {
+  assert.match(css, /@media\(prefers-contrast:more\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /@media print/);
+});
+
+
+test('V100 gallery includes all eight synthetic application areas', () => {
+  const gallery = readFileSync(new URL('../v100-design-gallery.html', import.meta.url), 'utf8');
+  for (const page of ['dashboard','members','applications','funds','payments','receipts','reports','settings']) {
+    assert.match(gallery, new RegExp('data-view="' + page + '"'));
+    assert.match(gallery, new RegExp('data-page="' + page + '"'));
+  }
+  assert.match(gallery, /ข้อมูลจำลองเท่านั้น/);
+  assert.match(gallery, /Static prototype/);
+});
+
+test('V100 gallery is isolated from application data and backend services', () => {
+  const gallery = readFileSync(new URL('../v100-design-gallery.html', import.meta.url), 'utf8');
+  for (const forbidden of [/fetch\s*\(/i, /XMLHttpRequest/i, /localStorage/i, /sessionStorage/i, /config\.js/i, /supabase/i, /neon/i]) {
+    assert.doesNotMatch(gallery, forbidden);
+  }
+  assert.match(gallery, /window\.print\(\)/);
+  assert.match(gallery, /addEventListener\('click'/);
+});
+
+
+test('V100.3 gallery has keyboard navigation, skip link, and live announcements', () => {
+  const gallery = readFileSync(new URL('../v100-design-gallery.html', import.meta.url), 'utf8');
+  assert.match(gallery, /class="skip-link" href="#mainContent"/);
+  assert.match(gallery, /id="mainContent" tabindex="-1"/);
+  assert.match(gallery, /aria-live="polite"/);
+  assert.match(gallery, /ArrowRight.*ArrowLeft.*Home.*End/s);
+  assert.match(gallery, /aria-pressed/);
+});
+
+test('V100.3 member demo combines text search and status filtering', () => {
+  const gallery = readFileSync(new URL('../v100-design-gallery.html', import.meta.url), 'utf8');
+  assert.match(gallery, /id="memberStatus"/);
+  assert.match(gallery, /matchText&&matchState/);
+  assert.match(gallery, /แสดง '\+visible\+' จาก '\+rows.length/);
+});
+
+
+test('V100.5 refines the real application intake wizard without changing its workflow', () => {
+  assert.match(css, /V100\.5 — application intake visual refinement/);
+  for (const selector of [
+    '.ws', '.wst', '.src::after', '.v98-field-group',
+    '.v98-field-heading', '.v98-fields-grid', '.bene',
+    '.lb-bene-grid', '.v98-support-column .sig'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:620px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
+
+test('V100.6 refines existing member, ledger and report data surfaces', () => {
+  assert.match(css, /V100\.6 — member, ledger and report data-surface refinement/);
+  for (const selector of [
+    '#app #mTable .tw', '#app #apTable .tw', '#app #lTable .tw',
+    '#app #moTable .tw', '#app #aTable .tw',
+    '#app #lTable .t tfoot td', '#app #mTable .pg',
+    '#app #lTable .grid.g4'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:720px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
+
+test('V100.7 refines dashboard, finance and settings presentation without workflow changes', () => {
+  assert.match(css, /V100\.7 — dashboard, finance workspace and settings hierarchy/);
+  for (const selector of [
+    '#app #view>.tabs', '#app #setForm .sect', '#app #intForm .sect',
+    '#app #setForm .checks', '#app #fBody .tb', '#app #fBody .grid.g4>.kpi',
+    '#app #fBody .tw', '#app .v70-menu-card:hover', '#app .v70-more-details'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:720px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
+
+test('V100.8 refines report preview and printable document surfaces', () => {
+  assert.match(css, /V100\.8 — reports and printable receipt\/document surfaces/);
+  for (const selector of [
+    '#app #view>.tb + .card.an', '#app #view>.tb + .card.an>.ch',
+    '#app #view>.tb + .card.an>.tw .t thead th',
+    '#app #view>.tb + .card.an>.tw .t tfoot td',
+    '#app .pd .hd', '#app .pd table th', '#app .pd .sg'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:720px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /@media print/);
+});
+
+
+test('V100.9 strengthens accessible touch targets, status readability and mobile navigation', () => {
+  assert.match(css, /V100\.9 — accessible controls, status clarity and mobile navigation/);
+  assert.match(css, /\.ib,\.v70-dock-tab\)\{\s*min-width:44px!important;min-height:44px!important/);
+  assert.match(css, /\.v70-mobile-dock \.v70-dock-tab\{\s*min-width:48px!important;min-height:50px!important/);
+  assert.match(css, /\.field label,\.v98-fields-grid \.field label,\.ch \.sub,\.mu,\.fa\)/);
+  assert.match(css, /font-size:16px!important/);
+  assert.match(css, /@media\(prefers-contrast:more\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+});
+
+
+test('V100.10 improves semantic status banners, toast controls and empty states', () => {
+  assert.match(css, /V100\.10 — feedback messages, status banners and empty-state legibility/);
+  for (const selector of [
+    ':where(.bn.ok,.bn.bad,.bn.warn,.bn.info)',
+    ':where(.bn.ok)', ':where(.bn.bad)', ':where(.bn.warn)', ':where(.bn.info)',
+    '#toasts .toast', '#toasts .toast>.ib', '#app .empty'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /min-width:40px!important;min-height:40px!important/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /@media\(prefers-contrast:more\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+});
