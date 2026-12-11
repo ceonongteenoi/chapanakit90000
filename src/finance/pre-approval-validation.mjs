@@ -115,7 +115,8 @@ export function validateFinancePreApproval(input = {}) {
 
 
   let amountBand = null;
-  const matrices = Array.isArray(context.matrices) ? context.matrices : [];\n  const matrix = matrices.find(item =>
+  const matrices = Array.isArray(context.matrices) ? context.matrices : [];
+  const matrix = matrices.find(item =>
     item.fund === draft.fund && item.transactionType === draft.transactionType
   );
   if (matrix?.status === "confirmed") {
