@@ -262,3 +262,18 @@ test('V100.16 improves print-safe tables and document legibility without changin
   assert.match(css, /break-inside:avoid!important/);
   assert.match(css, /print-color-adjust:exact!important/);
 });
+
+
+test('V100.17 applies print pagination rules to the isolated print root and .pd documents', () => {
+  assert.match(css, /V100\\.17 — print-area pagination and document readability/);
+  for (const selector of [
+    '#printArea', '#printArea .pd', '#printArea .pd .hd',
+    '#printArea .pd .sg', '#printArea .pd table',
+    '#printArea .pd table thead', '#printArea .pd table tfoot',
+    '#printArea .pd table tr', '#printArea .pd table th',
+    '#printArea .pd table td'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /display:table-header-group!important/);
+  assert.match(css, /page-break-inside:avoid!important/);
+  assert.match(css, /overflow-wrap:anywhere!important/);
+});
