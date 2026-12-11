@@ -130,3 +130,14 @@
 - Added static regression assertions for the new selectors and responsive/reduced-motion rules.
 - Preview branch only. No production data writes, migrations, RLS/secrets changes, merge, or Production deployment.
 - Browser-rendered visual QA remains pending.
+
+
+## V100.8 — report and printable document refinement
+
+- Improved report preview hierarchy, report count treatment, table headers, alternating rows, totals row, and empty state.
+- Refined printable receipt/document header, table, signature area, and member-card surface.
+- Added narrow-screen adaptations and print-specific presentation.
+- Presentation-only CSS. Existing report calculations, CSV export, print handlers, receipt numbering, payment records, and data persistence are unchanged.
+- Added static regression assertions for report and printable document selectors.
+- Preview branch only; no Production deployment, database writes, schema/RLS changes, or PR merge.
+- Browser-rendered visual QA remains pending.
