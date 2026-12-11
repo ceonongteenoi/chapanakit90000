@@ -171,3 +171,18 @@ test('V100.10 improves semantic status banners, toast controls and empty states'
   assert.match(css, /@media\(forced-colors:active\)/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
 });
+
+
+test('V100.11 improves mobile dock active-state clarity and safe-area presentation', () => {
+  assert.match(css, /V100\.11 — mobile navigation state clarity and safe-area polish/);
+  for (const selector of [
+    '#app .v70-mobile-dock', '#app .v70-mobile-dock .v70-dock-tab',
+    '#app .v70-mobile-dock .v70-dock-tab.active',
+    '#app .v70-mobile-dock .v70-dock-tab:focus-visible'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /backdrop-filter:blur\(16px\)/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+});
