@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'supabase/functions/v67-application-read/index.ts'
       - 'tests/v99-application-sync-guard.test.mjs'
       - '.github/workflows/v99-application-sync-guard.yml'
       - 'docs/phase1-application-sync-readiness.md'
