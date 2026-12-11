@@ -235,3 +235,12 @@
 - Preserved existing A4 application-page templates and their intentional page dimensions; no print handlers, document content, receipt numbering, calculations, records, authentication, permissions, APIs, database schema/RLS, or business rules changed.
 - Added source-level regression assertions for the isolated print root and pagination selectors. Actual browser print-preview verification remains required.
 - Preview branch only; no Production deployment, merge, database writes, or production data access.
+
+## V100.18 — Cloudflare Preview isolation and duplicate-rule regression
+
+- Extended the local-only Preview host guard to recognize the V100 Cloudflare Workers Preview hostname as well as the existing Vercel Preview hostname.
+- On the recognized V100 Preview host, the application disables Supabase URL/key/session state, disables legacy KV sync, clears cached staff/member session tokens, hides production login paths, and presents only the local demo entry.
+- Added source-level regression assertions for Cloudflare host recognition and the existing same-fund block / cross-fund warning behavior.
+- Important boundary: the duplicate screening currently evaluates the browser's local member/application state. It is not yet a cross-device or server-enforced duplicate guarantee.
+- The production backend is not changed. Application sync remains disabled until the dedicated read endpoint, sync-ledger entity constraint, encrypted identity contract, and isolated staging tests are resolved.
+- Preview branch only. No Production deployment, database writes, schema/RLS/secrets changes, or PR merge.
