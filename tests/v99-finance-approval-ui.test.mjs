@@ -9,3 +9,15 @@ test("finance approval preview is clearly marked as non-operational",()=>{
  assert.match(html,/การบันทึกประวัติส่วนกลาง/);
  assert.match(html,/การระงับการลงบัญชีจนอนุมัติ/);
 });
+
+test("approval inbox exposes role views, search, status filters, detail and history",()=>{
+ assert.match(html,/Approval Inbox — ข้อมูลตัวอย่าง Preview เท่านั้น/);
+ assert.match(html,/มุมมองตามบทบาท/);
+ assert.match(html,/เหรัญญิกตรวจสอบ/);
+ assert.match(html,/กรรมการอนุมัติ/);
+ assert.match(html,/ประวัติการดำเนินการ/);
+ assert.match(html,/approvalSearch/);
+ assert.match(html,/approvalStatus/);
+ assert.match(html,/approvalSelect/);
+ assert.match(html,/ไม่ใช่ธุรกรรมจริง ไม่อ่านหรือเขียน Supabase/);
+});
