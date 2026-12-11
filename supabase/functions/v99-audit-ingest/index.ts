@@ -38,7 +38,11 @@ Deno.serve(async (req: Request) => {
 
     let raw: unknown;
     try {
-      raw = await req.json();
+      const rawBody = await req.text();
+      if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+        return reply(413, { error: "Request too large" });
+      }
+      raw = JSON.parse(rawBody);
     } catch {
       return reply(400, { error: "Invalid JSON" });
     }
