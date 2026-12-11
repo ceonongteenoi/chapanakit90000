@@ -226,3 +226,12 @@
 - CSS-only presentation changes. No print handlers, receipt numbering, report calculations, document content, records, authentication, permissions, APIs, database schema/RLS, or production data changed.
 - Added source-level regression assertions for print layout and readability. Browser print-preview verification remains pending.
 - Preview branch only; no Production deployment, merge, database writes, or production data access.
+
+
+## V100.17 — print-area pagination and document readability
+
+- Extended print styling to the existing isolated `#printArea` root used by receipt, application-copy, levy, statement, claim, member-card, and report print actions.
+- Added repeating table headers/footers, row-level page-break protection, wrapping for long cell values, and safe image sizing within standard `.pd` documents.
+- Preserved existing A4 application-page templates and their intentional page dimensions; no print handlers, document content, receipt numbering, calculations, records, authentication, permissions, APIs, database schema/RLS, or business rules changed.
+- Added source-level regression assertions for the isolated print root and pagination selectors. Actual browser print-preview verification remains required.
+- Preview branch only; no Production deployment, merge, database writes, or production data access.
