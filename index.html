@@ -4266,7 +4266,7 @@ const V67Adapter = (() => {
     await sbAuth();
     const out={};
     await Promise.all(names.map(async table=>{
-      const url=SB.cfg.url+`/rest/v1/${table}?select=*`;
+      const url=SB.cfg.url+`/rest/v1/${table}?select=id`;
       const r=await fetch(url,{method:'GET',headers:{apikey:SB.cfg.key,Authorization:'Bearer '+SB.cfg.sess.at,Prefer:'count=exact',Range:'0-0','Range-Unit':'items'}});
       if(!r.ok)throw new Error(r.status+' '+table+': '+(await r.text()).slice(0,160));
       const cr=r.headers.get('content-range')||'';
@@ -4275,6 +4275,20 @@ const V67Adapter = (() => {
       out[table]=Number(m[1]);
     }));
     return out;
+  }
+  async function loadApplications() {
+    await sbAuth();
+    const token=SB.cfg.sess&&SB.cfg.sess.at;
+    if(!token)throw new Error('กรุณาเข้าสู่ระบบใหม่ก่อนอ่านใบสมัคร');
+    const response=await fetch(SB.cfg.url+'/functions/v1/v67-application-read',{
+      method:'POST',
+      headers:{apikey:SB.cfg.key,Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:'{}'
+    });
+    const body=await response.json().catch(()=>({error:'ผลตอบกลับจากบริการอ่านใบสมัครไม่ใช่ JSON'}));
+    if(!response.ok||body.ok!==true||!Array.isArray(body.applications))
+      throw new Error(String(body.error||('อ่านใบสมัครไม่สำเร็จ HTTP '+response.status)).slice(0,220));
+    return body.applications;
   }
   async function load() {
     // Security-first projection: never use select=* on normalized tables.
@@ -4300,12 +4314,15 @@ const V67Adapter = (() => {
       v67_app_settings:'setting_key,setting_value',
       v70_donations:'id,legacy_id,receipt_no,fund_id,amount,donation_date,payment_method,collector_name,notes,payment_status,created_at'
     };
-    const data=await Promise.all(names.map(n=>{
+    const loadNames=names.filter(n=>n!=='v67_applications');
+    const data=await Promise.all(loadNames.map(n=>{
       const projection=selectByTable[n];
       if(!projection)throw new Error('ไม่มี allowlist สำหรับตาราง '+n+' — ยกเลิกการอ่านเพื่อความปลอดภัย');
       return all(n,projection);
     }));
-    const d=Object.fromEntries(names.map((n,i)=>[n,data[i]]));
+    const d=Object.fromEntries(loadNames.map((n,i)=>[n,data[i]]));
+    // Application JSONB is never fetched directly by the browser; use the RLS-scoped server projection.
+    d.v67_applications=await loadApplications();
     const tbName=new Map(d.v67_tambons.map(x=>[x.id,x.name]));
     const fundById=new Map(d.v67_funds.map(x=>[x.id,x]));
     const fundLegacy=new Map(d.v67_funds.map(x=>[x.id,x.legacy_id||x.fund_code||x.id]));
@@ -4329,7 +4346,7 @@ const V67Adapter = (() => {
     const audit=d.v67_audit_events.map(a=>({id:String(a.id),at:a.event_at,actor:a.actor_id?profileName.get(a.actor_id)||a.actor_id:'system',role:a.actor_role||'',action:a.action,target:a.entity_type+(a.entity_id?' '+a.entity_id:''),detail:(a.changed_fields||[]).join(', '),prev:a.prev_hash||'',hash:a.event_hash}));
     const settings=setting&&setting.setting_value?setting.setting_value:defaultSettings();
     const maxSeq=(arr,prefix)=>arr.reduce((n,x)=>{const m=String(x.no||'').match(/(\d+)$/);return m?Math.max(n,Number(m[1])):n},0);
-    return {version:67,createdAt:new Date().toISOString(),settings,funds,users:[],members,apps,pays,exps,claims,levies,audit,notes:notifications,views:[],counters:{member:members.length,receipt:maxSeq(pays),expense:maxSeq(exps),claim:maxSeq(claims),levy:levies.length,app:apps.length},_v70Counts:Object.fromEntries(names.map((n,i)=>[n,data[i].length]))};
+    return {version:67,createdAt:new Date().toISOString(),settings,funds,users:[],members,apps,pays,exps,claims,levies,audit,notes:notifications,views:[],counters:{member:members.length,receipt:maxSeq(pays),expense:maxSeq(exps),claim:maxSeq(claims),levy:levies.length,app:apps.length},_v70Counts:Object.fromEntries(loadNames.map((n,i)=>[n,data[i].length]).concat([['v67_applications',d.v67_applications.length]]))};
   }
   return {load,counts};
 })();
