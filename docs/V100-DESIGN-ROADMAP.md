@@ -205,3 +205,14 @@
 - CSS-only changes to existing .tb markup and controls. No search/filter handlers, filter state, sorting, pagination, finance calculations, records, permissions, authentication, APIs, or business rules changed.
 - Added source-level regression assertions for module selectors, responsive breakpoints, reduced motion, contrast, and forced-colors support.
 - Preview only; no Production deployment, merge, database writes, schema/RLS/secrets changes, or production data access.
+
+
+## V100.15 — status, sync indicator, and audit history legibility
+
+- Clarified the existing top-bar local status indicator, local audit-chain result banner, audit table hierarchy, and application status chips.
+- Improved table header contrast, row scanning, long audit-value wrapping, and narrow-screen horizontal scrolling.
+- Added reduced-motion, high-contrast, and forced-colors treatments.
+- CSS-only presentation changes to existing selectors. This does not add synchronization, remote audit ingestion, anomaly detection, or new status logic; the existing Local Audit and non-central-data warnings remain authoritative.
+- No JavaScript, status values, event handlers, application records, authentication, permissions, APIs, database schema/RLS, secrets, or production data changed.
+- Added source-level regression assertions. GitHub Actions and Cloudflare Preview build must be checked against the final commit; browser/device visual QA remains outstanding.
+- Preview branch only. No Production deployment, PR merge, database writes, or production data access.
