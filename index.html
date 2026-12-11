@@ -2245,6 +2245,7 @@ function ladBuaKhaoPaper(d,sig){
  else if(d.applyDate){const q=String(d.applyDate).split(/[\/\-\s]+/);ap={d:q[0]||'',m:q[1]||'',y:q[2]||''}}
  else ap=parts(iso(NOW));
  const b=ben;
+ const benName=v=>[v&&v.prefix,v&&v.name].filter(Boolean).join(' ');
  /* ตำแหน่งวัดจากเส้นประของต้นฉบับ PDF (หน่วย px บนหน้า 794x1123): x=เริ่มเส้น, w=ความกว้างเส้น, y=ขอบบนของแถวข้อความ */
  const fs=(v,w)=>{const n=String(v).length;return Math.max(9,Math.min(13,Math.floor(w/Math.max(1,n*0.52)*10)/10))};
  const field=(x,y,w,v,extra='')=>{const t=val(v);return t?`<span class="ov ${extra}" style="left:${x}px;top:${y+2}px;width:${w}px;font-size:${fs(String(v).trim(),w)}px">${t}</span>`:''};
@@ -2257,9 +2258,9 @@ function ladBuaKhaoPaper(d,sig){
  ${field(122,203,45,bp.d,'center')}${field(206,203,130,bp.m,'center')}${field(362,203,98,bp.y,'center')}${field(492,203,77,age,'center')}${field(635,203,82,d.nationality||'ไทย','center')}
  ${field(130,239,73,addr,'center')}${field(230,239,41,d.moo,'center')}${field(312,239,172,d.tambon,'center')}${field(530,239,184,d.district,'center')}
  ${field(119,276,197,d.province||'ราชบุรี','center')}${field(374,276,338,d.phone)}
- ${field(108,385,349,b[0]&&b[0].name)}${field(530,385,83,b[0]&&b[0].rel,'center')}${tick(636,387,21,13,b[0]&&b[0].pairApplicant)}
+ ${field(108,385,349,benName(b[0]))}${field(530,385,83,b[0]&&b[0].rel,'center')}${tick(636,387,21,13,b[0]&&b[0].pairApplicant)}
  ${field(105,422,422,b[0]&&b[0].addr)}${field(584,422,132,b[0]&&b[0].phone)}
- ${field(108,461,346,b[1]&&b[1].name)}${field(527,461,83,b[1]&&b[1].rel,'center')}${tick(633,461,20,14,b[1]&&b[1].pairApplicant)}
+ ${field(108,461,346,benName(b[1]))}${field(527,461,83,b[1]&&b[1].rel,'center')}${tick(633,461,20,14,b[1]&&b[1].pairApplicant)}
  ${field(105,499,422,b[1]&&b[1].addr)}${field(584,499,129,b[1]&&b[1].phone)}
  ${sg(sig.applicant,92,962,210,40)}${sg(sig.officer,452,962,180,40)}
  </section>`;
@@ -6093,6 +6094,8 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   function enhanceApplicationForm(){
     if(typeof W==='undefined' || !W || W.step!==3) return;
     const modal=document.getElementById('md')||document;
+    const isLbkApplication=Array.isArray(W.data&&W.data.funds)&&W.data.funds.includes('F5');
+    modal.classList.toggle('v100-lbk-application-modal',isLbkApplication);
     const wcols=modal.querySelector('.wcols');
     if(!wcols || wcols.dataset.v98Enhanced==='1') return;
     const oldCols=Array.from(wcols.children);
@@ -6100,6 +6103,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
     const allSections=oldCols.flatMap(col=>Array.from(col.children).filter(n=>n.classList&&n.classList.contains('sect')));
     const findSection=needle=>allSections.find(sec=>(sec.querySelector('h4')?.textContent||'').includes(needle));
     const formSection=modal.querySelector('#wizFields')?.closest('.sect');
+    if(isLbkApplication){const h=formSection&&formSection.querySelector('h4');if(h)h.textContent='ข้อมูลผู้สมัครและที่อยู่ · กองทุนสวัสดิการตำบลลาดบัวขาว';}
     const fundSection=findSection('เลือกกองทุน');
     const healthSection=findSection('คัดกรองสุขภาพ');
     const beneficiarySection=findSection('ผู้รับผลประโยชน์');
@@ -6109,7 +6113,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
     const primary=document.createElement('div'); primary.className='v98-primary-column';
     const support=document.createElement('aside'); support.className='v98-support-column';
     const intro=document.createElement('div'); intro.className='v98-form-intro';
-    intro.innerHTML='<span class="v98-kicker">MEMBERSHIP APPLICATION</span><strong>ใบสมัครสมาชิกกองทุนสวัสดิการ</strong><span>กรอกข้อมูลตามลำดับ ตรวจทานก่อนยื่น และสามารถย้อนกลับมาแก้ไขได้</span>';
+    intro.innerHTML='<span class="v98-kicker">'+(isLbkApplication?'LAD BUA KHAO · WELFARE FUND':'MEMBERSHIP APPLICATION')+'</span><strong>'+(isLbkApplication?'ใบสมัครสมาชิกกองทุนสวัสดิการตำบลลาดบัวขาว':'ใบสมัครสมาชิกกองทุนสวัสดิการ')+'</strong><span>'+(isLbkApplication?'กรอกข้อมูลตามลำดับเดียวกับใบสมัครฉบับที่ 3/2569 ตรวจทานก่อนยื่น และพิมพ์เอกสารจากข้อมูลชุดเดียวกัน':'กรอกข้อมูลตามลำดับ ตรวจทานก่อนยื่น และสามารถย้อนกลับมาแก้ไขได้')+'</span>';
     primary.appendChild(intro);
     const fields=modal.querySelector('#wizFields');
     if(fields){
@@ -6120,6 +6124,8 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
         const key=control?.dataset?.w;
         if(key) fieldByKey[key]=node;
       });
+      const ageNode=oldNodes.find(node=>node.querySelector?.('#wizAge'));
+      if(ageNode) fieldByKey.age=ageNode;
       const groups=[
         {title:'01 · วันที่สมัคร',desc:'ระบุวันที่ใช้ในใบสมัคร',keys:['applyDate']},
         {title:'02 · ข้อมูลประจำตัวผู้สมัคร',desc:'ข้อมูลบัตรประชาชน ชื่อ และวันเกิด',keys:['idc','prefix','first','last','dob','age','idExpiry','spouse','nationality']},
