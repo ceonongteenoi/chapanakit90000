@@ -156,3 +156,18 @@ test('V100.9 strengthens accessible touch targets, status readability and mobile
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
 });
+
+
+test('V100.10 improves semantic status banners, toast controls and empty states', () => {
+  assert.match(css, /V100\.10 — feedback messages, status banners and empty-state legibility/);
+  for (const selector of [
+    ':where(.bn.ok,.bn.bad,.bn.warn,.bn.info)',
+    ':where(.bn.ok)', ':where(.bn.bad)', ':where(.bn.warn)', ':where(.bn.info)',
+    '#toasts .toast', '#toasts .toast>.ib', '#app .empty'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /min-width:40px!important;min-height:40px!important/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /@media\(prefers-contrast:more\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+});
