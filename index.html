@@ -2061,7 +2061,7 @@ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01
 const ic=(n,st='')=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"'+(st?' style="'+st+'"':'')+'>'+(ICO[n]||'')+'</svg>';
 const ui={page:'dashboard',m:{q:'',tambon:'',status:'',fund:'',pay:'',recent:'',ageMin:'',sort:'code',dir:1,page:1,size:25,sel:new Set(),hideArch:true},
  ap:{tab:'queue',q:'',status:'',channel:'',tambon:'',from:'',to:'',sort:'date',dir:-1,page:1,size:20,sel:new Set()},
- f:{tab:'ledger',q:'',kind:'',fund:'',type:'',from:'',to:'',voidState:'',page:1,size:25,reconMonth:Y+'-'+pad(MO+1,2),reconFund:''},c:{q:''},a:{q:'',actor:'',action:''},r:{type:'monthly',month:Y+'-'+pad(MO+1,2)},g:{cat:'',ver:''},s:{tab:'rules'},dw:null,pt:'overview'};
+ f:{tab:'ledger',q:'',kind:'',fund:'',type:'',from:'',to:'',voidState:'',page:1,size:25,reconMonth:Y+'-'+pad(MO+1,2),reconFund:'',approvalRole:'treasurer',approvalStatus:'all',approvalQ:'',approvalSelected:'AP-DEMO-002'},c:{q:''},a:{q:'',actor:'',action:''},r:{type:'monthly',month:Y+'-'+pad(MO+1,2)},g:{cat:'',ver:''},s:{tab:'rules'},dw:null,pt:'overview'};
 function toast(msg,type='info',undoable){
   const col={ok:'var(--ok)',bad:'var(--bad)',warn:'var(--warn)',info:'var(--info)'},icn={ok:'check',bad:'alert',warn:'alert',info:'bell'};
   const el=document.createElement('div');el.className='toast';el.style.setProperty('--tc',col[type]||col.info);
@@ -2815,13 +2815,53 @@ function reconciliationView(){
   (r.anomalies.length?'<div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th>เลขที่อ้างอิง</th><th>เหตุผล</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>'+r.anomalies.slice(0,200).map(x=>'<tr><td>'+esc(x.source)+'</td><td class="mono sm">'+esc(x.number||x.id||'—')+'</td><td class="sm" style="color:var(--warn)">'+esc(x.reason)+'</td><td class="num">'+money0(x.amount)+'</td></tr>').join('')+'</tbody></table></div>'+(r.anomalies.length>200?'<div class="xs fa">แสดง 200 จาก '+r.anomalies.length+' จุดตรวจ</div>':''):'<div class="empty">'+ic('check')+'<div>ไม่พบความผิดปกติตามเงื่อนไขที่ตรวจในข้อมูลชุดนี้</div></div>')+
   '</div><div class="xs fa" style="margin-top:9px">ข้อควรทราบ: ผลตรวจนี้เป็นตัวช่วยคัดกรอง ไม่ใช่การยืนยันยอดเงินสด/ธนาคาร และไม่ใช่หลักฐานว่าข้อมูลบนเซิร์ฟเวอร์ครบถ้วน</div>';
 }
+const FINANCE_APPROVAL_DEMO_CASES=[
+ {id:'AP-DEMO-001',reference:'RC-2569-0018',kind:'income',amount:1250,fundId:'F1',fundName:'ฌาปนกิจ 4 ตำบล',description:'รับชำระเงินบำรุงสมาชิก',creator:'staff-demo-01',creatorName:'เจ้าหน้าที่ตัวอย่าง',status:'submitted',createdAt:'2026-12-10T09:15:00+07:00',submittedAt:'2026-12-10T09:30:00+07:00',reviewedBy:null,approvedBy:null,history:[{status:'draft',label:'สร้างฉบับร่าง',actor:'เจ้าหน้าที่ตัวอย่าง',at:'2026-12-10T09:15:00+07:00'},{status:'submitted',label:'ส่งตรวจสอบ',actor:'เจ้าหน้าที่ตัวอย่าง',at:'2026-12-10T09:30:00+07:00'}]},
+ {id:'AP-DEMO-002',reference:'EX-2569-0007',kind:'expense',amount:3850,fundId:'F2',fundName:'กองทุนสวัสดิการลาดบัวขาว',description:'ค่าใช้จ่ายงานเอกสารและวัสดุสำนักงาน',creator:'staff-demo-02',creatorName:'เจ้าหน้าที่การเงินตัวอย่าง',status:'reviewed',createdAt:'2026-12-09T10:00:00+07:00',submittedAt:'2026-12-09T10:10:00+07:00',reviewedBy:'treasurer-demo-01',reviewerName:'เหรัญญิกตัวอย่าง',approvedBy:null,history:[{status:'draft',label:'สร้างฉบับร่าง',actor:'เจ้าหน้าที่การเงินตัวอย่าง',at:'2026-12-09T10:00:00+07:00'},{status:'submitted',label:'ส่งตรวจสอบ',actor:'เจ้าหน้าที่การเงินตัวอย่าง',at:'2026-12-09T10:10:00+07:00'},{status:'reviewed',label:'ตรวจสอบเอกสารแล้ว',actor:'เหรัญญิกตัวอย่าง',at:'2026-12-09T11:25:00+07:00',note:'เอกสารประกอบครบถ้วน รอกรรมการพิจารณา'}]},
+ {id:'AP-DEMO-003',reference:'RC-2569-0015',kind:'income',amount:900,fundId:'F1',fundName:'ฌาปนกิจ 4 ตำบล',description:'รับเงินสมทบกองทุน',creator:'staff-demo-03',creatorName:'เจ้าหน้าที่ตัวอย่าง 2',status:'approved',createdAt:'2026-12-08T08:30:00+07:00',submittedAt:'2026-12-08T08:45:00+07:00',reviewedBy:'treasurer-demo-02',reviewerName:'เหรัญญิกอีกท่าน',approvedBy:'executive-demo-01',approverName:'กรรมการตัวอย่าง',history:[{status:'draft',label:'สร้างฉบับร่าง',actor:'เจ้าหน้าที่ตัวอย่าง 2',at:'2026-12-08T08:30:00+07:00'},{status:'submitted',label:'ส่งตรวจสอบ',actor:'เจ้าหน้าที่ตัวอย่าง 2',at:'2026-12-08T08:45:00+07:00'},{status:'reviewed',label:'ตรวจสอบแล้ว',actor:'เหรัญญิกอีกท่าน',at:'2026-12-08T09:20:00+07:00'},{status:'approved',label:'อนุมัติขั้นสุดท้าย',actor:'กรรมการตัวอย่าง',at:'2026-12-08T13:10:00+07:00'}]},
+ {id:'AP-DEMO-004',reference:'EX-2569-0005',kind:'expense',amount:2200,fundId:'F2',fundName:'กองทุนสวัสดิการลาดบัวขาว',description:'ค่าจัดส่งเอกสาร',creator:'staff-demo-04',creatorName:'เจ้าหน้าที่ตัวอย่าง 3',status:'rejected',createdAt:'2026-12-07T13:00:00+07:00',submittedAt:'2026-12-07T13:15:00+07:00',rejectedBy:'treasurer-demo-03',rejecterName:'เหรัญญิกตัวอย่าง',rejectionReason:'เอกสารแนบยังไม่ครบถ้วน',history:[{status:'draft',label:'สร้างฉบับร่าง',actor:'เจ้าหน้าที่ตัวอย่าง 3',at:'2026-12-07T13:00:00+07:00'},{status:'submitted',label:'ส่งตรวจสอบ',actor:'เจ้าหน้าที่ตัวอย่าง 3',at:'2026-12-07T13:15:00+07:00'},{status:'rejected',label:'ปฏิเสธรายการ',actor:'เหรัญญิกตัวอย่าง',at:'2026-12-07T14:00:00+07:00',note:'เอกสารแนบยังไม่ครบถ้วน'}]}
+];
+function buildFinanceApprovalInbox(cases,options={}){
+ const role=String(options.role||'treasurer'),status=String(options.status||'all'),q=String(options.query||'').trim().toLowerCase();
+ const canReview=c=>role==='treasurer'&&c.status==='submitted'&&c.creator!==options.actorId;
+ const canApprove=c=>(role==='executive'||role==='admin')&&c.status==='reviewed'&&c.creator!==options.actorId&&c.reviewedBy!==options.actorId;
+ const visible=(Array.isArray(cases)?cases:[]).filter(c=>{
+   if(status!=='all'&&c.status!==status)return false;
+   if(q&&!([c.reference,c.description,c.fundName,c.creatorName,c.kind].join(' ').toLowerCase().includes(q)))return false;
+   if(role==='creator')return c.creator===options.actorId;
+   if(role==='treasurer')return c.status==='submitted'||c.status==='reviewed'||c.status==='rejected'||c.status==='approved';
+   if(role==='executive')return c.status==='reviewed'||c.status==='approved'||c.status==='rejected';
+   if(role==='admin')return true;
+   return false;
+ }).map(c=>({...c,canReview:canReview(c),canApprove:canApprove(c),canReject:(role==='treasurer'&&c.status==='submitted')||((role==='executive'||role==='admin')&&c.status==='reviewed')}));
+ return {items:visible,counts:{submitted:(cases||[]).filter(c=>c.status==='submitted').length,reviewed:(cases||[]).filter(c=>c.status==='reviewed').length,approved:(cases||[]).filter(c=>c.status==='approved').length,rejected:(cases||[]).filter(c=>c.status==='rejected').length}};
+}
+function approvalInboxView(){
+ const f=ui.f,roles=[['creator','ผู้บันทึกรายการ'],['treasurer','เหรัญญิกตรวจสอบ'],['executive','กรรมการอนุมัติ'],['admin','ผู้ดูแลระบบ']];
+ const r=buildFinanceApprovalInbox(FINANCE_APPROVAL_DEMO_CASES,{role:f.approvalRole,status:f.approvalStatus,query:f.approvalQ,actorId:'preview-current-user'});
+ const selected=FINANCE_APPROVAL_DEMO_CASES.find(x=>x.id===f.approvalSelected)||r.items[0]||null;
+ const statusNames={submitted:['p-info','รอตรวจสอบ'],reviewed:['p-warn','รออนุมัติ'],approved:['p-ok','อนุมัติแล้ว'],rejected:['p-bad','ปฏิเสธ'],draft:['p-mute','ฉบับร่าง']};
+ const statusPill=c=>'<span class="pill '+(statusNames[c.status]||statusNames.draft)[0]+'">'+(statusNames[c.status]||statusNames.draft)[1]+'</span>';
+ const fmtDate=v=>v?new Date(v).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'—';
+ return '<div class="bn warn" style="margin-bottom:12px"><b>Approval Inbox — ข้อมูลตัวอย่าง Preview เท่านั้น</b><br>รายการทั้งหมดด้านล่างเป็นข้อมูลจำลอง ไม่ใช่ธุรกรรมจริง ไม่อ่านหรือเขียน Supabase และปุ่มในหน้านี้ใช้สำหรับกรอง/ดูรายละเอียดเท่านั้น</div>'+
+ '<div class="grid g4" style="margin-bottom:12px">'+kpi('รอตรวจสอบ',r.counts.submitted,'int','ตัวอย่างทั้งหมด','var(--c2)')+kpi('รออนุมัติ',r.counts.reviewed,'int','ผ่านการตรวจเอกสาร','var(--c1)')+kpi('อนุมัติแล้ว',r.counts.approved,'int','ตัวอย่างประวัติ','var(--c3)')+kpi('ปฏิเสธ',r.counts.rejected,'int','ตัวอย่างประวัติ','var(--c4)')+'</div>'+
+ '<div class="card" style="margin-bottom:12px"><div class="ch"><h3>มุมมองตามบทบาท</h3><span class="pill p-vio">จำลองสิทธิ์เท่านั้น</span></div><div class="chips">'+roles.map(x=>'<button class="chip '+(f.approvalRole===x[0]?'on':'')+'" data-act="approvalRole" data-role="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
+ '<div class="tb"><input class="input search" placeholder="ค้นหาเลขที่ รายละเอียด หรือกองทุน" value="'+esc(f.approvalQ)+'" data-oninput="approvalSearch">'+
+ '<select class="input" data-onchange="approvalStatus"><option value="all"'+(f.approvalStatus==='all'?' selected':'')+'>ทุกสถานะ</option><option value="submitted"'+(f.approvalStatus==='submitted'?' selected':'')+'>รอตรวจสอบ</option><option value="reviewed"'+(f.approvalStatus==='reviewed'?' selected':'')+'>รออนุมัติ</option><option value="approved"'+(f.approvalStatus==='approved'?' selected':'')+'>อนุมัติแล้ว</option><option value="rejected"'+(f.approvalStatus==='rejected'?' selected':'')+'>ปฏิเสธ</option></select></div>'+
+ '<div class="grid g2" style="align-items:start"><div class="tw"><table class="t"><thead><tr><th>เลขที่ / รายการ</th><th>กองทุน</th><th class="num">จำนวน</th><th>สถานะ</th></tr></thead><tbody>'+
+ (r.items.length?r.items.map(c=>'<tr data-act="approvalSelect" data-id="'+c.id+'" class="'+(selected&&selected.id===c.id?'sel':'')+'"><td><b class="mono sm">'+esc(c.reference)+'</b><div class="xs fa">'+esc(c.description)+'</div></td><td class="xs">'+esc(c.fundName)+'</td><td class="num">'+money0(c.amount)+'</td><td>'+statusPill(c)+'</td></tr>').join(''):'<tr><td colspan="4"><div class="empty">ไม่พบรายการตามตัวกรอง</div></td></tr>')+
+ '</tbody></table></div><div class="card" style="background:var(--bg2)">'+(selected?'<div class="ch"><h3>รายละเอียดรายการ</h3>'+statusPill(selected)+'</div><div class="xs fa">รหัส Preview: '+esc(selected.id)+'</div><h3 class="mono" style="margin:7px 0">'+esc(selected.reference)+'</h3><div class="grid g2"><div><div class="xs fa">ประเภท</div><b>'+(selected.kind==='income'?'รายรับ':'รายจ่าย')+'</b></div><div><div class="xs fa">จำนวนเงิน</div><b class="mono">'+money0(selected.amount)+' บาท</b></div><div><div class="xs fa">กองทุน</div><b class="sm">'+esc(selected.fundName)+'</b></div><div><div class="xs fa">ผู้สร้าง</div><b class="sm">'+esc(selected.creatorName)+'</b></div></div><div class="xs fa" style="margin-top:8px">สร้าง '+fmtDate(selected.createdAt)+' · ส่งตรวจ '+fmtDate(selected.submittedAt)+'</div>'+
+ (selected.reviewerName?'<p class="sm">ผู้ตรวจสอบ: '+esc(selected.reviewerName)+'</p>':'')+(selected.approverName?'<p class="sm">ผู้อนุมัติ: '+esc(selected.approverName)+'</p>':'')+(selected.rejectionReason?'<div class="bn warn">เหตุผลที่ปฏิเสธ: '+esc(selected.rejectionReason)+'</div>':'')+
+ '<div class="ch" style="margin-top:14px"><h3>ประวัติการดำเนินการ</h3></div><div class="col" style="gap:9px">'+selected.history.map(h=>'<div style="border-left:2px solid var(--ln2);padding:2px 0 5px 11px"><b class="sm">'+esc(h.label)+'</b><div class="xs fa">'+esc(h.actor)+' · '+fmtDate(h.at)+'</div>'+(h.note?'<div class="xs">'+esc(h.note)+'</div>':'')+'</div>').join('')+'</div>'+
+ (selected.canReview?'<div class="bn info">บทบาทตัวอย่างนี้สามารถตรวจสอบรายการได้ในระบบที่พัฒนาเสร็จสมบูรณ์</div>':selected.canApprove?'<div class="bn ok">บทบาทตัวอย่างนี้สามารถพิจารณาอนุมัติขั้นสุดท้ายได้</div>':'<div class="bn info">มุมมองนี้เป็นการติดตาม/อ่านประวัติ ไม่มีสิทธิ์ดำเนินการใน Preview</div>'):'<div class="empty">เลือกรายการจากกล่องงานเพื่อดูรายละเอียดและประวัติ</div>')+'</div></div></div>';
+}
 function financeApprovalPreviewView(){
   const steps=[
     ['1','ผู้บันทึกรายการ','สร้างฉบับร่างและส่งตรวจสอบ','ผู้บันทึก / เจ้าหน้าที่จัดเก็บเงิน','p-info'],
     ['2','เหรัญญิกตรวจสอบ','ตรวจเอกสาร จำนวนเงิน กองทุน และหลักฐาน','เหรัญญิก','p-warn'],
     ['3','กรรมการอนุมัติ','พิจารณาอนุมัติขั้นสุดท้ายโดยผู้ที่ไม่ใช่ผู้ตรวจสอบ','กรรมการบริหาร / ประธาน','p-ok']
   ];
-  return '<div class="bn warn" style="margin-bottom:12px"><b>โหมด Preview — ยังไม่บังคับใช้กับรายการจริง</b><br>หน้านี้แสดงแบบจำลองขั้นตอนและกติกาเท่านั้น ยังไม่เชื่อมกับการบันทึกรายรับ/รายจ่าย ใบเสร็จ การจ่ายเงิน หรือ Supabase</div>'+
+  return approvalInboxView()+'<div class="bn warn" style="margin-top:12px"><b>โหมด Preview — ยังไม่บังคับใช้กับรายการจริง</b><br>หน้านี้แสดงแบบจำลองขั้นตอนและกติกาเท่านั้น ยังไม่เชื่อมกับการบันทึกรายรับ/รายจ่าย ใบเสร็จ การจ่ายเงิน หรือ Supabase</div>'+
   '<div class="card" style="margin-bottom:12px"><div class="ch"><h3>ลำดับการอนุมัติที่เสนอ</h3><span class="pill p-info">3 ขั้นตอน</span></div><div class="col" style="gap:12px">'+steps.map((s,i)=>'<div class="row" style="align-items:flex-start;gap:12px"><div class="av '+s[4]+'" style="flex:none">'+s[0]+'</div><div class="grow"><b>'+s[1]+'</b><div class="sm fa">'+s[2]+'</div><div class="xs fa" style="margin-top:3px">ผู้มีสิทธิ์: '+s[3]+'</div></div></div>'+(i<2?'<div style="height:1px;background:var(--line);margin-left:42px"></div>':'' )).join('')+'</div></div>'+
   '<div class="grid g2" style="margin-bottom:12px"><div class="card"><h3>หลักการแยกหน้าที่</h3><ul class="sm"><li>ผู้สร้างรายการห้ามตรวจสอบหรืออนุมัติรายการของตนเอง</li><li>ผู้ตรวจสอบห้ามเป็นผู้อนุมัติขั้นสุดท้ายในรายการเดียวกัน</li><li>การปฏิเสธต้องระบุเหตุผล</li><li>ทุกขั้นตอนต้องมีผู้ดำเนินการและเวลา</li></ul></div><div class="card"><h3>สถานะรายการ</h3><div class="row wrap"><span class="pill p-mute">ฉบับร่าง</span><span class="pill p-info">รอตรวจสอบ</span><span class="pill p-warn">รออนุมัติ</span><span class="pill p-ok">อนุมัติแล้ว</span><span class="pill p-bad">ปฏิเสธ</span></div><p class="sm fa">การอนุมัติจะต้องเกิดก่อนลงบัญชี ออกใบเสร็จ หรือสั่งจ่ายเงินจริงเมื่อเชื่อมระบบครบถ้วน</p></div></div>'+
   '<div class="card"><div class="ch"><h3>สถานะการเชื่อมต่อ</h3><span class="pill p-warn">ยังไม่เปิดใช้</span></div><dl class="kv sm"><dt>กติกา State Machine</dt><dd><span class="pill p-ok">มีโค้ดและชุดทดสอบ</span></dd><dt>การบันทึกประวัติส่วนกลาง</dt><dd>ยังไม่เชื่อม Supabase</dd><dt>การระงับการลงบัญชีจนอนุมัติ</dt><dd>ยังไม่เปิดใช้</dd><dt>การกำหนดวงเงิน/อนุมัติตามกองทุน</dt><dd>รอยืนยันนโยบาย</dd></dl><div class="xs fa" style="margin-top:8px">ไม่มีการสร้างหรือแก้ไขรายการเงินจริงจากหน้านี้</div></div>';
@@ -3353,6 +3393,8 @@ A.remindAll=()=>{if(!need('fin.receive'))return;const list=S.members.filter(m=>m
   confirmBox({title:'ทวงถามทั้งหมด '+list.length+' ราย',text:'สร้างการแจ้งเตือนเข้าพอร์ทัลสมาชิกและบันทึก Audit',ok:'ส่งทั้งหมด',ok2:()=>{
     list.forEach(m=>note('m:'+m.id,'ทวงถามค่าบำรุงค้างชำระ '+money0(fin(m).owedAmt),'portal'));audit('fin.remind.bulk',list.length+' ราย','ทวงถามเป็นชุด');save();render();toast('ส่งทวงถาม '+list.length+' รายแล้ว','ok')}})};
 A.fTab=d=>{ui.f.tab=d.t;ui.f.page=1;render()};
+A.approvalRole=d=>{ui.f.approvalRole=d.role;ui.f.approvalSelected='';render()};
+A.approvalSelect=d=>{ui.f.approvalSelected=d.id;render()};
 A.lPage=d=>{ui.f.page+=Number(d.d);$('#lTable').innerHTML=ledgerTable()};
 A.ledgerExport=()=>{const r=ledgerRows();dl('สมุดรายวัน_'+iso(NOW)+'.csv',csv(['วันที่','เลขที่','รับ/จ่าย','ประเภท','รายการ','กองทุน','วิธี','จำนวน','ยกเลิก'],r.map(x=>[x.date,x.no,x.kind==='in'?'รับ':'จ่าย',x.label,x.who,(IDX.f.get(x.fundId)||{}).name,x.method,x.amount,x.voided?'ยกเลิก':''])),'text/csv;charset=utf-8');
   audit('report.export','สมุดรายวัน','ส่งออก '+r.length+' รายการ');save();toast('ส่งออกแล้ว','ok')};
@@ -3646,6 +3688,7 @@ const IN={};
 IN.mSearch=el=>{ui.m.q=el.value;ui.m.page=1;mTable()};
 IN.apSearch=el=>{ui.ap.q=el.value;ui.ap.page=1;$('#apTable').innerHTML=archiveTable()};
 IN.lSearch=el=>{ui.f.q=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
+IN.approvalSearch=el=>{ui.f.approvalQ=el.value;$('#fBody').innerHTML=fBody()};
 IN.cSearch=el=>{ui.c.q=el.value;$('#cBoard').innerHTML=claimBoard()};
 IN.aSearch=el=>{ui.a.q=el.value;$('#aTable').innerHTML=auditTable()};
 IN.claimCalc=()=>claimCalc();IN.payCalc=()=>payCalc();IN.palSearch=el=>palResults(el.value);
@@ -3668,6 +3711,7 @@ CHG.apSize=el=>{ui.ap.size=Number(el.value)||20;ui.ap.page=1;$('#apTable').inner
 CHG.lKind=el=>{ui.f.kind=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
 CHG.lFund=el=>{ui.f.fund=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
 CHG.lType=el=>{ui.f.type=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lFrom=el=>{ui.f.from=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lTo=el=>{ui.f.to=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lVoid=el=>{ui.f.voidState=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
+CHG.approvalStatus=el=>{ui.f.approvalStatus=el.value;ui.f.approvalSelected='';$('#fBody').innerHTML=fBody()};
 CHG.reconMonth=el=>{ui.f.reconMonth=el.value;$('#fBody').innerHTML=reconciliationView()};CHG.reconFund=el=>{ui.f.reconFund=el.value;$('#fBody').innerHTML=reconciliationView()};
 CHG.aActor=el=>{ui.a.actor=el.value;$('#aTable').innerHTML=auditTable()};CHG.aAction=el=>{ui.a.action=el.value;$('#aTable').innerHTML=auditTable()};
 CHG.rType=el=>{ui.r.type=el.value;render()};CHG.rMonth=el=>{ui.r.month=el.value;render()};
