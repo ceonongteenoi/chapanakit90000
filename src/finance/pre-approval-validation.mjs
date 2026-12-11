@@ -107,9 +107,12 @@ export function validateFinancePreApproval(input = {}) {
     if (!acceptable) addError(errors, "evidence.required", "ต้องมีข้อมูลอ้างอิงหลักฐานอย่างน้อย 1 รายการ");
   }
   if (Array.isArray(draft.evidence) && draft.evidence.some(item =>
-    !isRecord(item) || typeof item.kind !== "string" || typeof item.reference !== "string" ||
-    item.reference.length > 160
-  )) addError(errors, "evidence.invalid", "ข้อมูลอ้างอิงหลักฐานมีรูปแบบไม่ถูกต้อง");
+    !isRecord(item) || Object.keys(item).some(key => !["kind", "reference"].includes(key)) ||
+    typeof item.kind !== "string" || !item.kind.trim() || item.kind.length > 40 ||
+    typeof item.reference !== "string" || !item.reference.trim() || item.reference.length > 160 ||
+    /^(data:|blob:|https?:\\/\\/)/i.test(item.reference)
+  )) addError(errors, "evidence.invalid", "ข้อมูลอ้างอิงหลักฐานต้องเป็นชนิดและรหัสอ้างอิงเท่านั้น ห้ามใส่ไฟล์หรือ URL");
+
 
   let amountBand = null;
   const matrices = Array.isArray(context.matrices) ? context.matrices : [];\n  const matrix = matrices.find(item =>
