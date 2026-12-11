@@ -123,6 +123,22 @@ A further read-only review of the live Production catalog and policies found tha
 
 Until the fingerprint contract and an isolated database test environment are available, keep application cloud writes disabled. The current V99 duplicate checks are advisory/local only and must not be represented as a global duplicate guarantee. No Production schema, function, RLS policy, or data was changed during this review.
 
+
+## Identity cryptography forensic review — 2026-12-11
+
+A read-only inspection of the live Production catalog, triggers, and currently active `v70-sync` source established the following:
+
+- `v67_members.id_card_hash` and `id_card_ciphertext` are nullable columns with no column defaults. The inspected member/application triggers only update timestamps and append audit events; no trigger encrypts an ID or populates the identity hash.
+- No public database function source referencing `id_card_hash`, `id_card_ciphertext`, encryption, or digest-based identity matching was found in the inspected catalog.
+- The active `v70-sync` member insert/update allowlists accept `id_card_last4` only. They do not accept the full ID, ciphertext, or identity hash.
+- The `sha256(stable(...))` function in `v70-sync` hashes the canonicalized sync operation envelope for idempotency/ledger integrity. It is not an identity fingerprint and must not be reused as one.
+- The `v67_audit_row` trigger uses SHA-256 for an audit event-chain digest over event metadata. It is also unrelated to identity matching.
+- Current browser mapping deliberately sets member `idc:''` and exposes only `id_card_last4`; it therefore cannot perform exact member-ID matching from the cloud member table.
+
+### Consequence
+
+The existence of `id_card_hash` in the schema is not evidence that existing rows are populated or that a stable derivation contract exists. Do not implement an application duplicate check by comparing the applicant's raw ID with this column, by using last-four digits, or by guessing the hash algorithm. A migration and server-side identity fingerprint design must be separately reviewed, with secret management, backfill, collision/error handling, and transactional enforcement specified before any Production change.
+
 ## Change log
 
 - This document only was added to the preview branch.
