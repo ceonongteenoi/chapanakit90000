@@ -89,3 +89,20 @@ test('application writes must not be added to the transport without a separate r
   assert.doesNotMatch(saveFlow, /entity_type\s*:\s*['"]application['"]/);
   assert.doesNotMatch(saveFlow, /applicant_data\s*:/);
 });
+
+
+test('cloud member adapter never fetches or reconstructs full ID-card values', () => {
+  assert.match(adapter, /v67_members:'[^']*id_card_last4/);
+  assert.doesNotMatch(adapter, /v67_members:'[^']*(id_card_ciphertext|id_card_hash)/);
+  assert.match(adapter, /idc:'',idcLast4:m\.id_card_last4\|\|''/);
+  assert.doesNotMatch(adapter, /idc:\s*m\.(?:id_card_hash|id_card_ciphertext)/);
+});
+
+test('masked or absent member IDs cannot be treated as exact duplicate evidence', () => {
+  const memberMapStart = adapter.indexOf('const members=d.v67_members.map');
+  const memberMapEnd = adapter.indexOf('const memberLegacyById', memberMapStart);
+  const memberMap = adapter.slice(memberMapStart, memberMapEnd);
+  assert.match(memberMap, /idc:''/);
+  assert.match(memberMap, /idcLast4:m\.id_card_last4\|\|''/);
+  assert.doesNotMatch(memberMap, /idc:[^,}]*id_card_last4/);
+});
