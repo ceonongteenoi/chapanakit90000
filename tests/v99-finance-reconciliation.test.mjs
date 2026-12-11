@@ -41,7 +41,7 @@ test("flags duplicate receipts and malformed payment/expense fields without modi
   const payments = [
     { id: "P1", no: "DUP-1", date: "2026-12-01", fundId: "F1", memberId: "M1", amount: 200, voided: false },
     { id: "P2", no: "DUP-1", date: "2026-12-01", fundId: "F1", memberId: "M1", amount: 200, voided: false },
-    { id: "P3", no: "", date: "2026-13-40", fundId: "MISSING", memberId: "MISSING", amount: 0, voided: false }
+    { id: "P3", no: "", date: "2026-12-40", fundId: "MISSING", memberId: "MISSING", amount: 0, voided: false }
   ];
   const expenses = [
     { id: "E1", no: "", date: "bad-date", fundId: "MISSING", amount: -5, payee: "", voided: false }
