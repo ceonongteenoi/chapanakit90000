@@ -2061,7 +2061,7 @@ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01
 const ic=(n,st='')=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"'+(st?' style="'+st+'"':'')+'>'+(ICO[n]||'')+'</svg>';
 const ui={page:'dashboard',m:{q:'',tambon:'',status:'',fund:'',pay:'',recent:'',ageMin:'',sort:'code',dir:1,page:1,size:25,sel:new Set(),hideArch:true},
  ap:{tab:'queue',q:'',status:'',channel:'',tambon:'',from:'',to:'',sort:'date',dir:-1,page:1,size:20,sel:new Set()},
- f:{tab:'ledger',q:'',kind:'',fund:'',type:'',from:'',to:'',voidState:'',page:1,size:25},c:{q:''},a:{q:'',actor:'',action:''},r:{type:'monthly',month:Y+'-'+pad(MO+1,2)},g:{cat:'',ver:''},s:{tab:'rules'},dw:null,pt:'overview'};
+ f:{tab:'ledger',q:'',kind:'',fund:'',type:'',from:'',to:'',voidState:'',page:1,size:25,reconMonth:Y+'-'+pad(MO+1,2),reconFund:''},c:{q:''},a:{q:'',actor:'',action:''},r:{type:'monthly',month:Y+'-'+pad(MO+1,2)},g:{cat:'',ver:''},s:{tab:'rules'},dw:null,pt:'overview'};
 function toast(msg,type='info',undoable){
   const col={ok:'var(--ok)',bad:'var(--bad)',warn:'var(--warn)',info:'var(--info)'},icn={ok:'check',bad:'alert',warn:'alert',info:'bell'};
   const el=document.createElement('div');el.className='toast';el.style.setProperty('--tc',col[type]||col.info);
@@ -2706,6 +2706,55 @@ function appDrawer(id,tab){
   if(can('app.edit')&&['draft','pending'].includes(a.status))foot.push('<button class="btn s danger" data-act="appWithdraw" data-id="'+a.id+'">ถอนใบสมัคร</button>');
   openDrawer('<div class="dh">'+(src?'<img src="'+src+'" style="width:64px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--ln2)" alt="">':'<div class="av" style="width:44px;height:44px">'+ic('inbox')+'</div>')+'<div class="grow"><h3>'+esc(who(a))+'</h3><div class="sm mu mono">'+a.no+' · '+aPill(a.status)+' · '+CH[a.channel]+'</div></div><button class="ib" data-act="drawerClose">'+ic('x')+'</button></div>'+
    '<div class="tabs" style="margin:12px 15px 0">'+tabs.map(t=>'<button class="'+(tab===t[0]?'on':'')+'" data-act="appTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div class="db">'+body+'</div><div class="df">'+foot.join('')+'</div>')}
+/* V99 Finance Review: pure, read-only diagnostics over the currently loaded browser dataset. */
+function buildFinanceReconciliation(input){
+  const payments=Array.isArray(input.payments)?input.payments:[];
+  const expenses=Array.isArray(input.expenses)?input.expenses:[];
+  const funds=Array.isArray(input.funds)?input.funds:[];
+  const members=Array.isArray(input.members)?input.members:[];
+  const month=String(input.month||'');
+  const fundId=String(input.fundId||'');
+  const fundIds=new Set(funds.map(x=>x.id));
+  const memberIds=new Set(members.map(x=>x.id));
+  const inScope=x=>(!month||String(x.date||'').slice(0,7)===month)&&(!fundId||x.fundId===fundId);
+  const validDate=v=>{
+    if(typeof v!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;
+    const d=new Date(v+'T00:00:00Z');
+    return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;
+  };
+  const anomalies=[];
+  const add=(source,row,reason)=>anomalies.push({source,id:String(row.id||''),number:String(row.no||''),fundId:String(row.fundId||''),amount:Number(row.amount)||0,reason});
+  const activePayments=payments.filter(x=>!x.voided&&inScope(x));
+  const activeExpenses=expenses.filter(x=>!x.voided&&inScope(x));
+  const receiptGroups=new Map();
+  for(const p of activePayments){
+    const no=String(p.no||'').trim();
+    if(no){if(!receiptGroups.has(no))receiptGroups.set(no,[]);receiptGroups.get(no).push(p)}
+    if(!no)add('รายรับ',p,'ไม่มีเลขที่ใบเสร็จ');
+    if(!Number.isFinite(Number(p.amount))||Number(p.amount)<=0)add('รายรับ',p,'จำนวนเงินไม่ถูกต้องหรือไม่มากกว่า 0');
+    if(!validDate(p.date))add('รายรับ',p,'วันที่ไม่ถูกต้อง');
+    if(!fundIds.has(p.fundId))add('รายรับ',p,'ไม่พบกองทุนที่อ้างอิง');
+    if(p.memberId&&!memberIds.has(p.memberId))add('รายรับ',p,'ไม่พบสมาชิกที่อ้างอิง');
+  }
+  for(const [no,rows] of receiptGroups)if(rows.length>1)for(const p of rows)add('รายรับ',p,'เลขที่ใบเสร็จซ้ำ: '+no);
+  for(const x of activeExpenses){
+    if(!String(x.no||'').trim())add('รายจ่าย',x,'ไม่มีเลขที่รายการ');
+    if(!Number.isFinite(Number(x.amount))||Number(x.amount)<=0)add('รายจ่าย',x,'จำนวนเงินไม่ถูกต้องหรือไม่มากกว่า 0');
+    if(!validDate(x.date))add('รายจ่าย',x,'วันที่ไม่ถูกต้อง');
+    if(!fundIds.has(x.fundId))add('รายจ่าย',x,'ไม่พบกองทุนที่อ้างอิง');
+    if(!String(x.payee||'').trim())add('รายจ่าย',x,'ไม่มีชื่อผู้รับเงิน/คู่ค้า');
+  }
+  const totals=funds.filter(f=>!fundId||f.id===fundId).map(f=>{
+    const ps=activePayments.filter(p=>p.fundId===f.id);
+    const es=activeExpenses.filter(x=>x.fundId===f.id);
+    const income=ps.reduce((n,p)=>n+(Number(p.amount)||0),0);
+    const expense=es.reduce((n,x)=>n+(Number(x.amount)||0),0);
+    return{fundId:f.id,fundName:f.name,income,expense,net:income-expense,paymentCount:ps.length,expenseCount:es.length};
+  });
+  const income=activePayments.reduce((n,p)=>n+(Number(p.amount)||0),0);
+  const expense=activeExpenses.reduce((n,x)=>n+(Number(x.amount)||0),0);
+  return{month,fundId,totals,anomalies,summary:{income,expense,net:income-expense,paymentCount:activePayments.length,expenseCount:activeExpenses.length,anomalyCount:anomalies.length}};
+}
 /* finance */
 function ledgerAll(){const r=[];
   S.pays.forEach(p=>r.push({kind:'in',id:p.id,no:p.no,date:p.date,fundId:p.fundId,type:p.type,label:PT[p.type]+(p.period&&p.type==='due'?' ปี '+p.period:''),amount:p.amount,who:p.memberId?mName(p.memberId):'ผู้บริจาค/รายได้อื่น',method:p.method,voided:p.voided,obj:p}));
@@ -2715,11 +2764,11 @@ function ledgerRows(){const f=ui.f;let r=ledgerAll(),q=searchKey(f.q);if(f.kind)
   if(f.from)r=r.filter(x=>dateKey(x.date)>=f.from);if(f.to)r=r.filter(x=>dateKey(x.date)<=f.to);
   if(f.voidState==='active')r=r.filter(x=>!x.voided);if(f.voidState==='void')r=r.filter(x=>!!x.voided);
   if(q)r=r.filter(x=>searchKey([x.no,x.who,x.label,x.method,(IDX.f.get(x.fundId)||{}).name,x.date].join(' ')).includes(q));return r}
-V.finance=function(){const tabs=[['ledger','สมุดรายวัน'],['arrears','ค้างชำระ'],['levy','เรียกเก็บต่อศพ'],['funds','สรุปกองทุน']];
+V.finance=function(){const tabs=[['ledger','สมุดรายวัน'],['arrears','ค้างชำระ'],['levy','เรียกเก็บต่อศพ'],['funds','สรุปกองทุน'],['reconcile','ตรวจสอบยอด']];
   return head('การเงินกองทุน','รายรับ–รายจ่ายตรวจสอบย้อนหลังได้ · ห้ามลบรายการ ยกเลิกต้องระบุเหตุผล',
    (can('fin.receive')?'<button class="btn primary s" data-act="payNew">'+ic('plus')+' รับชำระ</button>':'')+(can('fin.expense')?'<button class="btn s" data-act="expNew">'+ic('plus')+' บันทึกรายจ่าย</button>':'')+'<button class="btn s ghost" data-act="ledgerExport">'+ic('down')+' CSV</button>')+
    '<div class="tabs" style="max-width:640px;margin-bottom:13px">'+tabs.map(t=>'<button class="'+(ui.f.tab===t[0]?'on':'')+'" data-act="fTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="fBody">'+fBody()+'</div>'};
-const fBody=()=>ui.f.tab==='ledger'?ledgerView():ui.f.tab==='arrears'?arrearsView():ui.f.tab==='levy'?levyView():fundsView();
+const fBody=()=>ui.f.tab==='ledger'?ledgerView():ui.f.tab==='arrears'?arrearsView():ui.f.tab==='levy'?levyView():ui.f.tab==='reconcile'?reconciliationView():fundsView();
 function ledgerView(){const f=ui.f;
   return (S.settings.closed?'<div class="bn info">'+ic('shield')+'<div>ปิดงวดบัญชีถึง <b>'+S.settings.closed+'</b> แล้ว — รายการก่อนงวดนั้นถูกล็อก</div></div>':'')+
    '<div class="tb"><input class="input search" placeholder="ค้นหา เลขที่ / ชื่อ / ประเภท" value="'+esc(f.q)+'" data-oninput="lSearch">'+sel('lKind','รับและจ่าย',[['in','รายรับ'],['out','รายจ่าย']],f.kind)+
@@ -2746,6 +2795,26 @@ function levyView(){
     return '<div class="card an"><div class="ch">'+ic('wallet')+'<div><h3 class="mono">'+l.no+'</h3><div class="xs fa">'+(c?'จากเคลม '+c.no+' · '+esc(mName(c.memberId)):'เรียกเก็บทั่วไป')+' · '+thD(l.date)+'</div></div><div class="acts"><span class="pill '+(l.status==='open'?'p-warn':'p-ok')+'">'+(l.status==='open'?'กำลังเก็บ':'ปิดแล้ว')+'</span></div></div>'+
      '<div class="row sm"><span>เก็บแล้ว '+paid.length+'/'+l.members+' ราย</span><span class="grow"></span><b class="mono">'+money0(col)+' / '+money0(tg)+'</b></div><div class="pr'+(pct>=100?' ok':' mag')+'" style="margin:8px 0"><i style="width:'+pct+'%"></i></div>'+
      '<div class="row wrap"><button class="btn s" data-act="levyView" data-id="'+l.id+'">'+ic('users')+' ผู้ยังไม่จ่าย</button><button class="btn s ghost" data-act="levyPrint" data-id="'+l.id+'">'+ic('print')+' ใบเรียกเก็บ</button>'+(can('levy.manage')&&l.status==='open'?'<button class="btn s ok" data-act="levyClose" data-id="'+l.id+'">'+ic('check')+' ปิดงวด</button>':'')+'</div></div>'}).join(''):'<div class="card"><div class="empty">ยังไม่มีการเรียกเก็บ</div></div>')+'</div>'}
+function reconciliationView(){
+  const r=buildFinanceReconciliation({payments:S.pays,expenses:S.exps,funds:S.funds,members:S.members,month:ui.f.reconMonth,fundId:ui.f.reconFund});
+  const s=r.summary;
+  return '<div class="bn warn" style="margin-bottom:12px"><b>ขอบเขตข้อมูล:</b> ตรวจจากข้อมูล Local ที่โหลดอยู่ในอุปกรณ์นี้เท่านั้น ไม่ใช่การกระทบยอดกับรายการเดินบัญชีธนาคารหรือฐานข้อมูล Supabase กลาง และไม่แก้ไข/บันทึกรายการใด ๆ</div>'+
+  '<div class="tb">'+
+  '<label class="sm fa">เดือน <input class="input" type="month" value="'+esc(ui.f.reconMonth)+'" data-onchange="reconMonth"></label>'+
+  sel('reconFund','ทุกกองทุน',S.funds.map(x=>[x.id,x.name]),ui.f.reconFund)+
+  '<span class="sm fa">ไม่นับรายการที่ยกเลิก</span></div>'+
+  '<div class="grid g4" style="margin-bottom:12px">'+
+  kpi('รายรับในงวด',s.income,'money0',s.paymentCount+' รายการ','var(--c3)')+
+  kpi('รายจ่ายในงวด',s.expense,'money0',s.expenseCount+' รายการ','var(--c4)')+
+  kpi('สุทธิในงวด',s.net,'money0','รายรับ − รายจ่าย','var(--c1)')+
+  kpi('รายการที่ควรตรวจสอบ',s.anomalyCount,'int','ไม่แก้ไขอัตโนมัติ','var(--c5)')+'</div>'+
+  '<div class="card" style="margin-bottom:12px"><div class="ch"><h3>สรุปแยกตามกองทุน</h3><span class="sub">เฉพาะเดือนที่เลือก</span></div><div class="tw"><table class="t"><thead><tr><th>กองทุน</th><th class="num">รับ</th><th class="num">จ่าย</th><th class="num">สุทธิ</th><th>จำนวนรายการ</th></tr></thead><tbody>'+
+  (r.totals.length?r.totals.map(x=>'<tr><td>'+esc(x.fundName)+'</td><td class="num">'+money0(x.income)+'</td><td class="num">'+money0(x.expense)+'</td><td class="num">'+money0(x.net)+'</td><td class="sm">'+(x.paymentCount+x.expenseCount)+' ('+x.paymentCount+' รับ / '+x.expenseCount+' จ่าย)</td></tr>').join(''):'<tr><td colspan="5" class="center fa">ไม่พบกองทุนในตัวกรอง</td></tr>')+
+  '</tbody><tfoot><tr><td>รวม</td><td class="num">'+money0(s.income)+'</td><td class="num">'+money0(s.expense)+'</td><td class="num">'+money0(s.net)+'</td><td>'+(s.paymentCount+s.expenseCount)+' รายการ</td></tr></tfoot></table></div></div>'+
+  '<div class="card"><div class="ch"><h3>รายการที่ควรตรวจสอบ</h3><span class="sub">'+r.anomalies.length+' จุดตรวจ</span></div>'+
+  (r.anomalies.length?'<div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th>เลขที่อ้างอิง</th><th>เหตุผล</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>'+r.anomalies.slice(0,200).map(x=>'<tr><td>'+esc(x.source)+'</td><td class="mono sm">'+esc(x.number||x.id||'—')+'</td><td class="sm" style="color:var(--warn)">'+esc(x.reason)+'</td><td class="num">'+money0(x.amount)+'</td></tr>').join('')+'</tbody></table></div>'+(r.anomalies.length>200?'<div class="xs fa">แสดง 200 จาก '+r.anomalies.length+' จุดตรวจ</div>':''):'<div class="empty">'+ic('check')+'<div>ไม่พบความผิดปกติตามเงื่อนไขที่ตรวจในข้อมูลชุดนี้</div></div>')+
+  '</div><div class="xs fa" style="margin-top:9px">ข้อควรทราบ: ผลตรวจนี้เป็นตัวช่วยคัดกรอง ไม่ใช่การยืนยันยอดเงินสด/ธนาคาร และไม่ใช่หลักฐานว่าข้อมูลบนเซิร์ฟเวอร์ครบถ้วน</div>';
+}
 function fundsView(){return '<div class="grid g2">'+S.funds.map((f,i)=>{const st=fstat(f),n=S.members.filter(m=>m.funds.includes(f.id)&&m.status==='ปกติ').length;
   return '<div class="card an" style="border-top:3px solid var(--c'+(i+1)+')"><div class="ch">'+ic('bank')+'<div><h3>'+esc(f.name)+'</h3><div class="xs fa">'+esc(f.tambon)+' · '+n+' สมาชิก</div></div><div class="acts"><span class="pill '+(f.active?'p-ok':'p-mute')+'">'+(f.active?'เปิดใช้งาน':'ปิด')+'</span></div></div>'+
   '<dl class="kv sm"><dt>ยอดยกมา</dt><dd class="mono">'+money(f.opening)+'</dd><dt>รายรับสะสม</dt><dd class="mono" style="color:var(--ok)">+'+money(st.inc)+'</dd><dt>รายจ่ายสะสม</dt><dd class="mono" style="color:var(--mag)">−'+money(st.out)+'</dd><dt>คงเหลือ</dt><dd class="mono" style="font-size:18px"><b>'+money(st.bal)+'</b></dd><dt>หมายเหตุ</dt><dd>'+esc(f.note||'—')+'</dd></dl>'+
@@ -3588,6 +3657,7 @@ CHG.apSize=el=>{ui.ap.size=Number(el.value)||20;ui.ap.page=1;$('#apTable').inner
 CHG.lKind=el=>{ui.f.kind=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
 CHG.lFund=el=>{ui.f.fund=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
 CHG.lType=el=>{ui.f.type=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lFrom=el=>{ui.f.from=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lTo=el=>{ui.f.to=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};CHG.lVoid=el=>{ui.f.voidState=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
+CHG.reconMonth=el=>{ui.f.reconMonth=el.value;$('#fBody').innerHTML=reconciliationView()};CHG.reconFund=el=>{ui.f.reconFund=el.value;$('#fBody').innerHTML=reconciliationView()};
 CHG.aActor=el=>{ui.a.actor=el.value;$('#aTable').innerHTML=auditTable()};CHG.aAction=el=>{ui.a.action=el.value;$('#aTable').innerHTML=auditTable()};
 CHG.rType=el=>{ui.r.type=el.value;render()};CHG.rMonth=el=>{ui.r.month=el.value;render()};
 CHG.wizKeep=el=>{W.card.keep=el.checked;el.closest('.chk').classList.toggle('on',el.checked)};
