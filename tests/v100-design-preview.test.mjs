@@ -73,3 +73,20 @@ test('V100 gallery is isolated from application data and backend services', () =
   assert.match(gallery, /window\.print\(\)/);
   assert.match(gallery, /addEventListener\('click'/);
 });
+
+
+test('V100.3 gallery has keyboard navigation, skip link, and live announcements', () => {
+  const gallery = readFileSync(new URL('../v100-design-gallery.html', import.meta.url), 'utf8');
+  assert.match(gallery, /class="skip-link" href="#mainContent"/);
+  assert.match(gallery, /id="mainContent" tabindex="-1"/);
+  assert.match(gallery, /aria-live="polite"/);
+  assert.match(gallery, /ArrowRight.*ArrowLeft.*Home.*End/s);
+  assert.match(gallery, /aria-pressed/);
+});
+
+test('V100.3 member demo combines text search and status filtering', () => {
+  const gallery = readFileSync(new URL('../v100-design-gallery.html', import.meta.url), 'utf8');
+  assert.match(gallery, /id="memberStatus"/);
+  assert.match(gallery, /matchText&&matchState/);
+  assert.match(gallery, /แสดง '\+visible\+' จาก '\+rows.length/);
+});
