@@ -88,3 +88,14 @@
 - Added polite live announcements for page changes, theme changes, and filtered result counts.
 - Made the member demo's status selector work together with its text search.
 - Added regression assertions for these behaviors. These remain demo-only interactions; no live member lookup or backend operation is introduced.
+
+
+## V100.4 — authenticated workspace visual integration
+
+- Applied the V100 visual language to existing authenticated workspace selectors: page headings, panels, section headers, KPI cards, data tables, status notices, filters, form labels, and side navigation.
+- Improved hierarchy and spacing while retaining the existing semantic HTML and responsive layout.
+- Scoped changes to #app and existing classes in index.html; no new application markup or JavaScript was introduced.
+- Preserved form fields, IDs, data attributes, event handlers, Supabase/Auth/RLS configuration, local persistence, and existing business rules.
+- This is a CSS-only visual integration slice. It does not claim that all screens have completed browser-based visual QA or that the gallery implements live workflows.
+- GitHub Actions static safety gate passed for the V100.4 source commit. Cloudflare Preview uploaded the updated application-redesign.css asset successfully.
+- Production deployment, database writes, schema changes, and PR merge remain out of scope pending explicit approval.
