@@ -143,3 +143,16 @@ test('V100.8 refines report preview and printable document surfaces', () => {
   assert.match(css, /@media\(max-width:390px\)/);
   assert.match(css, /@media print/);
 });
+
+
+test('V100.9 strengthens accessible touch targets, status readability and mobile navigation', () => {
+  assert.match(css, /V100\.9 — accessible controls, status clarity and mobile navigation/);
+  assert.match(css, /\.ib,\.v70-dock-tab\)\{\s*min-width:44px!important;min-height:44px!important/);
+  assert.match(css, /\.v70-mobile-dock \.v70-dock-tab\{\s*min-width:48px!important;min-height:50px!important/);
+  assert.match(css, /\.field label,\.v98-fields-grid \.field label,\.ch \.sub,\.mu,\.fa\)/);
+  assert.match(css, /font-size:16px!important/);
+  assert.match(css, /@media\(prefers-contrast:more\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+});
