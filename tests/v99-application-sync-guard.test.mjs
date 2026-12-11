@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const edge = readFileSync(new URL('../supabase/functions/v67-application-read/index.ts', import.meta.url), 'utf8');
 const syncStart = html.indexOf('async function v70SyncRequest(command)');
 const syncEnd = html.indexOf('async function v70SyncProbe()', syncStart);
 const adapterStart = html.indexOf('const V67Adapter = (() => {');
@@ -30,12 +31,34 @@ test('local application save path remains intact while cloud sync is disabled', 
   assert.match(saveFlow, /S\.apps\.push\(a\)/);
 });
 
-test('known applicant_data browser-read exposure is detected as an unresolved blocker', () => {
-  assert.match(adapter, /v67_applications\s*:\s*['"][^'"]*applicant_data/);
-  assert.match(adapter, /data:a\.applicant_data\|\|\{\}/);
+test('browser adapter does not select applicant_data directly from PostgREST', () => {
+  assert.doesNotMatch(adapter, /v67_applications\s*:\s*['"][^'"]*applicant_data/);
+  assert.match(adapter, /async function loadApplications\(\)/);
+  assert.match(adapter, /functions\/v1\/v67-application-read/);
+  assert.match(adapter, /const loadNames=names\.filter\(n=>n!=='v67_applications'\)/);
 });
 
-test.todo('Replace raw applicant_data browser reads with a server-filtered projection or reviewed encrypted data contract before enabling cloud application reads.');
+test('count-only diagnostics request only row identifiers, not complete records', () => {
+  assert.match(adapter, /\/rest\/v1\/\$\{table\}\?select=id/);
+  assert.doesNotMatch(adapter, /\/rest\/v1\/\$\{table\}\?select=\*/);
+});
+
+test('filtered read function uses caller JWT and public key, preserving RLS', () => {
+  assert.match(edge, /createClient\(url, anonKey/);
+  assert.match(edge, /Authorization: "Bearer " \+ token/);
+  assert.match(edge, /from\("v67_applications"\)/);
+  assert.doesNotMatch(edge, /SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY/);
+});
+
+test('filtered read function projects an explicit allowlist and excludes arbitrary attachment/signature fields', () => {
+  assert.match(edge, /const TOP_LEVEL_FIELDS = new Set\(/);
+  assert.match(edge, /const BENEFICIARY_FIELDS = new Set\(/);
+  assert.match(edge, /function sanitizeApplicantData\(/);
+  assert.match(edge, /applicant_data: sanitized/);
+  assert.doesNotMatch(edge, /dataUrl|signatureData|documentBlob/);
+});
+
+test.todo('Review whether full ID-card number should be masked or separately permission-gated; current filtered projection retains it for existing authorized application workflows.');
 
 test('application writes must not be added to the transport without a separate reviewed implementation', () => {
   assert.doesNotMatch(saveFlow, /entity_type\s*:\s*['"]application['"]/);
