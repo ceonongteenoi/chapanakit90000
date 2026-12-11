@@ -60,7 +60,7 @@ test('filtered read function projects an explicit allowlist and excludes arbitra
 
 test('full ID-card values are returned only to admin/registrar or an explicit server-side profile override', () => {
   assert.match(edge, /select\("app_role,permission_overrides,is_active"\)/);
-  assert.match(edge, /applications\\.idcard\\.read/);
+  assert.match(edge, /applications\.idcard\.read/);
   assert.match(edge, /\["admin", "registrar"\]\.includes/);
   assert.match(edge, /idCardMasked: !revealIdCard/);
   assert.match(edge, /maskThaiId\(normalized\)/);
