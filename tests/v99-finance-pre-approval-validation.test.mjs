@@ -68,12 +68,15 @@ test("applies payee, member and evidence requirements only when explicitly confi
   assert.equal(validateFinancePreApproval({ draft: { ...draft, payee: "", evidence: [] } }).valid, true);
 });
 
-test("rejects amount outside a confirmed matrix and does not guess unconfirmed bands", () => {
-  const outside = validateFinancePreApproval({
+test("rejects an invalid confirmed matrix and does not guess unconfirmed bands", () => {
+  const invalidMatrix = validateFinancePreApproval({
     draft: { ...draft, amount: 2000 },
-    context: { matrices: [{ ...matrix[0], bands: [{ minAmount: 0, maxAmount: 1000, finalApproverCount: 1, finalApproverRoles: ["executive"] }] }] }
+    context: { matrices: [{ ...matrix[0], bands: [
+      { minAmount: 0, maxAmount: 1000, finalApproverCount: 1, finalApproverRoles: ["executive"] },
+      { minAmount: 1100, maxAmount: null, finalApproverCount: 1, finalApproverRoles: ["executive"] }
+    ] }] }
   });
-  assert.ok(outside.errors.some(item => item.code === "amount.outside_bands"));
+  assert.ok(invalidMatrix.errors.some(item => item.code === "matrix.invalid"));
   const pending = validateFinancePreApproval({ draft, context: { matrices: [{ ...matrix[0], status: "needs_confirmation", bands: [] }] } });
   assert.equal(pending.valid, true);
   assert.equal(pending.ready, false);
