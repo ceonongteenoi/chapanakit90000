@@ -254,3 +254,14 @@
 - CSS-only: no field names, form IDs, event handlers, application payload, validation, age calculation, beneficiary order, signature capture, local persistence, API calls, or business rules changed.
 - Added source-level regression assertions for the styling selectors and responsive/accessibility fallbacks. Actual browser interaction and visual QA remains pending.
 - Preview branch only. No Production deployment, database writes, schema/RLS/secrets changes, or PR merge.
+
+
+## V100.20 — V98-inspired application form preview
+
+- Restored the application field layout to two columns on standard desktop/tablet widths and three columns only on wide desktop, with a single-column mobile layout.
+- Restored clearer V98-like Thai form typography: 13px labels, 16px entered text, increased line-height, restrained blue section headers, and less decorative input surfaces.
+- Changed the shared signature-pad drawing ink to blue (#1458A8), including the applicant and other signature pads that use the shared renderer. Signature capture, stroke data, undo/clear, and image serialization remain unchanged.
+- Beneficiary fields use the same readable type scale and a restrained two-column layout.
+- Only presentation CSS and the signature ink color constant changed; field order, form IDs/names, data keys, validation, age calculation, signature interaction, persistence, APIs, backend, and records were not changed.
+- Preview only. No Production deployment, Supabase/Neon writes, migrations, or live data access.
+- Browser visual QA remains pending; review the preview on desktop and mobile before approval.
