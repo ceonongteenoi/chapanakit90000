@@ -59,3 +59,13 @@
 - GitHub Actions static safety test passed on the latest V100 commit.
 - The initial Vercel preview build succeeded before the Preview-host guard was added. The subsequent Vercel build was rate-limited by the Free-plan daily deployment quota; the currently reachable Vercel alias may therefore still serve the earlier commit and must not be treated as the final V100 preview.
 - Browser-rendered visual QA is still required after a fresh Vercel Preview build becomes available.
+
+
+## V100.1 — interaction and accessibility hardening
+
+- Raised minimum touch targets for authenticated workspace actions and form controls.
+- Added clear invalid-field, disabled-control, keyboard-focus, and text-selection states.
+- Improved horizontally scrollable data tables and narrow-screen behavior at 620px and 380px breakpoints.
+- Added high-contrast and forced-colors fallbacks, plus reduced-motion and print-specific cleanup.
+- Changes are additive CSS only; form identifiers, handlers, payloads, permissions, authentication, API calls, and stored data remain untouched.
+- Added static regression checks for the new accessibility and responsive rules. The checks validate source patterns; they do not replace browser and assistive-technology testing.
