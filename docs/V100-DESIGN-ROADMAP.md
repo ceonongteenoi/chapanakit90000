@@ -185,3 +185,13 @@
 - Added source-level regression assertions for selectors and responsive/accessibility breakpoints.
 - Preview build and browser/device visual QA must be checked against the final branch head; source assertions are not represented as executed tests.
 - Preview branch only; no Production deployment, database writes, schema/RLS/secrets changes, or production data access.
+
+
+## V100.13 — modal, drawer and member-portal surface refinement
+
+- Refined existing modal and side-drawer headers, scroll regions, action footers, safe-area spacing, and narrow-screen presentation.
+- Improved the member portal identity header and horizontal tab navigation.
+- Added keyboard focus, reduced-motion, forced-colors, and high-contrast treatments.
+- CSS-only changes to verified existing selectors. No modal actions, drawer state, form submission, member data, authentication, permissions, API calls, database records, or business rules changed.
+- Added source-level regression assertions for the responsive and accessibility patterns; these assertions require the GitHub Actions result for execution status.
+- Preview branch only. No Production deployment, database writes, schema/RLS/secrets changes, or PR merge.
