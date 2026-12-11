@@ -129,3 +129,17 @@ test('V100.7 refines dashboard, finance and settings presentation without workfl
   assert.match(css, /@media\(max-width:390px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test('V100.8 refines report preview and printable document surfaces', () => {
+  assert.match(css, /V100\.8 — reports and printable receipt\/document surfaces/);
+  for (const selector of [
+    '#app #view>.tb + .card.an', '#app #view>.tb + .card.an>.ch',
+    '#app #view>.tb + .card.an>.tw .t thead th',
+    '#app #view>.tb + .card.an>.tw .t tfoot td',
+    '#app .pd .hd', '#app .pd table th', '#app .pd .sg'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:720px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /@media print/);
+});
