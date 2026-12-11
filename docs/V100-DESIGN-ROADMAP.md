@@ -69,3 +69,13 @@
 - Added high-contrast and forced-colors fallbacks, plus reduced-motion and print-specific cleanup.
 - Changes are additive CSS only; form identifiers, handlers, payloads, permissions, authentication, API calls, and stored data remain untouched.
 - Added static regression checks for the new accessibility and responsive rules. The checks validate source patterns; they do not replace browser and assistive-technology testing.
+
+
+## V100.2 — isolated all-pages design gallery
+
+- Added `/v100-design-gallery.html`, a standalone visual review surface for dashboard, members, applications, funds, payments, receipts, reports, and settings.
+- The gallery uses synthetic identifiers and figures only. Its controls switch screens, filter the mock member table, toggle the local theme, and print the visible screen; it does not submit forms or perform financial actions.
+- The gallery contains no backend client, configuration script, network request code, browser storage, or production data dependency.
+- Added the gallery to the static Preview asset allowlist and GitHub Actions path filters.
+- Added regression checks for all eight sections and isolation from application data services.
+- The gallery is a design-review prototype, not an implementation of the underlying business workflows.
