@@ -30,4 +30,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/v99-application-sync-guard.test.mjs tests/v99-personal-data-audit-contract.test.mjs tests/v99-audit-ingest-edge-function.test.mjs tests/v99-audit-rpc-design.test.mjs tests/v99-audit-ui-readiness.test.mjs tests/v99-finance-reconciliation.test.mjs
+      - run: node --test tests/v99-application-sync-guard.test.mjs tests/v99-personal-data-audit-contract.test.mjs tests/v99-audit-ingest-edge-function.test.mjs tests/v99-audit-rpc-design.test.mjs tests/v99-audit-ui-readiness.test.mjs tests/v99-finance-reconciliation.test.mjs tests/v99-finance-approval-workflow.test.mjs tests/v99-finance-approval-ui.test.mjs
