@@ -42,15 +42,15 @@ function pickStrings(value: unknown, allowed: Set<string>, max: number): Record<
 }
 
 function isValidThaiId(value: unknown): boolean {
-  const id = typeof value === "string" ? value.replace(/\\D/g, "") : "";
-  if (!/^\\d{13}$/.test(id)) return false;
+  const id = typeof value === "string" ? value.replace(/\D/g, "") : "";
+  if (!/^\d{13}$/.test(id)) return false;
   let sum = 0;
   for (let i = 0; i < 12; i++) sum += Number(id[i]) * (13 - i);
   return (11 - (sum % 11)) % 10 === Number(id[12]);
 }
 
 function maskThaiId(value: unknown): string {
-  const id = typeof value === "string" ? value.replace(/\\D/g, "") : "";
+  const id = typeof value === "string" ? value.replace(/\D/g, "") : "";
   if (!id) return "";
   return id.slice(0, 3) + "-•••••-•••-" + id.slice(-1);
 }
@@ -70,7 +70,7 @@ function sanitizeApplicantData(value: unknown, revealIdCard: boolean): Record<st
       out[key] = v.slice(0, 10).map(x => {
         const beneficiary = pickStrings(x, BENEFICIARY_FIELDS, 500);
         if (typeof beneficiary.idc === "string") {
-          const normalized = beneficiary.idc.replace(/\\D/g, "");
+          const normalized = beneficiary.idc.replace(/\D/g, "");
           beneficiary.idc = revealIdCard ? normalized.slice(0, 13) : maskThaiId(normalized);
           if (!revealIdCard) {
             beneficiary.idcMasked = true;
@@ -101,7 +101,7 @@ function sanitizeApplicantData(value: unknown, revealIdCard: boolean): Record<st
       const n = Number(v);
       if (Number.isFinite(n) && n >= 0 && n <= 999) out[key] = n;
     } else if (key === "idc" && typeof v === "string") {
-      const normalized = v.replace(/\\D/g, "");
+      const normalized = v.replace(/\D/g, "");
       out[key] = revealIdCard ? normalized.slice(0, 13) : maskThaiId(normalized);
       if (!revealIdCard) {
         out.idcMasked = true;
