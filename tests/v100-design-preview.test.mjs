@@ -171,3 +171,129 @@ test('V100.10 improves semantic status banners, toast controls and empty states'
   assert.match(css, /@media\(forced-colors:active\)/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
 });
+
+
+test('V100.11 improves mobile dock active-state clarity and safe-area presentation', () => {
+  assert.match(css, /V100\.11 — mobile navigation state clarity and safe-area polish/);
+  for (const selector of [
+    '#app .v70-mobile-dock', '#app .v70-mobile-dock .v70-dock-tab',
+    '#app .v70-mobile-dock .v70-dock-tab.active',
+    '#app .v70-mobile-dock .v70-dock-tab:focus-visible'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /backdrop-filter:blur\(16px\)/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+});
+
+
+test('V100.12 keeps workspace grids readable across tablet and mobile widths', () => {
+  assert.match(css, /V100\.12 — responsive workspace grid and form rhythm/);
+  for (const selector of [
+    '#app .main .grid.g6', '#app .main .grid.g4', '#app .main .grid.g3',
+    '#app .main .grid.g23', '#app .main .grid.g2', '#app .main .kpi .vl',
+    '#app .main .ph .acts'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:980px\)/);
+  assert.match(css, /@media\(max-width:620px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+});
+
+
+test('V100.13 polishes modal, drawer and member portal surfaces without changing behavior', () => {
+  assert.match(css, /V100\.13 — modal, drawer and member-portal interaction surfaces/);
+  for (const selector of [
+    '#mw .md', '#mw .mh', '#mw .mb', '#mw .mf',
+    '#dw .dh', '#dw .db', '#dw .df', '#dw .tabs',
+    '.mp-head', '.mp-tabs', '.mp-tab.on'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /max-height:94svh/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /overscroll-behavior:contain/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+});
+
+
+test('V100.14 unifies responsive search and filter toolbars across modules', () => {
+  assert.match(css, /V100\.14 — consistent search and filter toolbars across workspace modules/);
+  for (const selector of [
+    '#app .tb', '#app .tb>.input', '#app .tb>select.input',
+    '#app .tb>.input.search', '#app .tb>label', '#app .tb>.btn',
+    '#app #fBody .tb'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:900px\)/);
+  assert.match(css, /@media\(max-width:620px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /@media\(prefers-contrast:more\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+});
+
+
+test('V100.15 clarifies existing sync, local audit, and application status surfaces', () => {
+  assert.match(css, /V100\.15 — status, sync indicator, and audit history legibility/);
+  for (const selector of [
+    '#app #sync', '#app #chainBox', '#app #aTable .tw',
+    '#app #aTable .t thead th', '#app #apTable .pill',
+    '#app #apTable .pill.p-ok', '#app #apTable .pill.p-warn',
+    '#app #apTable .pill.p-bad', '#app #apTable .pill.p-info'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:900px\)/);
+  assert.match(css, /@media\(max-width:620px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /@media\(prefers-contrast:more\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+});
+
+
+test('V100.16 improves print-safe tables and document legibility without changing print actions', () => {
+  assert.match(css, /V100\.16 — print-safe tables and document legibility/);
+  for (const selector of [
+    '#app .tw', '#app .table-wrap', '#app .table-responsive',
+    '#app .t thead', '#app .t tfoot', '#app .t th', '#app .t td',
+    '#app .card', '#app .sect', '#app .panel', '#app .kpi', '#app .pill'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /display:table-header-group!important/);
+  assert.match(css, /break-inside:avoid!important/);
+  assert.match(css, /print-color-adjust:exact!important/);
+});
+
+
+test('V100.17 applies print pagination rules to the isolated print root and .pd documents', () => {
+  assert.match(css, /V100\.17 — print-area pagination and document readability/);
+  for (const selector of [
+    '#printArea', '#printArea .pd', '#printArea .pd .hd',
+    '#printArea .pd .sg', '#printArea .pd table',
+    '#printArea .pd table thead', '#printArea .pd table tfoot',
+    '#printArea .pd table tr', '#printArea .pd table th',
+    '#printArea .pd table td'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /display:table-header-group!important/);
+  assert.match(css, /page-break-inside:avoid!important/);
+  assert.match(css, /overflow-wrap:anywhere!important/);
+});
+
+
+const app = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+test('V100.18 isolates the Cloudflare Workers Preview host from Supabase', () => {
+  assert.ok(app.includes("isV100WorkersPreview=previewHostname.startsWith('v100-design-preview-chapanakit90000.')&&previewHostname.endsWith('.workers.dev')"));
+  assert.ok(app.includes("const previewHost=isV98Preview||isV100Preview||isV100WorkersPreview;"));
+  assert.ok(app.includes("SB.cfg.url='';SB.cfg.key='';SB.cfg.sess=null;SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true"));
+  assert.ok(app.includes("sessionStorage.removeItem('ck57sbauth')"));
+});
+
+test('V100.18 retains the same-fund block and cross-fund warning rule', () => {
+  const start = app.indexOf('function screen(d,exId,pairMode){');
+  const end = app.indexOf('const dis=Object.keys(d.health||{})', start);
+  assert.ok(start >= 0 && end > start, 'application screening function must exist');
+  const screening = app.slice(start, end);
+  assert.ok(screening.includes("issues.push('สมัครกองทุน '+"));
+  assert.ok(screening.includes("warns.push('พบประวัติสมัคร/เป็นสมาชิกกองทุนอื่น:"));
+  assert.ok(screening.includes(".filter(fid=>!(d.funds||[]).includes(fid))"));
+});
