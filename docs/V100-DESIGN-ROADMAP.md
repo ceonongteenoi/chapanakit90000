@@ -1,0 +1,59 @@
+# V100 — Design-first modernization preview
+
+- Branch: `v100-design-preview`
+- Base: `v99-neon-phase1-preview`
+- Status: preview-only; no Production deployment or database writes.
+- Priority: visual design and responsive usability, followed by safe feature delivery.
+- Existing V98/V99 application form, field keys, handlers, Supabase Auth/RLS integration, and local save path are preserved.
+
+## Implemented in this slice
+
+1. Added the V100 design-token layer to the already-linked `application-redesign.css`.
+2. Refined existing workspace cards, KPI cards, tables, form controls, buttons, focus states, modal surfaces, navigation, and print behavior.
+3. Added reusable visual patterns for upcoming KPI summaries, audit rows, sync progress, status indicators, filter bars, and safety callouts.
+4. Kept the changes CSS-only. No HTML structure, application payload, API call, auth behavior, database schema, RLS policy, or production record was changed.
+
+## Full requested scope — delivery plan
+
+### V100A — Design system and UX foundation
+- Consistent typography, spacing, color tokens, surface hierarchy, responsive breakpoints.
+- Clear page titles, action hierarchy, filters, table density, empty/loading/error states.
+- Keyboard focus, reduced-motion, contrast, and print styles.
+- Verify all existing pages and application intake on desktop/tablet/mobile.
+
+### V100B — Reliability and security UX
+- Backup status and restore-point visibility; actual backup/restore implementation requires a verified backup provider and isolated restore drill.
+- Append-only audit history with actor, timestamp, entity reference, action, and redacted before/after summaries.
+- Fine-grained role/permission matrix with server-side enforcement; UI visibility alone is never authorization.
+- Sync monitor with pending/succeeded/failed states, retry policy, idempotency key, and conflict resolution.
+- Personal-data classification and field-level access review.
+
+### V101 — Operational management
+- Executive dashboard with member, application, fund, collection, and disbursement summaries.
+- Application lifecycle: draft, submitted, review, returned, approved, rejected; preserve current rules and approval authority.
+- LINE notification integration using an authorized LINE Official Account, with delivery log and opt-in/recipient policy.
+- Cross-fund duplicate workflow: block same-fund duplicates; warn on other-fund membership, only after a server-side keyed identity fingerprint contract is approved.
+- Reports by fund, tambon, period, status, and payment channel; export with access checks.
+- Document vault for application attachments and receipts, using private storage, signed URLs, retention rules, and no public data URLs.
+
+### V102 — Analytics and quality
+- Monthly/yearly trends, collection reconciliation, and exception reports.
+- Operational anomaly flags with explainable reasons and human review.
+- Data-quality checks, stale sync detection, and restore/recovery exercises.
+
+## Non-negotiable safety gates
+
+- Do not use Neon. Keep the current Supabase production project untouched.
+- No Production migrations, Edge Function deployments, RLS changes, secrets changes, or data writes in this preview phase.
+- No application cloud writes until the V99 privacy contract, identity fingerprint design, isolated test backend, RLS matrix, idempotency, and recovery tests pass.
+- Do not use plain SHA-256 or last-four digits as a national-ID duplicate guarantee.
+- Backup is not considered implemented until an isolated restore test succeeds.
+- LINE messages must not expose national IDs, health data, beneficiary details, or other sensitive information.
+- Do not merge or deploy until the owner explicitly approves the reviewed preview.
+
+## Verification for this slice
+
+- Static test confirms the V100 style layer and required responsive/accessibility patterns exist.
+- Existing V98 and V99 source files remain unchanged by this commit.
+- CSS is attached through the existing stylesheet link; no index.html rewrite is needed.
+- Browser-rendered visual QA is still required before approval. The GitHub preview build must be checked after the PR workflow runs.
