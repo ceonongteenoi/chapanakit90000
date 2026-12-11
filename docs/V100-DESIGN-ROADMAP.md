@@ -195,3 +195,13 @@
 - CSS-only changes to verified existing selectors. No modal actions, drawer state, form submission, member data, authentication, permissions, API calls, database records, or business rules changed.
 - Added source-level regression assertions for the responsive and accessibility patterns; these assertions require the GitHub Actions result for execution status.
 - Preview branch only. No Production deployment, database writes, schema/RLS/secrets changes, or PR merge.
+
+
+## V100.14 — consistent search and filter toolbars
+
+- Unified existing workspace search/filter bars across member, application, finance, claim, report, and audit views.
+- Improved search-field priority, select/date control sizing, label grouping, reset-button visibility, keyboard focus, and responsive wrapping.
+- Added compact two-column filter layout for mobile and full-width controls on very narrow screens.
+- CSS-only changes to existing .tb markup and controls. No search/filter handlers, filter state, sorting, pagination, finance calculations, records, permissions, authentication, APIs, or business rules changed.
+- Added source-level regression assertions for module selectors, responsive breakpoints, reduced motion, contrast, and forced-colors support.
+- Preview only; no Production deployment, merge, database writes, schema/RLS/secrets changes, or production data access.
