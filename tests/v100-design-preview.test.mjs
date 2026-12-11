@@ -186,3 +186,18 @@ test('V100.11 improves mobile dock active-state clarity and safe-area presentati
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css, /@media\(forced-colors:active\)/);
 });
+
+
+test('V100.12 keeps workspace grids readable across tablet and mobile widths', () => {
+  assert.match(css, /V100\.12 — responsive workspace grid and form rhythm/);
+  for (const selector of [
+    '#app .main .grid.g6', '#app .main .grid.g4', '#app .main .grid.g3',
+    '#app .main .grid.g23', '#app .main .grid.g2', '#app .main .kpi .vl',
+    '#app .main .ph .acts'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:980px\)/);
+  assert.match(css, /@media\(max-width:620px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+});
