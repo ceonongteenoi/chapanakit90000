@@ -77,6 +77,14 @@ test('masked applications remain reviewable but cannot be edited or submitted wi
   assert.match(saveFlow, /if\(d\.idcMasked\)e\.push/);
 });
 
+test('masked IDs are excluded from exact duplicate matching and do not create false collisions', () => {
+  assert.equal((html.match(/idc:a\.data\.idcMasked\?'':\(a\.data\.idc\|\|''\)/g) || []).length, 2);
+  const collectStart = html.indexOf('function collectCases()');
+  const collectEnd = html.indexOf('function getReview(', collectStart);
+  const duplicateScan = html.slice(collectStart, collectEnd);
+  assert.match(duplicateScan, /idc:a\.data\.idcMasked\?'':\(a\.data\.idc\|\|''\)/);
+});
+
 test('application writes must not be added to the transport without a separate reviewed implementation', () => {
   assert.doesNotMatch(saveFlow, /entity_type\s*:\s*['"]application['"]/);
   assert.doesNotMatch(saveFlow, /applicant_data\s*:/);
