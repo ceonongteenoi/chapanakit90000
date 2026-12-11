@@ -1825,3 +1825,34 @@ body::after{
 @media(prefers-reduced-motion:reduce){#app #wizFields .lb-entry{transition:none!important}}
 @media(prefers-contrast:more){#app #wizFields .lb-entry{border-width:2px!important}}
 @media(forced-colors:active){#app #wizFields .lb-entry{border:1px solid CanvasText!important}}
+
+
+/* V100.21 — Lad Bua Khao application-specific hierarchy and print preview polish.
+   Scope only the F5 application; retain the V98 field layout and existing form behavior. */
+#md.v100-lbk-application-modal .v98-form-intro{
+  border:1px solid #c6d8e8!important;border-left:5px solid #1458a8!important;
+  border-radius:10px!important;background:linear-gradient(112deg,#eaf3fb 0%,#f8fbff 68%,#eef5fb 100%)!important;
+  box-shadow:0 5px 16px rgba(20,68,112,.06)!important;
+}
+#md.v100-lbk-application-modal .v98-kicker{color:#1458a8!important;letter-spacing:1px!important}
+#md.v100-lbk-application-modal .v98-form-intro strong{color:#173e62!important;font-size:20px!important}
+#md.v100-lbk-application-modal .v98-field-group{
+  border-color:#d4e1ec!important;border-radius:10px!important;
+  box-shadow:0 2px 8px rgba(29,69,104,.035)!important;
+}
+#md.v100-lbk-application-modal .v98-field-heading strong{color:#174c78!important}
+#md.v100-lbk-application-modal .v98-field-heading{border-bottom-color:#dce8f1!important}
+#md.v100-lbk-application-modal .v98-support-column>.sect{border-color:#d5e2ed!important;background:#f8fbfe!important}
+#md.v100-lbk-application-modal .v98-support-column .sig,
+#md.v100-lbk-application-modal #sigPad{
+  border:1px dashed #6f9bc2!important;background:#fff!important;
+}
+#md.v100-lbk-application-modal .bene{border-color:#d4e1ec!important;background:#fff!important}
+#md.v100-lbk-application-modal .bene .bh{color:#174c78!important}
+#md.v100-lbk-application-modal .bene .lb-bene-grid .field label{color:#36566b!important}
+#md .lb-preview{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding:8px 4px 16px}
+#md .lb-original-page{flex:none}
+@media(max-width:850px){#md .lb-preview{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){#md.v100-lbk-application-modal .v98-field-group{transition:none!important}}
+@media(prefers-contrast:more){#md.v100-lbk-application-modal .v98-field-group{border-width:2px!important}}
+@media(forced-colors:active){#md.v100-lbk-application-modal .v98-field-group{border:1px solid CanvasText!important}}
