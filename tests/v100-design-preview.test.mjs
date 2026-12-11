@@ -249,3 +249,16 @@ test('V100.15 clarifies existing sync, local audit, and application status surfa
   assert.match(css, /@media\(prefers-contrast:more\)/);
   assert.match(css, /@media\(forced-colors:active\)/);
 });
+
+
+test('V100.16 improves print-safe tables and document legibility without changing print actions', () => {
+  assert.match(css, /V100\.16 — print-safe tables and document legibility/);
+  for (const selector of [
+    '#app .tw', '#app .table-wrap', '#app .table-responsive',
+    '#app .t thead', '#app .t tfoot', '#app .t th', '#app .t td',
+    '#app .card', '#app .sect', '#app .panel', '#app .kpi', '#app .pill'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /display:table-header-group!important/);
+  assert.match(css, /break-inside:avoid!important/);
+  assert.match(css, /print-color-adjust:exact!important/);
+});
