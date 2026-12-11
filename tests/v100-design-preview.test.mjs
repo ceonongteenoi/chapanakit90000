@@ -232,3 +232,20 @@ test('V100.14 unifies responsive search and filter toolbars across modules', () 
   assert.match(css, /@media\(prefers-contrast:more\)/);
   assert.match(css, /@media\(forced-colors:active\)/);
 });
+
+
+test('V100.15 clarifies existing sync, local audit, and application status surfaces', () => {
+  assert.match(css, /V100\.15 — status, sync indicator, and audit history legibility/);
+  for (const selector of [
+    '#app #sync', '#app #chainBox', '#app #aTable .tw',
+    '#app #aTable .t thead th', '#app #apTable .pill',
+    '#app #apTable .pill.p-ok', '#app #apTable .pill.p-warn',
+    '#app #apTable .pill.p-bad', '#app #apTable .pill.p-info'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:900px\)/);
+  assert.match(css, /@media\(max-width:620px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /@media\(prefers-contrast:more\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+});
