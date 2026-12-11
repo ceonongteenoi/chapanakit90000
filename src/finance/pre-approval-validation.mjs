@@ -110,7 +110,7 @@ export function validateFinancePreApproval(input = {}) {
     !isRecord(item) || Object.keys(item).some(key => !["kind", "reference"].includes(key)) ||
     typeof item.kind !== "string" || !item.kind.trim() || item.kind.length > 40 ||
     typeof item.reference !== "string" || !item.reference.trim() || item.reference.length > 160 ||
-    /^(data:|blob:|https?:\\/\\/)/i.test(item.reference)
+    ["data:", "blob:", "http://", "https://"].some(prefix => item.reference.toLowerCase().startsWith(prefix))
   )) addError(errors, "evidence.invalid", "ข้อมูลอ้างอิงหลักฐานต้องเป็นชนิดและรหัสอ้างอิงเท่านั้น ห้ามใส่ไฟล์หรือ URL");
 
 
