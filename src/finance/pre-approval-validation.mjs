@@ -112,7 +112,7 @@ export function validateFinancePreApproval(input = {}) {
   )) addError(errors, "evidence.invalid", "ข้อมูลอ้างอิงหลักฐานมีรูปแบบไม่ถูกต้อง");
 
   let amountBand = null;
-  const matrix = (context.matrices || []).find(item =>
+  const matrices = Array.isArray(context.matrices) ? context.matrices : [];\n  const matrix = matrices.find(item =>
     item.fund === draft.fund && item.transactionType === draft.transactionType
   );
   if (matrix?.status === "confirmed") {
@@ -130,7 +130,7 @@ export function validateFinancePreApproval(input = {}) {
   const at = context.at || draft.transactionDate;
   const creatorId = context.creatorId;
   const reviewerId = context.reviewerId;
-  const finalApproverIds = context.finalApproverIds || [];
+  const finalApproverIds = Array.isArray(context.finalApproverIds) ? context.finalApproverIds : [];
   let reviewerCheck = Object.freeze({ authorized: false, reason: "not_checked" });
   let approverChecks = [];
   if (context.requireAuthority === true) {
