@@ -244,3 +244,13 @@
 - Important boundary: the duplicate screening currently evaluates the browser's local member/application state. It is not yet a cross-device or server-enforced duplicate guarantee.
 - The production backend is not changed. Application sync remains disabled until the dedicated read endpoint, sync-ledger entity constraint, encrypted identity contract, and isolated staging tests are resolved.
 - Preview branch only. No Production deployment, database writes, schema/RLS/secrets changes, or PR merge.
+
+
+## V100.19 — application-entry and beneficiary field hierarchy
+
+- Refined the existing application-entry wizard field grid, section dividers, typed inputs, read-only calculated age field, and beneficiary capture cards.
+- Clarified the blue-ink data-entry treatment and improved spacing, focus visibility, and responsive field layout across desktop, tablet, and narrow mobile screens.
+- Targets existing `#wizFields`, `.lb-form-section`, `.lb-entry`, `.bene`, `.lb-bene-grid`, and `.lb-pair-row` selectors only.
+- CSS-only: no field names, form IDs, event handlers, application payload, validation, age calculation, beneficiary order, signature capture, local persistence, API calls, or business rules changed.
+- Added source-level regression assertions for the styling selectors and responsive/accessibility fallbacks. Actual browser interaction and visual QA remains pending.
+- Preview branch only. No Production deployment, database writes, schema/RLS/secrets changes, or PR merge.
