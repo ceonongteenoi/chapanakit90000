@@ -380,3 +380,68 @@ body::after{
 .v98-demo-banner strong{font:700 11px/1.4 'IBM Plex Mono',monospace;letter-spacing:.35px;color:#075F5A}
 .v98-demo-banner span{color:#45696A}
 @media(max-width:560px){.v98-demo-banner{padding:10px 11px;font-size:11px}.v98-demo-banner strong{font-size:10px}}
+
+
+/* V98-LBK.1 — Lad Bua Khao application form refinement.
+   Presentation-only overrides: retain existing labels, fields, keys, validation,
+   application workflow, signature capture, and all data/backend behavior. */
+#md .lb-form-section{
+  margin:10px 0 2px!important;
+  padding:10px 13px!important;
+  border:1px solid #c9dce5!important;
+  border-left:4px solid #16877e!important;
+  border-radius:10px!important;
+  background:linear-gradient(100deg,#eaf4f3 0%,#f7faf9 72%)!important;
+  color:#183f53!important;
+  font-family:'Bai Jamjuree','IBM Plex Sans Thai',sans-serif!important;
+  font-size:14px!important;
+  line-height:1.45!important;
+}
+#md .lb-entry{
+  color:#1458a8!important;
+  font-family:'Sarabun','IBM Plex Sans Thai',sans-serif!important;
+  font-size:16px!important;
+  font-weight:600!important;
+  line-height:1.5!important;
+}
+#md .lb-entry::placeholder{color:#91a8b5!important;font-weight:400!important}
+#md .lb-bene-grid{gap:12px!important}
+#md .bene{
+  padding:13px!important;
+  border:1px solid #d7e4e8!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  box-shadow:0 3px 12px rgba(24,63,83,.045)!important;
+}
+#md .bene .bh{
+  margin-bottom:8px!important;
+  color:#1d5368!important;
+  font-family:'Bai Jamjuree','IBM Plex Sans Thai',sans-serif!important;
+  font-size:13px!important;
+  font-weight:700!important;
+}
+#md #sigPad{
+  display:block;
+  width:100%;
+  min-height:150px;
+  border:1px dashed #83a9bd!important;
+  border-radius:11px!important;
+  background:#fff!important;
+  touch-action:none;
+}
+#md .lb-pair-row{
+  gap:8px 14px!important;
+  padding:10px 12px!important;
+  border:1px solid #d8e5e9!important;
+  border-radius:10px!important;
+  background:#f6faf9!important;
+}
+@media(max-width:620px){
+  #md .lb-form-section{padding:9px 11px!important;font-size:13px!important}
+  #md .lb-entry{font-size:16px!important}
+  #md .bene{padding:11px!important}
+  #md #sigPad{min-height:135px}
+}
+@media(prefers-reduced-motion:reduce){
+  #md .lb-form-section,#md .bene{transition:none!important;animation:none!important}
+}
