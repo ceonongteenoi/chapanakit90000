@@ -811,3 +811,98 @@ body::after{
 @media(prefers-reduced-motion:reduce){
   .src::after{transition:none!important}
 }
+
+
+/* V100.6 — member, ledger and report data-surface refinement.
+   Scoped to verified table containers and IDs already emitted by the app. */
+#app #mTable .tw,#app #apTable .tw,#app #lTable .tw,
+#app #moTable .tw,#app #aTable .tw{
+  border:1px solid #D9E5E8!important;border-radius:14px!important;
+  box-shadow:0 7px 22px rgba(18,52,70,.045)!important;
+}
+#app #mTable .t thead th,#app #apTable .t thead th,
+#app #lTable .t thead th,#app #moTable .t thead th,
+#app #aTable .t thead th{
+  padding:12px 11px!important;
+  background:linear-gradient(180deg,#F0F7F6,#EAF2F2)!important;
+  color:#315666!important;font-size:11px!important;
+  font-weight:800!important;letter-spacing:.025em!important;
+  white-space:nowrap!important;
+}
+#app #mTable .t tbody td,#app #apTable .t tbody td,
+#app #lTable .t tbody td,#app #moTable .t tbody td,
+#app #aTable .t tbody td{
+  padding:11px!important;border-bottom:1px solid #EAF0F1!important;
+}
+#app #mTable .t tbody tr:not(.void):hover,
+#app #apTable .t tbody tr:not(.void):hover,
+#app #lTable .t tbody tr:not(.void):hover,
+#app #moTable .t tbody tr:not(.void):hover,
+#app #aTable .t tbody tr:not(.void):hover{
+  background:#F1F8F7!important;
+}
+#app #mTable .t tbody tr.sel,
+#app #apTable .t tbody tr.sel{
+  background:#EAF6F3!important;
+  box-shadow:inset 3px 0 #0B877D!important;
+}
+#app #mTable .t tbody tr:last-child td,
+#app #apTable .t tbody tr:last-child td,
+#app #lTable .t tbody tr:last-child td,
+#app #moTable .t tbody tr:last-child td{border-bottom:0!important}
+#app #lTable .t tfoot td{
+  padding:13px 11px!important;background:#F0F7F6!important;
+  border-top:1px solid #D7E5E6!important;color:#1B4A5C!important;
+  font-weight:800!important;
+}
+#app #mTable .pg,#app #apTable .pg,#app #lTable .pg{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  flex-wrap:wrap!important;padding:11px 3px!important;color:#5D7783!important;
+}
+#app #mTable .pg .btn,#app #apTable .pg .btn,#app #lTable .pg .btn{
+  min-height:36px!important;border-radius:9px!important;
+}
+#app .tb{
+  gap:9px!important;padding:12px!important;margin:0 0 13px!important;
+  border:1px solid #DCE7E9!important;border-radius:13px!important;
+  background:linear-gradient(120deg,#F3F8F7,#FBFDFD)!important;
+}
+#app .tb .input,#app .tb select.input{
+  min-height:42px!important;border-radius:9px!important;
+  border-color:#CFDEE1!important;background:#fff!important;
+}
+#app .tb .search{min-width:min(280px,100%)}
+#app #lTable .grid.g4{gap:10px!important}
+#app #lTable .kpi,#app #moTable .kpi{
+  border-radius:13px!important;padding:14px!important;
+  box-shadow:0 5px 15px rgba(18,52,70,.045)!important;
+}
+#app #lTable .kpi:nth-child(1){border-top:3px solid #16866F!important}
+#app #lTable .kpi:nth-child(2){border-top:3px solid #B86B77!important}
+#app #lTable .kpi:nth-child(3){border-top:3px solid #287B9A!important}
+#app #lTable .kpi:nth-child(4){border-top:3px solid #B58B3D!important}
+#app #mTable .pill,#app #apTable .pill,#app #lTable .pill{
+  font-weight:750!important;letter-spacing:.01em!important;
+}
+#app #mTable .empty,#app #apTable .empty,#app #lTable .empty{
+  padding:30px 14px!important;color:#6B838D!important;
+}
+@media(max-width:720px){
+  #app #mTable .tw,#app #apTable .tw,#app #lTable .tw,
+  #app #moTable .tw,#app #aTable .tw{border-radius:11px!important}
+  #app #mTable .t tbody td,#app #apTable .t tbody td,
+  #app #lTable .t tbody td,#app #moTable .t tbody td,
+  #app #aTable .t tbody td{padding:9px!important}
+  #app .tb{padding:9px!important}
+  #app .tb .search{flex:1 1 100%;max-width:none!important}
+  #app #lTable .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:390px){
+  #app #lTable .grid.g4{gap:7px!important}
+  #app #lTable .kpi{padding:10px!important}
+  #app #lTable .kpi .vl{font-size:18px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app #mTable .t tbody tr,#app #apTable .t tbody tr,
+  #app #lTable .t tbody tr{transition:none!important}
+}
