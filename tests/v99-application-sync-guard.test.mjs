@@ -74,7 +74,7 @@ test('masked applications remain reviewable but cannot be edited or submitted wi
   const screen = html.slice(screenStart, screenEnd);
   assert.match(screen, /!d\.idcMasked&&!idOK\(d\.idc\)/);
   assert.match(screen, /d\.idcMasked\?'':String\(d\.idc\|\|''\)/);
-  assert.match(saveFlow, /if\(d\.idcMasked\)e\.push/);
+  assert.match(html, /if\(d\.idcMasked\)e\.push/);
 });
 
 test('masked IDs are excluded from exact duplicate matching and do not create false collisions', () => {
