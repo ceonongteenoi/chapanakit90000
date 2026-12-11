@@ -153,3 +153,15 @@
 - Added static regression assertions for touch targets, mobile safe-area behavior, contrast modes, and reduced motion.
 - Static source assertions do not replace browser, screen-reader, or device testing; rendered visual QA remains pending.
 - Preview branch only. No Production deployment, database writes, schema/RLS/secrets changes, PR merge, or production data access.
+
+
+## V100.10 — status feedback and notification legibility
+
+- Refined the existing success, error, warning, and information banner classes with distinct accessible color treatments, border hierarchy, spacing, and readable line wrapping.
+- Improved toast notification contrast, close-control touch target, message wrapping, and mobile safe-area placement.
+- Clarified empty-state spacing and icon treatment.
+- Added high-contrast, forced-colors, reduced-motion, and small-screen handling.
+- CSS-only changes against existing semantic classes. No JavaScript, notification timers, event handlers, form validation, authentication, permissions, data keys, API calls, database records, or business rules changed.
+- Added static regression assertions for semantic variants, notification controls, safe-area behavior, and accessibility media queries.
+- GitHub Actions and Cloudflare Preview build must be checked against the final branch head before declaring the preview ready. Browser and assistive-technology QA remain outstanding.
+- Preview branch only. No Production deployment, database writes, schema/RLS/secrets changes, PR merge, or production data access.
