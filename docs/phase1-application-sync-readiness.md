@@ -26,13 +26,13 @@ The existing server transport and database are close to supporting applications,
    - INSERT requires `applications.create` and either the admin role or a matching `tambon_id`.
    - UPDATE requires `applications.update` and either the admin role or a matching `tambon_id`.
    - SELECT is role/permission and tambon scoped.
-8. The application row stores `applicant_data` as JSONB. The current Edge Function allowlist permits this entire object and does not deeply filter its nested fields.
+8. The application row stores `applicant_data` as JSONB. The current Edge Function allowlist permits this entire object and does not deeply filter its nested fields.\n9. **Additional browser-read exposure found:** `V67Adapter.load()` includes `applicant_data` in the `v67_applications` PostgREST projection and maps the full JSONB value into `apps[].data`. This contradicts the nearby comment claiming that application applicant data is excluded. RLS scopes which rows a user can read, but does not redact individual JSONB keys. This is a separate read-path privacy blocker, even while application writes remain disabled.
 
 ## Why application sync remains disabled
 
 The local application object may include full national ID numbers, date of birth, phone/address, health information, beneficiary information, document data URLs, and signature data. Passing the complete object into `applicant_data` would risk copying unnecessary sensitive data into the central database and sync ledger workflow.
 
-The browser must not be trusted to perform the only privacy filter. Before enabling writes, define a server-enforced data contract that:
+The browser must not be trusted to perform the only privacy filter. The current browser read path also needs a server-side or database-side filtered projection before application records are loaded. Do not simply remove `applicant_data` from the projection without implementing a safe replacement: that would make existing remote application records appear empty in the UI. Before enabling reads or writes, define a server-enforced data contract that:
 - separates ordinary application metadata from sensitive fields;
 - excludes document/image data URLs and signature payloads from JSONB;
 - does not store full ID-card numbers when last-four or another minimum identifier is sufficient;
