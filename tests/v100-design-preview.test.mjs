@@ -90,3 +90,15 @@ test('V100.3 member demo combines text search and status filtering', () => {
   assert.match(gallery, /matchText&&matchState/);
   assert.match(gallery, /แสดง '\+visible\+' จาก '\+rows.length/);
 });
+
+
+test('V100.5 refines the real application intake wizard without changing its workflow', () => {
+  assert.match(css, /V100\.5 — application intake visual refinement/);
+  for (const selector of [
+    '.ws', '.wst', '.src::after', '.v98-field-group',
+    '.v98-field-heading', '.v98-fields-grid', '.bene',
+    '.lb-bene-grid', '.v98-support-column .sig'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:620px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
