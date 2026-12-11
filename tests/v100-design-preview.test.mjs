@@ -265,7 +265,7 @@ test('V100.16 improves print-safe tables and document legibility without changin
 
 
 test('V100.17 applies print pagination rules to the isolated print root and .pd documents', () => {
-  assert.match(css, /V100\\.17 — print-area pagination and document readability/);
+  assert.match(css, /V100\.17 — print-area pagination and document readability/);
   for (const selector of [
     '#printArea', '#printArea .pd', '#printArea .pd .hd',
     '#printArea .pd .sg', '#printArea .pd table',
