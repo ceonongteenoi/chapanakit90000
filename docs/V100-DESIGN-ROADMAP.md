@@ -119,3 +119,14 @@
 - CSS-only: no table rendering, filters, sorting, pagination, permissions, receipt actions, ledger calculations, report exports, or data persistence logic changed.
 - Added static regression assertions for the existing screen anchors and responsive rules. Browser interaction and visual QA is still required before approval.
 - Preview branch only; no Production deployment, database writes, schema/RLS changes, or merge.
+
+
+## V100.7 — dashboard, finance and settings refinement
+
+- Improved dashboard quick-action hover/focus feedback and the expandable analytics panel.
+- Refined settings tabs, rules/intake section hierarchy, form controls, and policy toggles.
+- Refined finance filters, summary cards, and table surfaces for clearer scanning on desktop and mobile.
+- Presentation-only CSS; no JavaScript, field names, data attributes, permission checks, finance calculations, receipt generation, persistence, or backend behavior changed.
+- Added static regression assertions for the new selectors and responsive/reduced-motion rules.
+- Preview branch only. No production data writes, migrations, RLS/secrets changes, merge, or Production deployment.
+- Browser-rendered visual QA remains pending.
