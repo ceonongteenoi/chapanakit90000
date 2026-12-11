@@ -109,3 +109,13 @@
 - Added static regression assertions for the verified form selectors and responsive/accessibility rules.
 - Browser-based interaction and visual QA remains required before approval; this is not a claim that every intake scenario has been manually tested.
 - Preview branch only. No Production deployment, database writes, schema/RLS changes, or merge.
+
+
+## V100.6 — member, finance and report data surfaces
+
+- Refined existing member, application archive, ledger, monthly report, and audit table surfaces using verified container IDs already emitted by the app.
+- Added clearer table headers, row hover/selection states, pagination, filter-toolbar treatment, ledger totals, and finance KPI accents.
+- Added tablet/mobile adjustments and reduced-motion handling.
+- CSS-only: no table rendering, filters, sorting, pagination, permissions, receipt actions, ledger calculations, report exports, or data persistence logic changed.
+- Added static regression assertions for the existing screen anchors and responsive rules. Browser interaction and visual QA is still required before approval.
+- Preview branch only; no Production deployment, database writes, schema/RLS changes, or merge.
