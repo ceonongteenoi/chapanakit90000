@@ -35,7 +35,7 @@ test("blocks same reviewer from final approval and blocks wrong roles",()=>{
 
 test("requires rejection reason and rejects terminal-state transitions",()=>{
  let c=make();
- c=transitionFinanceApprovalCase(c,"submit",{id:"submitter-2",role:"collector"});
+ c=transitionFinanceApprovalCase(c,"submit",creator);
  assert.throws(()=>transitionFinanceApprovalCase(c,"reject",treasurer,{reason:"ไม่"}),/อย่างน้อย 4/);
  c=transitionFinanceApprovalCase(c,"reject",treasurer,{reason:"เอกสารไม่ครบ"});
  assert.equal(c.status,"rejected");
