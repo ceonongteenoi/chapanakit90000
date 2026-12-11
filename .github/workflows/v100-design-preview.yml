@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'application-redesign.css'
+      - 'v100-design-gallery.html'
       - 'tests/v100-design-preview.test.mjs'
       - 'docs/V100-DESIGN-ROADMAP.md'
       - '.github/workflows/v100-design-preview.yml'
