@@ -282,10 +282,10 @@ test('V100.17 applies print pagination rules to the isolated print root and .pd 
 const app = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 test('V100.18 isolates the Cloudflare Workers Preview host from Supabase', () => {
-  assert.match(app, /isV100WorkersPreview=previewHostname\\.startsWith\\('v100-design-preview-chapanakit90000\\.'\\)&&previewHostname\\.endsWith\\('\\.workers\\.dev'\\)/);
-  assert.match(app, /const previewHost=isV98Preview\\|\\|isV100Preview\\|\\|isV100WorkersPreview/);
-  assert.match(app, /SB\\.cfg\\.url='';SB\\.cfg\\.key='';SB\\.cfg\\.sess=null;SB\\.cfg\\.ready=false;SB\\.cfg\\.legacyKvDisabled=true/);
-  assert.match(app, /sessionStorage\\.removeItem\\('ck57sbauth'\\)/);
+  assert.ok(app.includes("isV100WorkersPreview=previewHostname.startsWith('v100-design-preview-chapanakit90000.')&&previewHostname.endsWith('.workers.dev')"));
+  assert.ok(app.includes("const previewHost=isV98Preview||isV100Preview||isV100WorkersPreview;"));
+  assert.ok(app.includes("SB.cfg.url='';SB.cfg.key='';SB.cfg.sess=null;SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true"));
+  assert.ok(app.includes("sessionStorage.removeItem('ck57sbauth')"));
 });
 
 test('V100.18 retains the same-fund block and cross-fund warning rule', () => {
@@ -293,7 +293,7 @@ test('V100.18 retains the same-fund block and cross-fund warning rule', () => {
   const end = app.indexOf('const dis=Object.keys(d.health||{})', start);
   assert.ok(start >= 0 && end > start, 'application screening function must exist');
   const screening = app.slice(start, end);
-  assert.match(screening, /issues\\.push\\('สมัครกองทุน '\\+/);
-  assert.match(screening, /warns\\.push\\('พบประวัติสมัคร\\/เป็นสมาชิกกองทุนอื่น:/);
-  assert.match(screening, /filter\\(fid=>!\\(d\\.funds\\|\\|\\[\\]\\)\\.includes\\(fid\\)\\)/);
+  assert.ok(screening.includes("issues.push('สมัครกองทุน '+"));
+  assert.ok(screening.includes("warns.push('พบประวัติสมัคร/เป็นสมาชิกกองทุนอื่น:"));
+  assert.ok(screening.includes(".filter(fid=>!(d.funds||[]).includes(fid))"));
 });
