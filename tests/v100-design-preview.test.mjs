@@ -315,3 +315,12 @@ test('V100.19 improves application-entry and beneficiary fields without changing
   assert.match(css, /prefers-contrast:more/);
   assert.match(css, /forced-colors:active/);
 });
+
+
+test('V100.20 restores V98-inspired application typography and blue signature ink', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(css, /V100\.20 — V98-inspired application typography and signature ink/);
+  assert.match(css, /#app #wizFields\{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /font-size:16px!important/);
+  assert.match(html, /x\.strokeStyle=x\.fillStyle='#1458A8'/);
+});
