@@ -380,3 +380,157 @@ body::after{
 .v98-demo-banner strong{font:700 11px/1.4 'IBM Plex Mono',monospace;letter-spacing:.35px;color:#075F5A}
 .v98-demo-banner span{color:#45696A}
 @media(max-width:560px){.v98-demo-banner{padding:10px 11px;font-size:11px}.v98-demo-banner strong{font-size:10px}}
+
+
+/* V100 — design-system refresh foundation.
+   Preview-only: visual tokens and reusable patterns; no data, auth, or workflow changes. */
+:root{
+  --v100-ink:#152F43;
+  --v100-muted:#647B88;
+  --v100-line:#D8E3E8;
+  --v100-surface:#FFFFFF;
+  --v100-canvas:#F2F6F7;
+  --v100-primary:#087F78;
+  --v100-primary-dark:#075E5B;
+  --v100-accent:#D5A34B;
+  --v100-info:#276A9B;
+  --v100-success:#18765E;
+  --v100-warning:#9A641D;
+  --v100-danger:#A83F46;
+  --v100-radius:16px;
+  --v100-shadow:0 8px 24px rgba(17,48,67,.065);
+}
+#app{
+  color:var(--v100-ink)!important;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(8,127,120,.045),transparent 32%),
+    var(--v100-canvas)!important;
+}
+#app .main{max-width:1780px!important}
+#app .ph{
+  margin-bottom:20px!important;
+  align-items:center!important;
+}
+#app .ph h2{
+  font-family:'Bai Jamjuree','IBM Plex Sans Thai',sans-serif!important;
+  font-weight:700!important;letter-spacing:-.025em!important;
+}
+#app .ph .sub,#app .ph p{color:var(--v100-muted)!important}
+#app .card,#app .sect,#app .panel,#app .kpi{
+  border:1px solid var(--v100-line)!important;
+  border-radius:var(--v100-radius)!important;
+  background:var(--v100-surface)!important;
+  box-shadow:var(--v100-shadow)!important;
+}
+#app .card,#app .sect{overflow:hidden}
+#app .card .ch,#app .sect>.hd{
+  min-height:48px!important;
+  display:flex!important;align-items:center!important;
+}
+#app .card h3,#app .sect h3,#app .sect h4{
+  color:#1C4559!important;
+  font-family:'Bai Jamjuree','IBM Plex Sans Thai',sans-serif!important;
+  font-weight:700!important;
+}
+#app .kpi{
+  position:relative!important;overflow:hidden!important;
+  padding:18px 18px 17px!important;
+  transition:transform .18s ease,box-shadow .18s ease!important;
+}
+#app .kpi:hover{
+  transform:translateY(-2px)!important;
+  box-shadow:0 14px 30px rgba(17,48,67,.10)!important;
+}
+#app .kpi .lb,#app .kpi .label{color:var(--v100-muted)!important;font-weight:600!important}
+#app .kpi .vl{font-variant-numeric:tabular-nums;font-weight:800!important;letter-spacing:-.035em}
+#app .kpi .sm,#app .kpi small{color:#78909A!important}
+#app .btn{
+  min-height:39px!important;border-radius:10px!important;
+  font-weight:650!important;letter-spacing:.005em!important;
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease!important;
+}
+#app .btn:focus-visible,#app .ni:focus-visible,#app button:focus-visible{
+  outline:3px solid rgba(8,127,120,.28)!important;outline-offset:2px!important;
+}
+#app .btn.primary{
+  background:linear-gradient(120deg,#0C8E82,#08665F)!important;
+  box-shadow:0 5px 14px rgba(8,127,120,.18)!important;
+}
+#app .btn.primary:hover{transform:translateY(-1px)!important;box-shadow:0 8px 18px rgba(8,127,120,.23)!important}
+#app .btn:not(.primary){border-color:#D2E0E4!important;background:#F8FBFB!important;color:#34586A!important}
+#app .input,#app input.input,#app select.input,#app textarea.input{
+  border:1px solid #CBD9DF!important;border-radius:10px!important;
+  background:#FCFEFE!important;color:#174E77!important;
+  transition:border-color .15s ease,box-shadow .15s ease!important;
+}
+#app .input:focus,#app input.input:focus,#app select.input:focus,#app textarea.input:focus{
+  border-color:#16877E!important;box-shadow:0 0 0 4px rgba(8,127,120,.10)!important;outline:0!important;
+}
+#app .t{border-collapse:separate!important;border-spacing:0!important}
+#app .t th{
+  position:sticky;top:0;z-index:1;
+  background:#EAF1F3!important;color:#315568!important;
+  font-size:11px!important;font-weight:750!important;letter-spacing:.025em!important;
+}
+#app .t td{border-bottom:1px solid #EAF0F2!important;color:#345263!important}
+#app .t tbody tr:nth-child(even){background:#FBFDFD!important}
+#app .t tbody tr:hover{background:#EFF8F5!important}
+#app .pill{
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  min-height:24px!important;padding:4px 9px!important;border-radius:999px!important;
+  font-weight:700!important;line-height:1.25!important;
+}
+#app .tw{border:1px solid #DCE6E9!important;border-radius:14px!important;overflow:auto!important}
+#app .empty{padding:28px 18px!important;color:#6B828D!important}
+#app .modal .box,#app .modal .panel{border-radius:19px!important;box-shadow:0 24px 70px rgba(12,35,51,.24)!important}
+#app .toast,#app .toasts>*{border-radius:12px!important;box-shadow:0 10px 28px rgba(12,35,51,.16)!important}
+#app .side .ni{font-weight:600!important}
+#app .side .ni.on{position:relative!important}
+#app .side .ni.on::after{
+  content:"";position:absolute;right:10px;top:50%;width:5px;height:5px;
+  border-radius:50%;background:#F0D28E;transform:translateY(-50%);
+}
+/* Reusable preview patterns for V100 modules. */
+.v100-module-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 16px}
+.v100-module-title{margin:0;color:#173D52;font:700 20px/1.35 'Bai Jamjuree','IBM Plex Sans Thai',sans-serif}
+.v100-module-caption{margin:4px 0 0;color:#6C828D;font-size:12px;line-height:1.6}
+.v100-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.v100-metric{min-width:0;padding:16px;border:1px solid #DCE6E9;border-radius:15px;background:linear-gradient(145deg,#fff,#F7FAFA);box-shadow:0 6px 18px rgba(17,48,67,.045)}
+.v100-metric-label{color:#6B818C;font-size:11px;font-weight:650}
+.v100-metric-value{margin-top:8px;color:#173D52;font:800 25px/1.15 'Bai Jamjuree','IBM Plex Sans Thai',sans-serif;font-variant-numeric:tabular-nums}
+.v100-metric-foot{margin-top:7px;color:#718791;font-size:11px}
+.v100-status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:750}
+.v100-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.v100-status.ok{color:#176C55;background:#E6F5EF}
+.v100-status.pending{color:#8A5A17;background:#FFF3DC}
+.v100-status.error{color:#A33E45;background:#FCEBED}
+.v100-status.info{color:#28658E;background:#EAF3FA}
+.v100-audit-row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #E9EFF1}
+.v100-audit-time{color:#738894;font:500 11px 'IBM Plex Mono',monospace}
+.v100-audit-action{color:#294F62;font-size:12px;font-weight:650}
+.v100-audit-actor{color:#70858F;font-size:11px}
+.v100-sync-track{height:8px;overflow:hidden;border-radius:999px;background:#E8EFF1}
+.v100-sync-track>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0B8D80,#5AB7A6)}
+.v100-filter-bar{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:13px;border:1px solid #DCE6E9;border-radius:13px;background:#F8FBFB}
+.v100-filter-bar label{display:flex;flex-direction:column;gap:5px;color:#5F7783;font-size:11px;font-weight:650}
+.v100-callout{padding:13px 15px;border:1px solid #D8E6E9;border-left:4px solid #16877E;border-radius:12px;background:#F4FAF9;color:#365966;font-size:12px;line-height:1.65}
+.v100-callout.warning{border-color:#F0D9AA;border-left-color:#C38B32;background:#FFFAEF;color:#78551F}
+@media(max-width:1100px){.v100-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+  #app .ph{align-items:flex-start!important}
+  #app .card,#app .sect,#app .panel,#app .kpi{border-radius:13px!important}
+  .v100-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .v100-metric{padding:12px}
+  .v100-metric-value{font-size:21px}
+  .v100-audit-row{grid-template-columns:1fr auto;gap:4px 9px}
+  .v100-audit-time{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .kpi,#app .btn{transition:none!important}
+  #app .kpi:hover,#app .btn.primary:hover{transform:none!important}
+}
+@media print{
+  #app .side,#app .top,.v98-demo-banner{display:none!important}
+  #app .main{margin:0!important;padding:0!important}
+  #app .card,#app .sect,#app .kpi{box-shadow:none!important;break-inside:avoid}
+}
