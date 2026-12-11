@@ -1,0 +1,19 @@
+name: V99 Application Sync Safety Gate
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tests/v99-application-sync-guard.test.mjs'
+      - '.github/workflows/v99-application-sync-guard.yml'
+      - 'docs/phase1-application-sync-readiness.md'
+  push:
+    branches: [v99-neon-phase1-preview]
+jobs:
+  application-sync-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v99-application-sync-guard.test.mjs
