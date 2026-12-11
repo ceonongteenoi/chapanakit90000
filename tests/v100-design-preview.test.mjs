@@ -116,3 +116,16 @@ test('V100.6 refines existing member, ledger and report data surfaces', () => {
   assert.match(css, /@media\(max-width:390px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test('V100.7 refines dashboard, finance and settings presentation without workflow changes', () => {
+  assert.match(css, /V100\.7 — dashboard, finance workspace and settings hierarchy/);
+  for (const selector of [
+    '#app #view>.tabs', '#app #setForm .sect', '#app #intForm .sect',
+    '#app #setForm .checks', '#app #fBody .tb', '#app #fBody .grid.g4>.kpi',
+    '#app #fBody .tw', '#app .v70-menu-card:hover', '#app .v70-more-details'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:720px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
