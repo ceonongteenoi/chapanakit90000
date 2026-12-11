@@ -1,4 +1,5 @@
 name: V99 Application Sync Safety Gate
+# Includes finance pre-approval contract regression coverage
 on:
   pull_request:
     paths:
