@@ -1770,3 +1770,58 @@ body::after{
   #app #wizFields .lb-entry:focus-visible,
   #app .bene .lb-bene-grid .lb-entry:focus-visible{outline:2px solid Highlight!important}
 }
+
+
+/* V100.20 — V98-inspired application typography and signature ink.
+   Preview-only visual refinement: preserve field order, IDs, data keys and capture behavior. */
+#app #wizFields{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px 14px!important;padding:16px!important;
+  background:#fff!important;border:1px solid #d8e3e9!important;border-radius:12px!important;
+}
+#app #wizFields>.field{gap:5px!important}
+#app #wizFields>.field>label,#app .bene .lb-bene-grid .field>label{
+  color:#36566b!important;font-family:'Sarabun','IBM Plex Sans Thai',sans-serif!important;
+  font-size:13px!important;font-weight:700!important;line-height:1.55!important;
+}
+#app #wizFields .lb-entry,#app .bene .lb-bene-grid .lb-entry{
+  min-height:46px!important;padding:10px 12px!important;border:1px solid #c8d6df!important;
+  border-radius:8px!important;background:#fff!important;color:#1458a8!important;
+  font-family:'Sarabun','IBM Plex Sans Thai',sans-serif!important;font-size:16px!important;
+  font-weight:600!important;line-height:1.5!important;box-shadow:none!important;
+}
+#app #wizFields .lb-entry:focus-visible,#app .bene .lb-bene-grid .lb-entry:focus-visible{
+  outline:3px solid rgba(20,88,168,.14)!important;outline-offset:1px!important;
+  border-color:#397ab7!important;box-shadow:none!important;
+}
+#app #wizFields .lb-form-section{
+  min-height:42px!important;margin:9px 0 2px!important;padding:9px 12px!important;
+  border:1px solid #d3e1eb!important;border-left:4px solid #1458a8!important;
+  border-radius:8px!important;background:#eef5fb!important;color:#204d70!important;
+  font-size:14px!important;font-weight:800!important;
+}
+#app #wizFields .lb-entry::placeholder,#app .bene .lb-bene-grid .lb-entry::placeholder{
+  color:#91a5b5!important;font-weight:400!important;
+}
+#app #wizFields #wizAge{background:#f1f5f8!important;color:#526879!important}
+#app .bene{border:1px solid #d8e3e9!important;border-radius:10px!important;background:#fff!important;padding:13px!important}
+#app .bene .bh{color:#204d70!important;font-size:14px!important;font-weight:800!important}
+#app .bene .lb-bene-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px 13px!important}
+#app #sigPad,#app canvas.sig,#app #offSig{
+  background:linear-gradient(180deg,#fff 0%,#fbfdff 100%)!important;
+  border:1px dashed #8eabc5!important;border-radius:9px!important;
+}
+#app .sect canvas.sig{min-height:150px!important}
+@media(min-width:1200px){
+  #app #wizFields{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #app #wizFields>.field.s2{grid-column:span 2!important}
+}
+@media(max-width:620px){
+  #app #wizFields{grid-template-columns:minmax(0,1fr)!important;gap:11px!important;padding:12px!important}
+  #app #wizFields>.field.s2{grid-column:1/-1!important}
+  #app .bene .lb-bene-grid{grid-template-columns:minmax(0,1fr)!important}
+  #app .bene .lb-bene-grid .field.s2,#app .bene .lb-bene-grid .lb-pair-row{grid-column:1!important}
+}
+@media(prefers-reduced-motion:reduce){#app #wizFields .lb-entry{transition:none!important}}
+@media(prefers-contrast:more){#app #wizFields .lb-entry{border-width:2px!important}}
+@media(forced-colors:active){#app #wizFields .lb-entry{border:1px solid CanvasText!important}}
