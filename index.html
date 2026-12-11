@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ฌาปนกิจ 4 ตำบล · V98.7 Safe Intake Preview</title>
+<title>ฌาปนกิจ 4 ตำบล · V100 Design Preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -6217,7 +6217,11 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
 /* V98.7 — isolated, local-only demo entry for this PR Preview branch.
    Never expose the demo session on Production or any other branch. */
 (function(){
-  const previewHost=location.hostname.toLowerCase().startsWith('chapanakit90000-git-v98-application-rede-')&&location.hostname.toLowerCase().endsWith('-chapanakij90000.vercel.app');
+  const previewHostname=location.hostname.toLowerCase();
+  const isV98Preview=previewHostname.startsWith('chapanakit90000-git-v98-application-rede-')&&previewHostname.endsWith('-chapanakij90000.vercel.app');
+  const isV100Preview=previewHostname.startsWith('chapanakit90000-git-v100-design-preview-')&&previewHostname.endsWith('-chapanakij90000.vercel.app');
+  const previewHost=isV98Preview||isV100Preview;
+  const previewVersion=isV100Preview?'V100':'V98';
   if(!previewHost)return;
   try{
     SB.cfg.url='';SB.cfg.key='';SB.cfg.sess=null;SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true;
@@ -6235,7 +6239,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
       if(view&&!view.querySelector('.v98-demo-banner')){
         const banner=document.createElement('div');
         banner.className='v98-demo-banner';banner.setAttribute('role','status');
-        banner.innerHTML='<strong>V98 DEMO · ข้อมูลจำลองเท่านั้น</strong><span>ไม่เชื่อม Supabase · ไม่อ่านหรือเขียนข้อมูลจริง</span>';
+        banner.innerHTML='<strong>'+previewVersion+' DEMO · ข้อมูลจำลองเท่านั้น</strong><span>ไม่เชื่อม Supabase · ไม่อ่านหรือเขียนข้อมูลจริง</span>';
         view.prepend(banner);
       }
     }
@@ -6248,7 +6252,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   const panel=document.createElement('section');
   panel.id='v98PreviewDemoPanel';panel.className='v98-demo-panel';
   panel.setAttribute('role','region');panel.setAttribute('aria-labelledby','v98PreviewDemoTitle');
-  panel.innerHTML='<span class="v98-demo-kicker">SAFE PREVIEW · V98.7</span><h3 id="v98PreviewDemoTitle">โหมดตัวอย่างสำหรับทดลองระบบ</h3><p>ใช้ข้อมูลสมมติในอุปกรณ์นี้เท่านั้น ไม่เข้าสู่ Supabase ไม่อ่านหรือบันทึกข้อมูลสมาชิกจริง และไม่ส่งข้อมูลออกจากเครื่อง</p><button type="button" class="btn primary big" id="v98PreviewDemoStart">เข้าโหมดตัวอย่าง</button><p class="v98-demo-note">ห้ามใช้ข้อมูลบัตรประชาชน เบอร์โทร หรือข้อมูลจริงในโหมดนี้</p>';
+  panel.innerHTML='<span class="v98-demo-kicker">SAFE PREVIEW · '+previewVersion+'</span><h3 id="v98PreviewDemoTitle">โหมดตัวอย่างสำหรับทดลองระบบ</h3><p>ใช้ข้อมูลสมมติในอุปกรณ์นี้เท่านั้น ไม่เข้าสู่ Supabase ไม่อ่านหรือบันทึกข้อมูลสมาชิกจริง และไม่ส่งข้อมูลออกจากเครื่อง</p><button type="button" class="btn primary big" id="v98PreviewDemoStart">เข้าโหมดตัวอย่าง</button><p class="v98-demo-note">ห้ามใช้ข้อมูลบัตรประชาชน เบอร์โทร หรือข้อมูลจริงในโหมดนี้</p>';
   card.appendChild(panel);
   function enterDemo(){
     try{
