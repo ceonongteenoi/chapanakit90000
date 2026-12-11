@@ -297,3 +297,21 @@ test('V100.18 retains the same-fund block and cross-fund warning rule', () => {
   assert.ok(screening.includes("warns.push('พบประวัติสมัคร/เป็นสมาชิกกองทุนอื่น:"));
   assert.ok(screening.includes(".filter(fid=>!(d.funds||[]).includes(fid))"));
 });
+
+
+test('V100.19 improves application-entry and beneficiary fields without changing workflow', () => {
+  assert.match(css, /V100\.19 — application-entry field hierarchy and beneficiary data capture/);
+  for (const selector of [
+    '#app #wizFields', '#app #wizFields>.field',
+    '#app #wizFields .lb-entry', '#app #wizFields .lb-form-section',
+    '#app .bene .bh', '#app .bene .lb-bene-grid',
+    '#app .bene .lb-pair-row'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(css, /@media\(max-width:980px\)/);
+  assert.match(css, /@media\(max-width:620px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /prefers-contrast:more/);
+  assert.match(css, /forced-colors:active/);
+});
