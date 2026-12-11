@@ -1186,3 +1186,63 @@ body::after{
 @media(prefers-reduced-motion:reduce){
   #app :where(.btn,.ib,.ni,.chip,.tabs button,.v70-dock-tab){scroll-behavior:auto!important}
 }
+
+
+/* V100.10 — feedback messages, status banners and empty-state legibility.
+   Existing semantic classes only; no markup, timers, actions or business logic changed. */
+:where(.bn.ok,.bn.bad,.bn.warn,.bn.info){
+  display:flex;align-items:flex-start;gap:11px;
+  padding:13px 15px!important;border:1px solid transparent!important;
+  border-left-width:4px!important;border-radius:12px!important;
+  line-height:1.65!important;font-size:14px!important;
+  overflow-wrap:anywhere;
+}
+:where(.bn.ok){color:#155C45!important;background:#EAF7F0!important;border-color:#B8DFCA!important;box-shadow:inset 3px 0 #23865D!important}
+:where(.bn.bad){color:#842A32!important;background:#FFF0F0!important;border-color:#E9C2C5!important;box-shadow:inset 3px 0 #B93845!important}
+:where(.bn.warn){color:#754A12!important;background:#FFF7E7!important;border-color:#EAD5A8!important;box-shadow:inset 3px 0 #B77A20!important}
+:where(.bn.info){color:#20566C!important;background:#EDF6FB!important;border-color:#C4DCE8!important;box-shadow:inset 3px 0 #347D9B!important}
+:where(.bn.ok,.bn.bad,.bn.warn,.bn.info) :where(b,strong){font-weight:800!important}
+:where(.bn.ok,.bn.bad,.bn.warn,.bn.info) :where(.xs,.sm){color:inherit!important}
+#toasts .toast{
+  gap:11px!important;align-items:flex-start!important;
+  padding:13px 12px 13px 14px!important;
+  border:1px solid #CBDADD!important;border-left:4px solid var(--tc,var(--gold))!important;
+  border-radius:13px!important;background:#FFFFFF!important;
+  color:#25434E!important;line-height:1.55!important;
+  box-shadow:0 12px 30px rgba(12,35,51,.17)!important;
+}
+#toasts .toast>.ic{flex:0 0 auto;margin-top:2px!important}
+#toasts .toast>.grow{min-width:0;overflow-wrap:anywhere;color:#25434E!important}
+#toasts .toast>.ib{
+  flex:0 0 40px!important;width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;
+  margin:-5px -4px 0 0!important;border:1px solid #D9E4E6!important;
+  border-radius:9px!important;background:#F7FAFA!important;color:#365965!important;
+}
+#toasts .toast>.grow .btn{min-height:40px!important}
+#toasts .toast::after{height:3px!important;opacity:.7}
+#app .empty{
+  min-height:104px;line-height:1.65!important;
+  overflow-wrap:anywhere;text-wrap:pretty;
+}
+#app .empty .ic{display:block;margin:0 auto 9px!important;color:#66818A!important}
+@media(max-width:620px){
+  .toasts{
+    right:10px!important;left:10px!important;bottom:max(10px,env(safe-area-inset-bottom))!important;
+    max-width:none!important;width:auto!important;
+  }
+  #toasts .toast{padding:11px!important}
+  :where(.bn.ok,.bn.bad,.bn.warn,.bn.info){padding:11px 12px!important;font-size:14px!important}
+}
+@media(prefers-contrast:more){
+  :where(.bn.ok,.bn.bad,.bn.warn,.bn.info){border-width:2px!important;border-left-width:5px!important}
+  #toasts .toast{border-width:2px!important;border-left-width:5px!important}
+}
+@media(forced-colors:active){
+  :where(.bn.ok,.bn.bad,.bn.warn,.bn.info),#toasts .toast{border:1px solid CanvasText!important;border-left-width:4px!important}
+  #toasts .toast>.ib{border:1px solid ButtonText!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #toasts .toast{animation:none!important}
+  #toasts .toast::after{animation:none!important}
+}
