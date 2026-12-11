@@ -141,3 +141,15 @@
 - Added static regression assertions for report and printable document selectors.
 - Preview branch only; no Production deployment, database writes, schema/RLS changes, or PR merge.
 - Browser-rendered visual QA remains pending.
+
+
+## V100.9 — accessible controls and mobile navigation
+
+- Raised compact icon controls and mobile navigation touch targets to at least 44px, with larger mobile-dock targets and safe-area padding.
+- Improved contrast and line-height for supporting labels, muted text, and status chips; reinforced keyboard focus visibility.
+- Kept mobile form text at 16px to reduce unwanted browser zoom on focus.
+- Preserved forced-colors, high-contrast, and reduced-motion support.
+- CSS-only presentation changes. No HTML, JavaScript, form fields, authentication, permission checks, data keys, API calls, database records, or business rules changed.
+- Added static regression assertions for touch targets, mobile safe-area behavior, contrast modes, and reduced motion.
+- Static source assertions do not replace browser, screen-reader, or device testing; rendered visual QA remains pending.
+- Preview branch only. No Production deployment, database writes, schema/RLS/secrets changes, PR merge, or production data access.
