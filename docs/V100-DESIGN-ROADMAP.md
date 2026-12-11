@@ -216,3 +216,13 @@
 - No JavaScript, status values, event handlers, application records, authentication, permissions, APIs, database schema/RLS, secrets, or production data changed.
 - Added source-level regression assertions. GitHub Actions and Cloudflare Preview build must be checked against the final commit; browser/device visual QA remains outstanding.
 - Preview branch only. No Production deployment, PR merge, database writes, or production data access.
+
+
+## V100.16 — print-safe tables and document legibility
+
+- Improved printed table layout by removing scroll-container clipping, allowing full-width tables, and repeating table header/footer groups across pages.
+- Increased print contrast for table cells, borders, status pills, links, and document surfaces.
+- Added page-break protection for table rows and major cards while retaining the existing print entry points and content.
+- CSS-only presentation changes. No print handlers, receipt numbering, report calculations, document content, records, authentication, permissions, APIs, database schema/RLS, or production data changed.
+- Added source-level regression assertions for print layout and readability. Browser print-preview verification remains pending.
+- Preview branch only; no Production deployment, merge, database writes, or production data access.
