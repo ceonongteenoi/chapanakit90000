@@ -445,3 +445,52 @@ body::after{
 @media(prefers-reduced-motion:reduce){
   #md .lb-form-section,#md .bene{transition:none!important;animation:none!important}
 }
+
+
+/* V98-LBK.2 — final presentation pass for readable form entry.
+   CSS-only: no field names, values, validation, workflow, or storage changes. */
+#md #wizFields .field,
+#md .lb-bene-grid .field{min-width:0}
+#md #wizFields .field label,
+#md .lb-bene-grid .field label{
+  display:block;margin:0 0 5px;
+  color:#36576a;font-size:12.5px;font-weight:650;line-height:1.45
+}
+#md #wizFields .input.lb-entry,
+#md .lb-bene-grid .input.lb-entry{
+  width:100%;min-width:0;min-height:42px;
+  padding:9px 11px!important;
+  border:1px solid #cbdbe3!important;border-radius:9px!important;
+  background:#fff!important;
+  box-shadow:inset 0 1px 2px rgba(20,55,75,.035)!important;
+  transition:border-color .15s ease,box-shadow .15s ease,background .15s ease!important
+}
+#md #wizFields .input.lb-entry:hover,
+#md .lb-bene-grid .input.lb-entry:hover{border-color:#9ebbc9!important}
+#md #wizFields .input.lb-entry:focus,
+#md .lb-bene-grid .input.lb-entry:focus{
+  outline:0!important;border-color:#2878bd!important;
+  box-shadow:0 0 0 3px rgba(40,120,189,.13)!important;
+  background:#fbfdff!important
+}
+#md #wizFields .field b,
+#md .lb-bene-grid .field b{color:#b45335}
+#md #wizFields .field .xs,
+#md .lb-bene-grid .field .xs{margin-top:4px;line-height:1.5}
+#md #wizFields .lb-form-section{grid-column:1/-1}
+#md .lb-bene-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#md .lb-bene-grid .s2{grid-column:span 2}
+#md #sigPad{height:auto;min-height:150px;max-height:210px}
+#md .sect>h4{line-height:1.5}
+@media(max-width:620px){
+  #md #wizFields .input.lb-entry,
+  #md .lb-bene-grid .input.lb-entry{min-height:44px;font-size:16px!important}
+  #md .lb-bene-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #md .lb-bene-grid .s2{grid-column:span 2}
+  #md .sect{padding:11px}
+  #md .mb{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #md #wizFields .input.lb-entry,
+  #md .lb-bene-grid .input.lb-entry{transition:none!important}
+}
