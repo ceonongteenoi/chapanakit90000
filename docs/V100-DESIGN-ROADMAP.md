@@ -175,3 +175,13 @@
 - Added source-level regression assertions for the dock selectors, selected state, safe area, reduced motion, and forced colors.
 - Cloudflare Preview build and browser/device visual QA remain to be checked against the resulting commit.
 - Preview branch only; no Production deployment, database writes, schema/RLS/secrets changes, or production data access.
+
+
+## V100.12 — responsive workspace grid and form rhythm
+
+- Added tablet and mobile grid breakpoints for existing KPI/card layouts, including single-column behavior for narrow two-panel workspaces.
+- Improved small-screen card padding, KPI number wrapping, section-header actions, and page-header action wrapping.
+- Scoped CSS to existing application workspace classes. No DOM, IDs, event handlers, filters, calculations, permissions, application data, APIs, or business rules changed.
+- Added source-level regression assertions for selectors and responsive/accessibility breakpoints.
+- Preview build and browser/device visual QA must be checked against the final branch head; source assertions are not represented as executed tests.
+- Preview branch only; no Production deployment, database writes, schema/RLS/secrets changes, or production data access.
