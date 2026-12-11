@@ -2838,8 +2838,8 @@ function buildFinanceApprovalInbox(cases,options={}){
 }
 function approvalInboxView(){
  const f=ui.f,roles=[['creator','ผู้บันทึกรายการ'],['treasurer','เหรัญญิกตรวจสอบ'],['executive','กรรมการอนุมัติ'],['admin','ผู้ดูแลระบบ']];
- const r=buildFinanceApprovalInbox(FINANCE_APPROVAL_DEMO_CASES,{role:f.approvalRole,status:f.approvalStatus,query:f.approvalQ,actorId:'preview-current-user'});
- const selected=FINANCE_APPROVAL_DEMO_CASES.find(x=>x.id===f.approvalSelected)||r.items[0]||null;
+ const r=buildFinanceApprovalInbox(FINANCE_APPROVAL_DEMO_CASES,{role:f.approvalRole,status:f.approvalStatus,query:f.approvalQ,actorId:f.approvalRole==='creator'?'staff-demo-02':'preview-current-user'});
+ const selected=r.items.find(x=>x.id===f.approvalSelected)||r.items[0]||null;
  const statusNames={submitted:['p-info','รอตรวจสอบ'],reviewed:['p-warn','รออนุมัติ'],approved:['p-ok','อนุมัติแล้ว'],rejected:['p-bad','ปฏิเสธ'],draft:['p-mute','ฉบับร่าง']};
  const statusPill=c=>'<span class="pill '+(statusNames[c.status]||statusNames.draft)[0]+'">'+(statusNames[c.status]||statusNames.draft)[1]+'</span>';
  const fmtDate=v=>v?new Date(v).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'—';
