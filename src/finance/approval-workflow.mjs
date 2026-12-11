@@ -36,11 +36,12 @@ function append(c, status, actor, at, note = "") {
 export function transitionFinanceApprovalCase(current, action, actor, options = {}) {
   if (!current || !actorKey(actor)) throw new Error("ไม่พบรายการหรือผู้ดำเนินการ");
   const who = actorKey(actor), r = role(actor), at = options.at || new Date().toISOString();
-  if (who === current.createdBy) throw new Error("ผู้สร้างรายการห้ามตรวจสอบหรืออนุมัติรายการของตนเอง");
   if (action === "submit") {
     if (current.status !== "draft") throw new Error("ส่งตรวจสอบได้เฉพาะฉบับร่าง");
+    if (who !== current.createdBy) throw new Error("เฉพาะผู้สร้างรายการเท่านั้นที่ส่งตรวจสอบได้");
     return append({ ...current, submittedAt: at }, "submitted", actor, at);
   }
+  if (["review", "approve", "reject"].includes(action) && who === current.createdBy) throw new Error("ผู้สร้างรายการห้ามตรวจสอบหรืออนุมัติรายการของตนเอง");
   if (action === "review") {
     if (current.status !== "submitted") throw new Error("ตรวจสอบได้เฉพาะรายการที่ส่งตรวจสอบแล้ว");
     if (!["treasurer", "admin"].includes(r)) throw new Error("ต้องเป็นเหรัญญิกหรือผู้ดูแลระบบจึงตรวจสอบได้");
