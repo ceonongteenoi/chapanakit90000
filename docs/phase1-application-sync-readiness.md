@@ -1,0 +1,101 @@
+# Phase 1 — Application Sync Readiness (V98 → V99)
+
+**Status:** engineering review only; no production writes performed  
+**Working branch:** `v99-neon-phase1-preview`  
+**Baseline:** `v98-application-redesign-preview`  
+**Reviewed:** 2026-12-11  
+**Production project:** Supabase project `yskgbuytmmwhpdgdvgzz` (read-only inspection)
+
+## Decision
+
+Do not enable application writes from the browser yet. Do not deploy an Edge Function, apply a migration, change RLS, or write/delete production records as part of this phase.
+
+The existing server transport and database are close to supporting applications, but the client allowlist, sync ledger constraint, and personal-data handling are not aligned.
+
+## Verified findings
+
+1. The deployed `v70-sync` Edge Function is active at version 7.
+2. Its server-side `TABLES.application` mapping already targets `public.v67_applications`.
+   - Insert allowlist: `legacy_id`, `application_no`, `applicant_member_id`, `applicant_data`, `tambon_id`, `status`, `submitted_at`, `decision_note`.
+   - Update allowlist: `applicant_data`, `tambon_id`, `status`, `submitted_at`, `decided_at`, `decision_note`.
+   - Permanent delete is disabled.
+4. The deployed function validates the actor against an active `v67_profiles` row and uses the caller's JWT for the actual table write, so the table's RLS remains in force.
+5. The current `v70_sync_operations_entity_type_check` constraint permits only `member`, `payment`, `expense`, `claim`, `member_fund`, `beneficiary`, and `donation`. It does not permit `application`.
+6. The V98 browser-side `v70SyncRequest` allowlist also omits `application`. The adapter `V67Adapter` is currently read-only; the form's `saveApp` flow still writes to the existing in-memory/local state path.
+7. RLS policies exist on `v67_applications`:
+   - INSERT requires `applications.create` and either the admin role or a matching `tambon_id`.
+   - UPDATE requires `applications.update` and either the admin role or a matching `tambon_id`.
+   - SELECT is role/permission and tambon scoped.
+8. The application row stores `applicant_data` as JSONB. The current Edge Function allowlist permits this entire object and does not deeply filter its nested fields.
+
+## Why application sync remains disabled
+
+The local application object may include full national ID numbers, date of birth, phone/address, health information, beneficiary information, document data URLs, and signature data. Passing the complete object into `applicant_data` would risk copying unnecessary sensitive data into the central database and sync ledger workflow.
+
+The browser must not be trusted to perform the only privacy filter. Before enabling writes, define a server-enforced data contract that:
+- separates ordinary application metadata from sensitive fields;
+- excludes document/image data URLs and signature payloads from JSONB;
+- does not store full ID-card numbers when last-four or another minimum identifier is sufficient;
+- protects any required sensitive fields with server-side encryption and a managed key, with a documented read/decrypt path and rotation plan;
+- validates the allowed nested keys, types, sizes, and status transitions on the server;
+- resolves the form's tambon and fund identifiers to actual database UUIDs rather than sending display labels.
+
+## Proposed schema change — NOT APPLIED
+
+After a safe test environment is available and the current constraint is re-read there, the minimal ledger change is to add `application` to the existing entity type CHECK constraint. The following is a review proposal only; it has **not** been executed:
+
+```sql
+alter table public.v70_sync_operations
+  drop constraint if exists v70_sync_operations_entity_type_check;
+
+alter table public.v70_sync_operations
+  add constraint v70_sync_operations_entity_type_check
+  check (
+    entity_type = any (
+      array[
+        'member',
+        'payment',
+        'expense',
+        'claim',
+        'member_fund',
+        'beneficiary',
+        'donation',
+        'application'
+      ]::text[]
+    )
+  ) not valid;
+
+alter table public.v70_sync_operations
+  validate constraint v70_sync_operations_entity_type_check;
+```
+
+Do not run this proposal against Production as part of this review. The constraint must be checked again at execution time to avoid replacing an unexpectedly changed definition.
+
+## Required implementation sequence
+
+1. Define and review the application JSON data contract, including field-level privacy classification.
+2. Add server-side validation/redaction/encryption for the agreed contract; do not accept arbitrary nested `applicant_data`.
+3. Add the ledger CHECK change in an isolated test database and verify migration rollback/recovery.
+4. Test insert, update, duplicate-operation replay, and failure recovery using synthetic records only.
+5. Test RLS with at least two non-admin users assigned to different tambons; verify cross-tambon insert/read/update is denied.
+6. Resolve `tambon_id`, `applicant_member_id`, and fund relationships using database UUIDs and stable legacy identifiers.
+7. Implement a dedicated application mapper and read-back reconciliation; preserve the existing local workflow until cloud persistence is confirmed.
+8. Test draft, submit, edit, returned, approved, rejected, and add-fund application flows. Confirm permanent delete remains unavailable.
+9. Only after explicit approval, schedule the production migration and function rollout with a backup and rollback plan.
+
+## Acceptance checklist
+
+- [ ] Server rejects unknown top-level and nested application fields.
+- [ ] Full ID-card number, health details, document bytes/data URLs, and signature bytes are not written as plaintext JSONB.
+- [ ] Required sensitive fields are encrypted server-side and can be read only through an authorized path.
+- [ ] Operation replay with the same key and same payload does not create a duplicate.
+- [ ] Reusing an operation key with a different payload returns a conflict.
+- [ ] Cross-tambon access is denied by RLS.
+- [ ] Draft and submitted status mappings are consistent between local UI and database.
+- [ ] Application updates do not overwrite fields omitted from a partial update.
+- [ ] No application write is enabled before all tests pass.
+
+## Change log
+
+- This document only was added to the preview branch.
+- No Supabase schema, Edge Function, RLS policy, Production record, or Production deployment was changed.
