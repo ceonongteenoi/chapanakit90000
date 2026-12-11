@@ -612,3 +612,94 @@ body::after{
   #app :where(.tw){max-height:none!important;overflow:visible!important}
   #app :where(.t th){position:static!important}
 }
+
+
+/* V100.4 — apply the design language to the real authenticated workspace.
+   Scoped to existing app selectors; does not add or alter application behavior. */
+#app .main{
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(8,127,120,.055),transparent 34%),
+    linear-gradient(180deg,rgba(255,255,255,.22),transparent 260px);
+}
+#app .ph{
+  align-items:center!important;
+  gap:12px!important;
+  padding:4px 0 18px 17px!important;
+  margin-bottom:19px!important;
+  border-bottom:1px solid #D7E4E7!important;
+}
+#app .ph::before{
+  content:"";position:absolute;left:0;top:5px;bottom:18px;width:5px;
+  border-radius:6px;background:linear-gradient(180deg,#0A8C80 0%,#D6A34D 100%);
+}
+#app .ph h2{
+  color:#153D52!important;
+  font-size:clamp(23px,2.1vw,31px)!important;
+  line-height:1.22!important;letter-spacing:-.025em!important;
+}
+#app .ph p{max-width:760px;color:#637D88!important;line-height:1.65!important}
+#app .ph .acts{gap:8px!important}
+#app .panel,#app .sect{
+  background:linear-gradient(155deg,#FFFFFF 0%,#F9FCFC 100%)!important;
+  border:1px solid #D9E5E8!important;
+  border-radius:16px!important;
+  box-shadow:0 8px 24px rgba(18,52,70,.055)!important;
+}
+#app .panel>.ph,#app .sect>.hd{
+  padding:13px 15px!important;margin:0!important;
+  border-bottom:1px solid #E7EFF0!important;
+  background:linear-gradient(90deg,#F0F7F6,#FBFDFD)!important;
+}
+#app .panel>.ph::before{display:none!important}
+#app .panel>.ph h3,#app .panel>.ph h4,
+#app .sect>.hd h3,#app .sect>.hd h4{
+  color:#1B4A5C!important;font-size:15px!important;
+}
+#app .panel>.pb,#app .sect>.bd{padding:15px!important}
+#app .grid{align-items:stretch}
+#app .grid>.panel,#app .grid>.sect,#app .grid>.card{min-width:0}
+#app .kpi{
+  background:linear-gradient(145deg,#FFFFFF 0%,#F4FAF9 100%)!important;
+  border-color:#D8E6E7!important;
+}
+#app .kpi .lb{color:#627C87!important}
+#app .kpi .vl{color:#163F54!important}
+#app .t th{border-bottom:1px solid #D5E3E5!important}
+#app .t td{vertical-align:middle!important}
+#app .t tbody tr{transition:background .12s ease}
+#app .tw{background:#fff!important}
+#app .bn{
+  border-radius:12px!important;
+  line-height:1.65!important;
+  box-shadow:inset 3px 0 0 rgba(8,127,120,.55);
+}
+#app .tabs{background:#EDF4F3!important;border-color:#D8E5E5!important}
+#app .tabs button{min-height:40px!important}
+#app .field label{color:#4A6876!important;font-weight:650!important}
+#app .side .ni{
+  margin:2px 0!important;
+  border-radius:10px!important;
+  transition:background .15s ease,border-color .15s ease,transform .15s ease!important;
+}
+#app .side .ni:hover{transform:translateX(2px)!important}
+#app .side .ni.on{
+  background:linear-gradient(100deg,rgba(104,202,183,.20),rgba(255,255,255,.09))!important;
+  border-color:rgba(190,230,220,.28)!important;
+}
+@media(max-width:900px){
+  #app .ph{padding-bottom:14px!important;margin-bottom:14px!important}
+  #app .panel>.pb,#app .sect>.bd{padding:12px!important}
+}
+@media(max-width:620px){
+  #app .main{
+    background:linear-gradient(180deg,rgba(8,127,120,.045),transparent 190px)!important;
+  }
+  #app .ph{padding-left:13px!important;gap:8px!important}
+  #app .ph h2{font-size:23px!important}
+  #app .panel>.ph,#app .sect>.hd{padding:11px 12px!important}
+  #app .grid{row-gap:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .side .ni:hover{transform:none!important}
+  #app .t tbody tr{transition:none!important}
+}
