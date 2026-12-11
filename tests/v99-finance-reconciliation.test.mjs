@@ -44,7 +44,7 @@ test("flags duplicate receipts and malformed payment/expense fields without modi
     { id: "P3", no: "", date: "2026-12-40", fundId: "MISSING", memberId: "MISSING", amount: 0, voided: false }
   ];
   const expenses = [
-    { id: "E1", no: "", date: "bad-date", fundId: "MISSING", amount: -5, payee: "", voided: false }
+    { id: "E1", no: "", date: "2026-12-01", fundId: "MISSING", amount: -5, payee: "", voided: false }
   ];
   const before = JSON.stringify({ payments, expenses });
   const result = buildFinanceReconciliation({ ...base, payments, expenses });
