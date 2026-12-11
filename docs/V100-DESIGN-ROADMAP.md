@@ -265,3 +265,15 @@
 - Only presentation CSS and the signature ink color constant changed; field order, form IDs/names, data keys, validation, age calculation, signature interaction, persistence, APIs, backend, and records were not changed.
 - Preview only. No Production deployment, Supabase/Neon writes, migrations, or live data access.
 - Browser visual QA remains pending; review the preview on desktop and mobile before approval.
+
+
+## V100.21 — Lad Bua Khao-specific application and official-form refinement
+
+- Scoped a distinct application heading and visual hierarchy to fund F5 (กองทุนสวัสดิการตำบลลาดบัวขาว), retaining the V98 field-group layout and readable Thai type scale.
+- Kept the existing applicant signature canvas in blue ink (#1458A8) and preserved its stroke capture/undo/clear/serialization behavior.
+- Corrected the official two-page application overlay so beneficiary prefix and name are both printed in blue, for the first and second beneficiary rows.
+- Kept the official PDF-background template, field coordinates, and print actions intact; added horizontal scrolling for narrow-screen preview rather than shrinking or cropping the source form.
+- Moved the existing read-only calculated age field into the personal-information group so it appears beside the birth-date fields instead of falling into the miscellaneous group.
+- No application field keys, submit payload, validation, fee rules, beneficiary data model, persistence, APIs, backend, schema/RLS, or records changed.
+- Added source-level regression assertions for the F5-specific presentation, beneficiary prefix output, age-field placement, and blue signature ink.
+- Preview branch only. No Production deployment, merge, database writes, migrations, or live data access. Browser interaction and actual print-preview QA remain required before approval.
