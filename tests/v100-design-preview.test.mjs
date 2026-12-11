@@ -201,3 +201,18 @@ test('V100.12 keeps workspace grids readable across tablet and mobile widths', (
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css, /@media\(forced-colors:active\)/);
 });
+
+
+test('V100.13 polishes modal, drawer and member portal surfaces without changing behavior', () => {
+  assert.match(css, /V100\.13 — modal, drawer and member-portal interaction surfaces/);
+  for (const selector of [
+    '#mw .md', '#mw .mh', '#mw .mb', '#mw .mf',
+    '#dw .dh', '#dw .db', '#dw .df', '#dw .tabs',
+    '.mp-head', '.mp-tabs', '.mp-tab.on'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /max-height:94svh/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /overscroll-behavior:contain/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+});
