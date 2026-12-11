@@ -42,7 +42,7 @@ test("status and text filters apply without changing source cases or global coun
   const before = JSON.stringify(cases);
   const result = buildFinanceApprovalInbox(cases, { role:"admin", status:"reviewed", query:"วัสดุ" });
   assert.deepEqual(Array.from(result.items, x=>x.id), ["b"]);
-  assert.deepEqual(result.counts, { submitted:1, reviewed:1, approved:1, rejected:1 });
+  assert.equal(JSON.stringify(result.counts), JSON.stringify({ submitted:1, reviewed:1, approved:1, rejected:1 }));
   assert.equal(JSON.stringify(cases), before);
 });
 
