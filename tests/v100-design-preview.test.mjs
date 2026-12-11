@@ -35,6 +35,6 @@ test('roadmap records all ten requested feature areas and production safety gate
 });
 
 test('preview slice documents that no data or backend behavior was changed', () => {
-  assert.match(plan, /CSS-only/);
-  assert.match(plan, /No HTML structure, application payload, API call, auth behavior, database schema, RLS policy, or production record was changed/);
+  assert.match(plan, /visual refresh itself is CSS-only/);
+  assert.match(plan, /No HTML form structure, application payload, production authentication behavior, API call, database schema, RLS policy, or production record was changed/);
 });
