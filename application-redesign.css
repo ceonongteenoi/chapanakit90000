@@ -1480,3 +1480,79 @@ body::after{
   #mw .mh,#mw .mf,#dw .dh,#dw .df,.mp-tabs{border-color:CanvasText!important}
   .mp-tab.on{outline:2px solid Highlight!important}
 }
+
+
+/* V100.14 — consistent search and filter toolbars across workspace modules.
+   Presentation-only refinement on existing .tb markup and controls. */
+#app .tb{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+  gap:9px!important;padding:12px!important;margin:0 0 14px!important;
+  border:1px solid #D8E5E7!important;border-radius:14px!important;
+  background:linear-gradient(115deg,#F0F7F6 0%,#FAFCFC 58%,#F4F8F8 100%)!important;
+  box-shadow:0 4px 15px rgba(18,52,70,.045)!important;
+}
+#app .tb>.input,#app .tb>select.input{
+  flex:0 1 176px!important;min-width:132px!important;max-width:100%!important;
+  min-height:43px!important;padding:9px 11px!important;
+  border:1px solid #CBDADD!important;border-radius:10px!important;
+  background:#FFFFFF!important;color:#254657!important;
+  box-shadow:0 1px 2px rgba(18,52,70,.025)!important;
+}
+#app .tb>.input:focus-visible,#app .tb>select.input:focus-visible{
+  outline:3px solid rgba(8,127,120,.18)!important;
+  border-color:#087F78!important;outline-offset:1px!important;
+}
+#app .tb>.input.search{
+  flex:1 1 270px!important;min-width:min(270px,100%)!important;
+  background:#FFFFFF!important;
+}
+#app .tb>.input::placeholder{color:#82969D!important}
+#app .tb>label{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+  gap:7px!important;min-height:42px!important;padding:5px 9px!important;
+  border:1px solid #DCE7E8!important;border-radius:10px!important;
+  background:rgba(255,255,255,.78)!important;color:#526D78!important;
+}
+#app .tb>label .input{min-width:130px!important;min-height:36px!important}
+#app .tb>span{line-height:1.55!important;color:#607984!important}
+#app .tb>.btn{min-height:42px!important;border-radius:10px!important}
+#app .tb>.btn.ghost{
+  border:1px solid #C9DADB!important;background:#FFFFFF!important;color:#315C64!important;
+}
+#app .tb>.btn.ghost:hover{background:#E8F4F1!important;border-color:#9BCFC5!important}
+#app .tb>.btn:focus-visible{
+  outline:3px solid rgba(8,127,120,.24)!important;outline-offset:2px!important;
+}
+#app #fBody .tb{
+  flex-wrap:wrap!important;align-items:center!important;
+  background:linear-gradient(115deg,#EEF6F4,#FAFCFC)!important;
+}
+@media(max-width:900px){
+  #app .tb{gap:8px!important;padding:10px!important}
+  #app .tb>.input,#app .tb>select.input{flex:1 1 155px!important}
+  #app .tb>.input.search{flex:1 1 100%!important}
+}
+@media(max-width:620px){
+  #app .tb{align-items:stretch!important;gap:8px!important;padding:9px!important}
+  #app .tb>.input.search{flex:1 1 100%!important;min-width:0!important}
+  #app .tb>.input,#app .tb>select.input{flex:1 1 calc(50% - 8px)!important;min-width:0!important;width:100%!important}
+  #app .tb>label{flex:1 1 100%!important;justify-content:space-between!important}
+  #app .tb>label .input{flex:1 1 145px!important;min-width:0!important}
+  #app .tb>.btn{flex:0 1 auto!important;justify-content:center!important}
+  #app #fBody .tb>.input,#app #fBody .tb>select.input{flex:1 1 calc(50% - 8px)!important}
+}
+@media(max-width:390px){
+  #app .tb{gap:7px!important;padding:8px!important}
+  #app .tb>.input,#app .tb>select.input{flex-basis:100%!important}
+  #app .tb>.btn{flex:1 1 100%!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .tb>.input,#app .tb>select.input,#app .tb>.btn{transition:none!important}
+}
+@media(prefers-contrast:more){
+  #app .tb,#app .tb>.input,#app .tb>select.input,#app .tb>label{border-width:2px!important}
+}
+@media(forced-colors:active){
+  #app .tb,#app .tb>.input,#app .tb>select.input,#app .tb>label{border:1px solid CanvasText!important}
+  #app .tb>.input:focus-visible,#app .tb>select.input:focus-visible{outline:2px solid Highlight!important}
+}
