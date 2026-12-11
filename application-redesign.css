@@ -1119,3 +1119,70 @@ body::after{
   #app .pd table th{background:#F0F0F0!important;color:#111!important}
   #app .pd .sg{break-inside:avoid!important}
 }
+
+
+/* V100.9 — accessible controls, status clarity and mobile navigation.
+   Additive presentation-only rules; no markup, handlers, data or permissions changed. */
+#app :where(.ib,.v70-dock-tab){
+  min-width:44px!important;min-height:44px!important;
+}
+#app :where(.ni,.tabs button,.chip){
+  min-height:42px!important;
+}
+#app :where(.field label,.v98-fields-grid .field label,.ch .sub,.mu,.fa){
+  color:#405E6B!important;
+}
+#app :where(.sm,.xs,.pill,.v100-status){
+  line-height:1.5!important;
+}
+#app :where(.pill,.v100-status){
+  min-height:27px;padding:3px 10px!important;
+  font-weight:700!important;letter-spacing:.005em;
+}
+#app :where(.btn,.ib,.ni,.chip,.tabs button,.v70-dock-tab){
+  -webkit-user-select:none;user-select:none;
+}
+#app :where(.btn,.ib,.ni,.chip,.tabs button,.v70-dock-tab):focus-visible{
+  outline:3px solid #075F58!important;outline-offset:3px!important;
+  box-shadow:0 0 0 2px #FFFFFF!important;
+}
+#app :where(.input,select.input,textarea.input):focus-visible{
+  border-color:#087F78!important;
+  box-shadow:0 0 0 3px rgba(8,127,120,.2)!important;
+}
+#app :where(.field,.v98-fields-grid .field){
+  scroll-margin-top:86px;
+}
+#app :where(.t td .btn,.t td .ib){
+  min-width:40px!important;min-height:40px!important;
+}
+#app .v70-mobile-dock{
+  padding-bottom:max(7px,env(safe-area-inset-bottom))!important;
+}
+#app .v70-mobile-dock .v70-dock-tab{
+  min-width:48px!important;min-height:50px!important;
+}
+#app :where(.empty,[role="status"],[role="alert"],[aria-live]){
+  overflow-wrap:anywhere;line-height:1.55;
+}
+#app [role="alert"]{
+  border-color:#A52A37!important;color:#84202C!important;
+}
+@media(max-width:620px){
+  #app :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+    font-size:16px!important;
+  }
+  #app :where(.ni,.chip,.tabs button){min-height:44px!important}
+  #app .v70-mobile-dock .v70-dock-tab{padding-inline:4px!important}
+}
+@media(prefers-contrast:more){
+  #app :where(.mu,.fa,.field label,.ch .sub){color:#203E4C!important}
+  #app :where(.pill,.v100-status){border-width:2px!important}
+  #app :where(.btn,.ib,.ni,.chip,.tabs button,.v70-dock-tab){outline-offset:4px}
+}
+@media(forced-colors:active){
+  #app :where(.ib,.ni,.v70-dock-tab,.pill,.v100-status){border:1px solid ButtonText!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app :where(.btn,.ib,.ni,.chip,.tabs button,.v70-dock-tab){scroll-behavior:auto!important}
+}
