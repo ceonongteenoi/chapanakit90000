@@ -102,3 +102,17 @@ test('V100.5 refines the real application intake wizard without changing its wor
   assert.match(css, /@media\(max-width:620px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test('V100.6 refines existing member, ledger and report data surfaces', () => {
+  assert.match(css, /V100\.6 — member, ledger and report data-surface refinement/);
+  for (const selector of [
+    '#app #mTable .tw', '#app #apTable .tw', '#app #lTable .tw',
+    '#app #moTable .tw', '#app #aTable .tw',
+    '#app #lTable .t tfoot td', '#app #mTable .pg',
+    '#app #lTable .grid.g4'
+  ]) assert.ok(css.includes(selector), selector);
+  assert.match(css, /@media\(max-width:720px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
