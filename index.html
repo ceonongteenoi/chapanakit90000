@@ -5478,7 +5478,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
     const rows=[];
     const records=[];
     S.members.forEach(m=>records.push({kind:'สมาชิก',id:m.id,name:m.fullname||full(m),idc:m.idc||'',dob:m.dob||'',tambon:m.tambon||'',code:m.code||''}));
-    S.apps.forEach(a=>{if(a&&a.data&&!['approved','rejected','withdrawn'].includes(a.status))records.push({kind:'ใบสมัคร ('+(a.status||'ไม่ระบุสถานะ')+')',id:a.id,name:full(a.data),idc:a.data.idc||'',dob:a.data.dob||'',tambon:a.data.tambon||'',code:a.no||''})});
+    S.apps.forEach(a=>{if(a&&a.data&&!['approved','rejected','withdrawn'].includes(a.status))records.push({kind:'ใบสมัคร ('+(a.status||'ไม่ระบุสถานะ')+')',id:a.id,name:full(a.data),idc:a.data.idcMasked?'':(a.data.idc||''),dob:a.data.dob||'',tambon:a.data.tambon||'',code:a.no||''})});
     const byId=new Map(),byName=new Map();
     records.forEach(r=>{
       const id=String(r.idc||'').replace(/\D/g,'');
@@ -5732,7 +5732,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
     (S.members||[]).forEach(m=>records.push({kind:'สมาชิก',id:m.id,name:m.fullname||full(m),idc:m.idc||'',dob:m.dob||'',tambon:m.tambon||'',code:m.code||''}));
     (S.apps||[]).forEach(a=>{
       if(a&&a.data&&!['approved','rejected','withdrawn'].includes(a.status))
-        records.push({kind:'ใบสมัคร ('+(a.status||'ไม่ระบุสถานะ')+')',id:a.id,name:full(a.data),idc:a.data.idc||'',dob:a.data.dob||'',tambon:a.data.tambon||'',code:a.no||''});
+        records.push({kind:'ใบสมัคร ('+(a.status||'ไม่ระบุสถานะ')+')',id:a.id,name:full(a.data),idc:a.data.idcMasked?'':(a.data.idc||''),dob:a.data.dob||'',tambon:a.data.tambon||'',code:a.no||''});
     });
     const byId=new Map(),byName=new Map();
     records.forEach(r=>{
