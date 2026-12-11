@@ -53,3 +53,23 @@ test('V100.1 includes high-contrast, forced-colors, and reduced-motion fallbacks
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css, /@media print/);
 });
+
+
+test('V100 gallery includes all eight synthetic application areas', () => {
+  const gallery = readFileSync(new URL('../v100-design-gallery.html', import.meta.url), 'utf8');
+  for (const page of ['dashboard','members','applications','funds','payments','receipts','reports','settings']) {
+    assert.match(gallery, new RegExp('data-view="' + page + '"'));
+    assert.match(gallery, new RegExp('data-page="' + page + '"'));
+  }
+  assert.match(gallery, /ข้อมูลจำลองเท่านั้น/);
+  assert.match(gallery, /Static prototype/);
+});
+
+test('V100 gallery is isolated from application data and backend services', () => {
+  const gallery = readFileSync(new URL('../v100-design-gallery.html', import.meta.url), 'utf8');
+  for (const forbidden of [/fetch\s*\(/i, /XMLHttpRequest/i, /localStorage/i, /sessionStorage/i, /config\.js/i, /supabase/i, /neon/i]) {
+    assert.doesNotMatch(gallery, forbidden);
+  }
+  assert.match(gallery, /window\.print\(\)/);
+  assert.match(gallery, /addEventListener\('click'/);
+});
