@@ -73,7 +73,7 @@ test('masked applications remain reviewable but cannot be edited or submitted wi
   const screenEnd = html.indexOf('/* ===== auth ===== */', screenStart);
   const screen = html.slice(screenStart, screenEnd);
   assert.match(screen, /!d\.idcMasked&&!idOK\(d\.idc\)/);
-  assert.match(screen, /d\.idcMasked\?'':String\(d\.idc\)/);
+  assert.match(screen, /d\.idcMasked\?'':String\(d\.idc\|\|''\)/);
   assert.match(saveFlow, /if\(d\.idcMasked\)e\.push/);
 });
 
