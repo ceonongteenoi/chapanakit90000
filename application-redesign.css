@@ -1641,3 +1641,41 @@ body::after{
   #app .pill{border:1px solid #87969D!important;background:#fff!important;color:#172B35!important}
   #app a{color:#172B35!important;text-decoration:none!important}
 }
+
+
+/* V100.17 — print-area pagination and document readability.
+   Targets the existing isolated print root; keeps document content and print actions intact. */
+@media print{
+  #printArea{
+    display:block!important;width:auto!important;max-width:none!important;
+    margin:0!important;padding:0!important;overflow:visible!important;
+    background:#fff!important;color:#111!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+  }
+  #printArea .pd{
+    width:100%!important;max-width:none!important;margin:0!important;
+    padding:0!important;overflow:visible!important;background:#fff!important;
+    color:#111!important;box-shadow:none!important;
+    font-family:"Sarabun","Noto Sans Thai",Arial,sans-serif!important;
+  }
+  #printArea .pd .hd,
+  #printArea .pd .sg,
+  #printArea .pd .bx{break-inside:avoid!important;page-break-inside:avoid!important}
+  #printArea .pd table{
+    width:100%!important;max-width:100%!important;table-layout:auto!important;
+    border-collapse:collapse!important;overflow:visible!important;
+    break-inside:auto!important;page-break-inside:auto!important;
+  }
+  #printArea .pd table thead{display:table-header-group!important}
+  #printArea .pd table tfoot{display:table-footer-group!important}
+  #printArea .pd table tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  #printArea .pd table th,
+  #printArea .pd table td{
+    color:#111!important;border:1px solid #888!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;
+    word-break:normal!important;vertical-align:top!important;
+    padding:5px 7px!important;font-size:9pt!important;
+  }
+  #printArea .pd table th{background:#EEE!important;font-weight:700!important}
+  #printArea .pd img{max-width:100%!important;object-fit:contain!important}
+}
