@@ -58,7 +58,24 @@ test('filtered read function projects an explicit allowlist and excludes arbitra
   assert.doesNotMatch(edge, /dataUrl|signatureData|documentBlob/);
 });
 
-test.todo('Review whether full ID-card number should be masked or separately permission-gated; current filtered projection retains it for existing authorized application workflows.');
+test('full ID-card values are returned only to admin/registrar or an explicit server-side profile override', () => {
+  assert.match(edge, /select\("app_role,permission_overrides,is_active"\)/);
+  assert.match(edge, /applications\\.idcard\\.read/);
+  assert.match(edge, /\["admin", "registrar"\]\.includes/);
+  assert.match(edge, /idCardMasked: !revealIdCard/);
+  assert.match(edge, /maskThaiId\(normalized\)/);
+  assert.match(edge, /idcValid = isValidThaiId\(normalized\)/);
+  assert.match(edge, /beneficiary\.idcMasked = true/);
+});
+
+test('masked applications remain reviewable but cannot be edited or submitted with hidden ID values', () => {
+  const screenStart = html.indexOf('function screen(d,exId,pairMode)');
+  const screenEnd = html.indexOf('/* ===== auth ===== */', screenStart);
+  const screen = html.slice(screenStart, screenEnd);
+  assert.match(screen, /!d\.idcMasked&&!idOK\(d\.idc\)/);
+  assert.match(screen, /d\.idcMasked\?'':String\(d\.idc\)/);
+  assert.match(saveFlow, /if\(d\.idcMasked\)e\.push/);
+});
 
 test('application writes must not be added to the transport without a separate reviewed implementation', () => {
   assert.doesNotMatch(saveFlow, /entity_type\s*:\s*['"]application['"]/);
