@@ -2764,11 +2764,11 @@ function ledgerRows(){const f=ui.f;let r=ledgerAll(),q=searchKey(f.q);if(f.kind)
   if(f.from)r=r.filter(x=>dateKey(x.date)>=f.from);if(f.to)r=r.filter(x=>dateKey(x.date)<=f.to);
   if(f.voidState==='active')r=r.filter(x=>!x.voided);if(f.voidState==='void')r=r.filter(x=>!!x.voided);
   if(q)r=r.filter(x=>searchKey([x.no,x.who,x.label,x.method,(IDX.f.get(x.fundId)||{}).name,x.date].join(' ')).includes(q));return r}
-V.finance=function(){const tabs=[['ledger','สมุดรายวัน'],['arrears','ค้างชำระ'],['levy','เรียกเก็บต่อศพ'],['funds','สรุปกองทุน'],['reconcile','ตรวจสอบยอด']];
+V.finance=function(){const tabs=[['ledger','สมุดรายวัน'],['arrears','ค้างชำระ'],['levy','เรียกเก็บต่อศพ'],['funds','สรุปกองทุน'],['reconcile','ตรวจสอบยอด'],['approval','อนุมัติ (Preview)']];
   return head('การเงินกองทุน','รายรับ–รายจ่ายตรวจสอบย้อนหลังได้ · ห้ามลบรายการ ยกเลิกต้องระบุเหตุผล',
    (can('fin.receive')?'<button class="btn primary s" data-act="payNew">'+ic('plus')+' รับชำระ</button>':'')+(can('fin.expense')?'<button class="btn s" data-act="expNew">'+ic('plus')+' บันทึกรายจ่าย</button>':'')+'<button class="btn s ghost" data-act="ledgerExport">'+ic('down')+' CSV</button>')+
    '<div class="tabs" style="max-width:640px;margin-bottom:13px">'+tabs.map(t=>'<button class="'+(ui.f.tab===t[0]?'on':'')+'" data-act="fTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="fBody">'+fBody()+'</div>'};
-const fBody=()=>ui.f.tab==='ledger'?ledgerView():ui.f.tab==='arrears'?arrearsView():ui.f.tab==='levy'?levyView():ui.f.tab==='reconcile'?reconciliationView():fundsView();
+const fBody=()=>ui.f.tab==='ledger'?ledgerView():ui.f.tab==='arrears'?arrearsView():ui.f.tab==='levy'?levyView():ui.f.tab==='reconcile'?reconciliationView():ui.f.tab==='approval'?financeApprovalPreviewView():fundsView();
 function ledgerView(){const f=ui.f;
   return (S.settings.closed?'<div class="bn info">'+ic('shield')+'<div>ปิดงวดบัญชีถึง <b>'+S.settings.closed+'</b> แล้ว — รายการก่อนงวดนั้นถูกล็อก</div></div>':'')+
    '<div class="tb"><input class="input search" placeholder="ค้นหา เลขที่ / ชื่อ / ประเภท" value="'+esc(f.q)+'" data-oninput="lSearch">'+sel('lKind','รับและจ่าย',[['in','รายรับ'],['out','รายจ่าย']],f.kind)+
@@ -2814,6 +2814,17 @@ function reconciliationView(){
   '<div class="card"><div class="ch"><h3>รายการที่ควรตรวจสอบ</h3><span class="sub">'+r.anomalies.length+' จุดตรวจ</span></div>'+
   (r.anomalies.length?'<div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th>เลขที่อ้างอิง</th><th>เหตุผล</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>'+r.anomalies.slice(0,200).map(x=>'<tr><td>'+esc(x.source)+'</td><td class="mono sm">'+esc(x.number||x.id||'—')+'</td><td class="sm" style="color:var(--warn)">'+esc(x.reason)+'</td><td class="num">'+money0(x.amount)+'</td></tr>').join('')+'</tbody></table></div>'+(r.anomalies.length>200?'<div class="xs fa">แสดง 200 จาก '+r.anomalies.length+' จุดตรวจ</div>':''):'<div class="empty">'+ic('check')+'<div>ไม่พบความผิดปกติตามเงื่อนไขที่ตรวจในข้อมูลชุดนี้</div></div>')+
   '</div><div class="xs fa" style="margin-top:9px">ข้อควรทราบ: ผลตรวจนี้เป็นตัวช่วยคัดกรอง ไม่ใช่การยืนยันยอดเงินสด/ธนาคาร และไม่ใช่หลักฐานว่าข้อมูลบนเซิร์ฟเวอร์ครบถ้วน</div>';
+}
+function financeApprovalPreviewView(){
+  const steps=[
+    ['1','ผู้บันทึกรายการ','สร้างฉบับร่างและส่งตรวจสอบ','ผู้บันทึก / เจ้าหน้าที่จัดเก็บเงิน','p-info'],
+    ['2','เหรัญญิกตรวจสอบ','ตรวจเอกสาร จำนวนเงิน กองทุน และหลักฐาน','เหรัญญิก','p-warn'],
+    ['3','กรรมการอนุมัติ','พิจารณาอนุมัติขั้นสุดท้ายโดยผู้ที่ไม่ใช่ผู้ตรวจสอบ','กรรมการบริหาร / ประธาน','p-ok']
+  ];
+  return '<div class="bn warn" style="margin-bottom:12px"><b>โหมด Preview — ยังไม่บังคับใช้กับรายการจริง</b><br>หน้านี้แสดงแบบจำลองขั้นตอนและกติกาเท่านั้น ยังไม่เชื่อมกับการบันทึกรายรับ/รายจ่าย ใบเสร็จ การจ่ายเงิน หรือ Supabase</div>'+
+  '<div class="card" style="margin-bottom:12px"><div class="ch"><h3>ลำดับการอนุมัติที่เสนอ</h3><span class="pill p-info">3 ขั้นตอน</span></div><div class="col" style="gap:12px">'+steps.map((s,i)=>'<div class="row" style="align-items:flex-start;gap:12px"><div class="av '+s[4]+'" style="flex:none">'+s[0]+'</div><div class="grow"><b>'+s[1]+'</b><div class="sm fa">'+s[2]+'</div><div class="xs fa" style="margin-top:3px">ผู้มีสิทธิ์: '+s[3]+'</div></div></div>'+(i<2?'<div style="height:1px;background:var(--line);margin-left:42px"></div>':'' )).join('')+'</div></div>'+
+  '<div class="grid g2" style="margin-bottom:12px"><div class="card"><h3>หลักการแยกหน้าที่</h3><ul class="sm"><li>ผู้สร้างรายการห้ามตรวจสอบหรืออนุมัติรายการของตนเอง</li><li>ผู้ตรวจสอบห้ามเป็นผู้อนุมัติขั้นสุดท้ายในรายการเดียวกัน</li><li>การปฏิเสธต้องระบุเหตุผล</li><li>ทุกขั้นตอนต้องมีผู้ดำเนินการและเวลา</li></ul></div><div class="card"><h3>สถานะรายการ</h3><div class="row wrap"><span class="pill p-mute">ฉบับร่าง</span><span class="pill p-info">รอตรวจสอบ</span><span class="pill p-warn">รออนุมัติ</span><span class="pill p-ok">อนุมัติแล้ว</span><span class="pill p-bad">ปฏิเสธ</span></div><p class="sm fa">การอนุมัติจะต้องเกิดก่อนลงบัญชี ออกใบเสร็จ หรือสั่งจ่ายเงินจริงเมื่อเชื่อมระบบครบถ้วน</p></div></div>'+
+  '<div class="card"><div class="ch"><h3>สถานะการเชื่อมต่อ</h3><span class="pill p-warn">ยังไม่เปิดใช้</span></div><dl class="kv sm"><dt>กติกา State Machine</dt><dd><span class="pill p-ok">มีโค้ดและชุดทดสอบ</span></dd><dt>การบันทึกประวัติส่วนกลาง</dt><dd>ยังไม่เชื่อม Supabase</dd><dt>การระงับการลงบัญชีจนอนุมัติ</dt><dd>ยังไม่เปิดใช้</dd><dt>การกำหนดวงเงิน/อนุมัติตามกองทุน</dt><dd>รอยืนยันนโยบาย</dd></dl><div class="xs fa" style="margin-top:8px">ไม่มีการสร้างหรือแก้ไขรายการเงินจริงจากหน้านี้</div></div>';
 }
 function fundsView(){return '<div class="grid g2">'+S.funds.map((f,i)=>{const st=fstat(f),n=S.members.filter(m=>m.funds.includes(f.id)&&m.status==='ปกติ').length;
   return '<div class="card an" style="border-top:3px solid var(--c'+(i+1)+')"><div class="ch">'+ic('bank')+'<div><h3>'+esc(f.name)+'</h3><div class="xs fa">'+esc(f.tambon)+' · '+n+' สมาชิก</div></div><div class="acts"><span class="pill '+(f.active?'p-ok':'p-mute')+'">'+(f.active?'เปิดใช้งาน':'ปิด')+'</span></div></div>'+
