@@ -12,7 +12,6 @@ const FUND_MAP = Object.freeze({
 });
 const clone = value => JSON.parse(JSON.stringify(value));
 const actorKey = actor => String(actor?.id || "").trim();
-const roleKey = actor => String(actor?.role || "").trim();
 
 export function createFinanceApprovalPreviewSession({ now = () => new Date().toISOString() } = {}) {
   const cases = new Map();
@@ -71,18 +70,6 @@ export function createFinanceApprovalPreviewSession({ now = () => new Date().toI
   function act({ caseId, action, actor, note = "", reason = "" }) {
     const current = cases.get(String(caseId));
     if (!current) throw new Error("ไม่พบรายการ Preview");
-    const integrity = verifyFinanceDraftSnapshot(
-      {
-        fund: current.fundId,
-        transactionType: current.kind,
-        amount: current.amount,
-        transactionDate: current.transactionDate,
-        reference: current.reference,
-        description: current.description
-      },
-      current.draftSnapshot,
-      current.revision
-    );
     // The snapshot is created from the original full draft. Rebuild the same
     // normalized payload from the immutable snapshot to verify it consistently.
     const originalDraft = current.draftSnapshot.snapshot;
