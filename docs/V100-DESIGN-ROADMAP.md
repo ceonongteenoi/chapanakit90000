@@ -79,3 +79,12 @@
 - Added the gallery to the static Preview asset allowlist and GitHub Actions path filters.
 - Added regression checks for all eight sections and isolation from application data services.
 - The gallery is a design-review prototype, not an implementation of the underlying business workflows.
+
+
+## V100.3 — gallery interaction and accessibility
+
+- Added a keyboard-accessible skip link and focus target for the main content.
+- Added left/right arrow and Home/End navigation across the gallery menu.
+- Added polite live announcements for page changes, theme changes, and filtered result counts.
+- Made the member demo's status selector work together with its text search.
+- Added regression assertions for these behaviors. These remain demo-only interactions; no live member lookup or backend operation is introduced.
