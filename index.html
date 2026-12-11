@@ -6132,3 +6132,26 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
 
 </body>
 </html>
+
+<style id="lb-preview-mobile-fit">
+/* V98-LBK.3: fit the original two-page form preview to narrow screens.
+   Keep the source artwork and absolute blue data overlays at their original coordinates. */
+.lb-preview{overflow-x:hidden!important;overflow-y:auto!important;display:block!important}
+.lb-preview .lb-original-page{
+  transform:scale(.72);
+  transform-origin:top left;
+  margin-left:0!important;
+  margin-right:0!important;
+  margin-bottom:-300px!important;
+}
+@media(max-width:600px){
+  .lb-preview .lb-original-page{transform:scale(.5);margin-bottom:-547px!important}
+}
+@media(max-width:420px){
+  .lb-preview .lb-original-page{transform:scale(.42);margin-bottom:-638px!important}
+}
+@media print{
+  .lb-preview .lb-original-page{transform:none!important;margin:0!important}
+  #printArea .lb-original-page{transform:none!important}
+}
+</style>
