@@ -99,3 +99,13 @@
 - This is a CSS-only visual integration slice. It does not claim that all screens have completed browser-based visual QA or that the gallery implements live workflows.
 - GitHub Actions static safety gate passed for the V100.4 source commit. Cloudflare Preview uploaded the updated application-redesign.css asset successfully.
 - Production deployment, database writes, schema changes, and PR merge remain out of scope pending explicit approval.
+
+
+## V100.5 — application intake visual refinement
+
+- Refined the existing three-step intake indicator, data-capture method cards, field-group hierarchy, beneficiary cards, and signature surface using selectors already present in the application.
+- Added responsive behavior for tablet and mobile widths and retained reduced-motion support.
+- This slice is CSS-only. It does not change the wizard step state, scan/camera/upload handlers, form field IDs or names, application payload, validation logic, beneficiary ordering, signature capture, or save path.
+- Added static regression assertions for the verified form selectors and responsive/accessibility rules.
+- Browser-based interaction and visual QA remains required before approval; this is not a claim that every intake scenario has been manually tested.
+- Preview branch only. No Production deployment, database writes, schema/RLS changes, or merge.
