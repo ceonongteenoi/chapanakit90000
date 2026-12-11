@@ -97,6 +97,32 @@ Do not run this proposal against Production as part of this review. The constrai
 - [ ] Application updates do not overwrite fields omitted from a partial update.
 - [ ] No application write is enabled before all tests pass.
 
+
+## V99 duplicate-check readiness review — 2026-12-11
+
+A further read-only review of the live Production catalog and policies found that a globally correct duplicate check cannot yet be claimed:
+
+- `v67_members` contains `id_card_ciphertext`, `id_card_hash` (unique), and `id_card_last4`. The exact hash derivation, key custody, and encryption/decryption contract were not found in database function or trigger source. Do not substitute plain SHA-256 for a national ID: the identifier has a small, enumerable input space and an unkeyed digest is vulnerable to offline guessing.
+- `v67_member_funds` is the normalized member-to-fund relation.
+- `v67_applications.applicant_data` is JSONB and currently contains the applicant ID value in the application payload. There is no separate application identity-hash column in the inspected schema.
+- The existing browser checks in `screen()` and `validate()` compare only records currently loaded into `S.members` and `S.apps`. These are useful UI checks, not an authoritative cross-device/server check.
+- Application RLS allows admin, executive, and auditor to read across tambons; other application readers are tambon-scoped. The registrar role has application read/create/update permission, but its SELECT policy remains tambon-scoped. Therefore a registrar's browser cannot guarantee detection of a duplicate in another tambon.
+- The V99 filtered read endpoint masks IDs for non-authorized roles. Masked IDs are intentionally excluded from exact local duplicate comparisons; they cannot be used to infer exact matches.
+
+### Required design before duplicate enforcement
+
+1. Confirm the existing `id_card_hash` derivation and encryption key management from the original implementation/configuration. Never log the raw ID, hash input, ciphertext, or full response.
+2. Define a server-only keyed identity fingerprint contract (prefer HMAC-SHA-256 with a managed secret and documented rotation/versioning); do not use an unkeyed hash of the 13-digit ID.
+3. Apply the same fingerprint contract to both member identities and application identities. Existing application JSONB must be migrated or indexed through a reviewed server-side path before global exact matching can be guaranteed.
+4. Resolve active fund memberships through `v67_member_funds`; block only when the applicant already has the same fund, and return a warning (not a block) when the identity is associated with a different fund.
+5. Expose only a minimal result such as `same_fund_conflicts` and `other_fund_matches`, plus non-sensitive application/member references permitted to the operator. Never return another person's ID, hash, ciphertext, DOB, or contact details.
+6. Enforce the duplicate-check permission on the server. The function must not trust a role, permission, ID, fund list, or tambon claim supplied by the browser.
+7. Add isolated-database tests for all seven roles, all four tambons, concurrent submissions, same-fund duplicates, cross-fund warnings, withdrawn/rejected/archived records, and replay/idempotency.
+
+### Rollout gate
+
+Until the fingerprint contract and an isolated database test environment are available, keep application cloud writes disabled. The current V99 duplicate checks are advisory/local only and must not be represented as a global duplicate guarantee. No Production schema, function, RLS policy, or data was changed during this review.
+
 ## Change log
 
 - This document only was added to the preview branch.
