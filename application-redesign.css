@@ -1611,3 +1611,33 @@ body::after{
   #app #sync,#app #chainBox .bn,#app #apTable .pill{border:1px solid CanvasText!important}
   #app #aTable .t tbody tr:hover{outline:1px solid Highlight!important}
 }
+
+
+/* V100.16 — print-safe tables and document legibility.
+   Presentation-only: preserve existing print actions, document content and data. */
+@media print{
+  @page{margin:12mm}
+  html,body,#app{background:#fff!important;color:#172B35!important}
+  html,body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  #app .main{max-width:none!important;width:100%!important}
+  #app .tw,#app .table-wrap,#app .table-responsive{
+    max-width:none!important;max-height:none!important;overflow:visible!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+  }
+  #app .t{width:100%!important;min-width:0!important;border-collapse:collapse!important}
+  #app .t thead{display:table-header-group!important}
+  #app .t tfoot{display:table-footer-group!important}
+  #app .t tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  #app .t th,#app .t td{
+    color:#172B35!important;background:#fff!important;
+    border:1px solid #AEBBC1!important;overflow-wrap:anywhere!important;
+    padding:6px 7px!important;font-size:9pt!important;
+  }
+  #app .t th{font-weight:750!important;background:#EEF2F3!important}
+  #app .card,#app .sect,#app .panel,#app .kpi{
+    box-shadow:none!important;break-inside:avoid-page!important;
+    border-color:#BFCBD0!important;
+  }
+  #app .pill{border:1px solid #87969D!important;background:#fff!important;color:#172B35!important}
+  #app a{color:#172B35!important;text-decoration:none!important}
+}
