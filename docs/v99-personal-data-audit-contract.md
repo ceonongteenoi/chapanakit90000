@@ -72,3 +72,17 @@ Allowed metadata is limited to a controlled `surface` and a short allowlist of f
 - Approve schema/policy/function rollout explicitly before touching Production.
 
 Until those steps pass, describe this work as a preview contract, not an operational personal-data audit feature.
+
+## 8. Server-side ingestion preview
+
+A fail-closed Edge Function draft now exists at `supabase/functions/v99-audit-ingest/index.ts`. It:
+- Requires a caller Bearer JWT and validates it with Supabase Auth.
+- Loads the caller's active staff profile using the caller JWT.
+- Checks the target entity through the caller-scoped Data API, leaving row visibility to RLS.
+- Applies the field-level ID-card permission check for reveal events.
+- Enforces an 8 KiB request-body limit and the shared event allowlist.
+- Calls only the future database RPC `v99_append_personal_data_audit`; it never inserts directly into the audit table and never uses a service-role key.
+
+**Fail-closed behavior:** the RPC is not present in the inspected production schema. Until a reviewed database implementation exists, this Edge Function returns HTTP 503 (`Audit recording is not configured`) and records nothing. Do not deploy or wire it into the UI yet.
+
+The RPC must be implemented and reviewed separately. It must derive the actor from `auth.uid()`, derive role/tambon from the active database profile, re-check record/action authorization, serialize access to the existing hash chain using the same lock/algorithm contract, and append atomically. It must not accept actor, role, time, previous hash, or event hash from the caller. It also needs explicit grants and a narrowly scoped execution model; a generic SECURITY DEFINER function without equivalent authorization checks is prohibited.
