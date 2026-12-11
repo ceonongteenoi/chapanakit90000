@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const match = html.match(/function buildFinanceApprovalInbox\\(cases,options=\\{\\}\\)\\{[\\s\\S]*?\\n\\}/);
+const match = html.match(/function buildFinanceApprovalInbox\(cases,options=\{\}\)\{[\s\S]*?\n\}/);
 assert.ok(match, "approval inbox projection helper must exist");
-const buildFinanceApprovalInbox = vm.runInNewContext("(" + match[0] + "; buildFinanceApprovalInbox)");
+const buildFinanceApprovalInbox = vm.runInNewContext(match[0] + "\nbuildFinanceApprovalInbox");
 const cases = [
   { id:"a", reference:"RC-1", description:"ค่าบำรุง", fundName:"กองทุน A", kind:"income", status:"submitted", creator:"staff-1", reviewedBy:null },
   { id:"b", reference:"EX-2", description:"วัสดุสำนักงาน", fundName:"กองทุน B", kind:"expense", status:"reviewed", creator:"staff-2", reviewedBy:"treasurer-1" },
