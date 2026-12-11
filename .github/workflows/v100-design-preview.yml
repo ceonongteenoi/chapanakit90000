@@ -1,0 +1,19 @@
+name: V100 Design Preview Safety Gate
+on:
+  pull_request:
+    paths:
+      - 'application-redesign.css'
+      - 'tests/v100-design-preview.test.mjs'
+      - 'docs/V100-DESIGN-ROADMAP.md'
+      - '.github/workflows/v100-design-preview.yml'
+  push:
+    branches: [v100-design-preview]
+jobs:
+  design-preview-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v100-design-preview.test.mjs
