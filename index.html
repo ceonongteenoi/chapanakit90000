@@ -1856,9 +1856,10 @@ function evaluate(m,dd,ck){
   return{verdict,amt,refund,mo,lines,note,rule}}
 function screen(d,exId,pairMode){
   const st=S.settings,age=d.dob?ageOf(d.dob):null,issues=[],warns=[];
-  if(!idOK(d.idc))issues.push('เลขบัตรประชาชนไม่ถูกต้องตาม checksum');
+  if(!d.idcMasked&&!idOK(d.idc))issues.push('เลขบัตรประชาชนไม่ถูกต้องตาม checksum');
+  if(d.idcMasked&&d.idcValid!==true)issues.push('เลขบัตรประชาชนของใบสมัครนี้ไม่ผ่านการตรวจสอบ — ต้องให้เจ้าหน้าที่ทะเบียนตรวจสอบ');
   const selected=(d.funds||[]).map(id=>S.funds.find(f=>f.id===id)).filter(Boolean),lb=selected.find(f=>f.id==='F5');
-  const idc=String(d.idc||'').replace(/\D/g,'');
+  const idc=d.idcMasked?'':String(d.idc||'').replace(/\D/g,'');
   if(idc){
     const memberDup=S.members.filter(m=>String(m.idc||'').replace(/\D/g,'')===idc&&!['เก็บถาวร','ไม่ผ่านเกณฑ์'].includes(m.status));
     const appDup=S.apps.filter(a=>a.id!==exId&&String(a.data&&a.data.idc||'').replace(/\D/g,'')===idc&&a.status!=='withdrawn');
@@ -3040,7 +3041,8 @@ A.beneDown=(d,el)=>{const b=el.closest('.bene');if(b.nextElementSibling)b.parent
 function validate(d,draft){
   const e=[];
   if(draft){if(!d.first&&!d.idc)e.push('ฉบับร่างต้องมีอย่างน้อยชื่อหรือเลขบัตร');return e}
-  if(!idOK(d.idc))e.push('เลขบัตรประชาชนไม่ถูกต้อง (checksum)');
+  if(!d.idcMasked&&!idOK(d.idc))e.push('เลขบัตรประชาชนไม่ถูกต้อง (checksum)');
+  if(d.idcMasked)e.push('บัญชีนี้ไม่มีสิทธิ์เปิดเผยเลขบัตรเต็ม จึงไม่สามารถแก้ไขหรือยื่นใบสมัครจากข้อมูลที่ถูกปกปิดได้');
   const dupCheck=screen(d,W.editId,!!W.pairGroupId);if(dupCheck.issues.some(x=>x.includes('สมัครกองทุน')&&x.includes('ซ้ำไม่ได้')))e.push(...dupCheck.issues.filter(x=>x.includes('สมัครกองทุน')&&x.includes('ซ้ำไม่ได้')));
   if(d.idExpiry&&d.idExpiry<iso(NOW))e.push('บัตรประชาชนหมดอายุเมื่อ '+thD(d.idExpiry)+' — ไม่สามารถยื่นใบสมัครได้');
   if(!d.first||!d.last)e.push('กรอกชื่อและนามสกุลให้ครบ');
@@ -3055,7 +3057,7 @@ function validate(d,draft){
   });
   if(W.applicationType==='add-fund'&&d.funds.some(fid=>(W.existingFunds||[]).includes(fid)))e.push('ไม่สามารถเลือกกองทุนที่สมาชิกเดิมสมัครไว้แล้ว');
   d.funds.forEach(id=>{const f=S.funds.find(x=>x.id===id);if(f&&f.intakeStart&&f.intakeEnd){const today=iso(NOW);if(today<f.intakeStart||today>f.intakeEnd)e.push('กองทุน '+f.name+' อยู่นอกช่วงรับสมัคร ('+thD(f.intakeStart)+' – '+thD(f.intakeEnd)+')')}});
-  d.beneficiaries.forEach((b,i)=>{if(b.idc&&!idOK(b.idc))e.push('เลขบัตรผู้รับลำดับ '+(i+1)+' ไม่ถูกต้อง')});
+  d.beneficiaries.forEach((b,i)=>{if(b.idc&&!b.idcMasked&&!idOK(b.idc))e.push('เลขบัตรผู้รับลำดับ '+(i+1)+' ไม่ถูกต้อง')});
   if(S.settings.intake.sig&&!W.sig)e.push('ต้องมีลายเซ็นผู้สมัคร (ตั้งค่าบังคับไว้)');
   if(S.settings.intake.docs&&!W.docs.length)e.push('ต้องแนบเอกสารอย่างน้อย 1 ไฟล์');
   const r=screen(d,W.editId,!!W.pairGroupId);if(!r.ok&&!can('app.decide'))e.push('คัดกรองไม่ผ่าน: '+r.issues.join(' · ')+' (ให้ประธานเป็นผู้พิจารณา)');
