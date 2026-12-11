@@ -7,6 +7,9 @@ on:
       - 'tests/v99-application-sync-guard.test.mjs'
       - '.github/workflows/v99-application-sync-guard.yml'
       - 'docs/phase1-application-sync-readiness.md'
+      - 'docs/v99-personal-data-audit-contract.md'
+      - 'src/audit/audit-event-contract.mjs'
+      - 'tests/v99-personal-data-audit-contract.test.mjs'
   push:
     branches: [v99-neon-phase1-preview]
 jobs:
@@ -17,4 +20,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/v99-application-sync-guard.test.mjs
+      - run: node --test tests/v99-application-sync-guard.test.mjs tests/v99-personal-data-audit-contract.test.mjs
