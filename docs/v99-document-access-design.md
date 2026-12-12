@@ -99,14 +99,14 @@ The validator is a preflight tool only. A successful validation does not create 
 
 ## Proposed manifest storage model (design only; not applied)
 
-Use a private lookup table such as `private.v99_legacy_document_map` with:
+Use the service-role-only lookup table proposal `public.v99_legacy_document_map` (see `docs/v99-legacy-document-map-proposal.sql`) with:
 - `token_sha256` — SHA-256 digest of the legacy token; never store the raw `b:<hash>` token.
 - `document_id` — foreign key to `public.v67_documents(id)`.
 - `verified_at`, `verified_by` — audit fields for the staged mapping approval.
 - `created_at` — mapping creation timestamp.
 
 Security properties:
-1. Keep the table in a non-exposed schema and deny direct `anon` / `authenticated` access; the browser must not query it.
+1. Keep direct `anon` / `authenticated` privileges revoked and RLS enabled; grant SELECT only to `service_role`. The browser must not query it. The public schema is used because the Edge Function uses the standard PostgREST client; verify the project's Data API and grants before applying.
 2. The legacy resolver accepts a token, validates its syntax, hashes it, and uses a service-only lookup to obtain a candidate `document_id`.
 3. The resolver then queries `v67_documents` with the caller JWT and publishable/anon key. That RLS read—not possession of the legacy token and not the manifest row—decides whether the caller may access the document.
 4. Only after that user-scoped RLS check may a service-role client sign the `storage_path` from the authorized document row.
