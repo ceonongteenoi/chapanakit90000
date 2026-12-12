@@ -1,4 +1,4 @@
-name: V100 application form lock
+name: V100 application and access regression
 on:
   pull_request:
     branches: [v100.24-ui-accessibility]
@@ -15,7 +15,7 @@ on:
 permissions:
   contents: read
 jobs:
-  form-lock:
+  form-and-rbac:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
