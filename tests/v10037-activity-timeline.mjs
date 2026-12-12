@@ -19,5 +19,6 @@ const feature=html.slice(start,end);
 for(const forbidden of ['S.members','S.pays','S.exps','S.apps','S.audit','supabase','fetch(','localStorage','sessionStorage','document.cookie'])assert.equal(feature.includes(forbidden),false,'activity demo must not read or persist live data: '+forbidden);
 assert.ok(feature.includes("NAV.push({p:'activityLog'"),'activity page must be permission-gated in navigation');
 assert.ok(feature.includes("perm:'audit.view'"),'activity page must require audit.view');
-assert.ok(feature.includes("hasSensitiveFields:false"),'demo records must avoid sensitive identifiers');
+assert.ok(feature.includes('hasSensitiveFields:rows.some'),'runtime QA must scan synthetic records for sensitive identifiers');
+assert.ok(feature.includes("/password|token|national.?id|เลขบัตรเต็ม/i"),'sensitive-value guard must be present');
 console.log('V100.37 passed: synthetic-only timeline, search/filter controls, audit.view navigation gate and no live-data access/persistence.');
