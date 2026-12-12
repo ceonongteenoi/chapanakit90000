@@ -6,6 +6,8 @@ on:
       - "index.html"
       - "tests/v100-form-lock.mjs"
       - "tests/v100-preview-network-guard.mjs"
+      - "tests/v100-supabase-inventory-static.mjs"
+      - "supabase/audit/v100-security-inventory.sql"
       - ".github/workflows/v100-form-lock.yml"
   push:
     branches: [v100.25-quality-gates-preview]
@@ -28,3 +30,5 @@ jobs:
         run: node tests/v100-form-lock.mjs
       - name: Verify Preview remote-write guard
         run: node tests/v100-preview-network-guard.mjs
+      - name: Verify read-only Supabase security inventory
+        run: node tests/v100-supabase-inventory-static.mjs
