@@ -3732,19 +3732,51 @@ CHG.wizDocFile=async el=>{const file=el.files[0];if(!file)return;
   const kind=($('#docKind')||{}).value||'other';
   try{let u=null;if(file.type.startsWith('image/'))u=await shrink(await fileURL(file),900,.7);
     W.docs.push({id:uid('d'),kind,name:file.name,type:file.type,size:file.size,dataUrl:u,at:isoNow()});const b=$('#wizDocs');if(b)b.innerHTML=docsHTML();toast('แนบ '+file.name+' แล้ว','ok')}catch(e){toast('แนบไฟล์ไม่สำเร็จ','bad')}el.value=''};
-CHG.importFile=el=>{if(!need('backup.manage')){el.value='';return}const file=el.files[0];if(!file)return;const rd=new FileReader();
-  rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!s||!Array.isArray(s.members))throw new Error('schema ไม่ตรง');
-    confirmBox({title:'นำเข้าไฟล์สำรอง',text:'พบสมาชิก '+s.members.length+' ราย · ใบสมัคร '+((s.apps||s.applications||[]).length)+' ใบ — แทนที่ข้อมูลปัจจุบัน (เลิกทำได้)',danger:true,ok:'นำเข้า',ok2:()=>{
-      undoPush('นำเข้าไฟล์');const old=s.version;
-      if(s.applications&&!s.apps){s.apps=s.applications;delete s.applications}if(s.payments&&!s.pays){s.pays=s.payments;delete s.payments}
-      if(s.expenses&&!s.exps){s.exps=s.expenses;delete s.expenses}if(s.notifications&&!s.notes){s.notes=s.notifications;delete s.notifications}
-      if(s.savedViews&&!s.views){s.views=s.savedViews;delete s.savedViews}
-      if(s.settings){const o=s.settings;s.settings.payout=o.payout??o.payoutBase;s.settings.entry=o.entry??o.entryFee;s.settings.due=o.due??o.annualDue;s.settings.levy=o.levy??o.levyPerDeath;s.settings.wait=o.wait??o.waitingMonths;s.settings.idle=o.idle??o.sessionMinutes;s.settings.closed=o.closed??o.closedThrough;s.settings.sub=o.sub??o.orgSub}
-      if(s.apps)s.apps.forEach(a=>{if(a.signature&&!a.sig){a.sig=a.signature;delete a.signature}});
-      if(s.claims)s.claims.forEach(c=>{if(c.approvedAmount!=null&&c.approved==null)c.approved=c.approvedAmount});
-      if(s.levies)s.levies.forEach(l=>{if(l.perMember!=null&&l.per==null)l.per=l.perMember});
-      s.version=52;S=defaults(s);CARDC.clear();reindex();audit('backup.import',file.name,'นำเข้าไฟล์สำรอง (เดิม v'+old+')');save();document.documentElement.dataset.theme=S.settings.theme||'night';render();toast('นำเข้าข้อมูลสำเร็จ','ok',true)}});
-  }catch(e){toast('นำเข้าไม่สำเร็จ: '+e.message,'bad')}};rd.readAsText(file);el.value=''};
+CHG.importFile=el=>{
+  if(!need('backup.manage')){el.value='';return}
+  const file=el.files&&el.files[0];if(!file)return;
+  if(file.size>80*1024*1024){toast('ไฟล์มีขนาดเกิน 80 MB — กรุณาแบ่งไฟล์หรือใช้เครื่องที่รองรับ','bad');el.value='';return}
+  const rd=new FileReader();
+  rd.onerror=()=>{toast('อ่านไฟล์สำรองไม่สำเร็จ','bad');el.value=''};
+  rd.onload=()=>{
+    try{
+      const parsed=JSON.parse(rd.result);
+      const source=parsed&&parsed.data&&Array.isArray(parsed.data.members)?parsed.data:parsed;
+      if(!source||typeof source!=='object'||Array.isArray(source)||!Array.isArray(source.members))throw new Error('รูปแบบไฟล์ไม่ถูกต้อง หรือไม่พบรายการสมาชิก');
+      const arrayKeys=['users','apps','applications','pays','payments','exps','expenses','claims','levies','audit','notes','notifications','views','savedViews','funds'];
+      for(const key of arrayKeys)if(source[key]!==undefined&&!Array.isArray(source[key]))throw new Error('ข้อมูล '+key+' ไม่ใช่รายการที่ถูกต้อง');
+      if(source.members.some(x=>!x||typeof x!=='object'||Array.isArray(x)))throw new Error('พบข้อมูลสมาชิกที่มีรูปแบบผิดปกติ');
+      if(source.apps&&source.applications)throw new Error('พบทั้ง apps และ applications ในไฟล์เดียวกัน กรุณาตรวจสอบไฟล์ก่อนนำเข้า');
+      if(source.pays&&source.payments)throw new Error('พบทั้ง pays และ payments ในไฟล์เดียวกัน กรุณาตรวจสอบไฟล์ก่อนนำเข้า');
+      if(S.members.length>0&&source.members.length===0)throw new Error('ไฟล์สำรองไม่มีสมาชิก แต่ระบบปัจจุบันมีข้อมูล — ป้องกันการแทนที่ด้วยข้อมูลว่าง');
+      const appCount=(source.apps||source.applications||[]).length;
+      const oldVersion=source.version??'ไม่ระบุ';
+      confirmBox({title:'ตรวจสอบและนำเข้าไฟล์สำรอง',text:'ไฟล์: '+file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB · สมาชิก '+source.members.length+' ราย · ใบสมัคร '+appCount+' ใบ · schema เดิม '+oldVersion+' — ระบบจะดาวน์โหลดสำเนาข้อมูลปัจจุบันก่อนแทนที่',danger:true,ok:'สำรองก่อนและนำเข้า',ok2:()=>{
+        try{
+          const s=clone(source);
+          if(s.applications&&!s.apps){s.apps=s.applications;delete s.applications}
+          if(s.payments&&!s.pays){s.pays=s.payments;delete s.payments}
+          if(s.expenses&&!s.exps){s.exps=s.expenses;delete s.expenses}
+          if(s.notifications&&!s.notes){s.notes=s.notifications;delete s.notifications}
+          if(s.savedViews&&!s.views){s.views=s.savedViews;delete s.savedViews}
+          if(s.settings){const o=s.settings;s.settings.payout=o.payout??o.payoutBase;s.settings.entry=o.entry??o.entryFee;s.settings.due=o.due??o.annualDue;s.settings.levy=o.levy??o.levyPerDeath;s.settings.wait=o.wait??o.waitingMonths;s.settings.idle=o.idle??o.sessionMinutes;s.settings.closed=o.closed??o.closedThrough;s.settings.sub=o.sub??o.orgSub}
+          if(s.apps)s.apps.forEach(a=>{if(a.signature&&!a.sig){a.sig=a.signature;delete a.signature}if(a.screening&&!a.screen){a.screen=a.screening;delete a.screening}});
+          if(s.claims)s.claims.forEach(c=>{if(c.approvedAmount!=null&&c.approved==null)c.approved=c.approvedAmount});
+          if(s.levies)s.levies.forEach(l=>{if(l.perMember!=null&&l.per==null)l.per=l.perMember});
+          s.version=52;
+          const next=defaults(s);
+          const snapshot={format:'chapanakit-pre-restore-snapshot',version:52,created_at:new Date().toISOString(),scope:'local-loaded-dataset-only',data:S};
+          dl('สำรองก่อนกู้คืน_'+iso(NOW)+'.json',JSON.stringify(snapshot), 'application/json;charset=utf-8');
+          undoPush('นำเข้าไฟล์สำรอง');
+          S=next;CARDC.clear();reindex();audit('backup.import',file.name,'นำเข้าไฟล์สำรอง (schema เดิม '+oldVersion+')');
+          save();document.documentElement.dataset.theme=S.settings.theme||'night';render();
+          toast('นำเข้าข้อมูลสำเร็จ · ดาวน์โหลดสำเนาก่อนกู้คืนแล้ว','ok',true);
+        }catch(err){toast('เตรียมข้อมูลก่อนนำเข้าไม่สำเร็จ: '+err.message,'bad')}
+      }});
+    }catch(e){toast('นำเข้าไม่สำเร็จ: '+e.message,'bad')}
+  };
+  rd.readAsText(file);el.value='';
+};;
 /* ===== events ===== */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
   if(['mSel','mSelAll','apSel','apSelAll','claimDoc'].includes(a))return;if(!A[a])return;
