@@ -9,6 +9,8 @@ SELECT
   qual,
   with_check,
   CASE
+    WHEN schemaname = 'storage' AND tablename = 'objects'
+    THEN 'REVIEW-STORAGE: bucket/role policy; verify object ownership, tambon, and record-level authorization'
     WHEN cmd = 'SELECT'
       AND tablename IN ('v67_applications','v67_funds','v67_member_funds','v67_profiles','v67_payments','v67_levy_rounds','v67_levy_items','v67_expenses','v67_claims','v67_claim_beneficiaries','v67_documents','v67_audit_events','v67_approval_requests')
       AND qual ILIKE '%v67_profile_role()%'
@@ -30,8 +32,7 @@ SELECT
     ELSE 'REVIEW-MANUALLY'
   END AS review_result
 FROM pg_policies
-WHERE schemaname = 'public'
-  AND tablename IN (
+WHERE (schemaname = 'public' AND tablename IN (
     'v67_applications',
     'v67_funds',
     'v67_member_funds',
@@ -46,5 +47,6 @@ WHERE schemaname = 'public'
     'v67_documents',
     'v67_audit_events',
     'v67_approval_requests'
-  )
+  ))
+  OR (schemaname = 'storage' AND tablename = 'objects')
 ORDER BY tablename, cmd, policyname;
