@@ -12,7 +12,7 @@
 
 ## Base role permissions
 
-| Permission | Admin | Executive | Treasurer | Registrar | Collector | Auditor | Member |
+| สิทธิ์ | ผู้ดูแลระบบ | ผู้บริหาร | เหรัญญิก | นายทะเบียน | เจ้าหน้าที่จัดเก็บเงิน | ผู้ตรวจสอบ | สมาชิก |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | dashboard.read | Yes | Yes | Yes | Yes | Yes | Yes | No |
 | members.read | Yes | Yes | Yes | Yes | Yes | Yes | No |
@@ -39,24 +39,24 @@
 | member_portal.read | Yes | No | No | No | No | No | Yes |
 | member_requests.create | Yes | No | No | No | No | No | Yes |
 
-**Note:** Admin's database function returns `true` for any permission key unless that key has an explicit boolean override. The table shows named permissions observed in the role function, not an exhaustive list of possible future keys.
+**Note:** ฟังก์ชันฐานข้อมูลของผู้ดูแลระบบ (`admin`) คืนค่า `true` for any permission key unless that key has an explicit boolean override. The table shows named permissions observed in the role function, not an exhaustive list of possible future keys.
 
 ## Sensitive fields in application reads
 
 | Field | Default visibility | Per-account override |
 |---|---|---|
-| Applicant/beneficiary ID-card number | Admin and Registrar | `applications.idcard.read` |
-| Health answers | Admin only | `applications.health.read` |
+| เลขบัตรประชาชนผู้สมัคร/ผู้รับผลประโยชน์ | ผู้ดูแลระบบและนายทะเบียน | `applications.idcard.read` |
+| คำตอบด้านสุขภาพ | ผู้ดูแลระบบเท่านั้น | `applications.health.read` |
 
 The filtered read Edge Function checks the authenticated user's active profile and applies these field-level rules after row access is authorized through RLS. Health permission is independent of the ordinary application-read permission. An explicit boolean override takes precedence over the default.
 
 ## Observed row-level scope
 
-- `v67_applications`: Admin, Executive, and Auditor have cross-tambon SELECT under the current policy. Other permitted application readers are restricted to their profile tambon. Create/update policies require the relevant application permission and restrict non-admin staff to their tambon.
-- `v67_members`: Admin, Executive, and Auditor can read across tambons; other staff readers are scoped to their tambon, with a separate own-member relationship path. Delete is Admin-only.
-- `v67_funds`: Admin, Executive, and Auditor can read across tambons. Treasurer reads are restricted to the same tambon and non-central funds. Writes are Admin or same-tambon Treasurer for non-central funds.
-- `v67_member_funds`: cross-tambon reads are available to Admin, Executive, and Auditor; member self-relationship and same-tambon Treasurer paths are separately constrained. Writes are Admin or same-tambon Treasurer under the current policies.
-- `v67_profiles`: users can read their own profile; Admin/Executive read access and Admin write access are defined by the current policies.
+- `v67_applications`: ผู้ดูแลระบบ ผู้บริหาร และผู้ตรวจสอบ อ่านข้อมูลข้ามตำบลได้ตามนโยบายปัจจุบัน ส่วนผู้มีสิทธิ์อ่านใบสมัครรายอื่นถูกจำกัดตามตำบลในโปรไฟล์ นโยบายเพิ่ม/แก้ไขต้องมีสิทธิ์ใบสมัครที่เกี่ยวข้อง และจำกัดเจ้าหน้าที่ที่ไม่ใช่ผู้ดูแลระบบให้อยู่ในตำบลของตน
+- `v67_members`: ผู้ดูแลระบบ ผู้บริหาร และผู้ตรวจสอบ อ่านข้อมูลข้ามตำบลได้ ส่วนเจ้าหน้าที่อื่นถูกจำกัดตามตำบล โดยมีช่องทางอ่านข้อมูลสมาชิกของตนเองแยกต่างหาก การลบทำได้เฉพาะผู้ดูแลระบบ
+- `v67_funds`: ผู้ดูแลระบบ ผู้บริหาร และผู้ตรวจสอบ อ่านข้อมูลข้ามตำบลได้ เหรัญญิกอ่านได้เฉพาะกองทุนที่ไม่ใช่กองทุนส่วนกลางในตำบลเดียวกัน การเขียนทำได้โดยผู้ดูแลระบบหรือเหรัญญิกในตำบลเดียวกันสำหรับกองทุนที่ไม่ใช่ส่วนกลาง
+- `v67_member_funds`: ผู้ดูแลระบบ ผู้บริหาร และผู้ตรวจสอบ อ่านข้อมูลข้ามตำบลได้ ส่วนช่องทางอ่านความสัมพันธ์ของสมาชิกเองและเหรัญญิกในตำบลเดียวกันมีข้อจำกัดแยกกัน การเขียนทำได้โดยผู้ดูแลระบบหรือเหรัญญิกในตำบลเดียวกันตามนโยบายปัจจุบัน
+- `v67_profiles`: ผู้ใช้สามารถอ่านโปรไฟล์ของตนเองได้ โดยนโยบายปัจจุบันกำหนดให้ผู้ดูแลระบบ/ผู้บริหารอ่านได้ และผู้ดูแลระบบเขียนได้
 
 ## Remaining verification before operational use
 
