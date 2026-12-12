@@ -8,6 +8,8 @@ on:
       - "tests/v100-preview-network-guard.mjs"
       - "tests/v100-supabase-inventory-static.mjs"
       - "tests/v100-tambon-isolation-matrix.mjs"
+      - "tests/v100-tenant-scope-map-static.mjs"
+      - "supabase/audit/v100-tenant-scope-map.sql"
       - "tests/fixtures/v100-tambon-access-matrix.json"
       - "supabase/audit/v100-security-inventory.sql"
       - ".github/workflows/v100-form-lock.yml"
@@ -38,3 +40,5 @@ jobs:
         run: node tests/v100-supabase-inventory-static.mjs
       - name: Verify role and tambon isolation matrix integrity
         run: node tests/v100-tambon-isolation-matrix.mjs
+      - name: Verify read-only tenant scope inventory
+        run: node tests/v100-tenant-scope-map-static.mjs
