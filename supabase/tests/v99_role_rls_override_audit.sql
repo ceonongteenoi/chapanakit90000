@@ -10,15 +10,20 @@ SELECT
   with_check,
   CASE
     WHEN cmd = 'SELECT'
-      AND tablename IN ('v67_applications','v67_funds','v67_member_funds','v67_profiles')
-      AND (
-        (qual ILIKE '%v67_profile_role()%'
-         AND qual NOT ILIKE '%v67_has_permission%')
-        OR (qual ILIKE '%v67_profile_role()%'
-            AND qual ILIKE '% OR %'
-            AND qual NOT ILIKE '%v67_has_permission%')
-      )
+      AND tablename IN ('v67_applications','v67_funds','v67_member_funds','v67_profiles','v67_payments','v67_levy_rounds','v67_levy_items','v67_expenses','v67_claims','v67_claim_beneficiaries','v67_documents','v67_audit_events','v67_approval_requests')
+      AND qual ILIKE '%v67_profile_role()%'
+      AND qual NOT ILIKE '%v67_has_permission%'
     THEN 'REVIEW: role-based SELECT branch may bypass per-account permission overrides'
+    WHEN cmd = 'SELECT'
+      AND tablename IN ('v67_payments','v67_levy_rounds','v67_levy_items','v67_expenses','v67_claims','v67_claim_beneficiaries')
+      AND qual ILIKE '%v67_profile_role()%'
+      AND qual ILIKE '%v67_has_permission%'
+    THEN 'REVIEW-MIXED: role bypass may coexist with permission-checked branch'
+    WHEN cmd IN ('INSERT','UPDATE','DELETE')
+      AND tablename IN ('v67_claims','v67_claim_beneficiaries','v67_documents','v67_approval_requests')
+      AND (COALESCE(qual,'') || ' ' || COALESCE(with_check,'')) ILIKE '%v67_profile_role()%'
+      AND (COALESCE(qual,'') || ' ' || COALESCE(with_check,'')) NOT ILIKE '%v67_has_permission%'
+    THEN 'REVIEW-WRITE: role-based write path has no permission-helper check'
     WHEN cmd = 'SELECT' AND tablename = 'v67_members'
       AND qual ILIKE '%v67_has_permission%'
     THEN 'OK-STRUCTURE: staff SELECT branch checks permission helper; verify own-member branch separately'
@@ -31,6 +36,15 @@ WHERE schemaname = 'public'
     'v67_funds',
     'v67_member_funds',
     'v67_profiles',
-    'v67_members'
+    'v67_members',
+    'v67_payments',
+    'v67_levy_rounds',
+    'v67_levy_items',
+    'v67_expenses',
+    'v67_claims',
+    'v67_claim_beneficiaries',
+    'v67_documents',
+    'v67_audit_events',
+    'v67_approval_requests'
   )
 ORDER BY tablename, cmd, policyname;
