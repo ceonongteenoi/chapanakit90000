@@ -15,7 +15,7 @@ SELECT
       AND qual NOT ILIKE '%v67_has_permission%'
     THEN 'REVIEW: role-based SELECT branch may bypass per-account permission overrides'
     WHEN cmd = 'SELECT'
-      AND tablename IN ('v67_payments','v67_levy_rounds','v67_levy_items','v67_expenses','v67_claims','v67_claim_beneficiaries')
+      AND tablename IN ('v67_applications','v67_funds','v67_member_funds','v67_payments','v67_levy_rounds','v67_levy_items','v67_expenses','v67_claims','v67_claim_beneficiaries')
       AND qual ILIKE '%v67_profile_role()%'
       AND qual ILIKE '%v67_has_permission%'
     THEN 'REVIEW-MIXED: role bypass may coexist with permission-checked branch'
