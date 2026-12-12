@@ -85,7 +85,8 @@ Deno.serve(async(req:Request)=>{
         if(e||!t) return reply(400,{error:"ไม่พบตำบลที่ระบุ"});
       }
       const {data:newAuth,error:createErr}=await admin.auth.admin.createUser({
-        email,password,email_confirm:true,user_metadata:{display_name:displayName}
+        email,password,email_confirm:true,user_metadata:{display_name:displayName},
+        app_metadata:{app_role:role,app_active:true}
       });
       if(createErr||!newAuth?.user) throw createErr||new Error("สร้างบัญชีไม่สำเร็จ");
       const {error:insertErr}=await admin.from("v67_profiles").upsert({
@@ -138,9 +139,26 @@ Deno.serve(async(req:Request)=>{
       }
       if(body.permission_overrides!==undefined) patch.permission_overrides=cleanOverrides(body.permission_overrides);
       if(body.active!==undefined) patch.is_active=body.active===true;
+      const {data:targetAuth,error:targetAuthErr}=await admin.auth.admin.getUserById(userId);
+      if(targetAuthErr||!targetAuth?.user) throw targetAuthErr||new Error("ไม่พบบัญชี Auth เป้าหมาย");
+      const previousAppMetadata=targetAuth.user.app_metadata||{};
+      const nextAppMetadata={...previousAppMetadata,app_role:nextRole,app_active:nextActive};
+
       const {data:updated,error:updateErr}=await admin.from("v67_profiles").update(patch).eq("user_id",userId).select().single();
       if(updateErr) throw updateErr;
-      await admin.auth.admin.updateUserById(userId,{ban_duration:updated.is_active?"none":"876000h"});
+
+      const {error:authSyncErr}=await admin.auth.admin.updateUserById(userId,{
+        app_metadata:nextAppMetadata,
+        ban_duration:updated.is_active?"none":"876000h"
+      });
+      if(authSyncErr){
+        const {error:rollbackErr}=await admin.from("v67_profiles").update({
+          display_name:target.display_name,app_role:target.app_role,tambon_id:target.tambon_id,
+          permission_overrides:target.permission_overrides,is_active:target.is_active
+        }).eq("user_id",userId);
+        if(rollbackErr) console.error("Profile rollback failed after Auth metadata sync error",rollbackErr);
+        throw new Error("ซิงค์สิทธิ์ Auth ไม่สำเร็จ จึงพยายามคืนค่าโปรไฟล์เดิมแล้ว");
+      }
       if(updated.is_active===false) await admin.auth.admin.signOut(userId,"global").catch(()=>{});
       if(body.password){
         const {error:pwErr}=await admin.auth.admin.updateUserById(userId,{password:String(body.password)});
@@ -149,8 +167,9 @@ Deno.serve(async(req:Request)=>{
       }
       await admin.from("v67_audit_events").insert({
         actor_id:caller.id,actor_role:"admin",action:action==="disable"?"account.disable":"account.update",
-        entity_type:"profile",entity_id:userId,changed_fields:Object.keys(patch),
-        metadata:{target_role:updated.app_role,target_active:updated.is_active}
+        entity_type:"profile",entity_id:userId,changed_fields:[...Object.keys(patch),"auth_app_role","auth_app_active"],
+        metadata:{target_role:updated.app_role,target_active:updated.is_active,
+          auth_metadata_synced:true}
       });
       return reply(200,{user:{id:userId,display_name:updated.display_name,role:updated.app_role,
         tambon_id:updated.tambon_id,permission_overrides:updated.permission_overrides,active:updated.is_active}});
