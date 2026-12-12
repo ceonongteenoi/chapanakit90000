@@ -38,9 +38,18 @@ Deno.serve(async (req: Request) => {
     if (!match) return reply(401, { error: "กรุณาเข้าสู่ระบบใหม่" });
     const accessToken = match[1];
 
+    const declaredLength = req.headers.get("content-length");
+    if (declaredLength && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) {
+      return reply(413, { error: "คำขอมีขนาดใหญ่เกินกำหนด" });
+    }
+
     let body: Record<string, unknown>;
     try {
-      const parsed = await req.json();
+      const rawBody = await req.text();
+      if (new TextEncoder().encode(rawBody).byteLength > 4096) {
+        return reply(413, { error: "คำขอมีขนาดใหญ่เกินกำหนด" });
+      }
+      const parsed: unknown = JSON.parse(rawBody);
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
         return reply(400, { error: "ข้อมูลคำขอไม่ถูกต้อง" });
       }
@@ -93,7 +102,7 @@ Deno.serve(async (req: Request) => {
     }
     if (!document) return reply(404, { error: "ไม่พบเอกสารหรือไม่มีสิทธิ์เข้าถึง" });
     if (document.storage_bucket !== "docs" || !safeStoragePath(document.storage_path)) {
-      console.error("legacy document storage mapping rejected", document.id);
+      console.error("legacy document storage mapping rejected");
       return reply(409, { error: "เอกสารยังไม่มีตำแหน่งจัดเก็บที่รองรับ" });
     }
 
@@ -101,12 +110,12 @@ Deno.serve(async (req: Request) => {
     const { data: signed, error: signError } = await serviceDb.storage
       .from("docs").createSignedUrl(document.storage_path, 120);
     if (signError || !signed?.signedUrl) {
-      console.error("legacy document signing failed", signError?.message || "unknown");
+      console.error("legacy document signing failed");
       return reply(502, { error: "ไม่สามารถสร้างลิงก์เอกสารชั่วคราวได้" });
     }
     return reply(200, { ok: true, signed_url: signed.signedUrl, expires_in: 120 });
   } catch (error) {
-    console.error("legacy document access failed", error instanceof Error ? error.message : "unknown");
+    console.error("legacy document access failed", error instanceof Error ? error.name : "unknown");
     return reply(500, { error: "เกิดข้อผิดพลาดในการเปิดเอกสาร" });
   }
 });
