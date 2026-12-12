@@ -5,6 +5,7 @@ on:
     paths:
       - "index.html"
       - "tests/v100-form-lock.mjs"
+      - "tests/v100-preview-network-guard.mjs"
       - ".github/workflows/v100-form-lock.yml"
   push:
     branches: [v100.25-quality-gates-preview]
@@ -22,5 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify original application form structure
+      - name: Verify original application form structure and RBAC
         run: node tests/v100-form-lock.mjs
+      - name: Verify Preview remote-write guard
+        run: node tests/v100-preview-network-guard.mjs
