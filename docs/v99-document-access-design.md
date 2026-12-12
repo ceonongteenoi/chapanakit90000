@@ -54,3 +54,32 @@ Before migrating legacy attachments:
 ## Safety boundary
 
 No Production database rows, Auth metadata, RLS policies, Storage policies, Storage objects, or Edge Functions were changed. No data was migrated, and no Production deployment was made.
+
+
+## Read-only legacy inventory snapshot (2026-12-12)
+
+A new aggregate-only query is available at `docs/v99-document-inventory-readonly.sql`. It returns counts only and does not reveal KV keys, object names, token values, file names, storage paths, or member details.
+
+Verified against the connected project using the same query:
+- KV rows: 14
+- Legacy blob-token occurrences: 1 (1 unique token)
+- Legacy tokens with a matching object in the private `docs` bucket: 1
+- Legacy tokens missing an object: 0
+- `v67_documents` rows: 0
+- Objects in `docs`: 1
+- Objects matched to a legacy token: 1
+- Objects matched to a `v67_documents` row: 0
+- Objects unmatched to either mapping: 0
+- Duplicate document-path groups: 0
+- Document rows without a parent record: 0
+
+Interpretation: the current snapshot has one object accounted for by the legacy KV token mechanism, but no document manifest rows yet. It is not currently an unmapped/orphan object according to the aggregate check. Do not backfill it until its parent record and document type can be resolved unambiguously. The query intentionally does not reveal the token or object key.
+
+## Inventory workflow added to Preview
+
+- Query file: `docs/v99-document-inventory-readonly.sql`
+- Contract test: `tests/v99-document-inventory-contract.test.mjs`
+- CI workflow now runs the contract test alongside the existing V91 static regression checks.
+- The query is strictly read-only and aggregate-only. It separates legacy token-to-object matches from document-row-to-object matches so the two authorization models cannot be conflated.
+
+Next implementation step: design a staging-only manifest mapping table and a dry-run backfill validator. The validator must require a resolved parent record, one unique object, an allowed document type, a valid bucket/path pair, and a verified object existence result before any document row can be created. Do not create or backfill manifest rows in Production as part of this Preview work.
