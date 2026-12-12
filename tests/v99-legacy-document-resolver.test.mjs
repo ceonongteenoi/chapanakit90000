@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const fn = fs.readFileSync(new URL("../supabase/functions/v67-document-legacy-access/index.ts", import.meta.url), "utf8");
+const directFn = fs.readFileSync(new URL("../supabase/functions/v67-document-access/index.ts", import.meta.url), "utf8");
 const sql = fs.readFileSync(new URL("../docs/v99-legacy-document-map-proposal.sql", import.meta.url), "utf8");
 
 const digest = fn.indexOf("const tokenDigest = await sha256Hex(legacyToken)");
@@ -34,3 +35,9 @@ assert.ok(fn.includes('return reply(413'), "คำขอเกินขนาด
 assert.ok(!fn.includes("signError?.message"), "ห้าม log รายละเอียด error จาก Storage signer");
 assert.ok(!fn.includes("document.id);"), "ห้าม log document identifier");
 assert.ok(fn.includes('error instanceof Error ? error.name : "unknown"'), "catch log ได้เฉพาะชนิด error ไม่ใช่ข้อความ");
+
+assert.ok(directFn.includes('Number(declaredLength) > 4096'), "direct resolver ต้องจำกัด Content-Length");
+assert.ok(directFn.includes('byteLength > 4096'), "direct resolver ต้องจำกัด body จริง");
+assert.ok(!directFn.includes("signError?.message"), "direct resolver ห้าม log Storage error details");
+assert.ok(!directFn.includes("document.id);"), "direct resolver ห้าม log document identifier");
+assert.ok(directFn.includes('error instanceof Error ? error.name : "unknown"'), "direct resolver log เฉพาะชนิด error");
