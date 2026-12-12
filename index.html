@@ -4789,6 +4789,8 @@ const V67_OLD_PERMS={
  'member_portal.read':['self.view']
 };
 const V67_SUPPORTED_OLD_PERMS=new Set(Object.values(V67_OLD_PERMS).flat());
+// Profile-level field permissions are managed separately from the legacy in-app role matrix.
+const UA_PROFILE_PERMS=PERMS.filter(p=>V67_SUPPORTED_OLD_PERMS.has(p[0])).concat([['applications.health.read','อ่านข้อมูลสุขภาพในใบสมัคร']]);
 function v67MapOverrides(raw){
  const out={allow:[],deny:[]};
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
@@ -4982,7 +4984,7 @@ A.uaEdit=d=>{
     '<div class="field"><label>บทบาท</label><select class="input" name="role">'+UA_ROLES.map(r=>'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+esc(uaRoleName(r))+'</option>').join('')+'</select></div>'+
     '<div class="field"><label>ขอบเขตพื้นที่</label><select class="input" name="tambon">'+['รวม 4 ตำบล',...TAMBON].map(t=>'<option'+((u.tambon||'รวม 4 ตำบล')===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></div>'+
     '<div class="field"><label>รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)</label><input class="input" type="password" name="password" autocomplete="new-password" minlength="6"></div>'+
-    '<div class="sect"><h4>สิทธิ์เฉพาะบัญชี</h4><p class="xs fa">เลือกใช้สิทธิ์ตามบทบาทเดิม หรืออนุญาต/ปฏิเสธเป็นรายสิทธิ์ การตั้งค่านี้มีผลหลังผู้ใช้เข้าสู่ระบบใหม่</p><div class="gl">'+PERMS.filter(p=>V67_SUPPORTED_OLD_PERMS.has(p[0])).map(p=>{const ov=u.permission_overrides||{},mode=(ov.deny||[]).includes(p[0])?'deny':(ov.allow||[]).includes(p[0])?'allow':'inherit';return '<div class="field"><label>'+esc(p[1])+'</label><select class="input" name="perm_'+esc(p[0])+'"><option value="inherit"'+(mode==='inherit'?' selected':'')+'>ตามบทบาท</option><option value="allow"'+(mode==='allow'?' selected':'')+'>อนุญาตเพิ่มเติม</option><option value="deny"'+(mode==='deny'?' selected':'')+'>ปฏิเสธสิทธิ์</option></select></div>'}).join('')+'</div></div>'+
+    '<div class="sect"><h4>สิทธิ์เฉพาะบัญชี</h4><p class="xs fa">เลือกใช้สิทธิ์ตามบทบาทเดิม หรืออนุญาต/ปฏิเสธเป็นรายสิทธิ์ การตั้งค่านี้มีผลหลังผู้ใช้เข้าสู่ระบบใหม่</p><div class="gl">'+UA_PROFILE_PERMS.map(p=>{const ov=u.permission_overrides||{},mode=(ov.deny||[]).includes(p[0])?'deny':(ov.allow||[]).includes(p[0])?'allow':'inherit';return '<div class="field"><label>'+esc(p[1])+'</label><select class="input" name="perm_'+esc(p[0])+'"><option value="inherit"'+(mode==='inherit'?' selected':'')+'>ตามบทบาท</option><option value="allow"'+(mode==='allow'?' selected':'')+'>อนุญาตเพิ่มเติม</option><option value="deny"'+(mode==='deny'?' selected':'')+'>ปฏิเสธสิทธิ์</option></select></div>'}).join('')+'</div></div>'+
     '<label class="chk'+(u.active?' on':'')+'"><input type="checkbox" name="active" value="true"'+(u.active?' checked':'')+' data-onchange="chkStyle"> เปิดใช้งานบัญชี</label></form>',
     '<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="submitForm" data-f="uaEditForm">บันทึก</button>','sm');
 };
@@ -4990,7 +4992,7 @@ F.uaUpdate=async f=>{
   if(!need('users.manage'))return;
   const d=Object.fromEntries(new FormData(f).entries());
   d.id=f.dataset.id;d.active=!!f.elements.active.checked;
-  const allow=[],deny=[];PERMS.filter(p=>V67_SUPPORTED_OLD_PERMS.has(p[0])).forEach(p=>{const v=f.elements['perm_'+p[0]]?.value;if(v==='allow')allow.push(p[0]);else if(v==='deny')deny.push(p[0])});d.permission_overrides={allow,deny};
+  const allow=[],deny=[];UA_PROFILE_PERMS.forEach(p=>{const v=f.elements['perm_'+p[0]]?.value;if(v==='allow')allow.push(p[0]);else if(v==='deny')deny.push(p[0])});d.permission_overrides={allow,deny};
   if(!d.password)delete d.password;
   try{await uaRequest('update',d);closeModal();toast('อัปเดตบัญชีแล้ว ผู้ใช้ต้องเข้าสู่ระบบใหม่','ok');await A.uaLoad()}
   catch(e){toast(e.message,'bad')}
