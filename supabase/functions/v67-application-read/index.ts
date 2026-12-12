@@ -55,7 +55,7 @@ function maskThaiId(value: unknown): string {
   return id.slice(0, 3) + "-•••••-•••-" + id.slice(-1);
 }
 
-function sanitizeApplicantData(value: unknown, revealIdCard: boolean): Record<string, unknown> {
+function sanitizeApplicantData(value: unknown, revealIdCard: boolean, revealHealth: boolean): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const src = value as Record<string, unknown>;
   const out: Record<string, unknown> = {};
@@ -63,6 +63,8 @@ function sanitizeApplicantData(value: unknown, revealIdCard: boolean): Record<st
   for (const key of TOP_LEVEL_FIELDS) {
     const v = src[key];
     if (v === undefined || v === null) continue;
+    // Health answers are sensitive personal data; omit them unless the active profile is authorized.
+    if (key === "health" && !revealHealth) continue;
 
     if (["funds"].includes(key) && Array.isArray(v)) {
       out[key] = v.filter(x => typeof x === "string").slice(0, 20).map(x => x.slice(0, 80));
@@ -116,9 +118,9 @@ function sanitizeApplicantData(value: unknown, revealIdCard: boolean): Record<st
   return out;
 }
 
-function projectApplication(row: Record<string, unknown>, revealIdCard: boolean) {
+function projectApplication(row: Record<string, unknown>, revealIdCard: boolean, revealHealth: boolean) {
   const raw = row.applicant_data;
-  const sanitized = sanitizeApplicantData(raw, revealIdCard);
+  const sanitized = sanitizeApplicantData(raw, revealIdCard, revealHealth);
   return {
     id: row.id,
     legacy_id: row.legacy_id,
@@ -169,9 +171,10 @@ Deno.serve(async (req: Request) => {
       return reply(403, { error: "ไม่พบโปรไฟล์เจ้าหน้าที่ที่ใช้งานได้" });
     }
     const override = profile.permission_overrides?.["applications.idcard.read"];
-    const revealIdCard = typeof override === "boolean"
-      ? override
-      : ["admin", "registrar"].includes(String(profile.app_role || ""));
+    const defaultSensitiveReader = ["admin", "registrar"].includes(String(profile.app_role || ""));
+    const revealIdCard = typeof override === "boolean" ? override : defaultSensitiveReader;
+    const healthOverride = profile.permission_overrides?.["applications.health.read"];
+    const revealHealth = typeof healthOverride === "boolean" ? healthOverride : defaultSensitiveReader;
 
     const rows: Record<string, unknown>[] = [];
     const pageSize = 250;
@@ -192,7 +195,7 @@ Deno.serve(async (req: Request) => {
     return reply(200, {
       ok: true,
       idCardMasked: !revealIdCard,
-      applications: rows.map(row => projectApplication(row, revealIdCard)),
+      applications: rows.map(row => projectApplication(row, revealIdCard, revealHealth)),
     });
   } catch (error) {
     console.error("application read failed", error instanceof Error ? error.message : "unknown");
