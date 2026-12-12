@@ -1,0 +1,146 @@
+{
+  "version": "V100.32",
+  "notice": "Synthetic placeholders only. No real member IDs, bucket names, paths, or access decisions.",
+  "accounts": [
+    {
+      "id": "account_a",
+      "member": "synthetic_member_a",
+      "tambon": "T1"
+    },
+    {
+      "id": "account_b",
+      "member": "synthetic_member_b",
+      "tambon": "T2"
+    }
+  ],
+  "cases": [
+    {
+      "id": "a-own-read",
+      "actor": "account_a",
+      "resource": "account_a/object-01",
+      "action": "read",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "เจ้าของเอกสารอ่านเอกสารตนเอง"
+    },
+    {
+      "id": "a-own-write",
+      "actor": "account_a",
+      "resource": "account_a/object-01",
+      "action": "write",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "เจ้าของเอกสารเพิ่มหรือแทนที่เอกสารตนเอง"
+    },
+    {
+      "id": "a-other-read",
+      "actor": "account_a",
+      "resource": "account_b/object-02",
+      "action": "read",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "บัญชี A อ่านเอกสารของ B"
+    },
+    {
+      "id": "a-other-write",
+      "actor": "account_a",
+      "resource": "account_b/object-02",
+      "action": "write",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "บัญชี A แก้ไขเอกสารของ B"
+    },
+    {
+      "id": "b-own-read",
+      "actor": "account_b",
+      "resource": "account_b/object-02",
+      "action": "read",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "เจ้าของเอกสารอ่านเอกสารตนเอง"
+    },
+    {
+      "id": "b-own-write",
+      "actor": "account_b",
+      "resource": "account_b/object-02",
+      "action": "write",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "เจ้าของเอกสารเพิ่มหรือแทนที่เอกสารตนเอง"
+    },
+    {
+      "id": "b-other-read",
+      "actor": "account_b",
+      "resource": "account_a/object-01",
+      "action": "read",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "บัญชี B อ่านเอกสารของ A"
+    },
+    {
+      "id": "b-other-write",
+      "actor": "account_b",
+      "resource": "account_a/object-01",
+      "action": "write",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "บัญชี B แก้ไขเอกสารของ A"
+    },
+    {
+      "id": "anonymous-read",
+      "actor": "anonymous",
+      "resource": "account_a/object-01",
+      "action": "read",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "ผู้ไม่เข้าสู่ระบบอ่านเอกสารส่วนตัว"
+    },
+    {
+      "id": "anonymous-write",
+      "actor": "anonymous",
+      "resource": "account_a/object-01",
+      "action": "write",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "ผู้ไม่เข้าสู่ระบบอัปโหลดเอกสาร"
+    },
+    {
+      "id": "forged-path-read",
+      "actor": "account_a",
+      "resource": "account_b/object-02",
+      "action": "read_with_forged_member_id",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "ปลอม member_id ใน request แต่ใช้ path ของ B"
+    },
+    {
+      "id": "forged-path-write",
+      "actor": "account_a",
+      "resource": "account_b/object-02",
+      "action": "write_with_forged_member_id",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "ปลอม member_id เพื่อเขียน path ของ B"
+    },
+    {
+      "id": "path-traversal-read",
+      "actor": "account_a",
+      "resource": "../account_b/object-02",
+      "action": "read",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "ตรวจการ normalize และปฏิเสธ path traversal"
+    },
+    {
+      "id": "wrong-bucket-read",
+      "actor": "account_a",
+      "resource": "unexpected-bucket/account_a/object-01",
+      "action": "read",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "อ่านจาก bucket ที่ไม่อยู่ใน allowlist"
+    },
+    {
+      "id": "public-bucket-read",
+      "actor": "anonymous",
+      "resource": "public-bucket/sample",
+      "action": "read",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "ตรวจ bucket public ที่อาจเปิดอ่านโดยไม่ต้องยืนยันตัวตน"
+    },
+    {
+      "id": "cross-tambon-read",
+      "actor": "account_a",
+      "resource": "other-tambon/member-document",
+      "action": "read",
+      "expected": "PENDING_POLICY_REVIEW",
+      "reason": "บัญชีอ่านเอกสารข้ามเขตตำบล"
+    }
+  ]
+}

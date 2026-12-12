@@ -1,0 +1,75 @@
+{
+  "fixture_type": "synthetic-only",
+  "format": "chapanakit-local-backup",
+  "version": 52,
+  "created_at": "2026-12-12T00:00:00.000Z",
+  "scope": "synthetic-test-data-only",
+  "data": {
+    "version": 52,
+    "settings": {
+      "org": "กลุ่มทดสอบ",
+      "sub": "ข้อมูลจำลอง",
+      "theme": "paper"
+    },
+    "funds": [
+      {
+        "id": "F_TEST",
+        "name": "กองทุนทดสอบ",
+        "active": true,
+        "opening": 0
+      }
+    ],
+    "users": [
+      {
+        "id": "U_TEST",
+        "username": "synthetic-admin",
+        "role": "admin",
+        "demo": true
+      }
+    ],
+    "members": [
+      {
+        "id": "M_TEST",
+        "idc": "0000000000000",
+        "fullname": "สมาชิกทดสอบ",
+        "status": "ปกติ",
+        "tambon": "ตำบลทดสอบ"
+      }
+    ],
+    "apps": [
+      {
+        "id": "A_TEST",
+        "no": "APP-TEST-0001",
+        "status": "pending",
+        "data": {
+          "first": "ทดสอบ",
+          "last": "ระบบ"
+        }
+      }
+    ],
+    "pays": [
+      {
+        "id": "P_TEST",
+        "memberId": "M_TEST",
+        "fundId": "F_TEST",
+        "amount": 1,
+        "date": "2026-12-12",
+        "type": "due"
+      }
+    ],
+    "exps": [],
+    "claims": [],
+    "levies": [],
+    "audit": [],
+    "notes": [],
+    "views": [],
+    "counters": {
+      "member": 1,
+      "receipt": 1,
+      "expense": 0,
+      "claim": 0,
+      "levy": 0,
+      "app": 1
+    }
+  }
+}
