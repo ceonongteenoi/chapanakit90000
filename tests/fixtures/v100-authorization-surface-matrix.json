@@ -65,7 +65,7 @@
   "expectedDecision": "PENDING_POLICY_REVIEW",
   "cases": [
     {
-      "id": "member-own-record-read",
+      "id": "admin-member-own-record-read",
       "role": "admin",
       "surface": "table",
       "resource": "v67_members",
@@ -74,7 +74,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-other-record-read",
+      "id": "admin-member-other-record-read",
       "role": "admin",
       "surface": "table",
       "resource": "v67_members",
@@ -83,7 +83,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-read",
+      "id": "admin-central-fund-read",
       "role": "admin",
       "surface": "table",
       "resource": "v67_funds",
@@ -92,7 +92,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-write",
+      "id": "admin-central-fund-write",
       "role": "admin",
       "surface": "table",
       "resource": "v67_funds",
@@ -101,7 +101,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-own-document-read",
+      "id": "admin-storage-own-document-read",
       "role": "admin",
       "surface": "storage",
       "resource": "member-document",
@@ -110,7 +110,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-other-document-read",
+      "id": "admin-storage-other-document-read",
       "role": "admin",
       "surface": "storage",
       "resource": "member-document",
@@ -119,7 +119,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "edge-function-member-action",
+      "id": "admin-edge-function-member-action",
       "role": "admin",
       "surface": "edge-function",
       "resource": "member-portal-action",
@@ -128,7 +128,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-own-record-read",
+      "id": "auditor-member-own-record-read",
       "role": "auditor",
       "surface": "table",
       "resource": "v67_members",
@@ -137,7 +137,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-other-record-read",
+      "id": "auditor-member-other-record-read",
       "role": "auditor",
       "surface": "table",
       "resource": "v67_members",
@@ -146,7 +146,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-read",
+      "id": "auditor-central-fund-read",
       "role": "auditor",
       "surface": "table",
       "resource": "v67_funds",
@@ -155,7 +155,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-write",
+      "id": "auditor-central-fund-write",
       "role": "auditor",
       "surface": "table",
       "resource": "v67_funds",
@@ -164,7 +164,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-own-document-read",
+      "id": "auditor-storage-own-document-read",
       "role": "auditor",
       "surface": "storage",
       "resource": "member-document",
@@ -173,7 +173,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-other-document-read",
+      "id": "auditor-storage-other-document-read",
       "role": "auditor",
       "surface": "storage",
       "resource": "member-document",
@@ -182,7 +182,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "edge-function-member-action",
+      "id": "auditor-edge-function-member-action",
       "role": "auditor",
       "surface": "edge-function",
       "resource": "member-portal-action",
@@ -191,7 +191,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-own-record-read",
+      "id": "collector-member-own-record-read",
       "role": "collector",
       "surface": "table",
       "resource": "v67_members",
@@ -200,7 +200,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-other-record-read",
+      "id": "collector-member-other-record-read",
       "role": "collector",
       "surface": "table",
       "resource": "v67_members",
@@ -209,7 +209,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-read",
+      "id": "collector-central-fund-read",
       "role": "collector",
       "surface": "table",
       "resource": "v67_funds",
@@ -218,7 +218,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-write",
+      "id": "collector-central-fund-write",
       "role": "collector",
       "surface": "table",
       "resource": "v67_funds",
@@ -227,7 +227,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-own-document-read",
+      "id": "collector-storage-own-document-read",
       "role": "collector",
       "surface": "storage",
       "resource": "member-document",
@@ -236,7 +236,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-other-document-read",
+      "id": "collector-storage-other-document-read",
       "role": "collector",
       "surface": "storage",
       "resource": "member-document",
@@ -245,7 +245,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "edge-function-member-action",
+      "id": "collector-edge-function-member-action",
       "role": "collector",
       "surface": "edge-function",
       "resource": "member-portal-action",
@@ -254,7 +254,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-own-record-read",
+      "id": "executive-member-own-record-read",
       "role": "executive",
       "surface": "table",
       "resource": "v67_members",
@@ -263,7 +263,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-other-record-read",
+      "id": "executive-member-other-record-read",
       "role": "executive",
       "surface": "table",
       "resource": "v67_members",
@@ -272,7 +272,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-read",
+      "id": "executive-central-fund-read",
       "role": "executive",
       "surface": "table",
       "resource": "v67_funds",
@@ -281,7 +281,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-write",
+      "id": "executive-central-fund-write",
       "role": "executive",
       "surface": "table",
       "resource": "v67_funds",
@@ -290,7 +290,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-own-document-read",
+      "id": "executive-storage-own-document-read",
       "role": "executive",
       "surface": "storage",
       "resource": "member-document",
@@ -299,7 +299,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-other-document-read",
+      "id": "executive-storage-other-document-read",
       "role": "executive",
       "surface": "storage",
       "resource": "member-document",
@@ -308,7 +308,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "edge-function-member-action",
+      "id": "executive-edge-function-member-action",
       "role": "executive",
       "surface": "edge-function",
       "resource": "member-portal-action",
@@ -317,7 +317,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-own-record-read",
+      "id": "member-member-own-record-read",
       "role": "member",
       "surface": "table",
       "resource": "v67_members",
@@ -326,7 +326,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-other-record-read",
+      "id": "member-member-other-record-read",
       "role": "member",
       "surface": "table",
       "resource": "v67_members",
@@ -335,7 +335,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-read",
+      "id": "member-central-fund-read",
       "role": "member",
       "surface": "table",
       "resource": "v67_funds",
@@ -344,7 +344,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-write",
+      "id": "member-central-fund-write",
       "role": "member",
       "surface": "table",
       "resource": "v67_funds",
@@ -353,7 +353,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-own-document-read",
+      "id": "member-storage-own-document-read",
       "role": "member",
       "surface": "storage",
       "resource": "member-document",
@@ -362,7 +362,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-other-document-read",
+      "id": "member-storage-other-document-read",
       "role": "member",
       "surface": "storage",
       "resource": "member-document",
@@ -371,7 +371,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "edge-function-member-action",
+      "id": "member-edge-function-member-action",
       "role": "member",
       "surface": "edge-function",
       "resource": "member-portal-action",
@@ -380,7 +380,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-own-record-read",
+      "id": "registrar-member-own-record-read",
       "role": "registrar",
       "surface": "table",
       "resource": "v67_members",
@@ -389,7 +389,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-other-record-read",
+      "id": "registrar-member-other-record-read",
       "role": "registrar",
       "surface": "table",
       "resource": "v67_members",
@@ -398,7 +398,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-read",
+      "id": "registrar-central-fund-read",
       "role": "registrar",
       "surface": "table",
       "resource": "v67_funds",
@@ -407,7 +407,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-write",
+      "id": "registrar-central-fund-write",
       "role": "registrar",
       "surface": "table",
       "resource": "v67_funds",
@@ -416,7 +416,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-own-document-read",
+      "id": "registrar-storage-own-document-read",
       "role": "registrar",
       "surface": "storage",
       "resource": "member-document",
@@ -425,7 +425,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-other-document-read",
+      "id": "registrar-storage-other-document-read",
       "role": "registrar",
       "surface": "storage",
       "resource": "member-document",
@@ -434,7 +434,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "edge-function-member-action",
+      "id": "registrar-edge-function-member-action",
       "role": "registrar",
       "surface": "edge-function",
       "resource": "member-portal-action",
@@ -443,7 +443,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-own-record-read",
+      "id": "treasurer-member-own-record-read",
       "role": "treasurer",
       "surface": "table",
       "resource": "v67_members",
@@ -452,7 +452,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "member-other-record-read",
+      "id": "treasurer-member-other-record-read",
       "role": "treasurer",
       "surface": "table",
       "resource": "v67_members",
@@ -461,7 +461,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-read",
+      "id": "treasurer-central-fund-read",
       "role": "treasurer",
       "surface": "table",
       "resource": "v67_funds",
@@ -470,7 +470,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "central-fund-write",
+      "id": "treasurer-central-fund-write",
       "role": "treasurer",
       "surface": "table",
       "resource": "v67_funds",
@@ -479,7 +479,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-own-document-read",
+      "id": "treasurer-storage-own-document-read",
       "role": "treasurer",
       "surface": "storage",
       "resource": "member-document",
@@ -488,7 +488,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "storage-other-document-read",
+      "id": "treasurer-storage-other-document-read",
       "role": "treasurer",
       "surface": "storage",
       "resource": "member-document",
@@ -497,7 +497,7 @@
       "expected": "PENDING_POLICY_REVIEW"
     },
     {
-      "id": "edge-function-member-action",
+      "id": "treasurer-edge-function-member-action",
       "role": "treasurer",
       "surface": "edge-function",
       "resource": "member-portal-action",
