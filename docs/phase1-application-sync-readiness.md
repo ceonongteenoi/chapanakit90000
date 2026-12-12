@@ -155,3 +155,10 @@ The filtered application-read Edge Function source now applies a separate field-
 - The regression script now asserts that health data is omitted when this permission is false and that the permission is passed into the server-side sanitizer.
 
 This is source-only preview work. The Edge Function has **not** been deployed, so Production behavior is unchanged. The UI permission editor does not yet expose this override; until it does, only the default role rule and direct profile override configuration are supported. Static source assertions were added but have not yet been executed in a CI/runtime environment. No database, RLS, Auth setting, or business record was changed.
+
+
+## V99.2 staff account editor — health permission control
+
+The staff account editor now exposes `applications.health.read` as a separate per-account override with three states: inherit, allow, and deny. It is stored through the existing `v67-user-admin` path in `v67_profiles.permission_overrides`; the application-read Edge Function independently enforces the same key when filtering the health field. This control is not part of the legacy role matrix and does not change RLS or grant row-level application access.
+
+The regression source asserts that the editor renders the dedicated permission and includes it in the update payload. This remains preview-only. No profile records were changed and the Edge Function remains undeployed. Static assertions have been added but have not yet been executed by a CI runner.
