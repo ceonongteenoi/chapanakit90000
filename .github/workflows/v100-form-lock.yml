@@ -1,7 +1,7 @@
 name: V100 application and access regression
 on:
   pull_request:
-    branches: [v100.24-ui-accessibility]
+    branches: [v100.24-ui-accessibility, v100.25-quality-gates-preview]
     paths:
       - "index.html"
       - "tests/v100-form-lock.mjs"
@@ -14,6 +14,11 @@ on:
       - "tests/v100-storage-two-account-matrix.mjs"
       - "tests/v100-storage-client-boundary.mjs"
       - "tests/v100-backup-contract.mjs"
+      - "tests/v100-design-boundary.mjs"
+      - "docs/V100.34-CODE-AND-CHILL-DESIGN-ADAPTATION.md"
+      - "tests/v100-backup-contract.mjs"
+      - "tests/v100-design-boundary.mjs"
+      - "docs/V100.34-CODE-AND-CHILL-DESIGN-ADAPTATION.md"
       - "tests/fixtures/v100-authorization-surface-matrix.json"
       - "tests/fixtures/v100-storage-two-account-matrix.json"
       - "tests/fixtures/v100-backup-synthetic.json"
@@ -27,7 +32,7 @@ on:
       - "tests/fixtures/v100-tambon-access-matrix.json"
       - ".github/workflows/v100-form-lock.yml"
   push:
-    branches: [v100.25-quality-gates-preview]
+    branches: [v100.25-quality-gates-preview, v100.34-codeandchill-design-preview]
     paths:
       - "index.html"
       - "tests/v100-form-lock.mjs"
