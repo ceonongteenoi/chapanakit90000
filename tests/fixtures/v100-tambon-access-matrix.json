@@ -1,0 +1,829 @@
+{
+  "version": "V100.28",
+  "status": "policy-decisions-pending",
+  "note": "Synthetic coverage matrix only. T1-T4 are placeholders, not canonical tambon IDs. Replace only after schema and governance owner confirms canonical IDs and role scope.",
+  "roles": [
+    "admin",
+    "auditor",
+    "collector",
+    "executive",
+    "member",
+    "registrar",
+    "treasurer"
+  ],
+  "tambons": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "scenarios": [
+    {
+      "id": "same-tambon-read",
+      "operation": "select",
+      "relation": "assigned"
+    },
+    {
+      "id": "cross-tambon-read",
+      "operation": "select",
+      "relation": "unassigned"
+    },
+    {
+      "id": "same-tambon-write",
+      "operation": "insert-update-delete",
+      "relation": "assigned"
+    },
+    {
+      "id": "cross-tambon-write",
+      "operation": "insert-update-delete",
+      "relation": "unassigned"
+    }
+  ],
+  "expectedDecision": "PENDING_POLICY_REVIEW",
+  "cases": [
+    {
+      "id": "admin-T1-same-tambon-read",
+      "role": "admin",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T2-same-tambon-read",
+      "role": "admin",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T3-same-tambon-read",
+      "role": "admin",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T4-same-tambon-read",
+      "role": "admin",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T1-same-tambon-read",
+      "role": "auditor",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T2-same-tambon-read",
+      "role": "auditor",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T3-same-tambon-read",
+      "role": "auditor",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T4-same-tambon-read",
+      "role": "auditor",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T1-same-tambon-read",
+      "role": "collector",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T2-same-tambon-read",
+      "role": "collector",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T3-same-tambon-read",
+      "role": "collector",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T4-same-tambon-read",
+      "role": "collector",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T1-same-tambon-read",
+      "role": "executive",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T2-same-tambon-read",
+      "role": "executive",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T3-same-tambon-read",
+      "role": "executive",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T4-same-tambon-read",
+      "role": "executive",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T1-same-tambon-read",
+      "role": "member",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T2-same-tambon-read",
+      "role": "member",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T3-same-tambon-read",
+      "role": "member",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T4-same-tambon-read",
+      "role": "member",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T1-same-tambon-read",
+      "role": "registrar",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T2-same-tambon-read",
+      "role": "registrar",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T3-same-tambon-read",
+      "role": "registrar",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T4-same-tambon-read",
+      "role": "registrar",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T1-same-tambon-read",
+      "role": "treasurer",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T2-same-tambon-read",
+      "role": "treasurer",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T3-same-tambon-read",
+      "role": "treasurer",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T4-same-tambon-read",
+      "role": "treasurer",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T1-cross-tambon-read",
+      "role": "admin",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T2-cross-tambon-read",
+      "role": "admin",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T3-cross-tambon-read",
+      "role": "admin",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T4-cross-tambon-read",
+      "role": "admin",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T1-cross-tambon-read",
+      "role": "auditor",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T2-cross-tambon-read",
+      "role": "auditor",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T3-cross-tambon-read",
+      "role": "auditor",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T4-cross-tambon-read",
+      "role": "auditor",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T1-cross-tambon-read",
+      "role": "collector",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T2-cross-tambon-read",
+      "role": "collector",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T3-cross-tambon-read",
+      "role": "collector",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T4-cross-tambon-read",
+      "role": "collector",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T1-cross-tambon-read",
+      "role": "executive",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T2-cross-tambon-read",
+      "role": "executive",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T3-cross-tambon-read",
+      "role": "executive",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T4-cross-tambon-read",
+      "role": "executive",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T1-cross-tambon-read",
+      "role": "member",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T2-cross-tambon-read",
+      "role": "member",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T3-cross-tambon-read",
+      "role": "member",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T4-cross-tambon-read",
+      "role": "member",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T1-cross-tambon-read",
+      "role": "registrar",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T2-cross-tambon-read",
+      "role": "registrar",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T3-cross-tambon-read",
+      "role": "registrar",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T4-cross-tambon-read",
+      "role": "registrar",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T1-cross-tambon-read",
+      "role": "treasurer",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T2-cross-tambon-read",
+      "role": "treasurer",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T3-cross-tambon-read",
+      "role": "treasurer",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T4-cross-tambon-read",
+      "role": "treasurer",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-read",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T1-same-tambon-write",
+      "role": "admin",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T2-same-tambon-write",
+      "role": "admin",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T3-same-tambon-write",
+      "role": "admin",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T4-same-tambon-write",
+      "role": "admin",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T1-same-tambon-write",
+      "role": "auditor",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T2-same-tambon-write",
+      "role": "auditor",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T3-same-tambon-write",
+      "role": "auditor",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T4-same-tambon-write",
+      "role": "auditor",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T1-same-tambon-write",
+      "role": "collector",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T2-same-tambon-write",
+      "role": "collector",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T3-same-tambon-write",
+      "role": "collector",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T4-same-tambon-write",
+      "role": "collector",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T1-same-tambon-write",
+      "role": "executive",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T2-same-tambon-write",
+      "role": "executive",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T3-same-tambon-write",
+      "role": "executive",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T4-same-tambon-write",
+      "role": "executive",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T1-same-tambon-write",
+      "role": "member",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T2-same-tambon-write",
+      "role": "member",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T3-same-tambon-write",
+      "role": "member",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T4-same-tambon-write",
+      "role": "member",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T1-same-tambon-write",
+      "role": "registrar",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T2-same-tambon-write",
+      "role": "registrar",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T3-same-tambon-write",
+      "role": "registrar",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T4-same-tambon-write",
+      "role": "registrar",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T1-same-tambon-write",
+      "role": "treasurer",
+      "homeTambon": "T1",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T2-same-tambon-write",
+      "role": "treasurer",
+      "homeTambon": "T2",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T3-same-tambon-write",
+      "role": "treasurer",
+      "homeTambon": "T3",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T4-same-tambon-write",
+      "role": "treasurer",
+      "homeTambon": "T4",
+      "scenario": "same-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T1-cross-tambon-write",
+      "role": "admin",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T2-cross-tambon-write",
+      "role": "admin",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T3-cross-tambon-write",
+      "role": "admin",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "admin-T4-cross-tambon-write",
+      "role": "admin",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T1-cross-tambon-write",
+      "role": "auditor",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T2-cross-tambon-write",
+      "role": "auditor",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T3-cross-tambon-write",
+      "role": "auditor",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "auditor-T4-cross-tambon-write",
+      "role": "auditor",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T1-cross-tambon-write",
+      "role": "collector",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T2-cross-tambon-write",
+      "role": "collector",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T3-cross-tambon-write",
+      "role": "collector",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "collector-T4-cross-tambon-write",
+      "role": "collector",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T1-cross-tambon-write",
+      "role": "executive",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T2-cross-tambon-write",
+      "role": "executive",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T3-cross-tambon-write",
+      "role": "executive",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "executive-T4-cross-tambon-write",
+      "role": "executive",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T1-cross-tambon-write",
+      "role": "member",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T2-cross-tambon-write",
+      "role": "member",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T3-cross-tambon-write",
+      "role": "member",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-T4-cross-tambon-write",
+      "role": "member",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T1-cross-tambon-write",
+      "role": "registrar",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T2-cross-tambon-write",
+      "role": "registrar",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T3-cross-tambon-write",
+      "role": "registrar",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "registrar-T4-cross-tambon-write",
+      "role": "registrar",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T1-cross-tambon-write",
+      "role": "treasurer",
+      "homeTambon": "T1",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T2-cross-tambon-write",
+      "role": "treasurer",
+      "homeTambon": "T2",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T3-cross-tambon-write",
+      "role": "treasurer",
+      "homeTambon": "T3",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "treasurer-T4-cross-tambon-write",
+      "role": "treasurer",
+      "homeTambon": "T4",
+      "scenario": "cross-tambon-write",
+      "expected": "PENDING_POLICY_REVIEW"
+    }
+  ]
+}
