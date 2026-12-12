@@ -32,7 +32,7 @@ Deno.serve(async (req: Request) => {
     if (!token) return reply(401, { error: "กรุณาเข้าสู่ระบบใหม่" });
 
     const declaredLength = req.headers.get("content-length");
-    if (declaredLength && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) {
+    if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) {
       return reply(413, { error: "คำขอมีขนาดใหญ่เกินกำหนด" });
     }
 
