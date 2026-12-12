@@ -10,6 +10,8 @@ on:
       - "supabase/functions/v67-document-access/index.ts"
       - "docs/v99-document-inventory-readonly.sql"
       - "tests/v99-document-inventory-contract.test.mjs"
+      - "scripts/v99-document-manifest-validator.mjs"
+      - "tests/v99-document-manifest-validator.test.mjs"
       - ".github/workflows/v91-regression.yml"
   push:
     branches: [v91-1-regression-checks, v99-neon-phase1-preview]
@@ -20,6 +22,8 @@ on:
       - "supabase/functions/v67-document-access/index.ts"
       - "docs/v99-document-inventory-readonly.sql"
       - "tests/v99-document-inventory-contract.test.mjs"
+      - "scripts/v99-document-manifest-validator.mjs"
+      - "tests/v99-document-manifest-validator.test.mjs"
       - ".github/workflows/v91-regression.yml"
 
 permissions:
@@ -37,3 +41,5 @@ jobs:
         run: node tests/v91-regression.mjs
       - name: Document inventory contract checks
         run: node --test tests/v99-document-inventory-contract.test.mjs
+      - name: Legacy document manifest validator tests
+        run: node --test tests/v99-document-manifest-validator.test.mjs
