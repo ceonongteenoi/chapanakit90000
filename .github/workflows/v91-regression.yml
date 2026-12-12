@@ -6,12 +6,14 @@ on:
     paths:
       - "index.html"
       - "tests/v91-regression.mjs"
+      - "supabase/functions/v67-user-admin/index.ts"
       - ".github/workflows/v91-regression.yml"
   push:
-    branches: [v91-1-regression-checks]
+    branches: [v91-1-regression-checks, v99-neon-phase1-preview]
     paths:
       - "index.html"
       - "tests/v91-regression.mjs"
+      - "supabase/functions/v67-user-admin/index.ts"
       - ".github/workflows/v91-regression.yml"
 
 permissions:
