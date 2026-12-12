@@ -86,3 +86,38 @@ The filtered read Edge Function checks the authenticated user's active profile a
 ## Operational boundary
 
 This matrix is a read-only policy snapshot. No Production rows, RLS policies, Auth settings, database functions, or Edge Functions were changed while preparing it. The corrected `v67-user-admin` and filtered `v67-application-read` source remain Preview-only.
+
+
+## Additional audit: payments, expenses, claims, documents, approvals, and reporting
+
+A second read-only inspection of the active Production `pg_policies` definitions on 2026-12-12 found the following behavior. “Direct role branch” means the policy accepts a role without requiring the corresponding per-account permission helper for that branch.
+
+| Table | Observed policy behavior | Permission / scope implication |
+|---|---|---|
+| `v67_payments` SELECT | `admin`, `executive`, and `auditor` are accepted directly; other staff use `payments.read` and member tambon scope; a member can read their own rows | `payments.read=false` does not revoke the direct role branch |
+| `v67_levy_rounds` SELECT | `admin`, `executive`, and `auditor` are accepted directly; treasurer branch checks `payments.read` and same-tambon/non-central fund scope | Explicit deny does not revoke the direct role branch |
+| `v67_levy_items` SELECT | Same direct role branch, plus own-member rows and a treasurer branch that checks `payments.read` and member/fund scope | Explicit deny does not revoke the direct role branch; own-member access is a separate path |
+| `v67_expenses` SELECT | `admin`, `executive`, and `auditor` are accepted directly; treasurer branch checks `expenses.read` and same-tambon/non-central fund scope | `expenses.read=false` does not revoke the direct role branch |
+| `v67_claims` SELECT | `admin`, `executive`, and `auditor` are accepted directly; other staff use `claims.read` with same-tambon scope; members can read their own claims | `claims.read=false` does not revoke the direct role branch |
+| `v67_claim_beneficiaries` SELECT | Access is inherited through the related claim; the related-claim policy includes the same direct role branch | Same override bypass as `v67_claims` |
+| `v67_claims` UPDATE | `admin` and `executive` are direct role branches; treasurer is permitted within same tambon | No `claims.update` permission is currently represented in the role matrix; confirm intended business authorization before changing |
+| `v67_claim_beneficiaries` INSERT/UPDATE | `admin` and `executive` direct branches; registrar is allowed when the related claim belongs to their tambon | Executive/registrar write paths do not check a dedicated claim-beneficiary permission |
+| `v67_documents` SELECT | `admin`, `executive`, and `auditor` are direct; registrar, treasurer, and collector can read documents related to records in their tambon; members can read their own | The staff branches do not check `documents.read`; treasurer/collector access exceeds the currently listed default permission matrix, though row scope is enforced |
+| `v67_documents` INSERT | Registrar requires `documents.create`; treasurer requires `expenses.create` or `claims.read`, with related-record tambon scope | Treasurers may upload documents through permissions other than `documents.create`; verify whether this is intentional |
+| `v67_audit_events` SELECT | `admin` and `auditor` are direct role branches | `audit.read=false` does not revoke these branches |
+| `v67_approval_requests` SELECT | `admin`, `executive`, and `auditor` direct; requester and assignee can also read their own requests | Direct role branches do not check `approvals.read`; self/assigned visibility is independent |
+| `v67_approval_requests` INSERT | Allowed by role (`admin`, `registrar`, `treasurer`, `collector`) and requester identity, without a permission-helper check | Role-based create is not tied to a dedicated create permission |
+
+### Reporting surface
+
+The database catalog search found no public table/view/materialized-view or public/private function with a name matching report/receipt. This is not proof that reports have no separate access path: the website may assemble reports from underlying tables or use differently named objects. Until frontend report queries and any RPC/Edge Function paths are inspected, report authorization should be treated as inherited from the source tables listed above, not as independently verified.
+
+### Priority for staging remediation
+
+1. Align read policies with explicit permission overrides where per-account deny is intended, while retaining own-member access and existing tambon/fund restrictions.
+2. Decide whether `executive` should retain direct write access to claims and claim beneficiaries, and whether treasurer claim updates are intended without a dedicated update permission.
+3. Decide whether treasurer/collector document reads and treasurer document uploads are intentional; if so, add those permissions explicitly to the permission matrix/UI rather than leaving them implicit in RLS.
+4. Add a dedicated approval-request creation permission if account-level control is required.
+5. Inspect report UI queries, RPCs, and Edge Functions before signing off report access.
+
+No Production policy, function, row, or storage object was changed during this audit. These findings are a policy snapshot, not a runtime role-by-role test.
