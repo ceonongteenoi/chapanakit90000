@@ -121,3 +121,18 @@ The database catalog search found no public table/view/materialized-view or publ
 5. Inspect report UI queries, RPCs, and Edge Functions before signing off report access.
 
 No Production policy, function, row, or storage object was changed during this audit. These findings are a policy snapshot, not a runtime role-by-role test.
+
+
+### Supabase Storage audit: private `docs` bucket
+
+A read-only inspection of `storage.buckets`, `storage.objects` policies, and the `app_role()` helper found an additional mismatch:
+
+- The `docs` bucket is private (`public=false`).
+- Storage SELECT grants access to every object in bucket `docs` for roles `admin`, `treasurer`, `registrar`, and `auditor`. The policy does not check `v67_documents` row ownership, tambon, member/application/claim relationship, or a per-account `documents.read` override.
+- Storage INSERT and UPDATE are granted to `admin`, `treasurer`, and `registrar`; DELETE is admin-only. These policies are bucket-and-role based and do not enforce a related-record/tambon scope.
+- `app_role()` delegates to `private.current_app_role()`, which reads `auth.users.raw_app_meta_data` and requires `app_active=true`. It allows `admin`, `treasurer`, `registrar`, `auditor`, and `collector`, but not `executive` or `member`.
+- This differs from the `v67_documents` table policy: executive can read document metadata but cannot pass the Storage role allowlist to fetch the object; collector can read scoped metadata but is not allowed by the Storage SELECT policy. Conversely, the Storage policy can expose all objects in the private bucket to its allowed roles, even where the document table policy would otherwise limit row visibility.
+
+**Risk and priority:** this is the highest-priority document-access finding in this audit. A private bucket alone does not provide per-document authorization when Storage policies grant bucket-wide SELECT to roles. Before operational reliance, stage a design where object paths are bound to document records and enforce the same role, tambon, and ownership checks for both object SELECT and write operations. Validate signed-URL creation and expiry as well. Do not loosen or change the live policies during this audit.
+
+The Storage role helper also uses Auth app metadata, whereas the table RLS uses the active `v67_profiles` record. Confirm that role changes and account deactivation update/revoke both sources consistently.
