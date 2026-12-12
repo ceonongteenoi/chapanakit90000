@@ -1647,7 +1647,7 @@ const CH={camera:'ถ่ายบัตรด้วยกล้อง',scan:'ส
 const CHC={camera:'var(--c1)',scan:'var(--c1)',upload:'var(--c2)',reader:'var(--c3)',paste:'var(--c5)',online:'var(--c4)',paper:'var(--c6)',manual:'var(--c8)',demo:'var(--c7)'};
 const AST={draft:['p-mute','ฉบับร่าง'],pending:['p-warn','รอพิจารณา'],approved:['p-ok','อนุมัติแล้ว'],rejected:['p-bad','ไม่ผ่านเกณฑ์'],returned:['p-info','ส่งกลับแก้ไข'],withdrawn:['p-mute','ถอนใบสมัคร']};
 const DKIND=[['card','รูปบัตรประชาชน'],['house','สำเนาทะเบียนบ้าน'],['med','ใบรับรองแพทย์'],['consent','หนังสือยินยอม PDPA'],['other','เอกสารอื่น']];
-const PERMS=[['member.view','ดูข้อมูลสมาชิก'],['member.create','เพิ่มสมาชิกเอง'],['member.edit','แก้ไขข้อมูลสมาชิก'],['member.archive','เก็บถาวร/กู้คืนสมาชิก'],['intake.scan','สแกนบัตร/รับใบสมัคร'],['app.view','ดูใบสมัครและคลังใบสมัคร'],['app.edit','แก้ไข/ยื่นใบสมัคร'],['app.decide','อนุมัติ/ปฏิเสธ/ส่งกลับใบสมัคร'],['fin.view','ดูบัญชีการเงิน'],['fin.receive','รับชำระเงิน/ออกใบเสร็จ'],['fin.void','ยกเลิกรายการการเงิน'],['fin.expense','บันทึกรายจ่าย/ปิดงวด'],['claim.view','ดูเรื่องเคลม'],['claim.create','ยื่นเรื่องเคลม'],['claim.verify','ตรวจเอกสารเคลม'],['claim.approve','อนุมัติ/ปฏิเสธเคลม'],['claim.pay','สั่งจ่ายเงินฌาปนกิจ'],['levy.manage','จัดการเงินเรียกเก็บต่อศพ'],['report.export','ส่งออกรายงาน'],['audit.view','ดูบันทึกตรวจสอบ'],['settings.manage','ตั้งค่ากติกา/กองทุน'],['users.manage','จัดการผู้ใช้และสิทธิ์'],['backup.manage','สำรอง/นำเข้า/รีเซ็ตข้อมูล']];
+const PERMS=[['applications.health.read','อ่านข้อมูลสุขภาพในใบสมัคร'],['member.view','ดูข้อมูลสมาชิก'],['member.edit','แก้ไขข้อมูลสมาชิก'],['member.archive','เก็บถาวร/กู้คืนสมาชิก'],['intake.scan','สแกนบัตร/รับใบสมัคร'],['app.view','ดูใบสมัครและคลังใบสมัคร'],['app.edit','แก้ไข/ยื่นใบสมัคร'],['app.decide','อนุมัติ/ปฏิเสธ/ส่งกลับใบสมัคร'],['fin.view','ดูบัญชีการเงิน'],['fin.receive','รับชำระเงิน/ออกใบเสร็จ'],['fin.void','ยกเลิกรายการการเงิน'],['fin.expense','บันทึกรายจ่าย/ปิดงวด'],['claim.view','ดูเรื่องเคลม'],['claim.create','ยื่นเรื่องเคลม'],['claim.verify','ตรวจเอกสารเคลม'],['claim.approve','อนุมัติ/ปฏิเสธเคลม'],['claim.pay','สั่งจ่ายเงินฌาปนกิจ'],['levy.manage','จัดการเงินเรียกเก็บต่อศพ'],['report.export','ส่งออกรายงาน'],['audit.view','ดูบันทึกตรวจสอบ'],['settings.manage','ตั้งค่ากติกา/กองทุน'],['users.manage','จัดการผู้ใช้และสิทธิ์'],['backup.manage','สำรอง/นำเข้า/รีเซ็ตข้อมูล']];
 const ROLES={admin:{name:'ประธาน / ผู้ดูแลระบบ',short:'ประธาน',perms:'*'},
  executive:{name:'กรรมการบริหาร',short:'กรรมการ',perms:['member.view','app.view','fin.view','claim.view','app.decide','claim.approve','audit.view','report.export']},
  treasurer:{name:'เหรัญญิก',short:'เหรัญญิก',perms:['member.view','fin.view','fin.receive','fin.void','fin.expense','claim.view','claim.pay','report.export']},
@@ -4779,6 +4779,7 @@ V.golive=function(){
 const V67_OLD_PERMS={
  'members.read':['member.view'],'members.create':['member.create'],'members.update':['member.edit'],
  'applications.read':['app.view'],'applications.create':['app.edit','intake.scan'],'applications.update':['app.edit'],
+ 'applications.health.read':['applications.health.read'],
  'payments.read':['fin.view'],'payments.create':['fin.receive'],'payments.update':['fin.void'],
  'claims.read':['claim.view'],'claims.create':['claim.create'],
  'expenses.read':['fin.view'],'expenses.create':['fin.expense'],'expenses.update':['fin.expense'],
