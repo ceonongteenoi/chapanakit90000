@@ -8,8 +8,8 @@ assert.match(normalized, /from information_schema\.role_table_grants/, "must ins
 assert.match(normalized, /pg_class/, "must inspect RLS flags");
 assert.match(normalized, /'v67_documents'/, "must inspect document metadata table");
 assert.match(normalized, /'objects'/, "must inspect Storage objects policies");
-assert.match(normalized, /'qual'/, "must include USING expressions");
-assert.match(normalized, /'with_check'/, "must include WITH CHECK expressions");
+assert.match(normalized, /p\.qual/, "must include USING expressions");
+assert.match(normalized, /p\.with_check/, "must include WITH CHECK expressions");
 assert.match(normalized, /catalog_only/, "must identify catalog-only output");
 assert.doesNotMatch(normalized, /\b(insert|update|delete|truncate|alter|drop|create|grant|revoke)\s+/,
   "inspection query must not mutate schema, data, or privileges");
