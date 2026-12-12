@@ -26,3 +26,5 @@ for(const forbidden of ['S.members','S.pays','S.exps','S.audit','supabase','fetc
 assert.ok(feature.includes('V10036_AUDIT_SAMPLE.filter'),'filters must operate only on synthetic rows');
 assert.ok(feature.includes('V10036_AUDIT_SAMPLE.reduce'),'summary must use synthetic rows only');
 console.log('V100.36 passed: synthetic-only financial audit, filtering, reconciliation indicators and no live/member-data access.');
+
+// Re-run gate after the test file is present on the branch head.
