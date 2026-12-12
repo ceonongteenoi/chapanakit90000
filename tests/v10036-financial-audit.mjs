@@ -10,7 +10,7 @@ const required=[
  'IN.finAuditSearch=el=>',
  'CHG.finAuditFilter=el=>',
  'A.finAuditReset=()=>',
- 'data-page="finAudit"',
+ "p:'finAudit'",
  'perm:\'audit.view\'',
  'DEMO DATA ONLY',
  'ตัวอย่างจำลองเท่านั้น',
