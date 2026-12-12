@@ -162,3 +162,12 @@ This is source-only preview work. The Edge Function has **not** been deployed, s
 The staff account editor now exposes `applications.health.read` as a separate per-account override with three states: inherit, allow, and deny. It is submitted through the existing `v67-user-admin` path for storage in `v67_profiles.permission_overrides`; the application-read Edge Function independently enforces the same key when filtering the health field. Inherit defaults to admin-only; other roles require an explicit allow. This control is not part of the legacy role matrix and does not change RLS or grant row-level application access.
 
 The regression source asserts that the editor renders the dedicated permission and includes it in the update payload. This remains preview-only. No profile records were changed and the Edge Function remains undeployed. Static assertions have been added but have not yet been executed by a CI runner.
+
+
+## V99.3 health permission persistence audit — 2026-12-12
+
+A read-only comparison of the deployed `v67-user-admin` Edge Function with the Preview account editor found a persistence defect: the editor submitted `applications.health.read`, but the deployed function's `PERMISSIONS` allowlist did not include that key. Its `cleanOverrides()` therefore silently discarded the override before writing `v67_profiles.permission_overrides`.
+
+The Preview branch now includes a tracked source copy at `supabase/functions/v67-user-admin/index.ts` with `applications.health.read` added to the allowlist, plus a regression assertion for this contract. This is a source fix only; the deployed function remains unchanged until separately reviewed and explicitly approved for deployment.
+
+The filtered application-read function now defaults health visibility to admin-only, with explicit per-account allow/deny taking precedence. Until the corrected admin function is deployed, the Preview editor's health permission selection cannot be assumed to persist through the live admin endpoint. Do not rely on this control operationally yet.
