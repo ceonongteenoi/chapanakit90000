@@ -8,6 +8,9 @@ on:
       - "tests/v91-regression.mjs"
       - "supabase/functions/v67-user-admin/index.ts"
       - "supabase/functions/v67-document-access/index.ts"
+      - "supabase/functions/v67-document-legacy-access/index.ts"
+      - "docs/v99-legacy-document-map-proposal.sql"
+      - "tests/v99-legacy-document-resolver.test.mjs"
       - "docs/v99-document-inventory-readonly.sql"
       - "tests/v99-document-inventory-contract.test.mjs"
       - "scripts/v99-document-manifest-validator.mjs"
@@ -43,3 +46,5 @@ jobs:
         run: node --test tests/v99-document-inventory-contract.test.mjs
       - name: Legacy document manifest validator tests
         run: node --test tests/v99-document-manifest-validator.test.mjs
+      - name: Legacy document resolver security tests
+        run: node --test tests/v99-legacy-document-resolver.test.mjs
