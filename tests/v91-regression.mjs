@@ -92,3 +92,20 @@ assert.match(userAdminFunction, /if\(authSyncErr\)[\s\S]{0,650}rollbackErr/,
   'เมื่อซิงค์ Auth metadata ไม่สำเร็จ ต้องพยายามคืนค่า v67_profiles เดิม');
 assert.match(userAdminFunction, /auth_metadata_synced:true/,
   'บันทึก audit ต้องระบุผลการซิงค์ Auth metadata');
+
+
+// Document access must authorize the document row with the caller JWT before signing.
+const documentAccess = fs.readFileSync(new URL('../supabase/functions/v67-document-access/index.ts', import.meta.url), 'utf8');
+assert.ok(documentAccess.includes('userDb.from("v67_documents")'), 'ต้องตรวจเอกสารผ่าน RLS ด้วย client ของผู้ใช้');
+assert.ok(documentAccess.includes('.eq("id", documentId)'), 'ต้องค้นเอกสารด้วย document_id ที่ตรวจรูปแบบแล้ว');
+assert.ok(documentAccess.includes('document.storage_bucket !== "docs"'), 'ต้องจำกัดเอกสารให้อยู่ใน bucket docs');
+assert.ok(documentAccess.includes('safeStoragePath(document.storage_path)'), 'ต้องตรวจ path จากแถวเอกสารก่อนลงนาม');
+assert.ok(documentAccess.includes('createSignedUrl(document.storage_path, 120)'), 'ลิงก์เอกสารต้องมีอายุสั้น 120 วินาที');
+assert.ok(documentAccess.includes('const signer = createClient(url, serviceKey'), 'service-role ใช้เฉพาะขั้นตอนลงนามหลังตรวจสิทธิ์');
+assert.ok(documentAccess.indexOf('userDb.from("v67_documents")') < documentAccess.indexOf('const signer = createClient(url, serviceKey'), 'ต้องตรวจ RLS ก่อนสร้าง service-role signer');
+assert.ok(!documentAccess.includes('body.storage_path'), 'ห้ามรับ storage_path จากผู้เรียกโดยตรง');
+assert.ok(documentAccess.includes('if (!document) return reply(404'), 'เอกสารที่ไม่มีหรือถูกซ่อนด้วย RLS ต้องปฏิเสธ');
+assert.ok(documentAccess.includes('part !== ".."'), 'ต้องป้องกัน path traversal');
+assert.ok(documentAccess.includes('expires_in: 120'), 'ต้องส่งเวลาหมดอายุของ signed URL กลับให้ client');
+
+console.log('V99 document-access static security checks: PASS');
