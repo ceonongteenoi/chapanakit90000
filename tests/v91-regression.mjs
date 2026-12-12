@@ -46,14 +46,14 @@ has(/@media print/, 'ต้องมี print stylesheet');
 
 // The staff permission editor must expose and round-trip the dedicated health-data override.
 const appHtml = html;
-assert.match(appHtml, /\\['applications\\.health\\.read','อ่านข้อมูลสุขภาพในใบสมัคร'\\]/, 'ต้องมีตัวเลือกสิทธิ์อ่านข้อมูลสุขภาพในหน้าจัดการบัญชี');
-assert.match(appHtml, /'applications\\.health\\.read':\\['applications\\.health\\.read'\\]/, 'ต้องแปลงสิทธิ์สุขภาพไปยัง permission_overrides ของโปรไฟล์ได้');
+assert.ok(appHtml.includes("['applications.health.read','อ่านข้อมูลสุขภาพในใบสมัคร']"), 'ต้องมีตัวเลือกสิทธิ์อ่านข้อมูลสุขภาพในหน้าจัดการบัญชี');
+assert.ok(appHtml.includes("'applications.health.read':['applications.health.read']"), 'ต้องแปลงสิทธิ์สุขภาพไปยัง permission_overrides ของโปรไฟล์ได้');
 
 // Application privacy contract: the server read projection must gate health data by active-profile permission.
 const applicationRead = fs.readFileSync(new URL('../supabase/functions/v67-application-read/index.ts', import.meta.url), 'utf8');
-assert.match(applicationRead, /applications\\.health\\.read/, 'ต้องมี permission สำหรับข้อมูลสุขภาพในใบสมัคร');
-assert.match(applicationRead, /if \(key === "health" && !revealHealth\) continue/, 'ต้องตัดข้อมูลสุขภาพออกเมื่อไม่มีสิทธิ์');
-assert.match(applicationRead, /sanitizeApplicantData\(raw, revealIdCard, revealHealth\)/, 'ต้องส่งสิทธิ์ข้อมูลสุขภาพเข้าสู่ตัวกรองฝั่งเซิร์ฟเวอร์');
+assert.ok(applicationRead.includes('applications.health.read'), 'ต้องมี permission สำหรับข้อมูลสุขภาพในใบสมัคร');
+assert.ok(applicationRead.includes('if (key === "health" && !revealHealth) continue;'), 'ต้องตัดข้อมูลสุขภาพออกเมื่อไม่มีสิทธิ์');
+assert.ok(applicationRead.includes('sanitizeApplicantData(raw, revealIdCard, revealHealth)'), 'ต้องส่งสิทธิ์ข้อมูลสุขภาพเข้าสู่ตัวกรองฝั่งเซิร์ฟเวอร์');
 
 console.log('V91.2 regression checks: PASS');
 console.log('Inline JavaScript blocks parsed: ' + inlineScripts.length);
