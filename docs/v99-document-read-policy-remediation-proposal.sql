@@ -1,0 +1,99 @@
+-- V99 DOCUMENT READ POLICY REMEDIATION PROPOSAL — NOT APPROVED / DO NOT RUN
+-- Target: public.v67_documents SELECT policy
+-- Branch: v99-neon-phase1-preview
+-- Prepared from read-only live catalog inspection on 2026-12-12.
+--
+-- SAFETY:
+-- This is a review artifact only. It is NOT a migration and MUST NOT be
+-- executed against Production or the connected live database.
+-- Requires product-owner approval of the role/scope decisions below and
+-- isolated-Staging tests with synthetic users before any migration is authored.
+--
+-- Proposed authorization contract:
+-- 1) All staff reads require private.v67_has_permission('documents.read').
+--    That helper requires an active v67_profiles row and honors explicit
+--    permission_overrides true/false before role defaults.
+-- 2) Admin, executive, auditor: retain current global document-read scope,
+--    but only when documents.read is allowed. Confirm global scope is intended.
+-- 3) Registrar, treasurer, collector: retain same-tambon parent linkage scope.
+--    A permission override cannot expand their tambon scope.
+-- 4) Member: own-member documents only, with an active profile and non-null
+--    member link. No staff permission is implied for members.
+-- 5) Unknown roles, inactive profiles, missing profile rows, and explicit
+--    documents.read=false for staff fail closed.
+--
+-- REVIEW-ONLY candidate policy expression (do not execute until approved):
+--
+-- DROP POLICY IF EXISTS v67_documents_read ON public.v67_documents;
+-- CREATE POLICY v67_documents_read
+-- ON public.v67_documents
+-- FOR SELECT
+-- TO authenticated
+-- USING (
+--   (
+--     private.v67_profile_role() IN ('admin', 'executive', 'auditor')
+--     AND private.v67_has_permission('documents.read')
+--   )
+--   OR
+--   (
+--     private.v67_profile_role() = 'member'
+--     AND private.v67_profile_member() IS NOT NULL
+--     AND member_id = private.v67_profile_member()
+--   )
+--   OR
+--   (
+--     private.v67_profile_role() IN ('registrar', 'treasurer', 'collector')
+--     AND private.v67_has_permission('documents.read')
+--     AND (
+--       (
+--         member_id IS NOT NULL
+--         AND EXISTS (
+--           SELECT 1 FROM public.v67_members m
+--           WHERE m.id = v67_documents.member_id
+--             AND m.tambon_id = private.v67_profile_tambon()
+--         )
+--       )
+--       OR
+--       (
+--         application_id IS NOT NULL
+--         AND EXISTS (
+--           SELECT 1 FROM public.v67_applications a
+--           WHERE a.id = v67_documents.application_id
+--             AND a.tambon_id = private.v67_profile_tambon()
+--         )
+--       )
+--       OR
+--       (
+--         claim_id IS NOT NULL
+--         AND EXISTS (
+--           SELECT 1 FROM public.v67_claims c
+--           WHERE c.id = v67_documents.claim_id
+--             AND c.tambon_id = private.v67_profile_tambon()
+--         )
+--       )
+--     )
+--   )
+-- );
+--
+-- IMPORTANT OPEN DECISIONS:
+-- A. Confirm admin/executive/auditor should have cross-tambon access. This
+--    proposal preserves the current broad scope but makes the permission
+--    override effective. If audit mandate requires tambon scoping, revise it.
+-- B. Confirm members should be limited to member_id-linked documents only.
+-- C. Confirm all supported document types are represented by member_id,
+--    application_id, or claim_id; other parent types need explicit scope rules.
+-- D. Document INSERT/UPDATE/DELETE and Storage object policies are deliberately
+--    untouched. Do not infer Storage safety from this row-policy change.
+-- E. The broad storage.docs_read policy remains a separate blocker: direct
+--    Storage reads can bypass this row policy until the download architecture
+--    and Storage policy are separately cut over and tested.
+--
+-- Verification plan (isolated Staging only):
+-- - Seven roles, active and inactive profiles.
+-- - documents.read default and explicit true/false override.
+-- - Same- and other-tambon parent records.
+-- - Own-member and unrelated-member document rows.
+-- - Missing profile, missing parent, and each supported parent type.
+-- - Verify UPDATE/INSERT/DELETE and Storage access independently.
+--
+-- No statements in this file have been applied to the live database.
