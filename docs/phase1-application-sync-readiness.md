@@ -143,3 +143,15 @@ The existence of `id_card_hash` in the schema is not evidence that existing rows
 
 - This document only was added to the preview branch.
 - No Supabase schema, Edge Function, RLS policy, Production record, or Production deployment was changed.
+
+
+## V99 preview privacy hardening — 2026-12-12
+
+The filtered application-read Edge Function source now applies a separate field-level gate to health answers:
+
+- Permission override: `applications.health.read` in the active `v67_profiles.permission_overrides` object.
+- Default: `admin` and `registrar` may read health answers; other roles receive the application without the `health` property.
+- An explicit boolean override grants or denies health access independently of `applications.idcard.read`.
+- The regression script now asserts that health data is omitted when this permission is false and that the permission is passed into the server-side sanitizer.
+
+This is source-only preview work. The Edge Function has **not** been deployed, so Production behavior is unchanged. The UI permission editor does not yet expose this override; until it does, only the default role rule and direct profile override configuration are supported. Static source assertions were added but have not yet been executed in a CI/runtime environment. No database, RLS, Auth setting, or business record was changed.
