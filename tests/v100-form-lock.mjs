@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';\nimport vm from 'node:vm';
+import fs from 'node:fs';
+import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const ordered = (source, labels, message) => {
@@ -63,9 +64,7 @@ assert.ok(html.includes('const ACK="ก่อนลงลายมือชื�
 console.log('V100 form-lock regression: PASS');
 console.log('Coverage: separate form titles, key field order, Lad Bua Khao clauses 1.1–1.7, four-tambon acknowledgement and duplicate-membership wording.');
 console.log('Scope: static source regression only; does not replace browser, workflow or business acceptance testing.');
-
-import vm from 'node:vm';
-
+ 
 // Execute the actual role matrix and permission predicate from the source in an isolated VM.
 const rolesMatch = html.match(/const ROLES=(\{[\s\S]*?\});\nconst CAUSES=/);
 assert.ok(rolesMatch, 'ต้องพบตารางบทบาท ROLES ในระบบ');
