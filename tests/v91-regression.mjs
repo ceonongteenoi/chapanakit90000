@@ -44,6 +44,11 @@ has(/@media\(max-width:520px\)/, 'ต้องมี breakpoint สำหรั�
 has(/@media\(prefers-reduced-motion:reduce\)/, 'ต้องรองรับ reduced motion');
 has(/@media print/, 'ต้องมี print stylesheet');
 
+// The staff permission editor must expose and round-trip the dedicated health-data override.
+const appHtml = html;
+assert.match(appHtml, /\\['applications\\.health\\.read','อ่านข้อมูลสุขภาพในใบสมัคร'\\]/, 'ต้องมีตัวเลือกสิทธิ์อ่านข้อมูลสุขภาพในหน้าจัดการบัญชี');
+assert.match(appHtml, /'applications\\.health\\.read':\\['applications\\.health\\.read'\\]/, 'ต้องแปลงสิทธิ์สุขภาพไปยัง permission_overrides ของโปรไฟล์ได้');
+
 // Application privacy contract: the server read projection must gate health data by active-profile permission.
 const applicationRead = fs.readFileSync(new URL('../supabase/functions/v67-application-read/index.ts', import.meta.url), 'utf8');
 assert.match(applicationRead, /applications\\.health\\.read/, 'ต้องมี permission สำหรับข้อมูลสุขภาพในใบสมัคร');
