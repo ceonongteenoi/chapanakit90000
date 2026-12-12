@@ -44,7 +44,13 @@ has(/@media\(max-width:520px\)/, 'ต้องมี breakpoint สำหรั�
 has(/@media\(prefers-reduced-motion:reduce\)/, 'ต้องรองรับ reduced motion');
 has(/@media print/, 'ต้องมี print stylesheet');
 
-console.log('V91.1 regression checks: PASS');
+// Application privacy contract: the server read projection must gate health data by active-profile permission.
+const applicationRead = fs.readFileSync(new URL('../supabase/functions/v67-application-read/index.ts', import.meta.url), 'utf8');
+assert.match(applicationRead, /applications\\.health\\.read/, 'ต้องมี permission สำหรับข้อมูลสุขภาพในใบสมัคร');
+assert.match(applicationRead, /if \(key === "health" && !revealHealth\) continue/, 'ต้องตัดข้อมูลสุขภาพออกเมื่อไม่มีสิทธิ์');
+assert.match(applicationRead, /sanitizeApplicantData\(raw, revealIdCard, revealHealth\)/, 'ต้องส่งสิทธิ์ข้อมูลสุขภาพเข้าสู่ตัวกรองฝั่งเซิร์ฟเวอร์');
+
+console.log('V91.2 regression checks: PASS');
 console.log('Inline JavaScript blocks parsed: ' + inlineScripts.length);
 console.log('Coverage: member filters, application date filters, finance ledger filters/pagination, responsive and print rules.');
 console.log('Note: static regression only; browser interaction, Supabase RLS and multi-device sync require separate acceptance tests.');
