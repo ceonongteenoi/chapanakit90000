@@ -150,8 +150,8 @@ The existence of `id_card_hash` in the schema is not evidence that existing rows
 The filtered application-read Edge Function source now applies a separate field-level gate to health answers:
 
 - Permission override: `applications.health.read` in the active `v67_profiles.permission_overrides` object.
-- Default: `admin` and `registrar` may read health answers; other roles receive the application without the `health` property.
-- An explicit boolean override grants or denies health access independently of `applications.idcard.read`.
+- Default: only `admin` may read health answers; every other role receives the application without the `health` property.
+- An explicit boolean override grants or denies health access independently of `applications.idcard.read`. The default is least-privilege because health answers are more sensitive than ordinary application identifiers.
 - The regression script now asserts that health data is omitted when this permission is false and that the permission is passed into the server-side sanitizer.
 
 This is source-only preview work. The Edge Function has **not** been deployed, so Production behavior is unchanged. The UI permission editor does not yet expose this override; until it does, only the default role rule and direct profile override configuration are supported. Static source assertions were added but have not yet been executed in a CI/runtime environment. No database, RLS, Auth setting, or business record was changed.
@@ -159,6 +159,6 @@ This is source-only preview work. The Edge Function has **not** been deployed, s
 
 ## V99.2 staff account editor — health permission control
 
-The staff account editor now exposes `applications.health.read` as a separate per-account override with three states: inherit, allow, and deny. It is stored through the existing `v67-user-admin` path in `v67_profiles.permission_overrides`; the application-read Edge Function independently enforces the same key when filtering the health field. This control is not part of the legacy role matrix and does not change RLS or grant row-level application access.
+The staff account editor now exposes `applications.health.read` as a separate per-account override with three states: inherit, allow, and deny. It is submitted through the existing `v67-user-admin` path for storage in `v67_profiles.permission_overrides`; the application-read Edge Function independently enforces the same key when filtering the health field. Inherit defaults to admin-only; other roles require an explicit allow. This control is not part of the legacy role matrix and does not change RLS or grant row-level application access.
 
 The regression source asserts that the editor renders the dedicated permission and includes it in the update payload. This remains preview-only. No profile records were changed and the Edge Function remains undeployed. Static assertions have been added but have not yet been executed by a CI runner.
