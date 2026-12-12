@@ -6,12 +6,50 @@ on:
     paths:
       - "index.html"
       - "tests/v91-regression.mjs"
+      - "supabase/functions/v67-user-admin/index.ts"
+      - "supabase/functions/v67-document-access/index.ts"
+      - "supabase/functions/v67-document-legacy-access/index.ts"
+      - "docs/v99-legacy-document-map-proposal.sql"
+      - "tests/v99-legacy-document-resolver.test.mjs"
+      - "docs/v99-document-authorization-matrix.md"
+      - "tests/v99-document-authorization-matrix.test.mjs"
+      - "docs/v99-document-authorization-inspection.sql"
+      - "tests/v99-document-authorization-inspection.test.mjs"
+      - "docs/v99-live-document-authorization-review.md"
+      - "tests/v99-live-document-authorization-review.test.mjs"
+      - "docs/v99-document-read-policy-remediation-proposal.sql"
+      - "tests/v99-document-read-policy-remediation-proposal.test.mjs"
+      - "docs/v99-storage-document-access-cutover-plan.md"
+      - "tests/v99-storage-document-access-cutover.test.mjs"
+      - "docs/v99-document-inventory-readonly.sql"
+      - "tests/v99-document-inventory-contract.test.mjs"
+      - "scripts/v99-document-manifest-validator.mjs"
+      - "tests/v99-document-manifest-validator.test.mjs"
       - ".github/workflows/v91-regression.yml"
   push:
-    branches: [v91-1-regression-checks]
+    branches: [v91-1-regression-checks, v99-neon-phase1-preview]
     paths:
       - "index.html"
       - "tests/v91-regression.mjs"
+      - "supabase/functions/v67-user-admin/index.ts"
+      - "supabase/functions/v67-document-access/index.ts"
+      - "supabase/functions/v67-document-legacy-access/index.ts"
+      - "docs/v99-legacy-document-map-proposal.sql"
+      - "tests/v99-legacy-document-resolver.test.mjs"
+      - "docs/v99-document-authorization-matrix.md"
+      - "tests/v99-document-authorization-matrix.test.mjs"
+      - "docs/v99-document-authorization-inspection.sql"
+      - "tests/v99-document-authorization-inspection.test.mjs"
+      - "docs/v99-live-document-authorization-review.md"
+      - "tests/v99-live-document-authorization-review.test.mjs"
+      - "docs/v99-document-read-policy-remediation-proposal.sql"
+      - "tests/v99-document-read-policy-remediation-proposal.test.mjs"
+      - "docs/v99-storage-document-access-cutover-plan.md"
+      - "tests/v99-storage-document-access-cutover.test.mjs"
+      - "docs/v99-document-inventory-readonly.sql"
+      - "tests/v99-document-inventory-contract.test.mjs"
+      - "scripts/v99-document-manifest-validator.mjs"
+      - "tests/v99-document-manifest-validator.test.mjs"
       - ".github/workflows/v91-regression.yml"
 
 permissions:
@@ -27,3 +65,19 @@ jobs:
           node-version: 22
       - name: Static regression checks
         run: node tests/v91-regression.mjs
+      - name: Document inventory contract checks
+        run: node --test tests/v99-document-inventory-contract.test.mjs
+      - name: Legacy document manifest validator tests
+        run: node --test tests/v99-document-manifest-validator.test.mjs
+      - name: Legacy document resolver security tests
+        run: node --test tests/v99-legacy-document-resolver.test.mjs
+      - name: Document authorization matrix contract tests
+        run: node --test tests/v99-document-authorization-matrix.test.mjs
+      - name: Document authorization inspection SQL contract tests
+        run: node --test tests/v99-document-authorization-inspection.test.mjs
+      - name: Live document authorization review contract tests
+        run: node --test tests/v99-live-document-authorization-review.test.mjs
+      - name: Document read policy remediation proposal contract tests
+        run: node --test tests/v99-document-read-policy-remediation-proposal.test.mjs
+      - name: Storage document-access cutover contract tests
+        run: node --test tests/v99-storage-document-access-cutover.test.mjs
