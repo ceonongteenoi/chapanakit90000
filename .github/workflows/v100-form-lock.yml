@@ -1,0 +1,26 @@
+name: V100 application form lock
+on:
+  pull_request:
+    branches: [v100.24-ui-accessibility]
+    paths:
+      - "index.html"
+      - "tests/v100-form-lock.mjs"
+      - ".github/workflows/v100-form-lock.yml"
+  push:
+    branches: [v100.25-quality-gates-preview]
+    paths:
+      - "index.html"
+      - "tests/v100-form-lock.mjs"
+      - ".github/workflows/v100-form-lock.yml"
+permissions:
+  contents: read
+jobs:
+  form-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify original application form structure
+        run: node tests/v100-form-lock.mjs
