@@ -41,6 +41,22 @@
 
 **Note:** ฟังก์ชันฐานข้อมูลของผู้ดูแลระบบ (`admin`) คืนค่า `true` for any permission key unless that key has an explicit boolean override. The table shows named permissions observed in the role function, not an exhaustive list of possible future keys.
 
+## Important finding: RLS role bypasses and per-account deny overrides
+
+A read-only inspection of the active Production definitions on 2026-12-12 found that the permission helper itself honors boolean overrides, but several table policies grant access directly by role without calling that helper for the role branch. Therefore the statement “an explicit false override denies the permission everywhere” is **not currently true for every table**.
+
+| Table | Policy behavior observed | Impact |
+|---|---|---|
+| `v67_applications` SELECT | `admin`, `executive`, and `auditor` are accepted by a direct role branch; the permission helper is used only for other permitted readers | `applications.read=false` does not deny SELECT to those three roles |
+| `v67_funds` SELECT | `admin`, `executive`, and `auditor` are accepted directly; treasurer access checks `funds.read` and same-tambon/non-central scope | `funds.read=false` does not deny SELECT to those three roles |
+| `v67_member_funds` SELECT | `admin`, `executive`, and `auditor` are accepted directly; own-member and scoped treasurer branches are separate | A per-account permission deny does not revoke the direct role branch |
+| `v67_profiles` SELECT | Own profile, `admin`, and `executive` are accepted directly | There is no per-account read permission check on the direct role branch |
+| `v67_members` SELECT | The permission helper is required for the staff branch; own-member relationship is separate | Staff `members.read=false` is honored for the staff branch |
+
+The profile helper functions `v67_profile_role()`, `v67_profile_tambon()`, and `v67_profile_member()` all require `is_active=true`, so inactive profiles resolve to no role/scope/member identity in these RLS expressions. The filtered application-read Edge Function also separately rejects inactive profiles.
+
+**Required remediation before relying on per-account deny controls:** review and revise the affected RLS policies in an isolated Supabase staging project so staff role branches also require the corresponding `v67_has_permission(...)` check. Preserve the current same-tambon, own-member, and non-central-fund restrictions. Do not apply a policy migration to Production until the revised policy has passed role-by-role tests using synthetic accounts.
+
 ## Sensitive fields in application reads
 
 | Field | Default visibility | Per-account override |
