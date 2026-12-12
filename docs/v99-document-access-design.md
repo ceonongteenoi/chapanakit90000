@@ -113,3 +113,26 @@ Security properties:
 5. Return the same not-found response for unknown token, missing mapping, and RLS-hidden document to avoid disclosing record existence.
 
 Do not create this table or resolver until the parent-record mapping, document-type classification, and staging tests are approved. The current inventory query and validator are preparation tools only.
+
+
+## Legacy token resolver — source-only Preview addition
+
+New Edge Function source: `supabase/functions/v67-document-legacy-access/index.ts`.
+
+Contract:
+- POST body accepts only `legacy_token`; no caller-supplied document ID, bucket, or storage path.
+- Requires a valid caller access token and verifies it with Auth before privileged lookup.
+- Validates the legacy token syntax and computes SHA-256 in the Edge Function. Raw tokens are neither stored nor logged.
+- Uses the service-role client only to read `public.v99_legacy_document_map` by digest and, after caller-RLS authorization, sign the path.
+- Treats the mapping result as an untrusted candidate. It then re-reads `v67_documents` with the caller JWT; the existing document-row RLS remains the authorization decision.
+- Signs only the `storage_path` from the caller-authorized document row, restricted to bucket `docs`, with a 120-second URL.
+- Unknown token, absent mapping, and RLS-hidden document return the same 404 message.
+
+Proposed SQL: `docs/v99-legacy-document-map-proposal.sql` (not applied).
+- Uses a public-schema table because the Edge Function's standard PostgREST client must be able to address it; access is restricted with RLS enabled, no anon/authenticated grants, and SELECT granted only to service_role.
+- Stores only a unique SHA-256 digest, a unique FK to `v67_documents`, and verification audit fields.
+- No RLS policy is created for browser roles. The proposal must be reviewed against the project's actual grants and Data API configuration before any application.
+
+Static tests: `tests/v99-legacy-document-resolver.test.mjs` verify the required sequence (digest → mapping lookup → caller-JWT RLS read → signing), token/path input restrictions, and table privilege design. These checks do not replace runtime tests in an isolated staging project.
+
+Important: this resolver is not deployed or connected to the frontend. The mapping table is not created. Existing legacy download behavior remains unchanged. Before rollout, verify the SQL against live grants, run isolated staging tests for allowed/denied roles and inactive accounts, and complete a controlled one-to-one mapping review for the existing object.
