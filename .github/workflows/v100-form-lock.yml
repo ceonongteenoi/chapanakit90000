@@ -15,6 +15,8 @@ on:
       - "index.html"
       - "tests/v100-form-lock.mjs"
       - "tests/v100-preview-network-guard.mjs"
+      - "tests/v100-supabase-inventory-static.mjs"
+      - "supabase/audit/v100-security-inventory.sql"
       - ".github/workflows/v100-form-lock.yml"
 permissions:
   contents: read
