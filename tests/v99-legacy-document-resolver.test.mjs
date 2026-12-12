@@ -27,3 +27,10 @@ assert.ok(sql.includes("grant select on table public.v99_legacy_document_map to 
 assert.ok(sql.includes("document_id uuid not null unique"), "mapping ต้องเป็น one-to-one ต่อ document");
 
 console.log("V99 legacy document resolver static security tests: PASS");
+
+assert.ok(fn.includes('Number(declaredLength) > 4096'), "ต้องจำกัด Content-Length");
+assert.ok(fn.includes('byteLength > 4096'), "ต้องจำกัดขนาด body จริงแม้ไม่มี Content-Length");
+assert.ok(fn.includes('return reply(413'), "คำขอเกินขนาดต้องถูกปฏิเสธ");
+assert.ok(!fn.includes("signError?.message"), "ห้าม log รายละเอียด error จาก Storage signer");
+assert.ok(!fn.includes("document.id);"), "ห้าม log document identifier");
+assert.ok(fn.includes('error instanceof Error ? error.name : "unknown"'), "catch log ได้เฉพาะชนิด error ไม่ใช่ข้อความ");
