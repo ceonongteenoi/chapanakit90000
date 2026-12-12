@@ -20,7 +20,6 @@ const checks = [
 for (const [pattern, message] of checks) assert.match(guard, pattern, message);
 
 // Guard coverage is intentionally narrow and must not be described as full backend security.
-assert.match(guard, /legacyKvDisabled|/, 'guard source remains inspectable');
 assert.ok(html.includes('ข้อมูลเดโมเก็บในเครื่องท่าน (localStorage)'), 'ต้องคงคำเตือนข้อมูลเดโมในเครื่อง');
 assert.ok(html.includes('การเพิ่ม แก้ไข ลบ และอัปโหลดขึ้นฐานข้อมูลกลางถูกปิดไว้ในรุ่นนี้'), 'ต้องคงคำเตือน Preview read-only');
 
