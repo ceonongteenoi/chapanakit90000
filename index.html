@@ -3271,11 +3271,65 @@ V.portal=function(){
   } else body=nt.length?nt.map(n=>'<div class="sect"><div class="row"><span class="pill p-info">แจ้ง</span><span class="grow">'+esc(n.text)+'</span><span class="xs fa">'+thT(n.at)+'</span></div></div>').join(''):'<div class="empty">'+ic('bell')+'<div>ยังไม่มีประกาศถึงท่าน</div></div>';
   return head('พอร์ทัลสมาชิก · '+m.fullname,'ข้อมูลของท่านถูกปิดบังตาม PDPA','<button class="btn s" data-act="memberCard" data-id="'+m.id+'">'+ic('card')+' พิมพ์บัตรสมาชิก</button>')+
    '<div class="tabs" style="max-width:720px;margin-bottom:13px">'+tabs.map(t=>'<button class="'+(ui.pt===t[0]?'on':'')+'" data-act="pTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+body};
+
+/* ===== V100.36 Financial Audit & Reconciliation — synthetic demo only ===== */
+const V10036_AUDIT_SAMPLE=[
+ {id:'RC-DEMO-001',date:'2026-12-01',fund:'กองทุนตัวอย่าง A',kind:'รับชำระ',amount:1250,receipt:'R-DEMO-001',status:'matched',note:'ยอดและใบเสร็จตรงกัน'},
+ {id:'RC-DEMO-002',date:'2026-12-02',fund:'กองทุนตัวอย่าง A',kind:'รับชำระ',amount:1250,receipt:'R-DEMO-002',status:'duplicate',note:'ตัวอย่างรายการซ้ำในรอบเดียวกัน'},
+ {id:'RC-DEMO-003',date:'2026-12-03',fund:'กองทุนตัวอย่าง B',kind:'รับชำระ',amount:900,receipt:'—',status:'missing',note:'ตัวอย่างไม่มีเลขที่ใบเสร็จ'},
+ {id:'RC-DEMO-004',date:'2026-12-04',fund:'กองทุนตัวอย่าง B',kind:'รับชำระ',amount:800,receipt:'R-DEMO-004',status:'mismatch',note:'ตัวอย่างยอดใบเสร็จไม่ตรงยอดบันทึก'},
+ {id:'EX-DEMO-001',date:'2026-12-05',fund:'กองทุนตัวอย่าง A',kind:'ค่าใช้จ่าย',amount:4200,receipt:'DOC-DEMO-01',status:'missing',note:'ตัวอย่างเอกสารประกอบไม่ครบ'},
+ {id:'RC-DEMO-005',date:'2026-12-06',fund:'กองทุนตัวอย่าง A',kind:'รับชำระ',amount:2500,receipt:'R-DEMO-005',status:'matched',note:'ยอดและใบเสร็จตรงกัน'},
+ {id:'AR-DEMO-001',date:'2026-12-07',fund:'กองทุนตัวอย่าง B',kind:'ยอดค้าง',amount:600,receipt:'—',status:'review',note:'ตัวอย่างต้องตรวจสอบการจัดสรรยอด'},
+ {id:'RC-DEMO-006',date:'2026-12-08',fund:'กองทุนตัวอย่าง B',kind:'รับชำระ',amount:1800,receipt:'R-DEMO-006',status:'matched',note:'ยอดและใบเสร็จตรงกัน'}
+];
+let V10036_AUDIT_FILTER='all',V10036_AUDIT_QUERY='';
+const V10036_AUDIT_LABEL={matched:['p-ok','ตรงกัน'],duplicate:['p-bad','อาจซ้ำ'],missing:['p-warn','เอกสารขาด'],mismatch:['p-bad','ยอดไม่ตรง'],review:['p-info','รอตรวจ']};
+function v10036AuditRows(){
+ const q=V10036_AUDIT_QUERY.trim().toLowerCase();
+ return V10036_AUDIT_SAMPLE.filter(r=>(V10036_AUDIT_FILTER==='all'||(V10036_AUDIT_FILTER==='exception'?r.status!=='matched':r.status===V10036_AUDIT_FILTER))&&(!q||[r.id,r.date,r.fund,r.kind,r.receipt,r.note].join(' ').toLowerCase().includes(q)));
+}
+function v10036AuditTable(){
+ const rows=v10036AuditRows();
+ return rows.length?'<div class="table-wrap"><table class="tbl v10036-audit-table"><thead><tr><th>รหัสตัวอย่าง</th><th>วันที่</th><th>กองทุน</th><th>ประเภท</th><th class="right">จำนวนเงิน</th><th>เลขอ้างอิง</th><th>ผลตรวจ</th><th>รายละเอียด</th></tr></thead><tbody>'+
+ rows.map(r=>{const st=V10036_AUDIT_LABEL[r.status];return '<tr><td class="mono">'+r.id+'</td><td class="mono">'+r.date+'</td><td>'+r.fund+'</td><td>'+r.kind+'</td><td class="right mono">'+money0(r.amount)+'</td><td class="mono">'+r.receipt+'</td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td><td>'+r.note+'</td></tr>'}).join('')+
+ '</tbody></table></div>':'<div class="empty">ไม่พบรายการในตัวอย่างที่ตรงกับตัวกรอง</div>';
+}
+V.finAudit=function(){
+ const total=V10036_AUDIT_SAMPLE.reduce((a,r)=>a+r.amount,0),ok=V10036_AUDIT_SAMPLE.filter(r=>r.status==='matched'),exceptions=V10036_AUDIT_SAMPLE.filter(r=>r.status!=='matched');
+ const sumOk=ok.reduce((a,r)=>a+r.amount,0),sumEx=exceptions.reduce((a,r)=>a+r.amount,0);
+ return head('Financial Audit & Reconciliation','ศูนย์ตรวจสอบรายการการเงิน · ตัวอย่างจำลองเท่านั้น · ไม่มีข้อมูลสมาชิกจริง',
+ '<span class="pill p-info">DEMO DATA ONLY</span>')+
+ '<div class="bn warn v10036-demo-banner" role="status"><b>โหมดสาธิต — ห้ามใช้เป็นหลักฐานทางบัญชี</b><br>รายการทั้งหมดในหน้านี้สร้างขึ้นเพื่อทดสอบหน้าจอ ไม่ได้อ่านจากทะเบียนสมาชิก การเงิน หรือฐานข้อมูล Supabase และไม่มีปุ่มแก้ไข/ยืนยันรายการจริง</div>'+
+ '<div class="grid g4 v10036-audit-kpis">'+
+ kpi('รายการตัวอย่าง',V10036_AUDIT_SAMPLE.length,'int','ข้อมูลจำลอง','var(--c2)')+
+ kpi('ยอดรวมตัวอย่าง',total,'money0','ยอดรวมเพื่อสาธิต','var(--c3)')+
+ kpi('รายการตรงกัน',ok.length,'int','ผ่านเงื่อนไขตัวอย่าง','var(--c4)')+
+ kpi('รายการต้องตรวจ',exceptions.length,'int','พบข้อสังเกตตัวอย่าง','var(--c8)')+
+ '</div>'+
+ '<div class="grid g2 v10036-audit-panels">'+
+ '<section class="card"><div class="ch"><h3>สรุปผลกระทบจำลอง</h3><span class="grow"></span><span class="pill p-info">ไม่ใช่ยอดจริง</span></div><div class="pb"><div class="v10036-audit-stat"><span>ยอดรายการตรงกัน</span><b>'+money0(sumOk)+'</b></div><div class="v10036-audit-stat"><span>ยอดรายการต้องตรวจสอบ</span><b class="v10036-warning">'+money0(sumEx)+'</b></div><div class="v10036-audit-stat"><span>สัดส่วนรายการที่ต้องตรวจ</span><b>'+Math.round(exceptions.length/V10036_AUDIT_SAMPLE.length*100)+'%</b></div></div></section>'+
+ '<section class="card"><div class="ch"><h3>ประเภทข้อสังเกต</h3></div><div class="pb v10036-issue-list">'+
+ ['duplicate','missing','mismatch','review'].map(k=>'<div class="row"><span class="pill '+V10036_AUDIT_LABEL[k][0]+'">'+V10036_AUDIT_LABEL[k][1]+'</span><span class="grow"></span><b class="mono">'+V10036_AUDIT_SAMPLE.filter(r=>r.status===k).length+'</b></div>').join('')+
+ '</div></section></div>'+
+ '<section class="card v10036-audit-records"><div class="ch"><h3>รายการตรวจสอบ</h3><span class="grow"></span><span class="pill p-info">'+v10036AuditRows().length+' รายการ</span></div><div class="pb">'+
+ '<div class="tb v10036-audit-filters"><input class="input search" placeholder="ค้นหารหัส / กองทุน / เลขอ้างอิง" value="'+esc(V10036_AUDIT_QUERY)+'" data-oninput="finAuditSearch">'+
+ sel('finAuditFilter','ทุกผลตรวจ',[['all','ทุกผลตรวจ'],['exception','เฉพาะรายการผิดปกติ'],['matched','ตรงกัน'],['duplicate','อาจซ้ำ'],['missing','เอกสารขาด'],['mismatch','ยอดไม่ตรง'],['review','รอตรวจ']],V10036_AUDIT_FILTER)+
+ '<button class="btn s ghost" data-act="finAuditReset">ล้างตัวกรอง</button></div>'+
+ '<div id="v10036AuditTable">'+v10036AuditTable()+'</div></div></section>'+
+ '<section class="card v10036-audit-checklist"><div class="ch"><h3>แนวทางตรวจสอบก่อนปิดรอบ</h3></div><div class="pb v10036-check-grid">'+
+ '<div><b>1. กระทบยอดรับชำระ</b><p>เทียบยอดในบัญชี รายการรับเงิน และเลขที่ใบเสร็จ</p></div>'+
+ '<div><b>2. ตรวจรายการซ้ำ</b><p>ตรวจสมาชิก กองทุน งวด และเลขอ้างอิงซ้ำกัน</p></div>'+
+ '<div><b>3. ตรวจเอกสารประกอบ</b><p>ตรวจใบเสร็จและหลักฐานค่าใช้จ่ายให้ครบ</p></div>'+
+ '<div><b>4. อนุมัติการปิดรอบ</b><p>ให้ผู้มีสิทธิ์ตรวจทานและรับรองแยกจากผู้บันทึก</p></div>'+
+ '</div></section>';
+};
 /* ===== shell ===== */
 const NAV=[{g:'งานประจำวัน'},{p:'dashboard',i:'dash',t:'ภาพรวม'},{p:'executive',i:'chart',t:'Executive Center',perm:'report.export'},
  {p:'applications',i:'inbox',t:'รับสมัคร/ใบสมัคร',perm:'app.view',badge:()=>S.apps.filter(a=>a.status==='pending').length,hot:true},
  {p:'members',i:'users',t:'ทะเบียนสมาชิก',perm:'member.view'},
  {p:'member360',i:'users',t:'Member 360°',perm:'member.view'},
+ {p:'finAudit',i:'shield',t:'ตรวจสอบการเงิน',perm:'audit.view'},
  {p:'finance',i:'wallet',t:'การเงินกองทุน',perm:'fin.view',badge:()=>S.members.filter(m=>m.status==='ปกติ'&&fin(m).owedAmt>0).length},
  {p:'claims',i:'claim',t:'เคลมฌาปนกิจ',perm:'claim.view',badge:()=>S.claims.filter(c=>['submitted','verified','approved'].includes(c.status)).length,hot:true},
  {g:'ตรวจสอบและตั้งค่า'},{p:'reports',i:'chart',t:'รายงาน/เอกสาร',perm:'report.export'},{p:'v85center',i:'shield',t:'ศูนย์ควบคุม V86',perm:'report.export'},{p:'audit',i:'shield',t:'บันทึกตรวจสอบ',perm:'audit.view'},
@@ -3583,6 +3637,7 @@ A.memberNew=()=>{if(need('member.create'))memberForm(null)};
 A.memberEdit=d=>{if(need('member.edit'))memberForm(d.id)};
 A.memberView=d=>memberDrawer(d.id,'info');
 A.member360Reset=()=>{Object.assign(ui.m,{q:'',tambon:'',status:'',fund:'',pay:'',recent:'',ageMin:'',page:1});render()};
+A.finAuditReset=()=>{V10036_AUDIT_FILTER='all';V10036_AUDIT_QUERY='';render()};
 A.drawerTab=d=>{if(ui.dw&&ui.dw.t==='m')memberDrawer(ui.dw.id,d.t)};
 A.revealId=d=>{const m=IDX.m.get(d.id);if(sess.mode==='member'&&sess.memberId!==m.id){toast('ไม่สามารถดูข้อมูลผู้อื่นได้','bad');return}
   audit('pdpa.reveal',m.code,'เปิดเผยเลขบัตรประชาชนเต็ม (PDPA) โดย '+sess.name);save();
@@ -3949,6 +4004,7 @@ F.intakeSet=f=>{if(!need('settings.manage'))return;undoPush('นโยบาย�
 const IN={};
 IN.mSearch=el=>{ui.m.q=el.value;ui.m.page=1;mTable()};
 IN.member360Search=el=>{ui.m.q=el.value;const box=$('#member360List');if(box)box.innerHTML=member360List()};
+IN.finAuditSearch=el=>{V10036_AUDIT_QUERY=el.value;const box=$('#v10036AuditTable');if(box)box.innerHTML=v10036AuditTable()};
 IN.apSearch=el=>{ui.ap.q=el.value;ui.ap.page=1;$('#apTable').innerHTML=archiveTable()};
 IN.lSearch=el=>{ui.f.q=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
 IN.cSearch=el=>{ui.c.q=el.value;$('#cBoard').innerHTML=claimBoard()};
@@ -3964,7 +4020,8 @@ CHG.chkStyle=el=>{const c=el.closest('.chk');if(c)c.classList.toggle('on',el.che
 CHG.mAge=el=>{const a=$('#mForm [name=age]');if(a)a.value=el.value?ageOf(el.value):''};
 CHG.mTambon=el=>{ui.m.tambon=el.value;ui.m.page=1;mTable()};
 CHG.m360Tambon=el=>{ui.m.tambon=el.value;const box=$('#member360List');if(box)box.innerHTML=member360List()};
-CHG.m360Status=el=>{ui.m.status=el.value;const box=$('#member360List');if(box)box.innerHTML=member360List()};CHG.mStatus=el=>{ui.m.status=el.value;ui.m.page=1;mTable()};
+CHG.m360Status=el=>{ui.m.status=el.value;const box=$('#member360List');if(box)box.innerHTML=member360List()};
+CHG.finAuditFilter=el=>{V10036_AUDIT_FILTER=el.value;const box=$('#v10036AuditTable');if(box)box.innerHTML=v10036AuditTable()};CHG.mStatus=el=>{ui.m.status=el.value;ui.m.page=1;mTable()};
 CHG.mFund=el=>{ui.m.fund=el.value;ui.m.page=1;mTable()};CHG.mPay=el=>{ui.m.pay=el.value;ui.m.page=1;mTable()};
 CHG.mSize=el=>{ui.m.size=Number(el.value)||25;ui.m.page=1;mTable()};
 CHG.apStatus=el=>{ui.ap.status=el.value;ui.ap.page=1;$('#apTable').innerHTML=archiveTable()};
@@ -6340,5 +6397,18 @@ textarea.input{min-height:88px;resize:vertical}
 @media(max-width:640px){.v10035-fund-grid,.v10035-member-grid{grid-template-columns:1fr}.v10035-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.v10035-member-card{padding:12px}.v10035-member-meta{grid-template-columns:82px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.v10035-member-card{transition:none}.v10035-member-card:hover{transform:none}}
 </style>
+
+<style id="v10036-financial-audit">
+.v10036-demo-banner{margin-bottom:14px}.v10036-audit-kpis{margin-bottom:14px}
+.v10036-audit-panels{margin-bottom:14px}.v10036-audit-stat{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--ln)}
+.v10036-audit-stat:last-child{border-bottom:0}.v10036-audit-stat b{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.v10036-warning{color:var(--bad)}.v10036-issue-list{display:grid;gap:12px}
+.v10036-audit-records{margin-bottom:14px}.v10036-audit-filters{margin-bottom:12px}
+.v10036-audit-table{min-width:920px}.v10036-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.v10036-check-grid>div{padding:13px;border:1px solid var(--ln);border-radius:12px;background:var(--sf2)}
+.v10036-check-grid p{margin:5px 0 0;color:var(--mu);font-size:12px}
+@media(max-width:700px){.v10036-audit-panels,.v10036-check-grid{grid-template-columns:1fr}.v10036-audit-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.v10036-audit-filters{display:grid;grid-template-columns:1fr}.v10036-audit-filters>*{width:100%}}
+</style>
+<!-- V100.36 financial audit preview QA rerun 2 -->
 </body>
 </html>
