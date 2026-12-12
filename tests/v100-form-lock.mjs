@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import fs from 'node:fs';\nimport vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const ordered = (source, labels, message) => {
@@ -63,3 +63,54 @@ assert.ok(html.includes('const ACK="ก่อนลงลายมือชื�
 console.log('V100 form-lock regression: PASS');
 console.log('Coverage: separate form titles, key field order, Lad Bua Khao clauses 1.1–1.7, four-tambon acknowledgement and duplicate-membership wording.');
 console.log('Scope: static source regression only; does not replace browser, workflow or business acceptance testing.');
+
+import vm from 'node:vm';
+
+// Execute the actual role matrix and permission predicate from the source in an isolated VM.
+const rolesMatch = html.match(/const ROLES=(\{[\s\S]*?\});\nconst CAUSES=/);
+assert.ok(rolesMatch, 'ต้องพบตารางบทบาท ROLES ในระบบ');
+const roles = vm.runInNewContext('(' + rolesMatch[1] + ')');
+assert.deepEqual(Object.keys(roles).sort(),
+  ['admin','auditor','collector','executive','member','registrar','treasurer'].sort(),
+  'จำนวนและชื่อบทบาทต้องไม่เปลี่ยนโดยไม่ตั้งใจ');
+const canStart = html.indexOf('const can=p=>{');
+const canEnd = html.indexOf(';\nfunction need(p)', canStart);
+assert.ok(canStart >= 0 && canEnd > canStart, 'ต้องพบตัวตรวจสิทธิ์ can()');
+const canSource = html.slice(canStart, canEnd + 1);
+const makeCan = (session) => vm.runInNewContext(
+  '(()=>{' + 'const ROLES=roleMatrix; const sess=currentSession; ' +
+  canSource + ' return can; })()',
+  { roleMatrix: roles, currentSession: session }
+);
+const cases = [
+  ['admin', 'users.manage', true],
+  ['admin', 'backup.manage', true],
+  ['executive', 'app.decide', true],
+  ['executive', 'fin.receive', false],
+  ['treasurer', 'fin.receive', true],
+  ['treasurer', 'app.decide', false],
+  ['registrar', 'app.edit', true],
+  ['registrar', 'claim.approve', false],
+  ['collector', 'fin.receive', true],
+  ['collector', 'documents.read', false],
+  ['auditor', 'audit.view', true],
+  ['auditor', 'fin.void', false],
+  ['member', 'self.view', true],
+  ['member', 'member.view', false]
+];
+for (const [role, permission, expected] of cases) {
+  assert.equal(makeCan({ role })(permission), expected,
+    'สิทธิ์ไม่ตรงตามเมทริกซ์: ' + role + ' / ' + permission);
+}
+assert.equal(makeCan(null)('member.view'), false, 'ไม่มี session ต้องไม่มีสิทธิ์');
+assert.equal(makeCan({ role: 'unknown' })('member.view'), false, 'บทบาทที่ไม่รู้จักต้องไม่มีสิทธิ์');
+assert.equal(makeCan({ role: 'admin', permissionOverrides: { deny: ['users.manage'] } })('users.manage'),
+  false, 'deny override ต้องมีผลแม้เป็น admin');
+assert.equal(makeCan({ role: 'member', permissionOverrides: { allow: ['member.view'] } })('member.view'),
+  true, 'allow override ต้องอนุญาตสิทธิ์ที่เพิ่มเฉพาะบัญชี');
+assert.equal(makeCan({ role: 'admin', permissionOverrides: { deny: ['users.manage'], allow: ['users.manage'] } })('users.manage'),
+  false, 'deny ต้องมีลำดับเหนือ allow');
+
+console.log('V100 RBAC regression: PASS');
+console.log('Coverage: seven role definitions, least-privilege checks, no-session/unknown-role denial, per-user allow/deny precedence.');
+console.log('Scope: tests the client-side permission matrix only; it does not prove Supabase RLS or tambon data isolation.');
