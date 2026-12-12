@@ -7,6 +7,8 @@ on:
       - "tests/v100-form-lock.mjs"
       - "tests/v100-preview-network-guard.mjs"
       - "tests/v100-supabase-inventory-static.mjs"
+      - "tests/v100-tambon-isolation-matrix.mjs"
+      - "tests/fixtures/v100-tambon-access-matrix.json"
       - "supabase/audit/v100-security-inventory.sql"
       - ".github/workflows/v100-form-lock.yml"
   push:
@@ -34,3 +36,5 @@ jobs:
         run: node tests/v100-preview-network-guard.mjs
       - name: Verify read-only Supabase security inventory
         run: node tests/v100-supabase-inventory-static.mjs
+      - name: Verify role and tambon isolation matrix integrity
+        run: node tests/v100-tambon-isolation-matrix.mjs
