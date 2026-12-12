@@ -11,6 +11,8 @@ on:
       - "supabase/functions/v67-document-legacy-access/index.ts"
       - "docs/v99-legacy-document-map-proposal.sql"
       - "tests/v99-legacy-document-resolver.test.mjs"
+      - "docs/v99-document-authorization-matrix.md"
+      - "tests/v99-document-authorization-matrix.test.mjs"
       - "docs/v99-document-inventory-readonly.sql"
       - "tests/v99-document-inventory-contract.test.mjs"
       - "scripts/v99-document-manifest-validator.mjs"
@@ -26,6 +28,8 @@ on:
       - "supabase/functions/v67-document-legacy-access/index.ts"
       - "docs/v99-legacy-document-map-proposal.sql"
       - "tests/v99-legacy-document-resolver.test.mjs"
+      - "docs/v99-document-authorization-matrix.md"
+      - "tests/v99-document-authorization-matrix.test.mjs"
       - "docs/v99-document-inventory-readonly.sql"
       - "tests/v99-document-inventory-contract.test.mjs"
       - "scripts/v99-document-manifest-validator.mjs"
@@ -51,3 +55,5 @@ jobs:
         run: node --test tests/v99-document-manifest-validator.test.mjs
       - name: Legacy document resolver security tests
         run: node --test tests/v99-legacy-document-resolver.test.mjs
+      - name: Document authorization matrix contract tests
+        run: node --test tests/v99-document-authorization-matrix.test.mjs
