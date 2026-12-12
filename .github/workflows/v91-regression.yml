@@ -18,6 +18,8 @@ on:
       - "tests/v91-regression.mjs"
       - "supabase/functions/v67-user-admin/index.ts"
       - "supabase/functions/v67-document-access/index.ts"
+      - "docs/v99-document-inventory-readonly.sql"
+      - "tests/v99-document-inventory-contract.test.mjs"
       - ".github/workflows/v91-regression.yml"
 
 permissions:
