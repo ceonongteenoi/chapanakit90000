@@ -10,8 +10,10 @@ on:
       - "tests/v100-tambon-isolation-matrix.mjs"
       - "tests/v100-tenant-scope-map-static.mjs"
       - "tests/v100-authorization-surface-matrix.mjs"
+      - "tests/v100-auth-identity-source.mjs"
       - "tests/fixtures/v100-authorization-surface-matrix.json"
       - "docs/V100.30-AUTHORIZATION-SURFACE-TESTS.md"
+      - "docs/V100.31-AUTH-IDENTITY-EDGE-FUNCTION-GATE.md"
       - "supabase/audit/v100-tenant-scope-map.sql"
       - "tests/fixtures/v100-tambon-access-matrix.json"
       - "supabase/audit/v100-security-inventory.sql"
@@ -29,8 +31,10 @@ on:
       - "supabase/audit/v100-tenant-scope-map.sql"
       - "tests/fixtures/v100-tambon-access-matrix.json"
       - "tests/v100-authorization-surface-matrix.mjs"
+      - "tests/v100-auth-identity-source.mjs"
       - "tests/fixtures/v100-authorization-surface-matrix.json"
       - "docs/V100.30-AUTHORIZATION-SURFACE-TESTS.md"
+      - "docs/V100.31-AUTH-IDENTITY-EDGE-FUNCTION-GATE.md"
       - ".github/workflows/v100-form-lock.yml"
 permissions:
   contents: read
@@ -54,3 +58,5 @@ jobs:
         run: node tests/v100-tenant-scope-map-static.mjs
       - name: Verify authorization surface matrix integrity
         run: node tests/v100-authorization-surface-matrix.mjs
+      - name: Verify auth identity client-source contract
+        run: node tests/v100-auth-identity-source.mjs
