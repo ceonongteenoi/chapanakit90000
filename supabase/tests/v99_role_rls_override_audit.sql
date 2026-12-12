@@ -50,3 +50,24 @@ WHERE (schemaname = 'public' AND tablename IN (
   ))
   OR (schemaname = 'storage' AND tablename = 'objects')
 ORDER BY tablename, cmd, policyname;
+
+
+-- Aggregate-only comparison of V67 profile state and trusted Auth app metadata.
+-- Does not return user IDs, email addresses, or per-user rows.
+-- Expected after a future synchronization fix: mismatch counts should be zero.
+SELECT
+  count(*) FILTER (WHERE p.user_id IS NOT NULL) AS profile_count,
+  count(*) FILTER (
+    WHERE p.user_id IS NOT NULL
+      AND coalesce(u.raw_app_meta_data->>'app_role','') <> p.app_role
+  ) AS role_metadata_mismatch_count,
+  count(*) FILTER (
+    WHERE p.user_id IS NOT NULL AND p.is_active = true
+      AND coalesce(u.raw_app_meta_data->>'app_active','') <> 'true'
+  ) AS active_profile_without_storage_active_flag,
+  count(*) FILTER (
+    WHERE p.user_id IS NOT NULL AND p.is_active = false
+      AND coalesce(u.raw_app_meta_data->>'app_active','') = 'true'
+  ) AS inactive_profile_with_storage_active_flag
+FROM public.v67_profiles p
+JOIN auth.users u ON u.id = p.user_id;
