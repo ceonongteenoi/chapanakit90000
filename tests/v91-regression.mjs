@@ -79,3 +79,16 @@ console.log('V91.3 regression checks: PASS');
 console.log('Inline JavaScript blocks parsed: ' + inlineScripts.length);
 console.log('Coverage: member filters, application date filters, finance ledger filters/pagination, responsive and print rules.');
 console.log('Note: static regression only; browser interaction, Supabase RLS and multi-device sync require separate acceptance tests.');
+
+
+// Storage authorization must use the same trusted role/active state as v67_profiles.
+assert.match(userAdminFunction, /app_metadata:\{app_role:role,app_active:true\}/,
+  'การสร้างบัญชีต้องกำหนด trusted Auth app_metadata ให้ตรงกับโปรไฟล์');
+assert.match(userAdminFunction, /getUserById\(userId\)/,
+  'การแก้ไขบัญชีต้องอ่าน app_metadata เดิมเพื่อรักษาคีย์ที่ไม่เกี่ยวข้อง');
+assert.match(userAdminFunction, /app_role:nextRole,app_active:nextActive/,
+  'การเปลี่ยนบทบาทหรือสถานะต้องซิงค์ app_role และ app_active');
+assert.match(userAdminFunction, /if\(authSyncErr\)[\s\S]{0,650}rollbackErr/,
+  'เมื่อซิงค์ Auth metadata ไม่สำเร็จ ต้องพยายามคืนค่า v67_profiles เดิม');
+assert.match(userAdminFunction, /auth_metadata_synced:true/,
+  'บันทึก audit ต้องระบุผลการซิงค์ Auth metadata');
