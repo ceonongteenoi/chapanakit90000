@@ -173,8 +173,12 @@ Deno.serve(async (req: Request) => {
     const override = profile.permission_overrides?.["applications.idcard.read"];
     const defaultSensitiveReader = ["admin", "registrar"].includes(String(profile.app_role || ""));
     const revealIdCard = typeof override === "boolean" ? override : defaultSensitiveReader;
+    // Health answers are more sensitive than ordinary application identifiers.
+    // Default to admin-only; every other role requires an explicit profile-level grant.
     const healthOverride = profile.permission_overrides?.["applications.health.read"];
-    const revealHealth = typeof healthOverride === "boolean" ? healthOverride : defaultSensitiveReader;
+    const revealHealth = typeof healthOverride === "boolean"
+      ? healthOverride
+      : profile.app_role === "admin";
 
     const rows: Record<string, unknown>[] = [];
     const pageSize = 250;
