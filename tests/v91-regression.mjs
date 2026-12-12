@@ -55,7 +55,12 @@ assert.ok(applicationRead.includes('applications.health.read'), 'ต้องม
 assert.ok(applicationRead.includes('if (key === "health" && !revealHealth) continue;'), 'ต้องตัดข้อมูลสุขภาพออกเมื่อไม่มีสิทธิ์');
 assert.ok(applicationRead.includes('sanitizeApplicantData(raw, revealIdCard, revealHealth)'), 'ต้องส่งสิทธิ์ข้อมูลสุขภาพเข้าสู่ตัวกรองฝั่งเซิร์ฟเวอร์');
 
-console.log('V91.2 regression checks: PASS');
+// Account editor must expose the separate health-data profile permission.
+assert.match(html, /const UA_PROFILE_PERMS=[\\s\\S]{0,300}applications\\.health\\.read/, 'ต้องเพิ่มสิทธิ์ข้อมูลสุขภาพในรายการสิทธิ์เฉพาะบัญชี');
+assert.match(html, /UA_PROFILE_PERMS\.map\(p=>/, 'หน้าจัดการบัญชีต้องแสดงสิทธิ์ข้อมูลสุขภาพ');
+assert.match(html, /UA_PROFILE_PERMS\.forEach\(p=>/, 'การบันทึกสิทธิ์เฉพาะบัญชีต้องรวมสิทธิ์ข้อมูลสุขภาพ');
+
+console.log('V91.3 regression checks: PASS');
 console.log('Inline JavaScript blocks parsed: ' + inlineScripts.length);
 console.log('Coverage: member filters, application date filters, finance ledger filters/pagination, responsive and print rules.');
 console.log('Note: static regression only; browser interaction, Supabase RLS and multi-device sync require separate acceptance tests.');
