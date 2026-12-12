@@ -136,3 +136,26 @@ A read-only inspection of `storage.buckets`, `storage.objects` policies, and the
 **Risk and priority:** this is the highest-priority document-access finding in this audit. A private bucket alone does not provide per-document authorization when Storage policies grant bucket-wide SELECT to roles. Before operational reliance, stage a design where object paths are bound to document records and enforce the same role, tambon, and ownership checks for both object SELECT and write operations. Validate signed-URL creation and expiry as well. Do not loosen or change the live policies during this audit.
 
 The Storage role helper also uses Auth app metadata, whereas the table RLS uses the active `v67_profiles` record. Confirm that role changes and account deactivation update/revoke both sources consistently.
+
+
+### Auth metadata synchronization defect (confirmed in deployed V67 admin function)
+
+A read-only source review of the active `v67-user-admin` Edge Function (version 9) found that:
+
+- Account creation writes `app_role`, `is_active`, and `permission_overrides` to `v67_profiles`; the Auth user is created with `user_metadata` only.
+- Account updates and deactivation update `v67_profiles`, apply an Auth ban, and sign out sessions, but do not synchronize `raw_app_meta_data.app_role` or `raw_app_meta_data.app_active`.
+- The Storage `app_role()` helper reads `auth.users.raw_app_meta_data`, while the main V67 table policies read `v67_profiles`.
+
+A read-only aggregate comparison on 2026-12-12 (no user IDs, emails, or individual records returned) found:
+- 3 profiles in the comparison set.
+- 1 profile role differs from Auth app metadata.
+- 1 active profile does not have `app_active=true` in Auth app metadata.
+- No inactive profile in the comparison set retained `app_active=true`.
+
+This confirms that the two authorization sources are not fully synchronized. The current account-management function must be updated in a staged implementation to synchronize trusted Auth app metadata on create, role change, and active-state change, with fail-closed behavior and rollback/error handling. The same staged work must reconcile Storage policies with document-level ownership/tambon rules. Do not bulk-rewrite Auth metadata or change the active function as part of this audit.
+
+### Legacy file-object mapping limitation
+
+The frontend's V61 attachment path stores large binary values as opaque `b:<hash>` tokens in the legacy KV payload, uploads those objects to the `docs` bucket, and later obtains signed URLs directly from Storage. The token/path is not created from a `v67_documents.id` or its `storage_path`; the V67 document table has explicit `storage_bucket` and `storage_path` fields but the legacy attachment flow does not use them.
+
+Therefore, simply adding a join to `v67_documents` in a Storage policy would not authorize legacy objects reliably. A safe migration needs an explicit object-to-record manifest, a staged backfill/verification process, and a compatibility window. Preserve existing object keys and KV payloads until counts and checksums prove the mapping is complete. Do not move, rename, or delete current objects during Preview work.
