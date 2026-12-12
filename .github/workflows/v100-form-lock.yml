@@ -12,6 +12,7 @@ on:
     paths:
       - "index.html"
       - "tests/v100-form-lock.mjs"
+      - "tests/v100-preview-network-guard.mjs"
       - ".github/workflows/v100-form-lock.yml"
 permissions:
   contents: read
