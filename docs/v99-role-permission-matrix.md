@@ -159,3 +159,17 @@ This confirms that the two authorization sources are not fully synchronized. The
 The frontend's V61 attachment path stores large binary values as opaque `b:<hash>` tokens in the legacy KV payload, uploads those objects to the `docs` bucket, and later obtains signed URLs directly from Storage. The token/path is not created from a `v67_documents.id` or its `storage_path`; the V67 document table has explicit `storage_bucket` and `storage_path` fields but the legacy attachment flow does not use them.
 
 Therefore, simply adding a join to `v67_documents` in a Storage policy would not authorize legacy objects reliably. A safe migration needs an explicit object-to-record manifest, a staged backfill/verification process, and a compatibility window. Preserve existing object keys and KV payloads until counts and checksums prove the mapping is complete. Do not move, rename, or delete current objects during Preview work.
+
+
+### Preview implementation prepared: trusted Auth metadata synchronization
+
+The Preview branch now contains a source-only change to `supabase/functions/v67-user-admin/index.ts`:
+
+- New accounts receive trusted `app_metadata.app_role` and `app_metadata.app_active` at creation, matching the initial V67 profile.
+- Role and active-state changes read the existing Auth app metadata, preserve unrelated keys, and synchronize `app_role` / `app_active`.
+- If Auth metadata synchronization fails after the profile update, the function attempts to restore the previous profile values and returns an error rather than reporting success.
+- Audit metadata records that synchronization succeeded.
+
+A static regression assertion was added to `tests/v91-regression.mjs` for creation, update, and rollback behavior.
+
+**Important:** this is code staged in GitHub only. The active Production Edge Function remains unchanged (version 9). Vercel Preview does not deploy Supabase Edge Functions, and this change has not been runtime-tested against Auth. Before any live deployment, run isolated tests for account creation, role change, activation, deactivation, Auth update failure/rollback, and unrelated app-metadata preservation. Then deploy only after explicit approval.
