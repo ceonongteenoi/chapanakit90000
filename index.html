@@ -3167,9 +3167,30 @@ function validate(d,draft){
   if(!d.idcMasked&&!idOK(d.idc))e.push('เลขบัตรประชาชนไม่ถูกต้อง (checksum)');
   if(d.idcMasked)e.push('บัญชีนี้ไม่มีสิทธิ์เปิดเผยเลขบัตรเต็ม จึงไม่สามารถแก้ไขหรือยื่นใบสมัครจากข้อมูลที่ถูกปกปิดได้');
   const dupCheck=screen(d,W.editId,!!W.pairGroupId);if(dupCheck.issues.some(x=>x.includes('สมัครกองทุน')&&x.includes('ซ้ำไม่ได้')))e.push(...dupCheck.issues.filter(x=>x.includes('สมัครกองทุน')&&x.includes('ซ้ำไม่ได้')));
-  if(d.idExpiry&&d.idExpiry<iso(NOW))e.push('บัตรประชาชนหมดอายุเมื่อ '+thD(d.idExpiry)+' — ไม่สามารถยื่นใบสมัครได้');
+  if(d.idExpiry){
+    const expiryDate=new Date(d.idExpiry+'T00:00:00Z');
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(d.idExpiry)||Number.isNaN(expiryDate.getTime())||expiryDate.toISOString().slice(0,10)!==d.idExpiry)e.push('รูปแบบวันหมดอายุบัตรไม่ถูกต้อง');
+    else if(d.idExpiry<iso(NOW))e.push('บัตรประชาชนหมดอายุเมื่อ '+thD(d.idExpiry)+' — ไม่สามารถยื่นใบสมัครได้');
+  }
   if(!d.first||!d.last)e.push('กรอกชื่อและนามสกุลให้ครบ');
-  if(!d.dob)e.push('ระบุวันเกิด');if(d.dob&&d.dob>iso(NOW))e.push('วันเกิดเป็นวันในอนาคต');
+  if(!d.dob)e.push('ระบุวันเกิด');
+  if(d.dob){
+    const birthDate=new Date(d.dob+'T00:00:00Z');
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(d.dob)||Number.isNaN(birthDate.getTime())||birthDate.toISOString().slice(0,10)!==d.dob)e.push('รูปแบบวันเกิดไม่ถูกต้อง');
+    else if(d.dob>iso(NOW))e.push('วันเกิดเป็นวันในอนาคต');
+  }
+  const applicantPhone=String(d.phone||'').replace(/\\D/g,'');
+  if(applicantPhone&& (applicantPhone.length<9||applicantPhone.length>10))e.push('เบอร์โทรศัพท์ผู้สมัครควรมี 9–10 หลัก');
+  const beneficiaryIds=new Map();
+  d.beneficiaries.forEach((b,i)=>{
+    const id=String(b.idc||'').replace(/\\D/g,'');
+    if(id&&!b.idcMasked){
+      if(beneficiaryIds.has(id))e.push('เลขบัตรผู้รับผลประโยชน์ซ้ำกันระหว่างลำดับ '+(beneficiaryIds.get(id)+1)+' และ '+(i+1));
+      else beneficiaryIds.set(id,i);
+    }
+    const phone=String(b.phone||'').replace(/\\D/g,'');
+    if(phone&&(phone.length<9||phone.length>10))e.push('เบอร์โทรศัพท์ผู้รับผลประโยชน์ลำดับ '+(i+1)+' ควรมี 9–10 หลัก');
+  });
   if(!d.consent)e.push('ต้องได้รับความยินยอม PDPA');if(!W.editId&&!d.readAck)e.push('ต้องติ๊กยืนยันว่าได้อ่านข้อมูลใบสมัครครบถ้วน');
   if(!d.beneficiaries[0]||!d.beneficiaries[0].name)e.push('ระบุผู้รับผลประโยชน์ลำดับ 1');
   if(!d.funds.length)e.push('เลือกกองทุนอย่างน้อย 1 กองทุน');
