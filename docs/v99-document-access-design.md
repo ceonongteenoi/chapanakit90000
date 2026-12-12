@@ -83,3 +83,15 @@ Interpretation: the current snapshot has one object accounted for by the legacy 
 - The query is strictly read-only and aggregate-only. It separates legacy token-to-object matches from document-row-to-object matches so the two authorization models cannot be conflated.
 
 Next implementation step: design a staging-only manifest mapping table and a dry-run backfill validator. The validator must require a resolved parent record, one unique object, an allowed document type, a valid bucket/path pair, and a verified object existence result before any document row can be created. Do not create or backfill manifest rows in Production as part of this Preview work.
+
+
+## Dry-run manifest validator added
+
+- Validator: `scripts/v99-document-manifest-validator.mjs`
+- Tests: `tests/v99-document-manifest-validator.test.mjs`
+- The validator checks a proposed mapping manifest without connecting to Supabase or reading/writing files.
+- Required controls: unique legacy token and object path, exact legacy path derivation, `docs` bucket, supported parent type, valid parent UUID, allowed document type and MIME type, positive file size, SHA-256 checksum, verified object existence, and explicitly resolved parent record.
+- Diagnostics return only row indexes and fixed error codes. They do not echo tokens, object paths, UUIDs, file names, or member information.
+- CI runs both the inventory SQL contract test and manifest validator test.
+
+The validator is a preflight tool only. A successful validation does not create a manifest row, prove that a parent record is authorized, or perform a checksum against Storage. Those facts must be supplied by a trusted staging inventory process and verified separately.
