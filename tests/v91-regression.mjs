@@ -58,12 +58,22 @@ assert.ok(applicationRead.includes('profile.app_role === "admin"'), 'ข้อ�
 assert.ok(applicationRead.includes('typeof healthOverride === "boolean"'), 'สิทธิ์เฉพาะบัญชีต้องอนุญาตหรือปฏิเสธข้อมูลสุขภาพได้อย่างชัดเจน');
 
 // Account editor must expose the separate health-data profile permission.
-assert.match(html, /const UA_PROFILE_PERMS=[\\s\\S]{0,300}applications\\.health\\.read/, 'ต้องเพิ่มสิทธิ์ข้อมูลสุขภาพในรายการสิทธิ์เฉพาะบัญชี');
+assert.match(html, /const UA_PROFILE_PERMS=[\s\S]{0,300}applications\.health\.read/, 'ต้องเพิ่มสิทธิ์ข้อมูลสุขภาพในรายการสิทธิ์เฉพาะบัญชี');
 assert.match(html, /UA_PROFILE_PERMS\.map\(p=>/, 'หน้าจัดการบัญชีต้องแสดงสิทธิ์ข้อมูลสุขภาพ');
 assert.match(html, /UA_PROFILE_PERMS\.forEach\(p=>/, 'การบันทึกสิทธิ์เฉพาะบัญชีต้องรวมสิทธิ์ข้อมูลสุขภาพ');
 const userAdminFunction = fs.readFileSync(new URL('../supabase/functions/v67-user-admin/index.ts', import.meta.url), 'utf8');
 assert.ok(userAdminFunction.includes('"applications.health.read"'), 'Edge Function จัดการบัญชีต้องยอมรับ permission override สำหรับข้อมูลสุขภาพ');
 assert.ok(userAdminFunction.includes('cleanOverrides(body.permission_overrides)'), 'Edge Function ต้องกรองและบันทึก permission override ผ่าน allowlist');
+
+// Field-level privacy must remain separate from row-level RLS and use the active profile.
+assert.ok(applicationRead.includes('.eq("user_id", auth.user.id)'), 'ต้องอ่านสิทธิ์จากโปรไฟล์ของผู้ใช้ที่ยืนยันตัวตนแล้ว');
+assert.ok(applicationRead.includes('profile.is_active !== true'), 'บัญชีที่ไม่ active ต้องอ่านใบสมัครไม่ได้');
+assert.ok(applicationRead.includes('typeof override === "boolean" ? override : defaultSensitiveReader'), 'สิทธิ์เลขบัตรต้องรองรับ override แบบ allow/deny');
+assert.ok(applicationRead.includes('typeof healthOverride === "boolean"'), 'สิทธิ์ข้อมูลสุขภาพต้องรองรับ override แบบ allow/deny');
+assert.ok(!applicationRead.includes('SUPABASE_SERVICE_ROLE_KEY'), 'ฟังก์ชันอ่านใบสมัครต้องไม่ใช้ service-role ข้าม RLS');
+assert.ok(userAdminFunction.includes('const ROLES = new Set(["admin","executive","treasurer","registrar","collector","auditor","member"])'), 'Edge Function ต้องจำกัดบทบาทไว้ 7 บทบาทที่กำหนด');
+assert.ok(userAdminFunction.includes('typeof val === "boolean"'), 'permission override ต้องรับเฉพาะ boolean');
+
 
 console.log('V91.3 regression checks: PASS');
 console.log('Inline JavaScript blocks parsed: ' + inlineScripts.length);
