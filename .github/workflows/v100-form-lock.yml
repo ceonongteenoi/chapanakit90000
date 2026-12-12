@@ -11,12 +11,17 @@ on:
       - "tests/v100-tenant-scope-map-static.mjs"
       - "tests/v100-authorization-surface-matrix.mjs"
       - "tests/v100-auth-identity-source.mjs"
+      - "tests/v100-storage-two-account-matrix.mjs"
+      - "tests/v100-storage-client-boundary.mjs"
       - "tests/fixtures/v100-authorization-surface-matrix.json"
+      - "tests/fixtures/v100-storage-two-account-matrix.json"
       - "docs/V100.30-AUTHORIZATION-SURFACE-TESTS.md"
       - "docs/V100.31-AUTH-IDENTITY-EDGE-FUNCTION-GATE.md"
+      - "docs/V100.32-STORAGE-BOUNDARY-TWO-ACCOUNT-GATE.md"
       - "supabase/audit/v100-tenant-scope-map.sql"
-      - "tests/fixtures/v100-tambon-access-matrix.json"
       - "supabase/audit/v100-security-inventory.sql"
+      - "supabase/audit/v100-storage-policy-audit.sql"
+      - "tests/fixtures/v100-tambon-access-matrix.json"
       - ".github/workflows/v100-form-lock.yml"
   push:
     branches: [v100.25-quality-gates-preview]
@@ -27,14 +32,19 @@ on:
       - "tests/v100-supabase-inventory-static.mjs"
       - "tests/v100-tambon-isolation-matrix.mjs"
       - "tests/v100-tenant-scope-map-static.mjs"
-      - "supabase/audit/v100-security-inventory.sql"
-      - "supabase/audit/v100-tenant-scope-map.sql"
-      - "tests/fixtures/v100-tambon-access-matrix.json"
       - "tests/v100-authorization-surface-matrix.mjs"
       - "tests/v100-auth-identity-source.mjs"
+      - "tests/v100-storage-two-account-matrix.mjs"
+      - "tests/v100-storage-client-boundary.mjs"
+      - "supabase/audit/v100-security-inventory.sql"
+      - "supabase/audit/v100-tenant-scope-map.sql"
+      - "supabase/audit/v100-storage-policy-audit.sql"
+      - "tests/fixtures/v100-tambon-access-matrix.json"
       - "tests/fixtures/v100-authorization-surface-matrix.json"
+      - "tests/fixtures/v100-storage-two-account-matrix.json"
       - "docs/V100.30-AUTHORIZATION-SURFACE-TESTS.md"
       - "docs/V100.31-AUTH-IDENTITY-EDGE-FUNCTION-GATE.md"
+      - "docs/V100.32-STORAGE-BOUNDARY-TWO-ACCOUNT-GATE.md"
       - ".github/workflows/v100-form-lock.yml"
 permissions:
   contents: read
@@ -60,3 +70,7 @@ jobs:
         run: node tests/v100-authorization-surface-matrix.mjs
       - name: Verify auth identity client-source contract
         run: node tests/v100-auth-identity-source.mjs
+      - name: Verify two-account Storage matrix integrity
+        run: node tests/v100-storage-two-account-matrix.mjs
+      - name: Verify Storage client-side boundary
+        run: node tests/v100-storage-client-boundary.mjs
