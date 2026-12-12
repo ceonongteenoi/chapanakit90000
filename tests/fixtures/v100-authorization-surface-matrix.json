@@ -1,0 +1,509 @@
+{
+  "version": "V100.30",
+  "status": "policy-decisions-pending",
+  "warning": "Synthetic authorization scenarios only. Expected allow/deny outcomes must be approved by system owner and verified against actual Supabase policies/functions.",
+  "roles": [
+    "admin",
+    "auditor",
+    "collector",
+    "executive",
+    "member",
+    "registrar",
+    "treasurer"
+  ],
+  "scenarios": [
+    {
+      "id": "member-own-record-read",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "own-member"
+    },
+    {
+      "id": "member-other-record-read",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "other-member"
+    },
+    {
+      "id": "central-fund-read",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "select",
+      "scope": "central-fund"
+    },
+    {
+      "id": "central-fund-write",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "insert-update-delete",
+      "scope": "central-fund"
+    },
+    {
+      "id": "storage-own-document-read",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "own-member"
+    },
+    {
+      "id": "storage-other-document-read",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "other-member"
+    },
+    {
+      "id": "edge-function-member-action",
+      "surface": "edge-function",
+      "resource": "member-portal-action",
+      "operation": "invoke",
+      "scope": "authenticated-user"
+    }
+  ],
+  "expectedDecision": "PENDING_POLICY_REVIEW",
+  "cases": [
+    {
+      "id": "member-own-record-read",
+      "role": "admin",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-other-record-read",
+      "role": "admin",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-read",
+      "role": "admin",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "select",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-write",
+      "role": "admin",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "insert-update-delete",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-own-document-read",
+      "role": "admin",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-other-document-read",
+      "role": "admin",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "edge-function-member-action",
+      "role": "admin",
+      "surface": "edge-function",
+      "resource": "member-portal-action",
+      "operation": "invoke",
+      "scope": "authenticated-user",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-own-record-read",
+      "role": "auditor",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-other-record-read",
+      "role": "auditor",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-read",
+      "role": "auditor",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "select",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-write",
+      "role": "auditor",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "insert-update-delete",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-own-document-read",
+      "role": "auditor",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-other-document-read",
+      "role": "auditor",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "edge-function-member-action",
+      "role": "auditor",
+      "surface": "edge-function",
+      "resource": "member-portal-action",
+      "operation": "invoke",
+      "scope": "authenticated-user",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-own-record-read",
+      "role": "collector",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-other-record-read",
+      "role": "collector",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-read",
+      "role": "collector",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "select",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-write",
+      "role": "collector",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "insert-update-delete",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-own-document-read",
+      "role": "collector",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-other-document-read",
+      "role": "collector",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "edge-function-member-action",
+      "role": "collector",
+      "surface": "edge-function",
+      "resource": "member-portal-action",
+      "operation": "invoke",
+      "scope": "authenticated-user",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-own-record-read",
+      "role": "executive",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-other-record-read",
+      "role": "executive",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-read",
+      "role": "executive",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "select",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-write",
+      "role": "executive",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "insert-update-delete",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-own-document-read",
+      "role": "executive",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-other-document-read",
+      "role": "executive",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "edge-function-member-action",
+      "role": "executive",
+      "surface": "edge-function",
+      "resource": "member-portal-action",
+      "operation": "invoke",
+      "scope": "authenticated-user",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-own-record-read",
+      "role": "member",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-other-record-read",
+      "role": "member",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-read",
+      "role": "member",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "select",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-write",
+      "role": "member",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "insert-update-delete",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-own-document-read",
+      "role": "member",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-other-document-read",
+      "role": "member",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "edge-function-member-action",
+      "role": "member",
+      "surface": "edge-function",
+      "resource": "member-portal-action",
+      "operation": "invoke",
+      "scope": "authenticated-user",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-own-record-read",
+      "role": "registrar",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-other-record-read",
+      "role": "registrar",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-read",
+      "role": "registrar",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "select",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-write",
+      "role": "registrar",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "insert-update-delete",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-own-document-read",
+      "role": "registrar",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-other-document-read",
+      "role": "registrar",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "edge-function-member-action",
+      "role": "registrar",
+      "surface": "edge-function",
+      "resource": "member-portal-action",
+      "operation": "invoke",
+      "scope": "authenticated-user",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-own-record-read",
+      "role": "treasurer",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "member-other-record-read",
+      "role": "treasurer",
+      "surface": "table",
+      "resource": "v67_members",
+      "operation": "select",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-read",
+      "role": "treasurer",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "select",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "central-fund-write",
+      "role": "treasurer",
+      "surface": "table",
+      "resource": "v67_funds",
+      "operation": "insert-update-delete",
+      "scope": "central-fund",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-own-document-read",
+      "role": "treasurer",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "own-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "storage-other-document-read",
+      "role": "treasurer",
+      "surface": "storage",
+      "resource": "member-document",
+      "operation": "download",
+      "scope": "other-member",
+      "expected": "PENDING_POLICY_REVIEW"
+    },
+    {
+      "id": "edge-function-member-action",
+      "role": "treasurer",
+      "surface": "edge-function",
+      "resource": "member-portal-action",
+      "operation": "invoke",
+      "scope": "authenticated-user",
+      "expected": "PENDING_POLICY_REVIEW"
+    }
+  ]
+}
