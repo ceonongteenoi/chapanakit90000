@@ -6,6 +6,7 @@ const start = html.indexOf('/* ===== V100.34: Code and Chill-inspired visual ref
 const end = html.indexOf('</style>', start);
 assert.ok(start >= 0 && end > start, 'V100.34 visual refinement block must exist inside the document stylesheet');
 const css = html.slice(start, end);
+const executableCss = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 for (const token of [
   '[data-theme="paper"]{',
@@ -15,9 +16,8 @@ for (const token of [
   '.btn.primary{',
   '.input:focus{',
   '@media(hover:hover)',
-  'prefers-reduced-motion:reduce',
-  '.lb-original-page'
-]) assert.ok(css.includes(token), `missing expected design or preservation marker: ${token}`);
+  'prefers-reduced-motion:reduce'
+]) assert.ok(executableCss.includes(token), `missing expected design or preservation marker: ${token}`);
 
 for (const protectedSelector of [
   /^\s*\.ap(?:[\s,{:#.]|$)/m,
@@ -25,6 +25,6 @@ for (const protectedSelector of [
   /^\s*\.lb-original-page(?:[\s,{:#.]|$)/m,
   /^\s*\.pd(?:[\s,{:#.]|$)/m,
   /^\s*#printArea(?:[\s,{:#.]|$)/m
-]) assert.equal(protectedSelector.test(css), false, 'official form and print selectors must not be restyled in V100.34 block');
+]) assert.equal(protectedSelector.test(executableCss), false, 'official form and print selectors must not be restyled in V100.34 block');
 
 console.log('V100.34 design boundary passed: presentation-only CSS, responsive/accessibility hooks, official form/print selectors excluded.');
