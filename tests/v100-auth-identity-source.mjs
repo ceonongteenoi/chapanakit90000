@@ -3,34 +3,36 @@ import fs from 'node:fs';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
-function section(startMarker, endMarker, label) {
-  const start = html.indexOf(startMarker);
-  const end = html.indexOf(endMarker, start);
-  assert.ok(start >= 0 && end > start, 'missing source section: ' + label);
-  return html.slice(start, end);
-}
-
-// Member Portal login must use the dedicated endpoint and send credentials only for login.
-const login = section("async function mpLogin", "async function mpMemberPortalTab", "Member Portal login");
+// Member Portal login is located by its action literal because the surrounding
+// event handler is embedded in the app's delegated event dispatcher.
+const loginAt = html.indexOf("action:'member_login'");
+assert.ok(loginAt > 0, 'missing Member Portal login action');
+const login = html.slice(loginAt - 1400, loginAt + 1200);
 assert.match(login, /functions\/v1\/member-portal/);
-assert.match(login, /action:'member_login',id_card:idCard,pin/);
+assert.match(login, /id_card:idCard,pin/);
 assert.match(login, /j\.session_token/);
 assert.match(login, /sessionStorage\.setItem\('mp_session',MP\.token\)/);
 
 // Follow-up requests must carry the short-lived member session as a Bearer token.
-const portal = section("async function mpRequest", "function mpTabs", "Member Portal request transport");
+const portalStart = html.indexOf('async function mpRequest');
+const portalEnd = html.indexOf('function mpTabs', portalStart);
+assert.ok(portalStart >= 0 && portalEnd > portalStart, 'missing Member Portal request transport');
+const portal = html.slice(portalStart, portalEnd);
 assert.match(portal, /Authorization:'Bearer '\+token/);
 assert.match(portal, /JSON\.stringify\(\{action,\.\.\.payload\}\)/);
 assert.match(portal, /member_change_pin/);
 
 // The sync client forwards caller payload; this is a server validation boundary, not proof of authorization.
-const sync = section("async function v70SyncRequest", "async function v70SyncProbe", "V70 Sync transport");
+const syncStart = html.indexOf('async function v70SyncRequest');
+const syncEnd = html.indexOf('async function v70SyncProbe', syncStart);
+assert.ok(syncStart >= 0 && syncEnd > syncStart, 'missing V70 Sync transport');
+const sync = html.slice(syncStart, syncEnd);
 assert.match(sync, /payload:command\.payload\|\|\{\}/);
 assert.match(sync, /functions\/v1\/v70-sync/);
-assert.match(sync, /Prepared but deliberately not wired to business forms/);
+assert.match(html.slice(Math.max(0, syncStart - 350), syncStart), /Prepared but deliberately not wired to business forms/);
 
 // User-admin endpoint receives a client-built body and therefore must enforce authorization server-side.
-const adminCall = html.indexOf("functions/v1/v67-user-admin");
+const adminCall = html.indexOf('functions/v1/v67-user-admin');
 assert.ok(adminCall >= 0, 'missing v67-user-admin endpoint call');
 const adminWindow = html.slice(Math.max(0, adminCall - 1200), adminCall + 500);
 assert.match(adminWindow, /Authorization:'Bearer '\+SB\.cfg\.sess\.at/);
