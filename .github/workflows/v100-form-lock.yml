@@ -9,6 +9,9 @@ on:
       - "tests/v100-supabase-inventory-static.mjs"
       - "tests/v100-tambon-isolation-matrix.mjs"
       - "tests/v100-tenant-scope-map-static.mjs"
+      - "tests/v100-authorization-surface-matrix.mjs"
+      - "tests/fixtures/v100-authorization-surface-matrix.json"
+      - "docs/V100.30-AUTHORIZATION-SURFACE-TESTS.md"
       - "supabase/audit/v100-tenant-scope-map.sql"
       - "tests/fixtures/v100-tambon-access-matrix.json"
       - "supabase/audit/v100-security-inventory.sql"
@@ -20,7 +23,14 @@ on:
       - "tests/v100-form-lock.mjs"
       - "tests/v100-preview-network-guard.mjs"
       - "tests/v100-supabase-inventory-static.mjs"
+      - "tests/v100-tambon-isolation-matrix.mjs"
+      - "tests/v100-tenant-scope-map-static.mjs"
       - "supabase/audit/v100-security-inventory.sql"
+      - "supabase/audit/v100-tenant-scope-map.sql"
+      - "tests/fixtures/v100-tambon-access-matrix.json"
+      - "tests/v100-authorization-surface-matrix.mjs"
+      - "tests/fixtures/v100-authorization-surface-matrix.json"
+      - "docs/V100.30-AUTHORIZATION-SURFACE-TESTS.md"
       - ".github/workflows/v100-form-lock.yml"
 permissions:
   contents: read
@@ -42,3 +52,5 @@ jobs:
         run: node tests/v100-tambon-isolation-matrix.mjs
       - name: Verify read-only tenant scope inventory
         run: node tests/v100-tenant-scope-map-static.mjs
+      - name: Verify authorization surface matrix integrity
+        run: node tests/v100-authorization-surface-matrix.mjs
