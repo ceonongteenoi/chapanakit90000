@@ -54,6 +54,8 @@ const applicationRead = fs.readFileSync(new URL('../supabase/functions/v67-appli
 assert.ok(applicationRead.includes('applications.health.read'), 'ต้องมี permission สำหรับข้อมูลสุขภาพในใบสมัคร');
 assert.ok(applicationRead.includes('if (key === "health" && !revealHealth) continue;'), 'ต้องตัดข้อมูลสุขภาพออกเมื่อไม่มีสิทธิ์');
 assert.ok(applicationRead.includes('sanitizeApplicantData(raw, revealIdCard, revealHealth)'), 'ต้องส่งสิทธิ์ข้อมูลสุขภาพเข้าสู่ตัวกรองฝั่งเซิร์ฟเวอร์');
+assert.ok(applicationRead.includes('profile.app_role === "admin"'), 'ข้อมูลสุขภาพต้องปิดเป็นค่าเริ่มต้นสำหรับทุกบทบาทที่ไม่ใช่ admin');
+assert.ok(applicationRead.includes('typeof healthOverride === "boolean"'), 'สิทธิ์เฉพาะบัญชีต้องอนุญาตหรือปฏิเสธข้อมูลสุขภาพได้อย่างชัดเจน');
 
 // Account editor must expose the separate health-data profile permission.
 assert.match(html, /const UA_PROFILE_PERMS=[\\s\\S]{0,300}applications\\.health\\.read/, 'ต้องเพิ่มสิทธิ์ข้อมูลสุขภาพในรายการสิทธิ์เฉพาะบัญชี');
