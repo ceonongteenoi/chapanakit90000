@@ -106,3 +106,17 @@ test('masked or absent member IDs cannot be treated as exact duplicate evidence'
   assert.match(memberMap, /idcLast4:m\.id_card_last4\|\|''/);
   assert.doesNotMatch(memberMap, /idc:[^,}]*id_card_last4/);
 });
+
+
+test('health answers are removed from application payloads unless the active profile has explicit permission', () => {
+  assert.match(edge, /if \(key === "health" && !revealHealth\) continue/);
+  assert.match(edge, /const healthOverride = profile\.permission_overrides\?\.\["applications\.health\.read"\]/);
+  assert.match(edge, /typeof healthOverride === "boolean"\s*\? healthOverride\s*:\s*profile\.app_role === "admin"/);
+  assert.match(edge, /health\[k\] = flag/);
+  assert.match(edge, /typeof flag === "boolean"/);
+});
+
+test('inactive staff profiles are rejected before any application data is returned', () => {
+  assert.match(edge, /if \(profileError \|\| !profile \|\| profile\.is_active !== true\)/);
+  assert.match(edge, /return reply\(403, \{ error: "ไม่พบโปรไฟล์เจ้าหน้าที่ที่ใช้งานได้" \}\)/);
+});
