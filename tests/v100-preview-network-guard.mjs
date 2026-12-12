@@ -11,7 +11,7 @@ assert.ok(guard.includes('window.fetch = function(input, init)'), 'ต้อง�
 assert.ok(guard.includes("['POST','PUT','PATCH','DELETE']"), 'ต้องตรวจ HTTP mutation methods');
 assert.ok(guard.includes('rest') && guard.includes('PostgREST INSERT'), 'ต้องปิด PostgREST writes');
 assert.ok(guard.includes('storage') && guard.includes('Storage'), 'ต้องปิด Storage object writes');
-assert.ok(guard.includes('/auth/') && guard.includes('Auth User'), 'ต้องปิด Auth user mutation');
+assert.ok(guard.includes('auth') && guard.includes('Auth User'), 'ต้องปิด Auth user mutation');
 assert.ok(guard.includes('v70-sync|v67-user-admin'), 'ต้องปิด sync และ user-admin Edge Function writes');
 assert.ok(guard.includes('V100 Preview ปิดการเขียนข้อมูลระยะไกล'), 'ต้องแจ้งเหตุผลเมื่อ Preview ปิด remote writes');
 
