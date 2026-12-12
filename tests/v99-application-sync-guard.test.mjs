@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const edge = readFileSync(new URL('../supabase/functions/v67-application-read/index.ts', import.meta.url), 'utf8');
+const adminEdge = readFileSync(new URL('../supabase/functions/v67-user-admin/index.ts', import.meta.url), 'utf8');
 const syncStart = html.indexOf('async function v70SyncRequest(command)');
 const syncEnd = html.indexOf('async function v70SyncProbe()', syncStart);
 const adapterStart = html.indexOf('const V67Adapter = (() => {');
@@ -119,4 +120,12 @@ test('health answers are removed from application payloads unless the active pro
 test('inactive staff profiles are rejected before any application data is returned', () => {
   assert.match(edge, /if \(profileError \|\| !profile \|\| profile\.is_active !== true\)/);
   assert.match(edge, /return reply\(403, \{ error: "ไม่พบโปรไฟล์เจ้าหน้าที่ที่ใช้งานได้" \}\)/);
+});
+
+
+test('health permission can be safely stored through the admin allowlist and legacy mapping', () => {
+  assert.match(adminEdge, /"applications\.health\.read"/);
+  assert.match(adminEdge, /PERMISSIONS\.has\(k\) && typeof val === "boolean"/);
+  assert.match(html, /'applications\.health\.read':\['applications\.health\.read'\]/);
+  assert.match(html, /const UA_PROFILE_PERMS=PERMS\.filter\(p=>V67_SUPPORTED_OLD_PERMS\.has\(p\[0\]\)\)/);
 });
