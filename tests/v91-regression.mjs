@@ -61,6 +61,9 @@ assert.ok(applicationRead.includes('typeof healthOverride === "boolean"'), 'ส�
 assert.match(html, /const UA_PROFILE_PERMS=[\\s\\S]{0,300}applications\\.health\\.read/, 'ต้องเพิ่มสิทธิ์ข้อมูลสุขภาพในรายการสิทธิ์เฉพาะบัญชี');
 assert.match(html, /UA_PROFILE_PERMS\.map\(p=>/, 'หน้าจัดการบัญชีต้องแสดงสิทธิ์ข้อมูลสุขภาพ');
 assert.match(html, /UA_PROFILE_PERMS\.forEach\(p=>/, 'การบันทึกสิทธิ์เฉพาะบัญชีต้องรวมสิทธิ์ข้อมูลสุขภาพ');
+const userAdminFunction = fs.readFileSync(new URL('../supabase/functions/v67-user-admin/index.ts', import.meta.url), 'utf8');
+assert.ok(userAdminFunction.includes('"applications.health.read"'), 'Edge Function จัดการบัญชีต้องยอมรับ permission override สำหรับข้อมูลสุขภาพ');
+assert.ok(userAdminFunction.includes('cleanOverrides(body.permission_overrides)'), 'Edge Function ต้องกรองและบันทึก permission override ผ่าน allowlist');
 
 console.log('V91.3 regression checks: PASS');
 console.log('Inline JavaScript blocks parsed: ' + inlineScripts.length);
