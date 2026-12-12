@@ -1648,13 +1648,13 @@ const CHC={camera:'var(--c1)',scan:'var(--c1)',upload:'var(--c2)',reader:'var(--
 const AST={draft:['p-mute','ฉบับร่าง'],pending:['p-warn','รอพิจารณา'],approved:['p-ok','อนุมัติแล้ว'],rejected:['p-bad','ไม่ผ่านเกณฑ์'],returned:['p-info','ส่งกลับแก้ไข'],withdrawn:['p-mute','ถอนใบสมัคร']};
 const DKIND=[['card','รูปบัตรประชาชน'],['house','สำเนาทะเบียนบ้าน'],['med','ใบรับรองแพทย์'],['consent','หนังสือยินยอม PDPA'],['other','เอกสารอื่น']];
 const PERMS=[['applications.health.read','อ่านข้อมูลสุขภาพในใบสมัคร'],['member.view','ดูข้อมูลสมาชิก'],['member.edit','แก้ไขข้อมูลสมาชิก'],['member.archive','เก็บถาวร/กู้คืนสมาชิก'],['intake.scan','สแกนบัตร/รับใบสมัคร'],['app.view','ดูใบสมัครและคลังใบสมัคร'],['app.edit','แก้ไข/ยื่นใบสมัคร'],['app.decide','อนุมัติ/ปฏิเสธ/ส่งกลับใบสมัคร'],['fin.view','ดูบัญชีการเงิน'],['fin.receive','รับชำระเงิน/ออกใบเสร็จ'],['fin.void','ยกเลิกรายการการเงิน'],['fin.expense','บันทึกรายจ่าย/ปิดงวด'],['claim.view','ดูเรื่องเคลม'],['claim.create','ยื่นเรื่องเคลม'],['claim.verify','ตรวจเอกสารเคลม'],['claim.approve','อนุมัติ/ปฏิเสธเคลม'],['claim.pay','สั่งจ่ายเงินฌาปนกิจ'],['levy.manage','จัดการเงินเรียกเก็บต่อศพ'],['report.export','ส่งออกรายงาน'],['audit.view','ดูบันทึกตรวจสอบ'],['settings.manage','ตั้งค่ากติกา/กองทุน'],['users.manage','จัดการผู้ใช้และสิทธิ์'],['backup.manage','สำรอง/นำเข้า/รีเซ็ตข้อมูล']];
-const ROLES={admin:{name:'ประธาน / ผู้ดูแลระบบ',short:'ประธาน',perms:'*'},
- executive:{name:'กรรมการบริหาร',short:'กรรมการ',perms:['member.view','app.view','fin.view','claim.view','app.decide','claim.approve','audit.view','report.export']},
+const ROLES={admin:{name:'ผู้ดูแลระบบ',short:'ผู้ดูแลระบบ',perms:'*'},
+ executive:{name:'ผู้บริหาร',short:'ผู้บริหาร',perms:['member.view','app.view','fin.view','claim.view','app.decide','claim.approve','audit.view','report.export']},
  treasurer:{name:'เหรัญญิก',short:'เหรัญญิก',perms:['member.view','fin.view','fin.receive','fin.void','fin.expense','claim.view','claim.pay','report.export']},
- registrar:{name:'เจ้าหน้าที่ทะเบียน',short:'ทะเบียน',perms:['member.view','member.create','member.edit','intake.scan','app.view','app.edit','report.export']},
- collector:{name:'เจ้าหน้าที่จัดเก็บเงิน',short:'จัดเก็บเงิน',perms:['member.view','fin.view','fin.receive','report.export']},
- auditor:{name:'ผู้ตรวจสอบ / กรรมการ',short:'ผู้ตรวจสอบ',perms:['member.view','app.view','fin.view','claim.view','audit.view','report.export']},
- member:{name:'สมาชิก (พอร์ทัล)',short:'สมาชิก',perms:['self.view']}};
+ registrar:{name:'นายทะเบียน',short:'นายทะเบียน',perms:['member.view','member.create','member.edit','intake.scan','app.view','app.edit','report.export']},
+ collector:{name:'เจ้าหน้าที่จัดเก็บเงิน',short:'เจ้าหน้าที่จัดเก็บเงิน',perms:['member.view','fin.view','fin.receive','report.export']},
+ auditor:{name:'ผู้ตรวจสอบ',short:'ผู้ตรวจสอบ',perms:['member.view','app.view','fin.view','claim.view','audit.view','report.export']},
+ member:{name:'สมาชิก',short:'สมาชิก',perms:['self.view']}};
 const CAUSES={general:{name:'โรคทั่วไป / ธรรมชาติ',pct:1,waiting:true,excluded:false},critical:{name:'โรคร้ายแรง (มะเร็ง/หัวใจ/ไต/เบาหวาน)',pct:1,waiting:true,excluded:false},accident:{name:'อุบัติเหตุ',pct:1,waiting:false,excluded:false},infect:{name:'โรคติดเชื้อ (รวมโควิด-19)',pct:1,waiting:true,excluded:false},suicide:{name:'ฆ่าตัวตายโดยเจตนา',pct:0,waiting:true,excluded:true},unknown:{name:'รอผลชันสูตร / ไม่ทราบสาเหตุ',pct:1,waiting:true,excluded:false}};
 const CCOL=[['submitted','ยื่นเรื่อง','var(--c2)'],['verified','ตรวจเอกสารครบ','var(--c5)'],['approved','อนุมัติแล้ว','var(--c1)'],['paid','จ่ายแล้ว','var(--c3)'],['rejected','ปฏิเสธ/ไม่คุ้มครอง','var(--c8)']];
 const CDOC=[['deathCert','ใบมรณบัตร / หนังสือรับรองการตาย'],['idDeceased','สำเนาบัตรผู้เสียชีวิต'],['idBenef','สำเนาบัตรผู้รับผลประโยชน์'],['bankBook','สำเนาหน้าบัญชีธนาคารผู้รับ'],['houseReg','สำเนาทะเบียนบ้าน (ประทับตราตาย)']];
@@ -4860,7 +4860,7 @@ async function sbStaffLogin(email,password,initializeOnly=false){
 }
 F.staffLogin=async f=>{await sbStaffLogin(f.u.value.trim(),f.p.value,false)};
 /* ไม่ใช้บัญชีรหัสผ่านแบบเดิมใน S.users อีกต่อไป */
-V.perms=function(){return head('สิทธิ์การใช้งาน','กำหนดสิทธิ์จาก v67_profiles และ RLS ในฐานข้อมูล')+'<div class="card an"><p>บทบาทที่รองรับ: admin, executive, treasurer, registrar, collector, auditor และ member</p><p class="sm fa">การแก้ไขสิทธิ์ในหน้านี้แบบเดิมถูกปิดไว้ เพื่อไม่ให้สิทธิ์บนหน้าจอขัดกับนโยบาย RLS ที่ฐานข้อมูล</p><button class="btn s" data-act="nav" data-page="cloud">ตั้งค่าฐานข้อมูลกลาง</button></div>'};
+V.perms=function(){return head('สิทธิ์การใช้งาน','กำหนดสิทธิ์จาก v67_profiles และ RLS ในฐานข้อมูล')+'<div class="card an"><p>บทบาทที่รองรับ: ผู้ดูแลระบบ, ผู้บริหาร, เหรัญญิก, นายทะเบียน, เจ้าหน้าที่จัดเก็บเงิน, ผู้ตรวจสอบ และสมาชิก</p><p class="sm fa">การแก้ไขสิทธิ์ในหน้านี้แบบเดิมถูกปิดไว้ เพื่อไม่ให้สิทธิ์บนหน้าจอขัดกับนโยบาย RLS ที่ฐานข้อมูล</p><button class="btn s" data-act="nav" data-page="cloud">ตั้งค่าฐานข้อมูลกลาง</button></div>'};
 A.userNew=A.userEdit=A.userReset=A.userToggle=()=>toast('การจัดการบัญชีกำลังย้ายไปใช้ v67_profiles โดยตรง','info');
 A.permSave=A.roleNew=()=>toast('สิทธิ์ถูกควบคุมจาก v67_profiles และ RLS ใน Supabase','info');
 {const oldLogout=logout;logout=function(){const token=SB.cfg.sess&&SB.cfg.sess.at;if(RT.ws){const w=RT.ws;RT.ws=null;try{w.close()}catch(e){}}clearInterval(RT.hb);if(token)fetch(SB.cfg.url+'/auth/v1/logout',{method:'POST',headers:{apikey:SB.cfg.key,Authorization:'Bearer '+token}}).catch(()=>{});SB.cfg.sess=null;SB.cfg.ready=!!SB.cfg.ready;sbSave();oldLogout()}}
