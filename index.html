@@ -6410,5 +6410,51 @@ textarea.input{min-height:88px;resize:vertical}
 @media(max-width:700px){.v10036-audit-panels,.v10036-check-grid{grid-template-columns:1fr}.v10036-audit-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.v10036-audit-filters{display:grid;grid-template-columns:1fr}.v10036-audit-filters>*{width:100%}}
 </style>
 <!-- V100.36 financial audit preview QA rerun 2 -->
+
+<script id="v10037-activity-timeline">
+/* ===== V100.37 Activity Timeline & Audit Log — synthetic demo only ===== */
+(function(){
+ if(typeof V==='undefined'||typeof NAV==='undefined'||typeof IN==='undefined'||typeof CHG==='undefined'||typeof A==='undefined')return;
+ const rows=[
+  {id:'ACT-DEMO-001',at:'2026-12-12 09:12',actor:'เจ้าหน้าที่ทะเบียน (ตัวอย่าง)',role:'registrar',module:'ทะเบียนสมาชิก',action:'เปิดดูข้อมูลสมาชิก',ref:'MBR-DEMO-014',status:'สำเร็จ',kind:'read',detail:'เปิดดูข้อมูลตัวอย่าง โดยไม่แสดงเลขบัตรประชาชน'},
+  {id:'ACT-DEMO-002',at:'2026-12-12 09:25',actor:'เจ้าหน้าที่รับสมัคร (ตัวอย่าง)',role:'registrar',module:'ใบสมัคร',action:'ตรวจสอบเอกสารสมัคร',ref:'APP-DEMO-008',status:'รอตรวจ',kind:'review',detail:'เอกสารตัวอย่างอยู่ระหว่างตรวจสอบ'},
+  {id:'ACT-DEMO-003',at:'2026-12-12 10:03',actor:'เหรัญญิก (ตัวอย่าง)',role:'treasurer',module:'การเงิน',action:'เปิดดูรายการรับชำระ',ref:'RC-DEMO-021',status:'สำเร็จ',kind:'read',detail:'ตรวจดูรายการรับชำระจำลอง ไม่มีการเปลี่ยนยอด'},
+  {id:'ACT-DEMO-004',at:'2026-12-12 10:41',actor:'ผู้ตรวจสอบ (ตัวอย่าง)',role:'auditor',module:'ตรวจสอบการเงิน',action:'ทำเครื่องหมายรายการให้ตรวจเพิ่ม',ref:'AUD-DEMO-004',status:'ต้องติดตาม',kind:'review',detail:'ตัวอย่างยอดไม่ตรง ต้องเทียบเอกสารประกอบ'},
+  {id:'ACT-DEMO-005',at:'2026-12-12 11:16',actor:'ผู้ดูแลระบบ (ตัวอย่าง)',role:'admin',module:'สิทธิ์ผู้ใช้',action:'ตรวจทานบทบาทผู้ใช้งาน',ref:'USR-DEMO-003',status:'สำเร็จ',kind:'security',detail:'เป็นเหตุการณ์สาธิต ไม่ได้เปลี่ยนสิทธิ์บัญชีจริง'},
+  {id:'ACT-DEMO-006',at:'2026-12-12 13:08',actor:'เจ้าหน้าที่จัดเก็บเงิน (ตัวอย่าง)',role:'collector',module:'ใบเสร็จ',action:'ค้นหาใบเสร็จ',ref:'RCP-DEMO-031',status:'สำเร็จ',kind:'read',detail:'ค้นหาเอกสารตัวอย่างโดยไม่ดาวน์โหลดไฟล์จริง'},
+  {id:'ACT-DEMO-007',at:'2026-12-12 14:22',actor:'ผู้ตรวจสอบ (ตัวอย่าง)',role:'auditor',module:'บันทึกตรวจสอบ',action:'ตรวจสอบประวัติรายการ',ref:'LOG-DEMO-007',status:'สำเร็จ',kind:'security',detail:'เปิดดูประวัติตัวอย่างเพื่อทดสอบหน้าจอ'}
+ ];
+ let filter='all',query='';
+ const escText=v=>typeof esc==='function'?esc(String(v??'')):String(v??'');
+ const visible=()=>{const q=query.trim().toLowerCase();return rows.filter(r=>(filter==='all'||r.kind===filter)&&(!q||[r.id,r.at,r.actor,r.role,r.module,r.action,r.ref,r.status,r.detail].join(' ').toLowerCase().includes(q)));};
+ const pill=s=>s==='สำเร็จ'?'p-ok':s==='ต้องติดตาม'?'p-warn':'p-info';
+ function timeline(){
+  const list=visible();
+  return list.length?'<div class="v10037-timeline">'+list.slice().reverse().map(r=>'<article class="v10037-event"><div class="v10037-event-rail"><span class="v10037-event-dot '+r.kind+'"></span></div><div class="v10037-event-card"><div class="v10037-event-top"><b>'+escText(r.action)+'</b><span class="pill '+pill(r.status)+'">'+escText(r.status)+'</span></div><div class="v10037-event-meta"><span>'+escText(r.at)+'</span><span>'+escText(r.actor)+' · '+escText(r.role)+'</span></div><div class="v10037-event-tags"><span>'+escText(r.module)+'</span><code>'+escText(r.ref)+'</code><code>'+escText(r.id)+'</code></div><p>'+escText(r.detail)+'</p></div></article>').join('')+'</div>':'<div class="empty">ไม่พบเหตุการณ์ตัวอย่างที่ตรงกับคำค้นหาหรือตัวกรอง</div>';
+ }
+ V.activityLog=function(){
+  const list=visible(),follow=list.filter(r=>r.status!=='สำเร็จ').length;
+  return head('Activity Timeline & Audit Log','ประวัติการใช้งานและการตรวจสอบย้อนหลัง · ข้อมูลจำลองเท่านั้น','<span class="pill p-info">DEMO DATA ONLY</span>')+
+   '<div class="bn warn v10037-demo"><b>โหมดสาธิต — ไม่ใช่ Audit Log จากระบบจริง</b><br>รายการทั้งหมดเป็นเหตุการณ์จำลองที่ฝังไว้ในหน้าเว็บ ไม่ได้อ่านจาก Supabase, localStorage หรือบันทึกการใช้งานจริง และไม่สามารถใช้เป็นหลักฐานตรวจสอบย้อนหลังได้</div>'+
+   '<div class="grid g3 v10037-kpis">'+kpi('เหตุการณ์ตัวอย่าง',rows.length,'int','รายการจำลอง','var(--c2)')+kpi('ผลสำเร็จ',rows.filter(r=>r.status==='สำเร็จ').length,'int','ไม่ใช่ผลจริง','var(--c4)')+kpi('ต้องติดตาม',rows.filter(r=>r.status!=='สำเร็จ').length,'int','ตัวอย่างเพื่อสาธิต','var(--c8)')+'</div>'+
+   '<section class="card v10037-log-panel"><div class="ch"><h3>ค้นหาเหตุการณ์</h3><span class="grow"></span><span class="pill p-info">'+list.length+' รายการ</span></div><div class="pb"><div class="tb v10037-filters"><input class="input search" placeholder="ค้นหาผู้ใช้งาน / โมดูล / รหัสอ้างอิง" value="'+escText(query)+'" data-oninput="activitySearch">'+sel('activityFilter','ทุกประเภท',[['all','ทุกประเภท'],['read','อ่านข้อมูล'],['review','ตรวจสอบ'],['security','ความปลอดภัย']],filter)+'<button class="btn s ghost" data-act="activityReset">ล้างตัวกรอง</button></div><div id="v10037Timeline">'+timeline()+'</div></div></section>'+
+   '<section class="card v10037-audit-guidance"><div class="ch"><h3>ข้อมูลที่ควรบันทึกในระบบจริง</h3></div><div class="pb v10037-guidance-grid"><div><b>ผู้กระทำรายการ</b><p>User ID จากระบบยืนยันตัวตน ไม่ใช้ชื่อที่กรอกเอง</p></div><div><b>การกระทำและเป้าหมาย</b><p>ประเภทเหตุการณ์ โมดูล รหัสระเบียน และผลลัพธ์</p></div><div><b>เวลาและแหล่งที่มา</b><p>เวลา UTC จากฝั่งเซิร์ฟเวอร์ พร้อม request ID</p></div><div><b>ความปลอดภัย</b><p>ห้ามเก็บรหัสผ่าน เลขบัตรเต็ม token หรือข้อมูลลับใน log</p></div></div></section>';
+ };
+ NAV.push({p:'activityLog',i:'history',t:'ประวัติการใช้งาน',perm:'audit.view'});
+ IN.activitySearch=el=>{query=String(el&&el.value||'');const box=document.getElementById('v10037Timeline');if(box)box.innerHTML=timeline();const count=document.querySelector('.v10037-log-panel .pill');if(count)count.textContent=visible().length+' รายการ';};
+ CHG.activityFilter=el=>{filter=String(el&&el.value||'all');const box=document.getElementById('v10037Timeline');if(box)box.innerHTML=timeline();const count=document.querySelector('.v10037-log-panel .pill');if(count)count.textContent=visible().length+' รายการ';};
+ A.activityReset=()=>{filter='all';query='';if(typeof render==='function')render();};
+ window.__V10037_ACTIVITY_QA__={syntheticOnly:true,records:rows.length,hasSensitiveFields:rows.some(r=>/password|token|national.?id|เลขบัตรเต็ม/i.test([r.id,r.actor,r.detail].join(' '))),noPersistence:true};
+})();
+</script>
+<style id="v10037-activity-timeline">
+.v10037-demo{margin-bottom:14px}.v10037-kpis{margin-bottom:14px}.v10037-filters{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,.5fr) auto;gap:8px;margin-bottom:14px}
+.v10037-timeline{display:grid;gap:10px}.v10037-event{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px}.v10037-event-rail{position:relative;display:flex;justify-content:center}.v10037-event-rail:after{content:"";position:absolute;top:18px;bottom:-15px;width:2px;background:var(--ln)}.v10037-event:last-child .v10037-event-rail:after{display:none}
+.v10037-event-dot{position:relative;z-index:1;width:11px;height:11px;margin-top:17px;border-radius:50%;background:var(--c2);box-shadow:0 0 0 4px var(--sf3)}.v10037-event-dot.review{background:var(--c8)}.v10037-event-dot.security{background:var(--c4)}
+.v10037-event-card{min-width:0;padding:13px;border:1px solid var(--ln);border-radius:13px;background:var(--sf)}.v10037-event-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.v10037-event-meta,.v10037-event-tags{display:flex;flex-wrap:wrap;gap:7px 12px;margin-top:8px;color:var(--mu);font-size:12px}.v10037-event-tags code{padding:2px 6px;border-radius:6px;background:var(--bg2)}.v10037-event-card p{margin:9px 0 0;color:var(--mu);font-size:13px}
+.v10037-guidance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.v10037-guidance-grid>div{padding:12px;border:1px solid var(--ln);border-radius:11px;background:var(--sf2)}.v10037-guidance-grid p{margin:5px 0 0;color:var(--mu);font-size:12px}
+@media(max-width:700px){.v10037-filters,.v10037-guidance-grid{grid-template-columns:1fr}.v10037-filters>*{width:100%}.v10037-event-card{padding:11px}.v10037-event-top{align-items:flex-start}}
+</style>
+
 </body>
 </html>
