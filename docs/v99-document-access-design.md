@@ -95,3 +95,21 @@ Next implementation step: design a staging-only manifest mapping table and a dry
 - CI runs both the inventory SQL contract test and manifest validator test.
 
 The validator is a preflight tool only. A successful validation does not create a manifest row, prove that a parent record is authorized, or perform a checksum against Storage. Those facts must be supplied by a trusted staging inventory process and verified separately.
+
+
+## Proposed manifest storage model (design only; not applied)
+
+Use a private lookup table such as `private.v99_legacy_document_map` with:
+- `token_sha256` — SHA-256 digest of the legacy token; never store the raw `b:<hash>` token.
+- `document_id` — foreign key to `public.v67_documents(id)`.
+- `verified_at`, `verified_by` — audit fields for the staged mapping approval.
+- `created_at` — mapping creation timestamp.
+
+Security properties:
+1. Keep the table in a non-exposed schema and deny direct `anon` / `authenticated` access; the browser must not query it.
+2. The legacy resolver accepts a token, validates its syntax, hashes it, and uses a service-only lookup to obtain a candidate `document_id`.
+3. The resolver then queries `v67_documents` with the caller JWT and publishable/anon key. That RLS read—not possession of the legacy token and not the manifest row—decides whether the caller may access the document.
+4. Only after that user-scoped RLS check may a service-role client sign the `storage_path` from the authorized document row.
+5. Return the same not-found response for unknown token, missing mapping, and RLS-hidden document to avoid disclosing record existence.
+
+Do not create this table or resolver until the parent-record mapping, document-type classification, and staging tests are approved. The current inventory query and validator are preparation tools only.
