@@ -6456,5 +6456,57 @@ textarea.input{min-height:88px;resize:vertical}
 @media(max-width:700px){.v10037-filters,.v10037-guidance-grid{grid-template-columns:1fr}.v10037-filters>*{width:100%}.v10037-event-card{padding:11px}.v10037-event-top{align-items:flex-start}}
 </style>
 
+
+<script id="v10038-document-center">
+/* ===== V100.38 Document Center — synthetic metadata only ===== */
+(function(){
+ if(typeof V==='undefined'||typeof NAV==='undefined'||typeof IN==='undefined'||typeof CHG==='undefined'||typeof A==='undefined')return;
+ const docs=[
+  {id:'DOC-DEMO-001',name:'ใบสมัครสมาชิก (ตัวอย่าง)',type:'application',fund:'four',member:'MBR-DEMO-014',date:'2026-12-10',status:'ครบถ้วน',note:'รายการสาธิต ไม่มีไฟล์เอกสารจริง'},
+  {id:'DOC-DEMO-002',name:'สำเนาเอกสารประกอบ (ตัวอย่าง)',type:'identity',fund:'four',member:'MBR-DEMO-018',date:'2026-12-09',status:'รอตรวจ',note:'ใช้ทดสอบสถานะการตรวจเอกสารเท่านั้น'},
+  {id:'DOC-DEMO-003',name:'หลักฐานรับชำระ (ตัวอย่าง)',type:'receipt',fund:'four',member:'MBR-DEMO-014',date:'2026-12-08',status:'ครบถ้วน',note:'ไม่มีเลขที่ใบเสร็จหรือยอดเงินจริง'},
+  {id:'DOC-DEMO-004',name:'แบบลงนาม (ตัวอย่าง)',type:'signature',fund:'four',member:'MBR-DEMO-021',date:'2026-12-07',status:'ขาดเอกสาร',note:'ตัวอย่างรายการที่ต้องติดตามเอกสาร'},
+  {id:'DOC-DEMO-005',name:'ใบสมัครสวัสดิการ (ตัวอย่าง)',type:'application',fund:'lbk',member:'MBR-DEMO-032',date:'2026-12-06',status:'ครบถ้วน',note:'เป็นเอกสารจำลองของกองทุนลาดบัวขาว'},
+  {id:'DOC-DEMO-006',name:'เอกสารประกอบการสมัคร (ตัวอย่าง)',type:'identity',fund:'lbk',member:'MBR-DEMO-032',date:'2026-12-05',status:'รอตรวจ',note:'ไม่ใช่สำเนาบัตรประชาชนจริง'},
+  {id:'DOC-DEMO-007',name:'เอกสารระเบียบกองทุน (ตัวอย่าง)',type:'policy',fund:'lbk',member:'—',date:'2026-12-01',status:'ครบถ้วน',note:'ใช้แสดงหมวดเอกสารอ้างอิงเท่านั้น'},
+  {id:'DOC-DEMO-008',name:'หลักฐานการชำระเงิน (ตัวอย่าง)',type:'receipt',fund:'lbk',member:'MBR-DEMO-032',date:'2026-11-29',status:'ใกล้หมดอายุ',note:'สถานะจำลองเพื่อทดสอบตัวกรอง ไม่ใช่วันหมดอายุจริง'}
+ ];
+ const types=[['all','ทุกประเภท'],['application','ใบสมัคร'],['identity','เอกสารประกอบ'],['receipt','หลักฐานชำระเงิน'],['signature','ลายมือชื่อ'],['policy','ระเบียบกองทุน']];
+ const funds=[['all','ทุกกองทุน'],['four','ฌาปนกิจ 4 ตำบล'],['lbk','กองทุนสวัสดิการลาดบัวขาว']];
+ let q='',type='all',fund='all',status='all';
+ const labelType=k=>(types.find(x=>x[0]===k)||[])[1]||k;
+ const labelFund=k=>k==='four'?'ฌาปนกิจ 4 ตำบล':k==='lbk'?'กองทุนสวัสดิการลาดบัวขาว':'เอกสารกลาง';
+ const statusClass=s=>s==='ครบถ้วน'?'p-ok':s==='ขาดเอกสาร'?'p-bad':s==='ใกล้หมดอายุ'?'p-warn':'p-info';
+ const safe=v=>typeof esc==='function'?esc(String(v??'')):String(v??'');
+ const filtered=()=>docs.filter(d=>(type==='all'||d.type===type)&&(fund==='all'||d.fund===fund)&&(status==='all'||d.status===status)&&(!q||[d.id,d.name,d.member,d.note,labelFund(d.fund),labelType(d.type),d.status].join(' ').toLowerCase().includes(q.trim().toLowerCase())));
+ function cards(){
+  const list=filtered();
+  return list.length?'<div class="v10038-doc-grid">'+list.map(d=>'<article class="v10038-doc-card"><div class="v10038-doc-head"><span class="v10038-doc-icon">'+(d.type==='application'?'▤':d.type==='receipt'?'฿':d.type==='signature'?'✎':d.type==='policy'?'§':'▧')+'</span><span class="pill '+statusClass(d.status)+'">'+safe(d.status)+'</span></div><h4>'+safe(d.name)+'</h4><div class="v10038-doc-meta"><span>'+safe(labelType(d.type))+'</span><span>'+safe(labelFund(d.fund))+'</span></div><div class="v10038-doc-ref"><span>รหัสเอกสาร</span><code>'+safe(d.id)+'</code></div><div class="v10038-doc-ref"><span>รหัสสมาชิก</span><code>'+safe(d.member)+'</code></div><div class="v10038-doc-ref"><span>วันที่บันทึก (ตัวอย่าง)</span><b>'+safe(d.date)+'</b></div><p>'+safe(d.note)+'</p><div class="v10038-doc-no-file">ไฟล์จำลอง · ไม่มีไฟล์แนบหรือปุ่มดาวน์โหลด</div></article>').join('')+'</div>':'<div class="empty">ไม่พบเอกสารตัวอย่างที่ตรงกับตัวกรอง</div>';
+ }
+ V.docCenter=function(){
+  const list=filtered(),complete=docs.filter(d=>d.status==='ครบถ้วน').length,pending=docs.filter(d=>d.status==='รอตรวจ'||d.status==='ขาดเอกสาร').length;
+  return head('Document Center','ศูนย์รวมข้อมูลเอกสาร · แสดงเฉพาะข้อมูลจำลอง ไม่เชื่อมต่อไฟล์จริง','<span class="pill p-info">DEMO METADATA ONLY</span>')+
+  '<div class="bn warn v10038-demo"><b>ข้อจำกัดด้านข้อมูลและความปลอดภัย</b><br>รายการในหน้านี้เป็น metadata จำลอง ไม่มีไฟล์จริง ไม่มีการอ่าน Supabase Storage หรือข้อมูลสมาชิก/ใบสมัคร/การเงิน และไม่สามารถเปิด ดาวน์โหลด อัปโหลด หรือลบเอกสารได้</div>'+
+  '<div class="grid g3 v10038-kpis">'+kpi('รายการเอกสารจำลอง',docs.length,'int','ไม่ใช่จำนวนเอกสารจริง','var(--c2)')+kpi('สถานะครบถ้วน',complete,'int','ตัวอย่างเพื่อสาธิต','var(--c4)')+kpi('ต้องติดตาม',pending,'int','รอตรวจ / ขาดเอกสาร','var(--c8)')+'</div>'+
+  '<section class="card v10038-doc-library"><div class="ch"><h3>คลังเอกสาร</h3><span class="grow"></span><span class="pill p-info">'+list.length+' รายการ</span></div><div class="pb"><div class="v10038-doc-filters"><input class="input search" placeholder="ค้นหาชื่อเอกสาร / รหัส / สมาชิก" value="'+safe(q)+'" data-oninput="docCenterSearch">'+sel('docCenterType','ทุกประเภท',types,type)+sel('docCenterFund','ทุกกองทุน',funds,fund)+sel('docCenterStatus','ทุกสถานะ',[['all','ทุกสถานะ'],['ครบถ้วน','ครบถ้วน'],['รอตรวจ','รอตรวจ'],['ขาดเอกสาร','ขาดเอกสาร'],['ใกล้หมดอายุ','ใกล้หมดอายุ']],status)+'<button class="btn s ghost" data-act="docCenterReset">ล้างตัวกรอง</button></div><div id="v10038DocCards">'+cards()+'</div></div></section>'+
+  '<div class="grid g2 v10038-doc-guides"><section class="card"><div class="ch"><h3>ขอบเขตการเข้าถึง</h3></div><div class="pb"><ul><li>จำกัดเมนูด้วยสิทธิ์ <code>documents.read</code></li><li>แสดงรหัสสมาชิกแบบตัวอย่าง ไม่แสดงข้อมูลระบุตัวบุคคล</li><li>ก่อนใช้จริงต้องตรวจสิทธิ์ระดับกองทุน/ตำบลและเจ้าของเอกสารฝั่งเซิร์ฟเวอร์</li></ul></div></section><section class="card"><div class="ch"><h3>แนวทางจัดเก็บไฟล์จริง</h3></div><div class="pb"><ul><li>ใช้ private bucket และ signed URL อายุสั้น</li><li>ตรวจ MIME type ขนาดไฟล์ และ malware ก่อนรับไฟล์</li><li>บันทึกผู้เพิ่มไฟล์ เวลา เวอร์ชัน และประวัติการเข้าถึง</li><li>กำหนดอายุเก็บรักษาและกระบวนการลบตามนโยบาย</li></ul></div></section></div>';
+ };
+ NAV.push({p:'docCenter',i:'folder-open',t:'ศูนย์เอกสาร',perm:'documents.read'});
+ function refresh(){const box=document.getElementById('v10038DocCards');if(box)box.innerHTML=cards();const count=document.querySelector('.v10038-doc-library .pill');if(count)count.textContent=filtered().length+' รายการ';}
+ IN.docCenterSearch=el=>{q=String(el&&el.value||'');refresh();};
+ CHG.docCenterType=el=>{type=String(el&&el.value||'all');refresh();};
+ CHG.docCenterFund=el=>{fund=String(el&&el.value||'all');refresh();};
+ CHG.docCenterStatus=el=>{status=String(el&&el.value||'all');refresh();};
+ A.docCenterReset=()=>{q='';type='all';fund='all';status='all';if(typeof render==='function')render();};
+ window.__V10038_DOCUMENT_QA__={syntheticOnly:true,records:docs.length,noFilePayloads:docs.every(d=>!('url'in d)&&!('blob'in d)&&!('file'in d)),noPersistence:true};
+})();
+</script>
+<style id="v10038-document-center">
+.v10038-demo{margin-bottom:14px}.v10038-kpis{margin-bottom:14px}.v10038-doc-filters{display:grid;grid-template-columns:minmax(190px,1.3fr) repeat(3,minmax(140px,.7fr)) auto;gap:8px;margin-bottom:14px}
+.v10038-doc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.v10038-doc-card{min-width:0;padding:14px;border:1px solid var(--ln);border-radius:14px;background:var(--sf);box-shadow:0 4px 16px rgba(20,40,70,.04)}.v10038-doc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.v10038-doc-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--sf2);font-size:20px;color:var(--c2)}.v10038-doc-card h4{margin:12px 0 7px;font-size:15px}.v10038-doc-meta{display:flex;flex-wrap:wrap;gap:6px;color:var(--mu);font-size:12px}.v10038-doc-ref{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px}.v10038-doc-ref span{color:var(--mu)}.v10038-doc-ref code{max-width:60%;overflow-wrap:anywhere}.v10038-doc-card p{margin:10px 0;color:var(--mu);font-size:12px;min-height:34px}.v10038-doc-no-file{padding:8px;border-radius:8px;background:var(--sf2);color:var(--mu);font-size:11px;text-align:center}.v10038-doc-guides{margin-top:14px}.v10038-doc-guides ul{margin:0;padding-left:19px}.v10038-doc-guides li{margin:7px 0;font-size:13px}
+@media(max-width:1050px){.v10038-doc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v10038-doc-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.v10038-doc-grid,.v10038-doc-filters,.v10038-doc-guides{grid-template-columns:1fr}.v10038-doc-filters>*{width:100%}.v10038-doc-card{padding:12px}}
+</style>
+
 </body>
 </html>
