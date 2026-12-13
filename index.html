@@ -6500,6 +6500,46 @@ textarea.input{min-height:88px;resize:vertical}
  A.docCenterReset=()=>{q='';type='all';fund='all';status='all';if(typeof render==='function')render();};
  window.__V10038_DOCUMENT_QA__={syntheticOnly:true,records:docs.length,noFilePayloads:docs.every(d=>!('url'in d)&&!('blob'in d)&&!('file'in d)),noPersistence:true};
 })();
+
+/* ===== V100.39 Notification Center · synthetic preview only ===== */
+(()=>{
+ const notifications=[
+  {id:'NTF-DEMO-001',category:'applications',severity:'warning',read:false,at:'12 ธ.ค. 2569 · 09:15',source:'รับสมัคร/ใบสมัคร',ref:'APP-DEMO-104',title:'มีใบสมัครตัวอย่างรอตรวจสอบ',message:'รายการสาธิตอยู่ในสถานะรอตรวจเอกสาร',next:'ตรวจรายการและเอกสารประกอบในขั้นตอนงานจริง'},
+  {id:'NTF-DEMO-002',category:'finance',severity:'critical',read:false,at:'12 ธ.ค. 2569 · 08:40',source:'การเงินกองทุน',ref:'PAY-DEMO-208',title:'พบรายการชำระตัวอย่างที่ต้องกระทบยอด',message:'ข้อมูลตัวอย่างแสดงความแตกต่างระหว่างยอดรับกับยอดอ้างอิง',next:'ให้ผู้ตรวจสอบกระทบยอดก่อนปิดรอบ'},
+  {id:'NTF-DEMO-003',category:'documents',severity:'warning',read:false,at:'11 ธ.ค. 2569 · 16:20',source:'ศูนย์เอกสาร',ref:'DOC-DEMO-031',title:'เอกสารตัวอย่างยังไม่ครบ',message:'รายการสาธิตมีสถานะขาดเอกสาร',next:'ตรวจรายการเอกสารที่ต้องใช้และติดตามผู้ยื่น'},
+  {id:'NTF-DEMO-004',category:'security',severity:'critical',read:true,at:'11 ธ.ค. 2569 · 14:05',source:'ความปลอดภัย',ref:'SEC-DEMO-007',title:'ตัวอย่างการแจ้งเตือนการเข้าถึง',message:'จำลองเหตุการณ์ที่ควรตรวจสอบสิทธิ์การใช้งาน',next:'ตรวจสอบบันทึกเหตุการณ์และสิทธิ์ฝั่งเซิร์ฟเวอร์'},
+  {id:'NTF-DEMO-005',category:'line',severity:'info',read:false,at:'11 ธ.ค. 2569 · 11:30',source:'LINE OA · สถานะจำลอง',ref:'LINE-DEMO-009',title:'ตัวอย่างสถานะเตรียมส่งข้อความ',message:'นี่เป็นสถานะจำลองเท่านั้น ไม่มีการเชื่อมต่อ LINE OA หรือส่งข้อความ',next:'ก่อนใช้งานจริงต้องอนุมัติข้อความ ผู้รับ และระบบเชื่อมต่อ'},
+  {id:'NTF-DEMO-006',category:'applications',severity:'info',read:true,at:'10 ธ.ค. 2569 · 10:10',source:'รับสมัคร/ใบสมัคร',ref:'APP-DEMO-098',title:'รับใบสมัครตัวอย่างแล้ว',message:'รายการตัวอย่างผ่านขั้นตอนรับข้อมูลเบื้องต้น',next:'ติดตามขั้นตอนพิจารณาตามสิทธิ์'},
+  {id:'NTF-DEMO-007',category:'finance',severity:'warning',read:true,at:'09 ธ.ค. 2569 · 15:45',source:'การเงินกองทุน',ref:'RCPT-DEMO-055',title:'ใบเสร็จตัวอย่างรอการตรวจทาน',message:'ข้อมูลตัวอย่างใช้สาธิตการแจ้งเตือนงานการเงิน',next:'ตรวจเลขอ้างอิงและเอกสารก่อนยืนยันในระบบจริง'},
+  {id:'NTF-DEMO-008',category:'line',severity:'warning',read:true,at:'09 ธ.ค. 2569 · 09:00',source:'LINE OA · สถานะจำลอง',ref:'LINE-DEMO-004',title:'ตัวอย่างข้อความส่งไม่สำเร็จ',message:'สถานะจำลองสำหรับออกแบบการติดตามการส่ง ไม่ใช่ผลจาก LINE OA จริง',next:'ระบบจริงควรตรวจ response code และ retry policy'}
+ ];
+ const categoryLabels={applications:'ใบสมัคร',finance:'การเงิน',documents:'เอกสาร',security:'ระบบ/ความปลอดภัย',line:'LINE OA'};
+ const severityLabels={info:'ข้อมูล',warning:'ควรติดตาม',critical:'เร่งด่วน'};
+ let query='',category='all',severity='all',readState='all',selected='';
+ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const visible=()=>notifications.filter(n=>(category==='all'||n.category===category)&&(severity==='all'||n.severity===severity)&&(readState==='all'||(readState==='unread'?!n.read:n.read))&&(!query||[n.id,n.source,n.ref,n.title,n.message,n.next].join(' ').toLowerCase().includes(query.toLowerCase())));
+ const counts=()=>({all:notifications.length,unread:notifications.filter(n=>!n.read).length,critical:notifications.filter(n=>n.severity==='critical').length,follow:notifications.filter(n=>!n.read||n.severity!=='info').length});
+ const cards=()=>{const list=visible();return list.length?'<div class="v10039-list">'+list.map(n=>'<article class="v10039-item '+(n.read?'is-read':'is-unread')+' '+(selected===n.id?'is-open':'')+'"><div class="v10039-item-main"><span class="v10039-sev '+n.severity+'">'+severityLabels[n.severity]+'</span><span class="v10039-cat">'+categoryLabels[n.category]+'</span><span class="v10039-time">'+n.at+'</span></div><div class="v10039-item-body"><span class="v10039-dot" aria-hidden="true"></span><div class="v10039-item-copy"><h4>'+esc(n.title)+'</h4><p>'+esc(n.message)+'</p><div class="v10039-item-meta"><span>'+esc(n.source)+'</span><code>'+esc(n.ref)+'</code></div></div><div class="v10039-item-actions"><button class="btn s ghost" data-act="notificationDetail" data-id="'+n.id+'">'+(selected===n.id?'ย่อรายละเอียด':'รายละเอียด')+'</button>'+(n.read?'':'<button class="btn s" data-act="notificationRead" data-id="'+n.id+'">ทำเครื่องหมายว่าอ่านแล้ว</button>')+'</div></div>'+(selected===n.id?'<div class="v10039-detail"><b>แนวทางดำเนินการ</b><p>'+esc(n.next)+'</p><span class="xs fa">รหัสอ้างอิง: '+esc(n.id)+'</span></div>':'')+'</article>').join('')+'</div>':'<div class="empty">ไม่พบการแจ้งเตือนที่ตรงกับตัวกรอง</div>'};
+ V.notifications=function(){
+  const c=counts(),list=visible();
+  return head('Notification Center','ศูนย์รวมการแจ้งเตือน · รายการทั้งหมดเป็นข้อมูลจำลอง','<span class="pill p-info">DEMO ONLY · NO LIVE DELIVERY</span>')+
+  '<div class="bn warn v10039-banner"><b>โหมด Preview — ไม่มีการส่งข้อความจริง</b><br>หน้านี้ไม่อ่านข้อมูลสมาชิก ใบสมัคร การเงิน หรือ Supabase และไม่เรียก LINE OA API การเปลี่ยนสถานะอ่านแล้วอยู่ในหน่วยความจำของหน้าเว็บเท่านั้น เมื่อโหลดใหม่จะกลับเป็นค่าเริ่มต้น</div>'+
+  '<div class="grid g4 v10039-kpis">'+kpi('การแจ้งเตือนตัวอย่าง',c.all,'int','ไม่ใช่จำนวนจริง','var(--c2)')+kpi('ยังไม่อ่าน',c.unread,'int','สถานะจำลอง','var(--c4)')+kpi('เร่งด่วน',c.critical,'int','ตัวอย่างเพื่อสาธิต','var(--c8)')+kpi('รายการติดตาม',c.follow,'int','ยังไม่อ่านหรือไม่ใช่ข้อมูลทั่วไป','var(--c1)')+'</div>'+
+  '<section class="card v10039-panel"><div class="ch"><h3>รายการแจ้งเตือน</h3><span class="grow"></span><span class="pill p-info">'+list.length+' รายการ</span></div><div class="pb"><div class="v10039-filters"><input class="input search" placeholder="ค้นหาหัวข้อ / โมดูล / รหัสอ้างอิง" value="'+esc(query)+'" data-oninput="notificationSearch">'+sel('notificationCategory','ทุกประเภท',[['all','ทุกประเภท'],['applications','ใบสมัคร'],['finance','การเงิน'],['documents','เอกสาร'],['security','ระบบ/ความปลอดภัย'],['line','LINE OA']],category)+sel('notificationSeverity','ทุกระดับ',[['all','ทุกระดับ'],['info','ข้อมูล'],['warning','ควรติดตาม'],['critical','เร่งด่วน']],severity)+sel('notificationRead','ทุกสถานะ',[['all','ทุกสถานะ'],['unread','ยังไม่อ่าน'],['read','อ่านแล้ว']],readState)+'<button class="btn s ghost" data-act="notificationReset">ล้างตัวกรอง</button></div><div id="v10039List">'+cards()+'</div></div></section>'+
+  '<section class="card v10039-line"><div class="ch"><h3>การเชื่อมต่อ LINE Official Account</h3><span class="grow"></span><span class="pill p-warn">เตรียมความพร้อมเท่านั้น</span></div><div class="pb"><div class="v10039-line-grid"><div><b>สถานะใน Preview</b><p>จำลองสถานะรอส่ง / ส่งไม่สำเร็จ เพื่อออกแบบหน้าติดตามเท่านั้น</p></div><div><b>ก่อนเปิดใช้งานจริง</b><p>ต้องกำหนดผู้รับตามสิทธิ์ ขออนุมัติข้อความ จัดเก็บ token อย่างปลอดภัย และตรวจผลส่งจากฝั่งเซิร์ฟเวอร์</p></div><div><b>การป้องกันข้อมูล</b><p>ไม่แสดงชื่อสมาชิก เบอร์โทร เลขบัตร หรือ token ในรายการแจ้งเตือน</p></div></div><div class="v10039-no-send">ไม่มีปุ่มส่งข้อความ · ไม่มี credentials · ไม่มี API call</div></div></section>';
+ };
+ NAV.push({p:'notifications',i:'bell',t:'ศูนย์แจ้งเตือน',perm:'audit.view'});
+ function refresh(){const box=document.getElementById('v10039List');if(box)box.innerHTML=cards();const pill=document.querySelector('.v10039-panel .pill');if(pill)pill.textContent=visible().length+' รายการ';}
+ IN.notificationSearch=el=>{query=String(el&&el.value||'');refresh()};
+ CHG.notificationCategory=el=>{category=String(el&&el.value||'all');refresh()};
+ CHG.notificationSeverity=el=>{severity=String(el&&el.value||'all');refresh()};
+ CHG.notificationRead=el=>{readState=String(el&&el.value||'all');refresh()};
+ A.notificationReset=()=>{query='';category='all';severity='all';readState='all';selected='';render()};
+ A.notificationDetail=d=>{selected=selected===d.id?'':d.id;refresh()};
+ A.notificationRead=d=>{const n=notifications.find(x=>x.id===d.id);if(n)n.read=true;refresh()};
+ window.__V10039_NOTIFICATION_QA__={syntheticOnly:true,records:notifications.length,categories:Object.keys(categoryLabels),severities:Object.keys(severityLabels),noLiveReads:true,noNetworkCalls:true,noPersistence:true,lineMockOnly:true,containsDirectIdentifiers:false};
+})();
+
 </script>
 <style id="v10038-document-center">
 .v10038-demo{margin-bottom:14px}.v10038-kpis{margin-bottom:14px}.v10038-doc-filters{display:grid;grid-template-columns:minmax(190px,1.3fr) repeat(3,minmax(140px,.7fr)) auto;gap:8px;margin-bottom:14px}
