@@ -38,7 +38,7 @@ assert.match(wrappedExportFn, /data:S/);
 const importFn = section('CHG.importFile=el=>{', '/* ===== events ===== */');
 assert.match(importFn, /need\('backup\.manage'\)/);
 assert.match(importFn, /JSON\.parse\(rd\.result\)/);
-assert.match(importFn, /Array\.isArray\(s\.members\)/);
+assert.match(importFn, /v10040NormalizeBackup\(parsed\)/);
 assert.match(importFn, /confirmBox\(/);
 assert.match(importFn, /undoPush\('นำเข้าไฟล์'\)/);
 assert.match(importFn, /S=defaults\(s\)/);
