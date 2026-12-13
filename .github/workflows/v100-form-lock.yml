@@ -1,7 +1,7 @@
 name: V100 application and access regression
 on:
   pull_request:
-    branches: [v100.24-ui-accessibility, v100.25-quality-gates-preview, v100.34-codeandchill-design-preview, v100.35-smart-dashboard-member360-preview, v100.36-financial-audit-preview, v100.37-activity-timeline-preview]
+    branches: [v100.24-ui-accessibility, v100.25-quality-gates-preview, v100.34-codeandchill-design-preview, v100.35-smart-dashboard-member360-preview, v100.36-financial-audit-preview, v100.37-activity-timeline-preview, v100.38-document-center-preview]
     paths:
       - "index.html"
       - "tests/**"
@@ -13,7 +13,7 @@ on:
       - "docs/V100.35-SMART-DASHBOARD-MEMBER360.md"
       - "docs/V100.36-FINANCIAL-AUDIT.md"
       - "docs/V100.37-ACTIVITY-TIMELINE.md"
-      - "docs/V100.37-ACTIVITY-TIMELINE.md"
+      - "docs/V100.38-DOCUMENT-CENTER.md"
       - "supabase/audit/**"
       - ".github/workflows/v100-form-lock.yml"
   push:
@@ -26,6 +26,10 @@ on:
       - "docs/V100.32-STORAGE-BOUNDARY-TWO-ACCOUNT-GATE.md"
       - "docs/V100.33-BACKUP-RECOVERY-AUDIT.md"
       - "docs/V100.34-CODE-AND-CHILL-DESIGN-ADAPTATION.md"
+      - "docs/V100.35-SMART-DASHBOARD-MEMBER360.md"
+      - "docs/V100.36-FINANCIAL-AUDIT.md"
+      - "docs/V100.37-ACTIVITY-TIMELINE.md"
+      - "docs/V100.38-DOCUMENT-CENTER.md"
       - "supabase/audit/**"
       - ".github/workflows/v100-form-lock.yml"
 permissions:
@@ -66,5 +70,5 @@ jobs:
         run: node tests/v10036-financial-audit.mjs
       - name: Verify V100.37 synthetic activity timeline boundary
         run: node tests/v10037-activity-timeline.mjs
-      - name: Verify V100.37 synthetic activity timeline boundary
-        run: node tests/v10037-activity-timeline.mjs
+      - name: Verify V100.38 synthetic document center boundary
+        run: node tests/v10038-document-center.mjs
