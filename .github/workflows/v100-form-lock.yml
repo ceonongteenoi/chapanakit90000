@@ -14,7 +14,8 @@ on:
       - "docs/V100.36-FINANCIAL-AUDIT.md"
       - "docs/V100.37-ACTIVITY-TIMELINE.md"
       - "docs/V100.38-DOCUMENT-CENTER.md"
-      - "docs/V100.39-NOTIFICATION-CENTER.md"\n      - "docs/V100.40-BACKUP-RECOVERY.md"
+      - "docs/V100.39-NOTIFICATION-CENTER.md"
+      - "docs/V100.40-BACKUP-RECOVERY.md"
       - "supabase/audit/**"
       - ".github/workflows/v100-form-lock.yml"
   push:
@@ -75,3 +76,5 @@ jobs:
         run: node tests/v10038-document-center.mjs
       - name: Verify V100.39 synthetic notification center boundary
         run: node tests/v10039-notification-center.mjs
+      - name: Verify V100.40 backup recovery boundary
+        run: node tests/v10040-backup-recovery.mjs
