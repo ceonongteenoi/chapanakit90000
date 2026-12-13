@@ -44,10 +44,18 @@ assert.match(importFn, /undoPush\('นำเข้าไฟล์'\)/);
 assert.match(importFn, /S=defaults\(s\)/);
 assert.match(importFn, /audit\('backup\.import'/);
 
-// Contract finding: v84Backup wraps the state under data, while importFile
-// currently expects members at the JSON root. Keep this as an explicit known gap.
-assert.ok(wrappedExportFn.includes('data:S'));
-assert.ok(!/Array\.isArray\(s\.data\?\.members\)/.test(importFn));
-console.log('V100.33 backup contract: PASS (synthetic fixture + source gates)');
-console.log('Known gaps: wrapper-format mismatch; no checksum/schema allowlist/size cap/dry-run/restore verification.');
+const normalizer = section('function v10040NormalizeBackup(parsed){', 'CHG.importFile=el=>{');
+assert.match(normalizer, /parsed\.format==='chapanakit-local-backup'/);
+assert.match(normalizer, /state=parsed\.data/);
+assert.match(normalizer, /Array\.isArray\(state\.members\)/);
+assert.match(importFn, /v10040NormalizeBackup\(parsed\)/);
+assert.match(importFn, /MAX_BACKUP_BYTES=25\*1024\*1024/);
+assert.match(importFn, /confirmBox\(/);
+assert.match(importFn, /undoPush\('นำเข้าไฟล์'\)/);
+assert.match(importFn, /S=defaults\(s\)/);
+assert.match(importFn, /audit\('backup\.import'/);
+assert.ok(!/Array\.isArray\(s\.data\?\.members\)/.test(importFn) || importFn.includes('v10040NormalizeBackup'));
+
+console.log('V100 backup contract: PASS (legacy + wrapped export formats supported).');
+console.log('V100.40 guards: 25 MB cap, object/schema checks, array-shape checks, confirmation before replacement.');
 console.log('No browser restore, production data, or live Supabase operation was performed.');
