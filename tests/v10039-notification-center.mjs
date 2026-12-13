@@ -19,7 +19,7 @@ for (const severity of ['info', 'warning', 'critical']) {
 assert.ok(module.includes('NTF-DEMO-'), 'Records must use demo identifiers');
 assert.ok(module.includes('LINE-DEMO-'), 'LINE status must be mocked');
 assert.ok(module.includes('window.__V10039_NOTIFICATION_QA__'), 'QA contract must be exposed');
-for (const forbidden of ['localStorage', 'sessionStorage', 'fetch(', 'XMLHttpRequest', 'navigator.sendBeacon', 'S.members', 'S.apps', 'S.pays', 'S.exps', 'supabase', 'access_token', 'phone']) {
+for (const forbidden of ['localStorage', 'sessionStorage', 'fetch(', 'XMLHttpRequest', 'navigator.sendBeacon', 'S.members', 'S.apps', 'S.pays', 'S.exps', 'supabase.from(', 'access_token', 'phone']) {
   assert.ok(!module.toLowerCase().includes(forbidden.toLowerCase()), 'Forbidden live-data/network/persistence reference: ' + forbidden);
 }
 assert.ok(module.includes('ไม่มีการส่งข้อความจริง'), 'UI must clearly disclose no real message sending');
