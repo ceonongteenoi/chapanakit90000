@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import { resolveApplicationCallerContext } from "../src/applications/authorization-contract.mjs";
+import { isSupplementaryFund as isServerSupplementaryFund } from "../src/applications/fund-eligibility.mjs";
 const require = createRequire(import.meta.url);
 const { isSupplementaryFund, listApplicationFunds } = require("../src/applications/fund-eligibility.js");
 
@@ -13,6 +14,7 @@ test("identifies the two named supplementary funds without matching other welfar
   assert.equal(isSupplementaryFund({ fund_code: "NONG_BUA", name: "กองทุนสวัสดิการหนองบัว" }), true);
   assert.equal(isSupplementaryFund({ id: "F5", name: "กองทุนสวัสดิการตำบลลาดบัวขาว" }), false);
   assert.equal(isSupplementaryFund({ id: "F1", name: "กองทุนกลาง ฌาปนกิจ 4 ตำบล" }), false);
+  assert.equal(isServerSupplementaryFund({ fund_code: "BAN_LAO", name: "กองทุนเสริม บ้านเหล่า" }), true);
 });
 
 test("only active non-supplementary funds appear in new application choices", () => {
