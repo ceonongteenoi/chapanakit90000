@@ -25,6 +25,7 @@ on:
       - "docs/V100.48-PRODUCTION-INTEGRATION-AUDIT.md"
       - "docs/V100.50-APPLICATION-SYNC-READINESS.md"
       - "docs/V100.51-APPLICATION-SUBMISSION-CONTRACT.md"
+      - "docs/V100.52-IDENTITY-FINGERPRINT.md"
       - "supabase/audit/**"
       - "supabase/migrations/**"
       - ".github/workflows/v100-form-lock.yml"
@@ -110,3 +111,5 @@ jobs:
         run: node --test tests/v10050-application-sync-readiness.test.mjs
       - name: Verify V100.51 application submission contract
         run: node --test tests/v10051-application-submission-contract.test.mjs
+      - name: Verify V100.52 server-side identity fingerprint primitive
+        run: node --test tests/v10052-identity-fingerprint.test.mjs
