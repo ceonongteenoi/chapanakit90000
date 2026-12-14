@@ -4,8 +4,8 @@ function normalizeNationalId(value) {
   if (typeof value !== "string") {
     throw new TypeError("National ID input must be a string.");
   }
-  const normalized = value.replace(/[\\s-]/g, "");
-  if (!/^\\d{13}$/.test(normalized)) {
+  const normalized = value.replace(/[\s-]/g, "");
+  if (!/^\d{13}$/.test(normalized)) {
     throw new TypeError("National ID must contain exactly 13 ASCII digits.");
   }
   return normalized;
@@ -56,8 +56,8 @@ export async function createIdentityFingerprint({ nationalId, secret, keyVersion
   const version = validateVersion(keyVersion);
   // Domain-separate versions so a key accidentally registered under another
   // version cannot validate an old fingerprint.
-  const digest = await hmacHex(`v${version}:${normalizedId}`, secret);
-  return `hmac-sha256:v${version}:${digest}`;
+  const digest = await hmacHex(\`v\${version}:\${normalizedId}\`, secret);
+  return \`hmac-sha256:v\${version}:\${digest}\`;
 }
 
 function constantTimeHexEqual(left, right) {
