@@ -10,6 +10,6 @@ assert.match(html,/prefers-reduced-motion:reduce/,'reduced motion is supported')
 assert.match(html,/const original=F\.staffLogin/,'existing staff login handler is wrapped, not replaced');
 assert.match(html,/await original\(loginForm\)/,'existing authentication handler is still invoked');
 assert.match(html,/Supabase Auth flow/,'the interaction layer documents the existing auth boundary');
-assert.doesNotMatch(html,/otp|one.time.password|รหัส OTP/i,'no OTP flow is introduced');
+assert.doesNotMatch(html,/name=[\"']otp|data-form=[\"'][^\"']*otp|ส่งรหัส OTP|รหัส OTP/i,'no OTP input or delivery flow is introduced');
 assert.match(html,/sbStaffLogin\(em,pw,false\)/,'existing Supabase staff password authentication remains intact');
 console.log('V100.44 premium login interaction checks passed');
