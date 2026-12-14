@@ -13,6 +13,7 @@ function fail(code, message) {
  */
 export function prepareApplicationSubmission({
   applicantData,
+  nationalId,
   localStatus,
   identityFingerprint,
   callerContext,
@@ -62,7 +63,7 @@ export function prepareApplicationSubmission({
 
   let separatedIdentity;
   try {
-    separatedIdentity = separateApplicationIdentity(applicantData);
+    separatedIdentity = separateApplicationIdentity({ ...applicantData, idc: nationalId ?? applicantData.idc });
   } catch {
     return fail("IDENTITY_PAYLOAD_INVALID", "Applicant identity data could not be safely separated.");
   }
