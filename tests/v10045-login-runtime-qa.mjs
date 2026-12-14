@@ -20,6 +20,7 @@ function setup(original){
   const password={
     type:'password',classList:makeClassList(),focused:false,
     focus(){this.focused=true;},
+    addEventListener(name,fn){this['on'+name]=fn;},
     insertAdjacentElement(position,node){insertedControl=node;},
   };
   const submit={disabled:false,textContent:'เข้าสู่ระบบ',classList:makeClassList()};
