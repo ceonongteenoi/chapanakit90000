@@ -41,7 +41,7 @@ function validateIdentityPayload(payload) {
     fail("Private identity payload must contain only applicantId and beneficiaries.");
   }
   if (payload.applicantId !== null &&
-      (typeof payload.applicantId !== "string" || !/^\\d{13}$/.test(payload.applicantId))) {
+      (typeof payload.applicantId !== "string" || !/^\d{13}$/.test(payload.applicantId))) {
     fail("Applicant identity must be a normalized 13-digit string or null.");
   }
   if (!Array.isArray(payload.beneficiaries)) {
@@ -53,7 +53,7 @@ function validateIdentityPayload(payload) {
         !Number.isSafeInteger(entry.index) || entry.index < 0 ||
         seenIndexes.has(entry.index) ||
         (entry.nationalId !== null &&
-          (typeof entry.nationalId !== "string" || !/^\\d{13}$/.test(entry.nationalId)))) {
+          (typeof entry.nationalId !== "string" || !/^\d{13}$/.test(entry.nationalId)))) {
       fail("Beneficiary identity entry must contain a unique index and a normalized 13-digit ID or null.");
     }
     seenIndexes.add(entry.index);
