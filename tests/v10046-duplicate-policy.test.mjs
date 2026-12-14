@@ -108,6 +108,33 @@ test("unknown status in another fund warns but does not block", () => {
   assert.deepEqual(result.warnings, [{ reference: "APP-UNKNOWN-OTHER", matchedFundIds: ["fund-B"] }]);
 });
 
+
+test("permits reapplication for all explicitly allowed terminal statuses", () => {
+  for (const status of ["draft", "rejected", "cancelled"]) {
+    const result = classifyApplicationDuplicates({
+      identityFingerprint: fingerprint,
+      candidateFundIds: ["fund-A"],
+      activeStatuses,
+      existingApplications: [
+        { reference: "APP-TERMINAL", identityFingerprint: fingerprint, fundIds: ["fund-A"], status },
+      ],
+    });
+    assert.equal(result.allowed, true, status);
+    assert.equal(result.blocked, false, status);
+  }
+});
+
+test("fails closed when an identity-linked application has no fund scope", () => {
+  assert.throws(() => classifyApplicationDuplicates({
+    identityFingerprint: fingerprint,
+    candidateFundIds: ["fund-A"],
+    activeStatuses,
+    existingApplications: [
+      { reference: "APP-MALFORMED", identityFingerprint: fingerprint, fundIds: [], status: "legacy_unknown" },
+    ],
+  }), /fundIds must not be empty/);
+});
+
 test("does not reveal identity fingerprint or unrelated record fields in results", () => {
   const result = classifyApplicationDuplicates({
     identityFingerprint: fingerprint,
