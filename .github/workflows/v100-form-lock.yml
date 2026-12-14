@@ -1,7 +1,7 @@
 name: V100 application and access regression
 on:
   pull_request:
-    branches: [v100.24-ui-accessibility, v100.25-quality-gates-preview, v100.34-codeandchill-design-preview, v100.35-smart-dashboard-member360-preview, v100.36-financial-audit-preview, v100.37-activity-timeline-preview, v100.38-document-center-preview, v100.39-notification-center-preview, v100.40-backup-recovery-preview, v100.41-data-integrity-preview, v100.42-backup-history-preview, v100.43-backup-preview-security-preview, v100.44-premium-login-interactions-preview, v100.45-login-runtime-qa-preview, v100.46-duplicate-policy-preview, v100.47-atomic-application-preview, v100.48-production-integration-audit-preview, v100.49-fix-application-sync-ledger-preview, v10050-application-sync-readiness-preview, v10051-application-submission-contract-preview, v10054-atomic-application-service-preview]
+    branches: [v100.24-ui-accessibility, v100.25-quality-gates-preview, v100.34-codeandchill-design-preview, v100.35-smart-dashboard-member360-preview, v100.36-financial-audit-preview, v100.37-activity-timeline-preview, v100.38-document-center-preview, v100.39-notification-center-preview, v100.40-backup-recovery-preview, v100.41-data-integrity-preview, v100.42-backup-history-preview, v100.43-backup-preview-security-preview, v100.44-premium-login-interactions-preview, v100.45-login-runtime-qa-preview, v100.46-duplicate-policy-preview, v100.47-atomic-application-preview, v100.48-production-integration-audit-preview, v100.49-fix-application-sync-ledger-preview, v10050-application-sync-readiness-preview, v10051-application-submission-contract-preview, v10054-atomic-application-service-preview, v10055-remove-supplementary-funds-preview]
     paths:
       - "index.html"
       - "src/applications/**"
@@ -33,7 +33,7 @@ on:
       - "supabase/migrations/**"
       - ".github/workflows/v100-form-lock.yml"
   push:
-    branches: [v100.25-quality-gates-preview, v100.34-codeandchill-design-preview, v100.35-smart-dashboard-member360-preview, v100.36-financial-audit-preview, v100.37-activity-timeline-preview, v100.38-document-center-preview, v100.39-notification-center-preview, v100.40-backup-recovery-preview, v100.41-data-integrity-preview, v100.42-backup-history-preview, v100.45-login-runtime-qa-preview, v100.46-duplicate-policy-preview, v100.48-production-integration-audit-preview, v10050-application-sync-readiness-preview]
+    branches: [v100.25-quality-gates-preview, v100.34-codeandchill-design-preview, v100.35-smart-dashboard-member360-preview, v100.36-financial-audit-preview, v100.37-activity-timeline-preview, v100.38-document-center-preview, v100.39-notification-center-preview, v100.40-backup-recovery-preview, v100.41-data-integrity-preview, v100.42-backup-history-preview, v100.45-login-runtime-qa-preview, v100.46-duplicate-policy-preview, v100.48-production-integration-audit-preview, v10050-application-sync-readiness-preview, v10056-active-application-status-policy-preview]
     paths:
       - "index.html"
       - "src/applications/**"
@@ -123,3 +123,5 @@ jobs:
         run: node --test tests/v10054-atomic-application-service.test.mjs
       - name: Verify V100.55 supplementary fund application exclusion
         run: node --test tests/v10055-fund-eligibility.test.mjs
+      - name: Verify V100.56 confirmed active application status policy
+        run: node --test tests/v10056-active-application-status-policy.test.mjs

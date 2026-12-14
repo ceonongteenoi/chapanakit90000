@@ -3,6 +3,7 @@ import { resolveApplicationCallerContext } from "./authorization-contract.mjs";
 import { prepareApplicationSubmission } from "./submission-contract.mjs";
 import { classifyApplicationDuplicates } from "./duplicate-policy.mjs";
 import { isSupplementaryFund } from "./fund-eligibility.mjs";
+import { ACTIVE_APPLICATION_STATUSES } from "./active-status-policy.mjs";
 
 function fail(code, message) {
   return { ok: false, error: { code, message } };
@@ -25,7 +26,7 @@ export async function submitApplicationWithPolicy({
   activeTambonIds,
   fundCatalog,
   configuredAuthorizedFundIds,
-  activeStatuses,
+  activeStatuses = ACTIVE_APPLICATION_STATUSES,
   repository,
 }) {
   if (!repository || typeof repository.withIdentityTransaction !== "function") {
