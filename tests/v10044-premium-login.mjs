@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert.match(html,/V100\.44 Premium Staff Login Interaction Layer/,'premium login styles are present');
+assert.match(html,/login-password-toggle/,'password visibility control is present');
+assert.match(html,/aria-pressed/,'password visibility control exposes state');
+assert.match(html,/login-busy/,'submit loading state is present');
+assert.match(html,/login-success-pop/,'successful login animation is present');
+assert.match(html,/prefers-reduced-motion:reduce/,'reduced motion is supported');
+assert.match(html,/const original=F\.staffLogin/,'existing staff login handler is wrapped, not replaced');
+assert.match(html,/await original\(loginForm\)/,'existing authentication handler is still invoked');
+assert.match(html,/Supabase Auth flow/,'the interaction layer documents the existing auth boundary');
+assert.doesNotMatch(html,/otp|one.time.password|รหัส OTP/i,'no OTP flow is introduced');
+assert.match(html,/sbStaffLogin\(em,pw,false\)/,'existing Supabase staff password authentication remains intact');
+console.log('V100.44 premium login interaction checks passed');
