@@ -29,7 +29,7 @@ function validateIdentityPayload(payload) {
     fail("Private identity payload contains an unsupported field.");
   }
   if (payload.applicantId !== null &&
-      (typeof payload.applicantId !== "string" || !/^\\d{13}$/.test(payload.applicantId))) {
+      (typeof payload.applicantId !== "string" || !/^\d{13}$/.test(payload.applicantId))) {
     fail("Applicant identity must be a normalized 13-digit string or null.");
   }
   if (!Array.isArray(payload.beneficiaries)) {
@@ -40,7 +40,7 @@ function validateIdentityPayload(payload) {
         Object.keys(entry).some((key) => !["index", "nationalId"].includes(key)) ||
         !Number.isSafeInteger(entry.index) || entry.index < 0 ||
         (entry.nationalId !== null &&
-          (typeof entry.nationalId !== "string" || !/^\\d{13}$/.test(entry.nationalId)))) {
+          (typeof entry.nationalId !== "string" || !/^\d{13}$/.test(entry.nationalId)))) {
       fail("Beneficiary identity entry must contain only an index and a normalized 13-digit ID or null.");
     }
   }
