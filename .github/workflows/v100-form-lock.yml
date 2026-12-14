@@ -34,6 +34,7 @@ on:
       - "docs/V100.58-RBAC-POLICY-ALIGNMENT.md"
       - "docs/V100.59-APPLICATION-TRANSACTION-ARCHITECTURE-PROPOSAL.md"
       - "docs/V100.60-IDENTITY-VAULT-ENCRYPTION.md"
+      - "docs/V100.64-FAIL-CLOSED-UNKNOWN-APPLICATION-STATUS.md"
       - "supabase/audit/**"
       - "supabase/migrations/**"
       - ".github/workflows/v100-form-lock.yml"
