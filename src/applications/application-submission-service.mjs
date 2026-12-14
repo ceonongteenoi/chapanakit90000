@@ -120,9 +120,16 @@ export async function submitApplicationWithPolicy({
         identityFingerprint,
       });
 
+      // Return a minimal public response rather than trusting adapter-returned
+      // columns. A future adapter must not be able to leak private vault metadata,
+      // identity fingerprints, encrypted envelopes, or unexpected DB columns.
       return {
         ok: true,
-        record,
+        record: {
+          id: record.id,
+          status: prepared.value.status,
+          fundIds: [...prepared.value.fundIds],
+        },
         duplicateWarnings: duplicateResult.warnings,
       };
     });
