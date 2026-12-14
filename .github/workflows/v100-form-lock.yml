@@ -15,7 +15,8 @@ on:
       - "docs/V100.37-ACTIVITY-TIMELINE.md"
       - "docs/V100.38-DOCUMENT-CENTER.md"
       - "docs/V100.39-NOTIFICATION-CENTER.md"
-      - "docs/V100.40-BACKUP-RECOVERY.md"\n      - "docs/V100.41-DATA-INTEGRITY.md"
+      - "docs/V100.40-BACKUP-RECOVERY.md"
+      - "docs/V100.41-DATA-INTEGRITY.md"
       - "supabase/audit/**"
       - ".github/workflows/v100-form-lock.yml"
   push:
