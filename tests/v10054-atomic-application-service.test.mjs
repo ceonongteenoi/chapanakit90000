@@ -18,8 +18,8 @@ const profile = {
 };
 
 function makeRepository(initial = []) {
-  const records = initial.map((record) => ({ ...record, fundIds: [...record.fundIds] }));
-  const privateIdentityIndex = new Map(initial.map((record) => [
+  let committedRecords = initial.map((record) => ({ ...record, fundIds: [...record.fundIds] }));
+  let committedPrivateIdentityIndex = new Map(initial.map((record) => [
     record.id, { identityFingerprint: record.identityFingerprint },
   ]));
   const locks = new Map();
@@ -41,27 +41,38 @@ function makeRepository(initial = []) {
   }
 
   return {
-    records,
-    privateIdentityIndex,
+    get records() { return committedRecords; },
+    get privateIdentityIndex() { return committedPrivateIdentityIndex; },
     async withIdentityTransaction(fingerprint, callback) {
-      return withLock(fingerprint, async () => callback({
-        async findActiveApplications({ identityFingerprint, activeStatuses }) {
-          return records
-            .filter((record) => privateIdentityIndex.get(record.id)?.identityFingerprint === identityFingerprint &&
-              activeStatuses.includes(record.status))
-            .map((record) => ({ ...record, fundIds: [...record.fundIds] }));
-        },
-        async encryptAndStoreIdentity({ applicationId, identityPayload, identityFingerprint }) {
-          assert.equal(typeof applicationId, "string");
-          assert.equal(typeof identityPayload, "object");
-          privateIdentityIndex.set(applicationId, { identityFingerprint });
-        },
-        async insertApplication(value) {
-          const record = { id: "SYN-" + nextId++, ...value };
-          records.push(record);
-          return { id: record.id, status: record.status, fundIds: [...record.fundIds] };
-        },
-      }));
+      return withLock(fingerprint, async () => {
+        // A transaction publishes staged state only after the callback succeeds.
+        const stagedRecords = committedRecords.map((record) => ({
+          ...record,
+          fundIds: [...record.fundIds],
+        }));
+        const stagedPrivateIdentityIndex = new Map(committedPrivateIdentityIndex);
+        const transaction = {
+          async findApplicationsByIdentity({ identityFingerprint }) {
+            return stagedRecords
+              .filter((record) => stagedPrivateIdentityIndex.get(record.id)?.identityFingerprint === identityFingerprint)
+              .map((record) => ({ ...record, fundIds: [...record.fundIds] }));
+          },
+          async encryptAndStoreIdentity({ applicationId, identityPayload, identityFingerprint }) {
+            assert.equal(typeof applicationId, "string");
+            assert.equal(typeof identityPayload, "object");
+            stagedPrivateIdentityIndex.set(applicationId, { identityFingerprint });
+          },
+          async insertApplication(value) {
+            const record = { id: "SYN-" + nextId++, ...value };
+            stagedRecords.push(record);
+            return { id: record.id, status: record.status, fundIds: [...record.fundIds] };
+          },
+        };
+        const result = await callback(transaction);
+        committedRecords = stagedRecords;
+        committedPrivateIdentityIndex = stagedPrivateIdentityIndex;
+        return result;
+      });
     },
   };
 }
@@ -83,7 +94,7 @@ function request(overrides = {}) {
   };
 }
 
-test("creates a submitted application through the transactional adapter", async () => {
+test("creates a submitted application through the staged transaction adapter", async () => {
   const repository = makeRepository();
   const result = await submitApplicationWithPolicy({ ...request(), repository });
   assert.equal(result.ok, true);
@@ -127,7 +138,7 @@ test("allows another fund and returns a cross-fund warning", async () => {
   assert.equal(result.duplicateWarnings[0].matchedFundIds[0], "F2");
 });
 
-test("serializes concurrent same-identity same-fund submissions", async () => {
+test("serializes concurrent same-identity submissions and commits only one", async () => {
   const repository = makeRepository();
   const [first, second] = await Promise.all([
     submitApplicationWithPolicy({ ...request(), repository }),
