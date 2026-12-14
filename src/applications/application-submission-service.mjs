@@ -2,6 +2,7 @@ import { createIdentityFingerprint } from "./identity-fingerprint.mjs";
 import { resolveApplicationCallerContext } from "./authorization-contract.mjs";
 import { prepareApplicationSubmission } from "./submission-contract.mjs";
 import { classifyApplicationDuplicates } from "./duplicate-policy.mjs";
+import { isSupplementaryFund } from "./fund-eligibility.mjs";
 
 function fail(code, message) {
   return { ok: false, error: { code, message } };
@@ -55,7 +56,7 @@ export async function submitApplicationWithPolicy({
     return fail("IDENTITY_FINGERPRINT_FAILED", "The server could not prepare the identity fingerprint.");
   }
 
-  const activeFundIds = fundCatalog.filter((fund) => fund.is_active).map((fund) => fund.id);
+  const activeFundIds = fundCatalog.filter((fund) => fund.is_active && !isSupplementaryFund(fund)).map((fund) => fund.id);
   const prepared = prepareApplicationSubmission({
     applicantData,
     localStatus,

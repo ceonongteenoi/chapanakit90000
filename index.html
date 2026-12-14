@@ -1873,6 +1873,7 @@ table.t{font-size:13.4px}.t th{padding:11px 12px}.t td{padding:9px 12px}
 .v70-diag-note{font-size:12px;color:var(--mu);margin-top:10px}
 @media(max-width:820px){.v70-diag-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<script src="/src/applications/fund-eligibility.js"></script>
 <script>
 "use strict";
 /* ===== utilities ===== */
@@ -2706,7 +2707,7 @@ function renderWiz(skipSync){
       '<div class="field s2" style="margin:0"><label>ผู้แนะนำ / ตัวแทน</label><input class="input lb-entry" data-w="agent" value="'+esc(d.agent)+'" data-oninput="wizField"></div>'+
       '<div class="field s2" style="margin:0"><label>หมายเหตุ</label><input class="input lb-entry" data-w="notes" value="'+esc(d.notes)+'" data-oninput="wizField"></div></div></div>'+
       '<div id="wizScreen">'+screenHTML(r)+'</div>'+
-      '<div class="sect"><h4>'+ic('bank')+' เลือกกองทุนที่ต้องการสมัคร</h4><p class="xs fa">'+(W.applicationType==='add-fund'?'แสดงเฉพาะกองทุนที่สมาชิกยังไม่ได้สมัคร':'เลือกได้มากกว่า 1 กองทุน แต่ละกองทุนมีคุณสมบัติและค่าใช้จ่ายแยกกัน')+'</p><div class="checks">'+S.funds.filter(f=>f.active&&(!W.applicationType||W.applicationType!=='add-fund'||(W.availableFunds||[]).includes(f.id))).map(f=>'<label class="chk'+(d.funds.includes(f.id)?' on':'')+'"><input type="checkbox" data-wf="funds" value="'+f.id+'"'+(d.funds.includes(f.id)?' checked':'')+' data-onchange="wizFund"> '+esc(f.name)+'</label>').join('')+'</div>'+S.funds.filter(f=>d.funds.includes(f.id)).map(f=>'<div class="sect" style="margin-top:8px;padding:10px"><b>'+esc(f.name)+'</b><div class="xs fa">ค่าสมัคร '+money0(fundEntryFee(f.id))+' บาท'+(f.id==='F5'?' · เรียกเก็บรายศพ 50 บาท · บำรุงรายปี 50 บาท':'')+'</div>'+fundRuleSummary(f)+(f.id==='F5'?'<button type="button" class="btn violet s" style="margin-top:9px" data-act="wizPreviewOfficial">'+ic('eye')+' ดูตัวอย่างใบสมัครฉบับจริง (2 หน้า)</button>':'')+'</div>').join('')+'<div class="bn ok" style="margin-top:8px">รวมค่าสมัครตามกองทุนที่เลือก <b>'+money0(selectedEntryTotal(d.funds))+' บาท</b></div></div>'+
+      '<div class="sect"><h4>'+ic('bank')+' เลือกกองทุนที่ต้องการสมัคร</h4><p class="xs fa">'+(W.applicationType==='add-fund'?'แสดงเฉพาะกองทุนที่สมาชิกยังไม่ได้สมัคร':'เลือกได้มากกว่า 1 กองทุน แต่ละกองทุนมีคุณสมบัติและค่าใช้จ่ายแยกกัน')+'</p><div class="checks">'+V100ApplicationFundEligibility.listApplicationFunds(S.funds).filter(f=>(!W.applicationType||W.applicationType!=='add-fund'||(W.availableFunds||[]).includes(f.id))).map(f=>'<label class="chk'+(d.funds.includes(f.id)?' on':'')+'"><input type="checkbox" data-wf="funds" value="'+f.id+'"'+(d.funds.includes(f.id)?' checked':'')+' data-onchange="wizFund"> '+esc(f.name)+'</label>').join('')+'</div>'+S.funds.filter(f=>d.funds.includes(f.id)).map(f=>'<div class="sect" style="margin-top:8px;padding:10px"><b>'+esc(f.name)+'</b><div class="xs fa">ค่าสมัคร '+money0(fundEntryFee(f.id))+' บาท'+(f.id==='F5'?' · เรียกเก็บรายศพ 50 บาท · บำรุงรายปี 50 บาท':'')+'</div>'+fundRuleSummary(f)+(f.id==='F5'?'<button type="button" class="btn violet s" style="margin-top:9px" data-act="wizPreviewOfficial">'+ic('eye')+' ดูตัวอย่างใบสมัครฉบับจริง (2 หน้า)</button>':'')+'</div>').join('')+'<div class="bn ok" style="margin-top:8px">รวมค่าสมัครตามกองทุนที่เลือก <b>'+money0(selectedEntryTotal(d.funds))+' บาท</b></div></div>'+
       '<div class="sect"><h4>'+ic('heart')+' คัดกรองสุขภาพ</h4><div class="checks">'+DISEASE.map(x=>'<label class="chk bad'+(d.health[x]?' on':'')+'"><input type="checkbox" data-wf="health" value="'+esc(x)+'"'+(d.health[x]?' checked':'')+' data-onchange="wizHealth"> '+x+'</label>').join('')+'</div></div>'+
       '<div class="sect"><h4>'+ic('users')+' ผู้รับผลประโยชน์ (ลากจัดลำดับได้)</h4><div id="beneList">'+beneficiaryRows.map(beneBlock).join('')+'</div><button class="btn s" data-act="beneAdd">'+ic('plus')+' เพิ่มผู้รับ</button></div>'+
       '<div class="sect"><h4>'+ic('wallet')+' ค่าสมัครแรกเข้า</h4><div class="fg">'+
@@ -2956,7 +2957,7 @@ function memberForm(id){
    '<div class="field" style="margin:0"><label>วันสมัคร</label><input class="input" type="date" name="appliedAt" value="'+esc(v.appliedAt)+'" max="'+iso(NOW)+'"></div>'+
    '<div class="field" style="margin:0"><label>เริ่มคุ้มครอง</label><input class="input" type="date" name="coverageStart" value="'+esc(v.coverageStart)+'" max="'+iso(NOW)+'"></div>'+
    '<div class="field s2" style="margin:0"><label>หมายเหตุ</label><input class="input" name="notes" value="'+esc(v.notes||'')+'"></div></div></div>'+
-   '<div class="sect"><h4>'+ic('bank')+' กองทุน</h4><div class="checks">'+S.funds.map(f=>'<label class="chk'+(v.funds.includes(f.id)?' on':'')+'"><input type="checkbox" name="funds" value="'+f.id+'"'+(v.funds.includes(f.id)?' checked':'')+' data-onchange="chkStyle"> '+esc(f.name)+'</label>').join('')+'</div></div>'+
+   '<div class="sect"><h4>'+ic('bank')+' กองทุน</h4><div class="checks">'+S.funds.filter(f=>!V100ApplicationFundEligibility.isSupplementaryFund(f)||v.funds.includes(f.id)).map(f=>'<label class="chk'+(v.funds.includes(f.id)?' on':'')+'"><input type="checkbox" name="funds" value="'+f.id+'"'+(v.funds.includes(f.id)?' checked':'')+' data-onchange="chkStyle"> '+esc(f.name)+'</label>').join('')+'</div></div>'+
    '<div class="sect"><h4>'+ic('heart')+' คัดกรองสุขภาพ</h4><div class="checks">'+DISEASE.map(d=>'<label class="chk bad'+(v.health[d]?' on':'')+'"><input type="checkbox" name="health" value="'+esc(d)+'"'+(v.health[d]?' checked':'')+' data-onchange="chkStyle"> '+d+'</label>').join('')+'</div></div>'+
    '<div class="sect"><h4>'+ic('users')+' ผู้รับผลประโยชน์</h4><div id="beneList">'+v.beneficiaries.map(beneBlock).join('')+'</div><button type="button" class="btn s" data-act="beneAdd">'+ic('plus')+' เพิ่มผู้รับ</button></div>'+
    '<div class="sect"><h4>'+ic('wallet')+' ค่าสมัครแรกเข้า</h4><div class="fg">'+fld('จำนวนเงิน','feeAmount',S.settings.entry,'number')+
@@ -3478,6 +3479,9 @@ A.beneDown=(d,el)=>{const b=el.closest('.bene');if(b.nextElementSibling)b.parent
 const fundWin=f=>f&&f.intakeStart&&f.intakeEnd?[f.intakeStart,f.intakeEnd]:(f&&f.id==='F1'?['2026-08-01','2027-01-31']:null);
 function validate(d,draft){
   const e=[];
+  const originalApplicationFunds=W.editId?(S.apps.find(a=>a.id===W.editId)?.data?.funds||[]):[];
+  const newlySelectedSupplementary=(d.funds||[]).filter(fid=>V100ApplicationFundEligibility.isSupplementaryFund(S.funds.find(f=>f.id===fid))&&!originalApplicationFunds.includes(fid));
+  if(newlySelectedSupplementary.length)e.push('ปิดรับสมัครกองทุนเสริมแล้ว ไม่สามารถเลือกสมัครใหม่ได้');
   if(draft){if(!d.first&&!d.idc)e.push('ฉบับร่างต้องมีอย่างน้อยชื่อหรือเลขบัตร');return e}
   if(!idOK(d.idc))e.push('เลขบัตรประชาชนไม่ถูกต้อง (checksum)');
   const dupCheck=screen(d,W.editId,!!W.pairGroupId);if(dupCheck.issues.some(x=>x.includes('สมัครกองทุน')&&x.includes('ซ้ำไม่ได้')))e.push(...dupCheck.issues.filter(x=>x.includes('สมัครกองทุน')&&x.includes('ซ้ำไม่ได้')));
@@ -3941,7 +3945,7 @@ F.member=f=>{
   const d={id:f.dataset.id,code:g('code'),idc:g('idc'),prefix:g('prefix'),first:g('first'),last:g('last'),dob:g('dob'),phone:g('phone'),tambon:g('tambon'),moo:Number(g('moo'))||1,agent:g('agent'),appliedAt:g('appliedAt'),coverageStart:g('coverageStart'),status:g('status'),notes:g('notes'),
     funds:$$('[name=funds]:checked',f).map(e=>e.value),health,beneficiaries:readBenes().filter(b=>b.name),couple:!!f.querySelector('[name=couple]').checked,consent:!!f.querySelector('[name=consent]').checked,
     feeAmount:Number(g('feeAmount'))||0,feePaid:g('feePaid')==='1',feeDate:g('feeDate'),feeMethod:g('feeMethod')};
-  const e=[];if(!d.first||!d.last)e.push('กรอกชื่อ-นามสกุล');if(!idOK(d.idc))e.push('เลขบัตรไม่ถูกต้อง (checksum)');
+  const e=[];const previousMemberFunds=d.id?(IDX.m.get(d.id)?.funds||[]):[];if((d.funds||[]).some(fid=>V100ApplicationFundEligibility.isSupplementaryFund(S.funds.find(f=>f.id===fid))&&!previousMemberFunds.includes(fid)))e.push('กองทุนเสริมปิดรับสมัครสมาชิกใหม่แล้ว');if(!d.first||!d.last)e.push('กรอกชื่อ-นามสกุล');if(!idOK(d.idc))e.push('เลขบัตรไม่ถูกต้อง (checksum)');
   if(S.members.some(m=>m.idc===d.idc&&m.id!==d.id))e.push('เลขบัตรซ้ำกับสมาชิกอื่น');if(!d.dob)e.push('ระบุวันเกิด');
   if(d.coverageStart<d.appliedAt)e.push('วันเริ่มคุ้มครองต้องไม่ก่อนวันสมัคร');if(!d.consent)e.push('ต้องยินยอม PDPA');
   if(!d.beneficiaries.length)e.push('ระบุผู้รับผลประโยชน์อย่างน้อย 1 คน');if(!d.funds.length)e.push('เลือกกองทุนอย่างน้อย 1 กองทุน');
@@ -6026,7 +6030,7 @@ textarea.input{min-height:88px;resize:vertical}
     const m=S.members.find(x=>String(x.idc||'').replace(/\D/g,'')===id);
     if(!m){const box=$('#addFundLookupMsg');if(box)box.textContent='ไม่พบสมาชิกจากข้อมูลที่โหลดอยู่ในอุปกรณ์นี้ · ตรวจสอบเลขบัตรหรือซิงค์ข้อมูลก่อน';toast('ไม่พบสมาชิกเดิมในข้อมูลที่โหลดอยู่','warn');return}
     const existing=Array.isArray(m.funds)?m.funds.slice():[];
-    const available=S.funds.filter(f=>f.active&&!existing.includes(f.id));
+    const available=V100ApplicationFundEligibility.listApplicationFunds(S.funds).filter(f=>!existing.includes(f.id));
     if(!available.length){toast('สมาชิกนี้สมัครครบทุกกองทุนที่เปิดรับแล้ว','warn');return}
     const benes=clone(m.beneficiaries||[]);
     closeModal();
@@ -6091,7 +6095,7 @@ textarea.input{min-height:88px;resize:vertical}
   function readPairPerson(k){return {prefix:$('#'+k+'Prefix').value,first:$('#'+k+'First').value.trim(),last:$('#'+k+'Last').value.trim(),idc:$('#'+k+'Id').value.replace(/\D/g,''),dob:$('#'+k+'Dob').value,phone:$('#'+k+'Phone').value.trim()}}
   function localIdDuplicate(id){return S.members.some(m=>m.idc&&m.idc===id)||S.apps.some(a=>a.status==='pending'&&a.data&&a.data.idc===id)}
   function fillPerson(p,benef){
-    W.data=Object.assign(blank(),{idc:p.idc,prefix:p.prefix,first:p.first,last:p.last,dob:p.dob,phone:p.phone||'',tambon:TAMBON[0],funds:S.funds.filter(f=>f.active).slice(0,1).map(f=>f.id),consent:false,readAck:false,
+    W.data=Object.assign(blank(),{idc:p.idc,prefix:p.prefix,first:p.first,last:p.last,dob:p.dob,phone:p.phone||'',tambon:TAMBON[0],funds:V100ApplicationFundEligibility.listApplicationFunds(S.funds).slice(0,1).map(f=>f.id),consent:false,readAck:false,
       beneficiaries:[{name:full(benef),rel:'ผู้รับผลประโยชน์ / สมัครคู่',phone:benef.phone||'',idc:benef.idc,age:benef.dob?ageOf(benef.dob):''}]});
     W.mode='manual';W.step=3;W.pairGroupId=pairFlow.groupId;W.pairRole=pairFlow.step;W.pairPartner=benef;W.parse={conf:{},mode:'pair-prefill'};W.card=null;W.docs=[];W.sig=null;
     renderWiz(true);
