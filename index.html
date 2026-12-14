@@ -4140,27 +4140,6 @@ function v10042RenderBackupHistory(){
     '<div class="xs '+(p.errors?'':'fa')+'" style="margin-top:5px">ข้อผิดพลาด '+fmt(p.errors)+' · คำเตือน '+fmt(p.warnings)+(i===0&&delta?' · เทียบไฟล์ก่อนหน้า: สมาชิก '+(delta.members>0?'+':'')+fmt(delta.members)+', ใบสมัคร '+(delta.apps>0?'+':'')+fmt(delta.apps)+', รับชำระ '+(delta.pays>0?'+':'')+fmt(delta.pays):'')+'</div></div>').join('')+
     '<p class="xs fa" style="margin-top:7px">ประวัตินี้จะหายเมื่อรีโหลดหรือปิดหน้าเว็บ เป็นเพียงข้อมูลเปรียบเทียบ ไม่ใช่สำเนาสำรองหรือหลักฐานว่ากู้คืนได้แล้ว</p>';
 }
-CHG.backupPreview=el=>{
-  if(!need('backup.manage')){el.value='';return}
-  const file=el.files&&el.files[0];if(!file)return;
-  const MAX_BACKUP_BYTES=25*1024*1024;
-  if(file.size>MAX_BACKUP_BYTES){toast('ไฟล์มีขนาดเกิน 25 MB ไม่สามารถตรวจสอบได้','bad');el.value='';return}
-  const rd=new FileReader();
-  rd.onload=()=>{
-    try{
-      const parsed=JSON.parse(rd.result),normalized=v10040NormalizeBackup(parsed),integrity=v10041AnalyzeBackup(normalized.state);
-      const point=v10042BuildBackupPoint(file,normalized,integrity,isoNow());
-      V10042_BACKUP_HISTORY.unshift(point);V10042_BACKUP_HISTORY=V10042_BACKUP_HISTORY.slice(0,8);
-      v10042RenderBackupHistory();
-      toast(integrity.ok?'ตรวจไฟล์สำรองแล้ว — ยังไม่มีการกู้คืน':'พบข้อผิดพลาดในไฟล์ — ห้ามนำเข้า',integrity.ok?'ok':'warn');
-    }catch(e){
-      V10042_BACKUP_HISTORY.unshift({id:'bp-invalid-'+Date.now(),name:String(file.name||'backup.json').slice(0,120),size:Number(file.size)||0,checkedAt:isoNow(),version:'อ่านไม่ได้',wrapped:false,counts:{members:0,apps:0,pays:0,exps:0,claims:0,levies:0,funds:0},errors:1,warnings:0,ok:false});
-      V10042_BACKUP_HISTORY=V10042_BACKUP_HISTORY.slice(0,8);v10042RenderBackupHistory();toast('ตรวจไฟล์ไม่สำเร็จ: '+e.message,'bad');
-    }
-  };
-  rd.onerror=()=>toast('อ่านไฟล์ไม่สำเร็จ กรุณาตรวจสอบไฟล์อีกครั้ง','bad');
-  rd.readAsText(file);el.value='';
-};
 CHG.importFile=el=>{
   if(!need('backup.manage')){el.value='';return}
   const file=el.files[0];if(!file)return;
@@ -4190,6 +4169,27 @@ CHG.importFile=el=>{
         s.version=52;S=defaults(s);CARDC.clear();reindex();audit('backup.import',file.name,'นำเข้าไฟล์สำรอง (เดิม v'+old+', '+formatLabel+')');save();document.documentElement.dataset.theme=S.settings.theme||'night';render();toast('นำเข้าข้อมูลสำเร็จ','ok',true)
       }});
     }catch(e){toast('นำเข้าไม่สำเร็จ: '+e.message,'bad')}
+  };
+  rd.onerror=()=>toast('อ่านไฟล์ไม่สำเร็จ กรุณาตรวจสอบไฟล์อีกครั้ง','bad');
+  rd.readAsText(file);el.value='';
+};
+CHG.backupPreview=el=>{
+  if(!need('backup.manage')){el.value='';return}
+  const file=el.files&&el.files[0];if(!file)return;
+  const MAX_BACKUP_BYTES=25*1024*1024;
+  if(file.size>MAX_BACKUP_BYTES){toast('ไฟล์มีขนาดเกิน 25 MB ไม่สามารถตรวจสอบได้','bad');el.value='';return}
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const parsed=JSON.parse(rd.result),normalized=v10040NormalizeBackup(parsed),integrity=v10041AnalyzeBackup(normalized.state);
+      const point=v10042BuildBackupPoint(file,normalized,integrity,isoNow());
+      V10042_BACKUP_HISTORY.unshift(point);V10042_BACKUP_HISTORY=V10042_BACKUP_HISTORY.slice(0,8);
+      v10042RenderBackupHistory();
+      toast(integrity.ok?'ตรวจไฟล์สำรองแล้ว — ยังไม่มีการกู้คืน':'พบข้อผิดพลาดในไฟล์ — ห้ามนำเข้า',integrity.ok?'ok':'warn');
+    }catch(e){
+      V10042_BACKUP_HISTORY.unshift({id:'bp-invalid-'+Date.now(),name:String(file.name||'backup.json').slice(0,120),size:Number(file.size)||0,checkedAt:isoNow(),version:'อ่านไม่ได้',wrapped:false,counts:{members:0,apps:0,pays:0,exps:0,claims:0,levies:0,funds:0},errors:1,warnings:0,ok:false});
+      V10042_BACKUP_HISTORY=V10042_BACKUP_HISTORY.slice(0,8);v10042RenderBackupHistory();toast('ตรวจไฟล์ไม่สำเร็จ: '+e.message,'bad');
+    }
   };
   rd.onerror=()=>toast('อ่านไฟล์ไม่สำเร็จ กรุณาตรวจสอบไฟล์อีกครั้ง','bad');
   rd.readAsText(file);el.value='';
