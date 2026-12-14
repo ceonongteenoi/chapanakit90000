@@ -60,6 +60,7 @@ export async function submitApplicationWithPolicy({
   const activeFundIds = fundCatalog.filter((fund) => fund.is_active && !isSupplementaryFund(fund)).map((fund) => fund.id);
   const prepared = prepareApplicationSubmission({
     applicantData,
+    nationalId,
     localStatus,
     identityFingerprint,
     callerContext: authorization.value,
