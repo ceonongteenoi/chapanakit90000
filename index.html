@@ -571,6 +571,30 @@ select.input{background-color:#fff}
 /* Deliberately excluded from this visual pass: .ap, .lb-paper,
    .lb-original-page, .pd and #printArea (official application/print documents). */
 
+
+/* ===== V100.44 Premium Staff Login Interaction Layer ===== */
+.login .lcard{transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.login .lcard:focus-within{box-shadow:0 24px 58px rgba(17,55,94,.17);border-color:#9FC4E3}
+#staffForm .field:has(input[name="p"]){position:relative}
+#staffForm input[name="p"]{padding-right:76px}
+.login-password-toggle{position:absolute;right:8px;bottom:7px;z-index:2;border:1px solid #D8E4EF;border-radius:8px;background:#F5F9FD;color:#315D83;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;transition:background .18s,transform .18s}
+.login-password-toggle:hover{background:#E8F2FA;transform:translateY(-1px)}
+#staffForm .input:focus{border-color:#367CB5;box-shadow:0 0 0 4px rgba(54,124,181,.13)}
+#staffForm .input.login-invalid{border-color:#D94B59;box-shadow:0 0 0 4px rgba(217,75,89,.12);animation:v10044-shake .28s ease}
+#staffForm .btn.login-busy{opacity:.88;cursor:wait;transform:none}
+#staffForm .btn.login-busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-2px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:v10044-spin .7s linear infinite}
+#staffForm .btn.login-busy:disabled{filter:saturate(.8)}
+.login-success-pop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;background:rgba(12,34,57,.28);backdrop-filter:blur(5px);animation:v10044-fade .18s ease}
+.login-success-pop .success-card{min-width:min(300px,calc(100vw - 36px));padding:28px 34px;border:1px solid #CDE9DC;border-radius:22px;background:#fff;box-shadow:0 24px 70px rgba(10,42,70,.22);text-align:center;animation:v10044-pop .32s cubic-bezier(.2,.8,.2,1)}
+.login-success-pop .success-mark{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#E7F7EE;color:#168653;font-size:34px;font-weight:800;box-shadow:0 0 0 8px rgba(35,166,103,.08)}
+.login-success-pop strong{display:block;color:#173B5B;font-size:18px}
+.login-success-pop small{display:block;margin-top:5px;color:#668096}
+@keyframes v10044-spin{to{transform:rotate(360deg)}}
+@keyframes v10044-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes v10044-fade{from{opacity:0}to{opacity:1}}
+@keyframes v10044-pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.login .lcard,#staffForm .input,.login-password-toggle{transition:none!important;animation:none!important}.login-success-pop,.login-success-pop .success-card{animation:none!important}}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="/config.js"></script>
 <script id="v100-preview-network-guard">
@@ -6687,6 +6711,60 @@ textarea.input{min-height:88px;resize:vertical}
 @media(max-width:650px){.v10039-filters{grid-template-columns:1fr}.v10039-item{padding:11px}.v10039-item-body{flex-wrap:wrap}.v10039-item-actions{width:100%;justify-content:flex-start;padding-left:20px}.v10039-time{margin-left:0}.v10039-detail{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.v10039-item{scroll-behavior:auto;transition:none!important;animation:none!important}}
 </style>
+
+
+<script>
+/* V100.44: presentation-only login polish. Authentication remains the existing Supabase Auth flow. */
+(()=> {
+ const form=document.getElementById('staffForm');
+ if(!form)return;
+ const password=form.querySelector('input[name="p"]');
+ const submit=form.querySelector('button[type="submit"]');
+ const msg=document.getElementById('lmsg');
+ if(password){
+   const toggle=document.createElement('button');
+   toggle.type='button';toggle.className='login-password-toggle';
+   toggle.textContent='แสดง';toggle.setAttribute('aria-label','แสดงรหัสผ่าน');
+   toggle.setAttribute('aria-pressed','false');
+   toggle.addEventListener('click',()=>{
+     const show=password.type==='password';
+     password.type=show?'text':'password';
+     toggle.textContent=show?'ซ่อน':'แสดง';
+     toggle.setAttribute('aria-label',show?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');
+     toggle.setAttribute('aria-pressed',String(show));
+     password.focus();
+   });
+   password.insertAdjacentElement('afterend',toggle);
+   password.addEventListener('input',()=>password.classList.remove('login-invalid'));
+ }
+ const original=F.staffLogin;
+ F.staffLogin=async function(loginForm){
+   if(!original)return;
+   const oldText=submit?submit.textContent:'เข้าสู่ระบบ';
+   if(submit){submit.disabled=true;submit.classList.add('login-busy');submit.textContent='กำลังตรวจสอบรหัสผ่าน';}
+   if(msg)msg.setAttribute('aria-live','polite');
+   try{
+     await original(loginForm);
+     const success=document.getElementById('login')?.hidden===true;
+     if(success){
+       const pop=document.createElement('div');pop.className='login-success-pop';pop.setAttribute('role','status');pop.setAttribute('aria-live','polite');
+       pop.innerHTML='<div class="success-card"><div class="success-mark" aria-hidden="true">✓</div><strong>เข้าสู่ระบบสำเร็จ</strong><small>กำลังเปิดหน้าระบบงาน</small></div>';
+       document.body.appendChild(pop);
+       setTimeout(()=>pop.remove(),1050);
+     }else if(msg&&msg.textContent.trim()){
+       password?.classList.add('login-invalid');
+     }
+   }catch(err){
+     if(msg){msg.textContent='ไม่สามารถตรวจสอบรหัสผ่านได้ กรุณาลองอีกครั้ง';msg.className='bn bad';}
+     password?.classList.add('login-invalid');
+   }finally{
+     if(submit&&document.getElementById('login')?.hidden!==true){
+       submit.disabled=false;submit.classList.remove('login-busy');submit.textContent=oldText;
+     }
+   }
+ };
+})();
+</script>
 
 </body>
 </html>
