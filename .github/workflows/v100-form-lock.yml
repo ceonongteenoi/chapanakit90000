@@ -123,3 +123,5 @@ jobs:
         run: node --test tests/v10054-atomic-application-service.test.mjs
       - name: Verify V100.55 supplementary fund application exclusion
         run: node --test tests/v10055-fund-eligibility.test.mjs
+      - name: Verify V100.56 confirmed active application status policy
+        run: node --test tests/v10056-active-application-status-policy.test.mjs
