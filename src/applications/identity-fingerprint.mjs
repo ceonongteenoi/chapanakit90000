@@ -56,8 +56,8 @@ export async function createIdentityFingerprint({ nationalId, secret, keyVersion
   const version = validateVersion(keyVersion);
   // Domain-separate versions so a key accidentally registered under another
   // version cannot validate an old fingerprint.
-  const digest = await hmacHex(\`v\${version}:\${normalizedId}\`, secret);
-  return \`hmac-sha256:v\${version}:\${digest}\`;
+  const digest = await hmacHex("v" + version + ":" + normalizedId, secret);
+  return "hmac-sha256:v" + version + ":" + digest;
 }
 
 function constantTimeHexEqual(left, right) {
