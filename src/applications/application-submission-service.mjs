@@ -71,15 +71,14 @@ export async function submitApplicationWithPolicy({
   try {
     return await repository.withIdentityTransaction(identityFingerprint, async (transaction) => {
       if (!transaction ||
-          typeof transaction.findActiveApplications !== "function" ||
+          typeof transaction.findApplicationsByIdentity !== "function" ||
           typeof transaction.encryptAndStoreIdentity !== "function" ||
           typeof transaction.insertApplication !== "function") {
         throw new TypeError("Transactional repository callback is incomplete.");
       }
 
-      const existingApplications = await transaction.findActiveApplications({
+      const existingApplications = await transaction.findApplicationsByIdentity({
         identityFingerprint,
-        activeStatuses: [...activeStatuses],
       });
       const duplicateResult = classifyApplicationDuplicates({
         identityFingerprint,
