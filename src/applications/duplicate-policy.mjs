@@ -1,4 +1,5 @@
 const FINGERPRINT = /^hmac-sha256:v[1-9][0-9]*:[a-f0-9]{64}$/i;
+const REAPPLY_ALLOWED_STATUSES = new Set(["draft", "rejected", "cancelled"]);
 
 function uniqueStrings(values, label) {
   if (!Array.isArray(values)) throw new TypeError(label + " must be an array");
@@ -12,10 +13,10 @@ function uniqueStrings(values, label) {
 /**
  * Pure duplicate classification policy.
  *
- * Inputs must already be authorized and identityFingerprint must be a
- * server-derived, versioned keyed fingerprint. Raw national IDs are rejected.
- * This module does not perform authentication, fingerprinting, persistence,
- * concurrency control, or database authorization.
+ * The repository must return every application associated with the keyed
+ * identity fingerprint, not only rows in known active statuses. Known
+ * reapply-allowed statuses are ignored; active and unknown statuses are
+ * fail-closed and participate in duplicate checks.
  */
 export function classifyApplicationDuplicates({
   identityFingerprint,
@@ -40,7 +41,14 @@ export function classifyApplicationDuplicates({
 
   for (const record of existingApplications) {
     if (!record || typeof record !== "object" || Array.isArray(record)) continue;
-    if (record.identityFingerprint !== identityFingerprint || !activeSet.has(record.status)) continue;
+    if (record.identityFingerprint !== identityFingerprint) continue;
+
+    // Only explicitly known terminal/reapply states are ignored.
+    // Unknown or malformed statuses are treated as active for safety.
+    if (typeof record.status === "string" && REAPPLY_ALLOWED_STATUSES.has(record.status)) continue;
+    const statusIsKnownActive = typeof record.status === "string" && activeSet.has(record.status);
+    const statusIsUnknown = !statusIsKnownActive;
+    if (!statusIsKnownActive && !statusIsUnknown) continue;
 
     const recordFunds = uniqueStrings(record.fundIds ?? [], "existing application fundIds");
     const same = recordFunds.filter(id => candidateSet.has(id));
