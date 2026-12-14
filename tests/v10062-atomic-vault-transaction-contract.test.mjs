@@ -50,9 +50,12 @@ function makeTransactionalRepository({ failVault = false, existing = [] } = {}) 
         const tx = {
           async findApplicationsByIdentity({ identityFingerprint }) {
             trace.push("find-identity");
-            return stagedApplications.filter((item) =>
-              stagedPrivateIndex.get(item.id)?.identityFingerprint === identityFingerprint
-            );
+            return stagedApplications
+              .filter((item) => stagedPrivateIndex.get(item.id)?.identityFingerprint === identityFingerprint)
+              .map((item) => ({
+                ...item,
+                identityFingerprint: stagedPrivateIndex.get(item.id).identityFingerprint,
+              }));
           },
           async insertApplication(publicPayload) {
             trace.push("insert-public");
