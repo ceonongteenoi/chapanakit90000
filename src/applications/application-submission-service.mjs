@@ -109,14 +109,13 @@ export async function submitApplicationWithPolicy({
         throw new TypeError("Encrypted identity vault reference was not returned.");
       }
 
-      const {
-        privateIdentityPayload: _privateIdentityPayload,
-        ...publicSubmission
-      } = prepared.value;
       const record = await transaction.insertApplication({
-        ...publicSubmission,
-        identityVaultRef,
+        applicantData: prepared.value.applicantData,
         fundIds: [...prepared.value.fundIds],
+        tambonId: prepared.value.tambonId,
+        status: prepared.value.status,
+        identityFingerprint,
+        identityVaultRef,
       });
 
       return {
