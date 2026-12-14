@@ -4107,7 +4107,7 @@ function v10041AnalyzeBackup(state){
   for(const k of ['pays','exps'])rows(k).forEach(x=>{if(x&&(!Number.isFinite(Number(x.amount))||Number(x.amount)<0))n++});
   add(errors,'INVALID_AMOUNT',n,'พบจำนวนเงินที่ไม่ใช่ตัวเลขหรือมีค่าติดลบ');
   n=0;
-  for(const k of ['pays','exps','claims'])rows(k).forEach(x=>{if(x&&x.date&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.date)))n++;if(x&&x.deathDate&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.deathDate)))n++});
+  for(const k of ['pays','exps','claims'])rows(k).forEach(x=>{if(x&&x.date&&!/^\d{4}-\d{2}-\d{2}$/.test(String(x.date)))n++;if(x&&x.deathDate&&!/^\d{4}-\d{2}-\d{2}$/.test(String(x.deathDate)))n++});
   add(warnings,'DATE_FORMAT',n,'พบวันที่ที่ไม่อยู่ในรูปแบบ YYYY-MM-DD');
   n=0;
   rows('apps').forEach(x=>{if(x&&x.decision&&x.decision.memberId&&!memberIds.has(x.decision.memberId))n++});
