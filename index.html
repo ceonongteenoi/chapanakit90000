@@ -3224,7 +3224,7 @@ V.settings=function(){
     const kb=(JSON.stringify(S).length/1024).toFixed(0),imgs=S.apps.filter(a=>a.card&&a.card.dataUrl).length+sum(S.apps,a=>a.docs.filter(d=>d.dataUrl).length);
     body='<div class="sect" style="border-color:var(--gold)"><h4>'+ic('shield')+' ตรวจความสมบูรณ์ของระบบ</h4><p class="sm mu">รันชุดทดสอบจริง 20 ข้อ: โครงสร้างข้อมูล · เลขบัตร · สายบันทึก Audit · ทุกหน้าเรนเดอร์ได้ · ทุกปุ่มมีตัวจัดการ · ไม่มี id ซ้ำ · การบันทึก/อ่านข้อมูล</p><button class="btn primary" data-act="selfTest">'+ic('check')+' รันตรวจระบบตอนนี้</button></div>'+
      '<div class="grid g2"><div class="sect"><h4>'+ic('down')+' สำรองข้อมูล</h4><p class="sm mu">ส่งออกทั้งระบบเป็น JSON (สมาชิก ใบสมัคร รูปบัตร การเงิน เคลม audit)</p><button class="btn primary" data-act="backupExport">'+ic('down')+' ดาวน์โหลดไฟล์สำรอง</button></div>'+
-     '<div class="sect"><h4>'+ic('up')+' กู้คืนจากไฟล์</h4><p class="sm mu">ตรวจ schema/เวอร์ชันก่อนนำเข้า และเลิกทำได้</p><input class="input" type="file" accept="application/json" data-onchange="importFile"></div>'+
+     '<div class="sect"><h4>'+ic('up')+' กู้คืนจากไฟล์</h4><p class="sm mu">ตรวจ schema/เวอร์ชันก่อนนำเข้า และเลิกทำได้</p><input class="input" type="file" accept="application/json" data-onchange="importFile"><div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--ln)"><b class="sm">จุดกู้คืน / ตรวจไฟล์สำรองก่อนนำเข้า</b><p class="xs fa" style="margin:4px 0 8px">เลือกไฟล์เพื่อตรวจสอบและเก็บประวัติสรุปไว้เฉพาะในเซสชันนี้ ไม่อัปโหลดและไม่บันทึกเนื้อหาไฟล์</p><input class="input" type="file" accept="application/json" data-onchange="backupPreview"><div id="v10042RecoveryPoints" style="margin-top:10px"><p class="xs fa">ยังไม่มีไฟล์ที่ตรวจสอบในเซสชันนี้</p></div></div></div>'+
      '<div class="sect"><h4>'+ic('cloud')+' พื้นที่จัดเก็บ</h4><div class="pr"><i id="v65bar" style="width:0%"></i></div><p class="sm mu" id="v65st" style="margin-top:8px">กำลังตรวจพื้นที่จริง…</p><p class="sm mu">สมาชิก '+S.members.length+' · ใบสมัคร '+S.apps.length+' · รูปที่เก็บ '+imgs+' ไฟล์ · audit '+S.audit.length+'</p></div>'+
      '<div class="sect" style="border-color:var(--bad)"><h4 style="color:var(--bad)">'+ic('alert')+' เขตอันตราย</h4><p class="sm mu">ล้างข้อมูลทั้งหมดแล้วสร้างชุดสาธิตใหม่ (เลิกทำได้ 1 ครั้ง)</p><button class="btn danger" data-act="resetDemo">'+ic('trash')+' รีเซ็ตเป็นข้อมูลสาธิต</button></div></div>'+
      '<div class="sect"><h4>'+ic('gap')+' เวอร์ชันและ schema</h4><dl class="kv sm"><dt>เวอร์ชันระบบ</dt><dd class="mono">V74 Multi-Fund (schema '+S.version+')</dd><dt>สร้างเมื่อ</dt><dd>'+thT(S.createdAt)+'</dd><dt>การย้ายข้อมูล</dt><dd>พบข้อมูล v50/v51 จะแปลงโครงและย้ายใบสมัครเข้าคลังอัตโนมัติ</dd></dl></div>';
@@ -3837,6 +3837,7 @@ A.userReset=d=>{if(!need('users.manage'))return;const u=S.users.find(x=>x.id===d
 A.userToggle=d=>{if(!need('users.manage'))return;const u=S.users.find(x=>x.id===d.id);
   if(u.username===sess.username){toast('ระงับบัญชีตนเองไม่ได้','bad');return}
   undoPush('สถานะผู้ใช้');u.active=!u.active;audit('users.toggle',u.username,u.active?'เปิดใช้งาน':'ระงับ');save();render();toast('อัปเดตแล้ว','ok',true)};
+A.backupHistoryClear=()=>{V10042_BACKUP_HISTORY=[];v10042RenderBackupHistory();toast('ล้างประวัติชั่วคราวแล้ว','info')};
 A.backupExport=()=>{if(!need('backup.manage'))return;S.lastBackup=isoNow();dl('chapanakit_v71_backup_'+iso(NOW)+'.json',JSON.stringify(S,null,1),'application/json');
   audit('backup.export','ไฟล์สำรอง','ส่งออกทั้งระบบ');save();renderNav();toast('ดาวน์โหลดไฟล์สำรองแล้ว','ok')};
 A.resetDemo=()=>{if(!need('backup.manage'))return;
@@ -4114,6 +4115,52 @@ function v10041AnalyzeBackup(state){
   add(warnings,'APP_MEMBER_MISSING',n,'ใบสมัครอ้างถึงรหัสสมาชิกที่ไม่พบ');
   return{errors,warnings,counts,ok:errors.length===0};
 }
+/* ===== V100.42 Backup History & Recovery Points · session-only metadata ===== */
+let V10042_BACKUP_HISTORY=[];
+function v10042BuildBackupPoint(file,normalized,integrity,at){
+  const c=integrity.counts||{};
+  return{id:'bp-'+at+'-'+V10042_BACKUP_HISTORY.length,name:String(file.name||'backup.json').slice(0,120),size:Number(file.size)||0,lastModified:Number(file.lastModified)||0,checkedAt:at,wrapped:!!normalized.wrapped,version:String(normalized.version??'ไม่ระบุ'),counts:{members:Number(c.members)||0,apps:Number(c.apps)||0,pays:Number(c.pays)||0,exps:Number(c.exps)||0,claims:Number(c.claims)||0,levies:Number(c.levies)||0,funds:Number(c.funds)||0},errors:(integrity.errors||[]).reduce((n,x)=>n+(Number(x.count)||0),0),warnings:(integrity.warnings||[]).reduce((n,x)=>n+(Number(x.count)||0),0),ok:!!integrity.ok};
+}
+function v10042CompareBackupPoints(a,b){
+  const keys=['members','apps','pays','exps','claims','levies','funds'],delta={};
+  keys.forEach(k=>delta[k]=(Number(b&&b.counts&&b.counts[k])||0)-(Number(a&&a.counts&&a.counts[k])||0));
+  return delta;
+}
+function v10042RenderBackupHistory(){
+  const root=$('#v10042RecoveryPoints');if(!root)return;
+  if(!V10042_BACKUP_HISTORY.length){root.innerHTML='<p class="xs fa">ยังไม่มีไฟล์ที่ตรวจสอบในเซสชันนี้</p>';return}
+  const rows=V10042_BACKUP_HISTORY.slice().reverse(),latest=rows[0],previous=rows[1];
+  const delta=previous?v10042CompareBackupPoints(previous,latest):null;
+  const fmt=n=>n.toLocaleString('th-TH');
+  const size=n=>n<1024*1024?(n/1024).toFixed(1)+' KB':(n/1024/1024).toFixed(2)+' MB';
+  root.innerHTML='<div class="row wrap" style="justify-content:space-between;margin-bottom:8px"><span class="pill p-info">'+rows.length+' จุดกู้คืนในเซสชัน</span><button class="btn t ghost" data-act="backupHistoryClear">ล้างประวัติชั่วคราว</button></div>'+
+    rows.map((p,i)=>'<div class="sect" style="margin:7px 0;padding:10px;border:1px solid var(--ln);border-radius:10px"><div class="row wrap"><b class="sm">'+esc(p.name)+'</b><span class="grow"></span><span class="pill '+(p.ok?'p-ok':'p-bad')+'">'+(p.ok?'ผ่านการตรวจ':'พบข้อผิดพลาด')+'</span></div>'+
+    '<div class="xs fa" style="margin-top:4px">'+esc(p.checkedAt)+' · '+size(p.size)+' · Schema '+esc(p.version)+' · '+(p.wrapped?'มี data wrapper':'รูปแบบเดิม')+'</div>'+
+    '<div class="row wrap xs" style="margin-top:7px;gap:12px"><span>สมาชิก '+fmt(p.counts.members)+'</span><span>ใบสมัคร '+fmt(p.counts.apps)+'</span><span>รับชำระ '+fmt(p.counts.pays)+'</span><span>รายจ่าย '+fmt(p.counts.exps)+'</span><span>เคลม '+fmt(p.counts.claims)+'</span><span>กองทุน '+fmt(p.counts.funds)+'</span></div>'+
+    '<div class="xs '+(p.errors?'':'fa')+'" style="margin-top:5px">ข้อผิดพลาด '+fmt(p.errors)+' · คำเตือน '+fmt(p.warnings)+(i===0&&delta?' · เทียบไฟล์ก่อนหน้า: สมาชิก '+(delta.members>0?'+':'')+fmt(delta.members)+', ใบสมัคร '+(delta.apps>0?'+':'')+fmt(delta.apps)+', รับชำระ '+(delta.pays>0?'+':'')+fmt(delta.pays):'')+'</div></div>').join('')+
+    '<p class="xs fa" style="margin-top:7px">ประวัตินี้จะหายเมื่อรีโหลดหรือปิดหน้าเว็บ เป็นเพียงข้อมูลเปรียบเทียบ ไม่ใช่สำเนาสำรองหรือหลักฐานว่ากู้คืนได้แล้ว</p>';
+}
+CHG.backupPreview=el=>{
+  if(!need('backup.manage')){el.value='';return}
+  const file=el.files&&el.files[0];if(!file)return;
+  const MAX_BACKUP_BYTES=25*1024*1024;
+  if(file.size>MAX_BACKUP_BYTES){toast('ไฟล์มีขนาดเกิน 25 MB ไม่สามารถตรวจสอบได้','bad');el.value='';return}
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const parsed=JSON.parse(rd.result),normalized=v10040NormalizeBackup(parsed),integrity=v10041AnalyzeBackup(normalized.state);
+      const point=v10042BuildBackupPoint(file,normalized,integrity,isoNow());
+      V10042_BACKUP_HISTORY.unshift(point);V10042_BACKUP_HISTORY=V10042_BACKUP_HISTORY.slice(0,8);
+      v10042RenderBackupHistory();
+      toast(integrity.ok?'ตรวจไฟล์สำรองแล้ว — ยังไม่มีการกู้คืน':'พบข้อผิดพลาดในไฟล์ — ห้ามนำเข้า',integrity.ok?'ok':'warn');
+    }catch(e){
+      V10042_BACKUP_HISTORY.unshift({id:'bp-invalid-'+Date.now(),name:String(file.name||'backup.json').slice(0,120),size:Number(file.size)||0,checkedAt:isoNow(),version:'อ่านไม่ได้',wrapped:false,counts:{members:0,apps:0,pays:0,exps:0,claims:0,levies:0,funds:0},errors:1,warnings:0,ok:false});
+      V10042_BACKUP_HISTORY=V10042_BACKUP_HISTORY.slice(0,8);v10042RenderBackupHistory();toast('ตรวจไฟล์ไม่สำเร็จ: '+e.message,'bad');
+    }
+  };
+  rd.onerror=()=>toast('อ่านไฟล์ไม่สำเร็จ กรุณาตรวจสอบไฟล์อีกครั้ง','bad');
+  rd.readAsText(file);el.value='';
+};
 CHG.importFile=el=>{
   if(!need('backup.manage')){el.value='';return}
   const file=el.files[0];if(!file)return;
