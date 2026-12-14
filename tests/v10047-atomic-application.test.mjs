@@ -17,7 +17,8 @@ function createMemoryRepository(seed = []) {
       const previous = tails.get(key) ?? Promise.resolve();
       let release;
       const current = new Promise(resolve => { release = resolve; });
-      tails.set(key, previous.then(() => current));
+      const tail = previous.then(() => current);
+      tails.set(key, tail);
       await previous;
       try {
         return await callback({
@@ -38,7 +39,7 @@ function createMemoryRepository(seed = []) {
         });
       } finally {
         release();
-        if (tails.get(key) === current) tails.delete(key);
+        if (tails.get(key) === tail) tails.delete(key);
       }
     },
   };
