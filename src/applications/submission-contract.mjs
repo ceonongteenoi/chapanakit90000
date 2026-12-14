@@ -1,3 +1,5 @@
+import { separateApplicationIdentity } from "./identity-payload-guard.mjs";
+
 const HMAC_FINGERPRINT = /^hmac-sha256:v[1-9][0-9]*:[a-f0-9]{64}$/i;
 
 function fail(code, message) {
@@ -58,10 +60,18 @@ export function prepareApplicationSubmission({
     return fail("INVALID_CLIENT_STATUS", "The client cannot set a review or decision status.");
   }
 
+  let separatedIdentity;
+  try {
+    separatedIdentity = separateApplicationIdentity(applicantData);
+  } catch {
+    return fail("IDENTITY_PAYLOAD_INVALID", "Applicant identity data could not be safely separated.");
+  }
+
   return {
     ok: true,
     value: {
-      applicantData,
+      applicantData: separatedIdentity.publicApplicantData,
+      privateIdentityPayload: separatedIdentity.privateIdentityPayload,
       fundIds,
       tambonId: callerContext.tambonId,
       status,
