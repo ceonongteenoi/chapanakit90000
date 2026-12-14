@@ -19,6 +19,9 @@ const profile = {
 
 function makeRepository(initial = []) {
   const records = initial.map((record) => ({ ...record, fundIds: [...record.fundIds] }));
+  const privateIdentityIndex = new Map(initial.map((record) => [
+    record.id, { identityFingerprint: record.identityFingerprint },
+  ]));
   const locks = new Map();
   let nextId = 1;
 
@@ -39,13 +42,19 @@ function makeRepository(initial = []) {
 
   return {
     records,
+    privateIdentityIndex,
     async withIdentityTransaction(fingerprint, callback) {
       return withLock(fingerprint, async () => callback({
         async findActiveApplications({ identityFingerprint, activeStatuses }) {
           return records
-            .filter((record) => record.identityFingerprint === identityFingerprint &&
+            .filter((record) => privateIdentityIndex.get(record.id)?.identityFingerprint === identityFingerprint &&
               activeStatuses.includes(record.status))
             .map((record) => ({ ...record, fundIds: [...record.fundIds] }));
+        },
+        async encryptAndStoreIdentity({ applicationId, identityPayload, identityFingerprint }) {
+          assert.equal(typeof applicationId, "string");
+          assert.equal(typeof identityPayload, "object");
+          privateIdentityIndex.set(applicationId, { identityFingerprint });
         },
         async insertApplication(value) {
           const record = { id: "SYN-" + nextId++, ...value };

@@ -60,6 +60,7 @@ export async function submitApplicationWithPolicy({
   const activeFundIds = fundCatalog.filter((fund) => fund.is_active && !isSupplementaryFund(fund)).map((fund) => fund.id);
   const prepared = prepareApplicationSubmission({
     applicantData,
+    nationalId,
     localStatus,
     identityFingerprint,
     callerContext: authorization.value,
@@ -71,6 +72,7 @@ export async function submitApplicationWithPolicy({
     return await repository.withIdentityTransaction(identityFingerprint, async (transaction) => {
       if (!transaction ||
           typeof transaction.findActiveApplications !== "function" ||
+          typeof transaction.encryptAndStoreIdentity !== "function" ||
           typeof transaction.insertApplication !== "function") {
         throw new TypeError("Transactional repository callback is incomplete.");
       }
@@ -97,14 +99,37 @@ export async function submitApplicationWithPolicy({
         };
       }
 
+      // Insert only public application fields. The identity fingerprint,
+      // encrypted envelope, and vault reference belong in restricted storage,
+      // never in the public application row or its API response.
       const record = await transaction.insertApplication({
-        ...prepared.value,
+        applicantData: prepared.value.applicantData,
         fundIds: [...prepared.value.fundIds],
+        tambonId: prepared.value.tambonId,
+        status: prepared.value.status,
+      });
+      if (!record || typeof record.id !== "string" || !record.id.trim()) {
+        throw new TypeError("A public application identifier was not returned.");
+      }
+
+      // This private write must use the same database transaction. If it fails,
+      // the adapter must roll back the public application insert as well.
+      await transaction.encryptAndStoreIdentity({
+        applicationId: record.id,
+        identityPayload: prepared.value.privateIdentityPayload,
+        identityFingerprint,
       });
 
+      // Return a minimal public response rather than trusting adapter-returned
+      // columns. A future adapter must not be able to leak private vault metadata,
+      // identity fingerprints, encrypted envelopes, or unexpected DB columns.
       return {
         ok: true,
-        record,
+        record: {
+          id: record.id,
+          status: prepared.value.status,
+          fundIds: [...prepared.value.fundIds],
+        },
         duplicateWarnings: duplicateResult.warnings,
       };
     });
