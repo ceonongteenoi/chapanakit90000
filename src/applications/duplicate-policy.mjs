@@ -35,6 +35,7 @@ export function classifyApplicationDuplicates({
   if (!Array.isArray(existingApplications)) throw new TypeError("existingApplications must be an array");
 
   const candidateSet = new Set(candidateFunds);
+  const activeSet = new Set(active);
   const sameFundMatches = [];
   const otherFundMatches = [];
 
@@ -44,9 +45,10 @@ export function classifyApplicationDuplicates({
 
     // Only explicitly known terminal/reapply states are ignored.
     // Unknown or malformed statuses are treated as active for safety.
-    if (typeof record.status === "string" && REAPPLY_ALLOWED_STATUSES.has(record.status)) continue;
-    // The only statuses that permit reapplication are explicitly enumerated.
-    // Every active or unrecognized status remains protected.
+    const isExplicitlyReapplicable = typeof record.status === "string" &&
+      REAPPLY_ALLOWED_STATUSES.has(record.status) && !activeSet.has(record.status);
+    if (isExplicitlyReapplicable) continue;
+    // Every known active or unrecognized status remains protected.
 
     const recordFunds = uniqueStrings(record.fundIds ?? [], "existing application fundIds");
     if (recordFunds.length === 0) {
