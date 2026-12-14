@@ -16,10 +16,11 @@ function makeClassList(){
 function setup(original){
   const attributes=new Map();
   const handlers={};
+  let insertedControl=null;
   const password={
     type:'password',classList:makeClassList(),focused:false,
     focus(){this.focused=true;},
-    insertAdjacentElement(){},
+    insertAdjacentElement(position,node){insertedControl=node;},
   };
   const submit={disabled:false,textContent:'เข้าสู่ระบบ',classList:makeClassList()};
   const msg={textContent:'',className:'',attributes:new Map(),setAttribute(k,v){this.attributes.set(k,v);}};
@@ -36,29 +37,30 @@ function setup(original){
     createElement(tag){
       return {tagName:tag,className:'',textContent:'',innerHTML:'',attributes,
         setAttribute(k,v){this.attributes.set(k,v);},
+        addEventListener(name,fn){this['on'+name]=fn;},
         remove(){this.removed=true;}};
     },
     body:{appendChild(node){overlays.push(node);}}
   };
   const F={staffLogin:original};
   vm.runInNewContext(source,{document,F,setTimeout:(fn,ms)=>timers.push({fn,ms})});
-  return {F,form,password,submit,msg,login,overlays,timers,handlers};
+  return {F,form,password,submit,msg,login,overlays,timers,handlers,toggle:insertedControl};
 }
 
 {
   const env=setup(async()=>{});
-  const toggle=env.password; // the inserted control is captured below by the insertion hook in the next test
+  assert.ok(env.toggle,'password visibility button must be inserted');
+  assert.equal(env.toggle.textContent,'แสดง');
+  assert.equal(env.toggle.attributes.get('aria-pressed'),'false');
+  env.toggle.onclick();
+  assert.equal(env.password.type,'text');
+  assert.equal(env.toggle.textContent,'ซ่อน');
+  assert.equal(env.toggle.attributes.get('aria-pressed'),'true');
+  assert.equal(env.password.focused,true,'password field regains focus after toggling');
+  env.toggle.onclick();
   assert.equal(env.password.type,'password');
-  assert.equal(env.submit.disabled,false);
-  assert.equal(env.msg.attributes.get('aria-live'),'polite');
-}
-{
-  let inserted;
-  const env=setup(async()=>{});
-  // The script installs the control through insertAdjacentElement; capture it with a dedicated harness.
-  const toggleHarness=setup(async()=>{});
-  assert.equal(toggleHarness.password.type,'password');
-  assert.equal(env.password.classList.contains('login-invalid'),false);
+  assert.equal(env.toggle.textContent,'แสดง');
+  assert.equal(env.toggle.attributes.get('aria-pressed'),'false');
 }
 {
   let calls=0;
