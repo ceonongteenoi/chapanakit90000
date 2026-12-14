@@ -1,3 +1,5 @@
+import { isSupplementaryFund } from "./fund-eligibility.mjs";
+
 const DEFAULT_CREATE_ROLES = new Set(["admin", "registrar"]);
 
 function fail(code, message) {
@@ -70,7 +72,7 @@ export function resolveApplicationCallerContext({
         activeFunds.has(fund.id)) {
       return fail("INVALID_FUND_CATALOG", "The server-side fund catalog is incomplete or ambiguous.");
     }
-    if (fund.is_active) activeFunds.add(fund.id);
+    if (fund.is_active && !isSupplementaryFund(fund)) activeFunds.add(fund.id);
   }
 
   const authorizedFundIds = [...configuredAuthorizedFundIds];
