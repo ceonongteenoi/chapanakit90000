@@ -106,7 +106,7 @@ export async function encryptIdentityPayload({
   if (typeof serialized !== "string") fail("Private identity payload could not be serialized.");
   const payloadSnapshot = JSON.parse(serialized);
   validateIdentityPayload(payloadSnapshot);
-  const plaintext = new TextEncoder().encode(serialized);
+  const plaintext = new TextEncoder().encode(JSON.stringify(payloadSnapshot));
 
   const key = await provider.subtle.importKey("raw", rawKey, { name: "AES-GCM" }, false, ["encrypt"]);
   const nonce = provider.getRandomValues(new Uint8Array(12));
