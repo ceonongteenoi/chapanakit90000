@@ -27,7 +27,7 @@ function repository(overrides = {}) {
     calls,
     async withIdentityTransaction(_fingerprint, callback) {
       return callback({
-        async findActiveApplications() {
+        async findApplicationsByIdentity() {
           calls.push("find");
           return [];
         },
