@@ -60,6 +60,7 @@ export async function submitApplicationWithPolicy({
   const activeFundIds = fundCatalog.filter((fund) => fund.is_active && !isSupplementaryFund(fund)).map((fund) => fund.id);
   const prepared = prepareApplicationSubmission({
     applicantData,
+    nationalId,
     localStatus,
     identityFingerprint,
     callerContext: authorization.value,
@@ -71,6 +72,7 @@ export async function submitApplicationWithPolicy({
     return await repository.withIdentityTransaction(identityFingerprint, async (transaction) => {
       if (!transaction ||
           typeof transaction.findActiveApplications !== "function" ||
+          typeof transaction.encryptAndStoreIdentity !== "function" ||
           typeof transaction.insertApplication !== "function") {
         throw new TypeError("Transactional repository callback is incomplete.");
       }
@@ -97,9 +99,24 @@ export async function submitApplicationWithPolicy({
         };
       }
 
+      // Raw applicant/beneficiary identifiers are sent only to the trusted
+      // encryption boundary. They are never spread into the public application
+      // insert payload.
+      const identityVaultRef = await transaction.encryptAndStoreIdentity({
+        identityPayload: prepared.value.privateIdentityPayload,
+        identityFingerprint,
+      });
+      if (typeof identityVaultRef !== "string" || !identityVaultRef.trim()) {
+        throw new TypeError("Encrypted identity vault reference was not returned.");
+      }
+
       const record = await transaction.insertApplication({
-        ...prepared.value,
+        applicantData: prepared.value.applicantData,
         fundIds: [...prepared.value.fundIds],
+        tambonId: prepared.value.tambonId,
+        status: prepared.value.status,
+        identityFingerprint,
+        identityVaultRef,
       });
 
       return {

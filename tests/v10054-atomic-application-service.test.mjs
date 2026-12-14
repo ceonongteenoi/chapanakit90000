@@ -47,6 +47,10 @@ function makeRepository(initial = []) {
               activeStatuses.includes(record.status))
             .map((record) => ({ ...record, fundIds: [...record.fundIds] }));
         },
+        async encryptAndStoreIdentity({ identityPayload }) {
+          assert.equal(typeof identityPayload, "object");
+          return "vault-ref-synthetic";
+        },
         async insertApplication(value) {
           const record = { id: "SYN-" + nextId++, ...value };
           records.push(record);
