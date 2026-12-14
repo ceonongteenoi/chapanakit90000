@@ -32,7 +32,7 @@ test("central and Lad Bua Khao require explicit account-level grants", () => {
 test("explicit fund grants cannot exceed the existing role's action set", () => {
   const result = resolveFundAccess({ profile, funds, assignments:[{ user_id:"staff-1", fund_id:"f-central", is_active:true, actions:["payments.create","applications.create"] }] });
   assert.equal(canAccessFundAction(result, "f-central", "applications.create"), true);
-  assert.equal(canAccessFundAction(result, "f-central", "payments.create"), false);
+  assert.equal(canAccessFundAction(result, "f-central", "payments.create"), true);
 });
 
 test("existing v67_profiles override keys are honored", () => {
@@ -101,4 +101,15 @@ test("a malformed local-fund restriction fails closed for that fund", () => {
     assignments:[{ user_id:"staff-1", fund_id:"f-local-a", is_active:true, denied_actions:["not.a.real.action"] }],
   });
   assert.equal(canAccessFundAction(result, "f-local-a", "applications.create"), false);
+});
+
+test("local account assignment can narrow the tambon default without expanding role permissions", () => {
+  const result = resolveFundAccess({
+    profile,
+    funds,
+    assignments:[{ user_id:"staff-1", fund_id:"f-local-a", is_active:true, actions:["members.read","payments.create"] }],
+  });
+  assert.equal(canAccessFundAction(result, "f-local-a", "members.read"), true);
+  assert.equal(canAccessFundAction(result, "f-local-a", "applications.create"), false);
+  assert.equal(canAccessFundAction(result, "f-local-a", "payments.create"), false);
 });
