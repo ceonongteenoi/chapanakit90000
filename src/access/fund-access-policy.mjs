@@ -131,8 +131,14 @@ export function resolveFundAccess({ profile, funds, assignments }) {
       source = "tambon_default";
       const restriction = grants[0];
       if (restriction) {
-        if (!validActionList(restriction.denied_actions)) continue;
-        for (const action of restriction.denied_actions) allowed.delete(action);
+        if (restriction.actions !== undefined) {
+          if (!validActionList(restriction.actions)) continue;
+          allowed = new Set([...allowed].filter((action) => restriction.actions.includes(action)));
+        }
+        if (restriction.denied_actions !== undefined) {
+          if (!validActionList(restriction.denied_actions)) continue;
+          for (const action of restriction.denied_actions) allowed.delete(action);
+        }
       }
     }
 
