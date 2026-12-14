@@ -54,7 +54,9 @@ async function hmacHex(value, secret) {
 export async function createIdentityFingerprint({ nationalId, secret, keyVersion }) {
   const normalizedId = normalizeNationalId(nationalId);
   const version = validateVersion(keyVersion);
-  const digest = await hmacHex(normalizedId, secret);
+  // Domain-separate versions so a key accidentally registered under another
+  // version cannot validate an old fingerprint.
+  const digest = await hmacHex(`v${version}:${normalizedId}`, secret);
   return `hmac-sha256:v${version}:${digest}`;
 }
 
