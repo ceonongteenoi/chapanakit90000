@@ -32,7 +32,7 @@ test("central and Lad Bua Khao require explicit account-level grants", () => {
 test("explicit fund grants cannot exceed the existing role's action set", () => {
   const result = resolveFundAccess({ profile, funds, assignments:[{ user_id:"staff-1", fund_id:"f-central", is_active:true, actions:["payments.create","applications.create"] }] });
   assert.equal(canAccessFundAction(result, "f-central", "applications.create"), true);
-  assert.equal(canAccessFundAction(result, "f-central", "payments.create"), true);
+  assert.equal(canAccessFundAction(result, "f-central", "payments.create"), false);
 });
 
 test("existing v67_profiles override keys are honored", () => {
@@ -42,7 +42,7 @@ test("existing v67_profiles override keys are honored", () => {
   });
   assert.equal(canAccessFundAction(result, "f-local-a", "applications.create"), false);
   assert.equal(canAccessFundAction(result, "f-central", "applications.create"), false);
-  assert.equal(canAccessFundAction(result, "f-central", "payments.create"), false);
+  assert.equal(canAccessFundAction(result, "f-central", "payments.create"), true);
 });
 
 test("legacy approval override maps to the existing application decision permission", () => {
