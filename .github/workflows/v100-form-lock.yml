@@ -41,6 +41,7 @@ on:
     paths:
       - "index.html"
       - "src/applications/**"
+      - "src/access/**"
       - "tests/**"
       - "docs/V100.30-AUTHORIZATION-SURFACE-TESTS.md"
       - "docs/V100.31-AUTH-IDENTITY-EDGE-FUNCTION-GATE.md"
@@ -132,6 +133,6 @@ jobs:
       - name: Verify V100.57 per-account fund access policy
         run: node --test tests/v10057-account-fund-access.test.mjs
       - name: Verify V100.58 RBAC policy alignment
-        run: node --test tests/v10057-account-fund-access.test.mjs
+        run: node --test tests/v10058-rbac-policy-alignment.test.mjs
       - name: Verify V100.59 private identity payload separation
         run: node --test tests/v10059-identity-payload-guard.test.mjs
