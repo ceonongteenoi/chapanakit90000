@@ -46,7 +46,7 @@ test("requires a strong server secret and a positive key version", async () => {
   );
 });
 
-test("verifies a fingerprint with the matching key version only", async () => {
+test("verifies a fingerprint with the matching key and version only", async () => {
   const fingerprint = await createIdentityFingerprint({
     nationalId: "0000000000000",
     secret: keyV1,
@@ -67,7 +67,7 @@ test("verifies a fingerprint with the matching key version only", async () => {
     nationalId: "0000000000000",
     fingerprint,
     keysByVersion: { 2: keyV1 },
-  }), true === false);
+  }), false);
 });
 
 test("supports controlled key rotation while rejecting malformed fingerprints", async () => {
