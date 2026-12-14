@@ -55,7 +55,11 @@ function makeRepository(initial = []) {
           async findApplicationsByIdentity({ identityFingerprint }) {
             return stagedRecords
               .filter((record) => stagedPrivateIdentityIndex.get(record.id)?.identityFingerprint === identityFingerprint)
-              .map((record) => ({ ...record, fundIds: [...record.fundIds] }));
+              .map((record) => ({
+                ...record,
+                fundIds: [...record.fundIds],
+                identityFingerprint: stagedPrivateIdentityIndex.get(record.id).identityFingerprint,
+              }));
           },
           async encryptAndStoreIdentity({ applicationId, identityPayload, identityFingerprint }) {
             assert.equal(typeof applicationId, "string");
