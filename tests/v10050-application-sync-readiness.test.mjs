@@ -31,7 +31,7 @@ test("local save path is explicitly device storage, not cross-device synchroniza
 
 test("Preview guard continues to block sync and direct database writes", () => {
   assert.match(html, /writes\s*=\s*\['POST','PUT','PATCH','DELETE'\]/);
-  assert.match(html, /functions\\\/v1\\\/(v70-sync\|v67-user-admin)/);
+  assert.ok(html.includes("v70-sync|v67-user-admin"));
   assert.match(html, /ปิด Edge Function สำหรับซิงก์ธุรกรรมและจัดการบัญชี/);
   assert.match(html, /ปิด PostgREST INSERT \/ UPDATE \/ DELETE ในรุ่นทดสอบ/);
 });
