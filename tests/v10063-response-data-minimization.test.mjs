@@ -6,7 +6,7 @@ const request = {
   applicantData: { funds: ["CENTRAL"], applicantName: "Synthetic Applicant" },
   localStatus: "pending",
   nationalId: "1111111111111",
-  hmacSecret: "synthetic-v10063-hmac-secret",
+  hmacSecret: "synthetic-v10063-hmac-secret-for-tests",
   hmacKeyVersion: 1,
   profile: {
     is_active: true,
