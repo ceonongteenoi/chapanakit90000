@@ -4063,6 +4063,57 @@ function v10040NormalizeBackup(parsed){
   for(const key of arrays)if(state[key]!==undefined&&!Array.isArray(state[key]))throw new Error('โครงสร้าง '+key+' ไม่ถูกต้อง');
   return{state,wrapped,version:state.version??parsed.version??'ไม่ระบุ'};
 }
+/* ===== V100.41 Backup Integrity Analysis · read-only ===== */
+function v10041AnalyzeBackup(state){
+  const errors=[],warnings=[];
+  const add=(list,code,count,message)=>{if(count)list.push({code,count,message})};
+  const collections=['users','members','apps','pays','exps','claims','levies','audit','notes','views','funds'];
+  for(const key of collections)if(state[key]!==undefined&&!Array.isArray(state[key]))errors.push({code:'BAD_COLLECTION',count:1,message:'โครงสร้าง '+key+' ไม่ใช่รายการ'});
+  if(errors.length)return{errors,warnings,counts:{members:0,apps:0,pays:0,exps:0,claims:0,levies:0,funds:0},ok:false};
+  const rows=k=>Array.isArray(state[k])?state[k]:[];
+  const counts={members:rows('members').length,apps:rows('apps').length,pays:rows('pays').length,exps:rows('exps').length,claims:rows('claims').length,levies:rows('levies').length,funds:rows('funds').length};
+  const duplicate=(arr,key)=>{const seen=new Set();let n=0;for(const x of arr){const v=x&&x[key];if(v===undefined||v===null||v==='')continue;if(seen.has(String(v)))n++;else seen.add(String(v))}return n};
+  const uniqueKeys=['users','members','apps','pays','exps','claims','levies','funds'];
+  for(const k of uniqueKeys){
+    const n=duplicate(rows(k),'id');
+    add(errors,'DUPLICATE_ID',n,'พบรหัสซ้ำใน '+k);
+  }
+  for(const [k,label] of [['members','สมาชิก'],['apps','ใบสมัคร'],['pays','ใบรับชำระ'],['exps','รายจ่าย'],['claims','คำขอเคลม'],['levies','รายการเรียกเก็บ']]){
+    const n=duplicate(rows(k),'no');
+    add(warnings,'DUPLICATE_NO',n,'พบเลขที่ซ้ำใน'+label);
+  }
+  const memberIds=new Set(rows('members').map(x=>x&&x.id).filter(Boolean));
+  const fundIds=new Set(rows('funds').map(x=>x&&x.id).filter(Boolean));
+  const claimIds=new Set(rows('claims').map(x=>x&&x.id).filter(Boolean));
+  let n=0;
+  rows('members').forEach(m=>{if(!m||!Array.isArray(m.funds))return;m.funds.forEach(fid=>{if(!fundIds.has(fid))n++})});
+  add(warnings,'MEMBER_FUND_MISSING',n,'สมาชิกอ้างถึงกองทุนที่ไม่มีในไฟล์');
+  n=0;
+  rows('pays').forEach(x=>{if(!x)return;if(x.memberId&&!memberIds.has(x.memberId))n++;if(x.fundId&&!fundIds.has(x.fundId))n++});
+  add(errors,'PAYMENT_REFERENCE',n,'รายการรับชำระอ้างถึงสมาชิกหรือกองทุนที่ไม่พบ');
+  n=0;
+  rows('claims').forEach(x=>{if(x&&x.memberId&&!memberIds.has(x.memberId))n++});
+  add(errors,'CLAIM_MEMBER_MISSING',n,'คำขอเคลมอ้างถึงสมาชิกที่ไม่พบ');
+  n=0;
+  rows('claims').forEach(x=>{if(x&&x.fundId&&!fundIds.has(x.fundId))n++});
+  add(warnings,'CLAIM_FUND_MISSING',n,'คำขอเคลมอ้างถึงกองทุนที่ไม่พบ');
+  n=0;
+  rows('exps').forEach(x=>{if(x&&x.fundId&&!fundIds.has(x.fundId))n++;if(x&&x.claimId&&!claimIds.has(x.claimId))n++});
+  add(warnings,'EXPENSE_REFERENCE',n,'รายจ่ายอ้างถึงกองทุนหรือคำขอเคลมที่ไม่พบ');
+  n=0;
+  rows('levies').forEach(x=>{if(x&&x.claimId&&!claimIds.has(x.claimId))n++});
+  add(warnings,'LEVY_CLAIM_MISSING',n,'รายการเรียกเก็บอ้างถึงคำขอเคลมที่ไม่พบ');
+  n=0;
+  for(const k of ['pays','exps'])rows(k).forEach(x=>{if(x&&(!Number.isFinite(Number(x.amount))||Number(x.amount)<0))n++});
+  add(errors,'INVALID_AMOUNT',n,'พบจำนวนเงินที่ไม่ใช่ตัวเลขหรือมีค่าติดลบ');
+  n=0;
+  for(const k of ['pays','exps','claims'])rows(k).forEach(x=>{if(x&&x.date&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.date)))n++;if(x&&x.deathDate&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.deathDate)))n++});
+  add(warnings,'DATE_FORMAT',n,'พบวันที่ที่ไม่อยู่ในรูปแบบ YYYY-MM-DD');
+  n=0;
+  rows('apps').forEach(x=>{if(x&&x.decision&&x.decision.memberId&&!memberIds.has(x.decision.memberId))n++});
+  add(warnings,'APP_MEMBER_MISSING',n,'ใบสมัครอ้างถึงรหัสสมาชิกที่ไม่พบ');
+  return{errors,warnings,counts,ok:errors.length===0};
+}
 CHG.importFile=el=>{
   if(!need('backup.manage')){el.value='';return}
   const file=el.files[0];if(!file)return;
@@ -4072,9 +4123,13 @@ CHG.importFile=el=>{
   rd.onload=()=>{
     try{
       const parsed=JSON.parse(rd.result),normalized=v10040NormalizeBackup(parsed),s=normalized.state,old=s.version;
-      const counts={members:s.members.length,apps:(s.apps||s.applications||[]).length,pays:(s.pays||s.payments||[]).length,exps:(s.exps||s.expenses||[]).length};
+      const integrity=v10041AnalyzeBackup(s),counts=integrity.counts;
       const formatLabel=normalized.wrapped?'ไฟล์สำรองแบบมี data wrapper':'ไฟล์สำรองแบบเดิม';
-      confirmBox({title:'ตรวจสอบไฟล์ก่อนกู้คืน',text:formatLabel+' · สมาชิก '+counts.members+' ราย · ใบสมัคร '+counts.apps+' ใบ · รายการรับชำระ '+counts.pays+' รายการ · รายจ่าย '+counts.exps+' รายการ — ยังไม่มีการเปลี่ยนข้อมูลจนกว่าจะยืนยัน',danger:true,ok:'ยืนยันนำเข้า',ok2:()=>{
+      const issueText='ข้อผิดพลาด '+integrity.errors.reduce((n,x)=>n+x.count,0)+' จุด · คำเตือน '+integrity.warnings.reduce((n,x)=>n+x.count,0)+' จุด';
+      const summary=formatLabel+' · สมาชิก '+counts.members+' ราย · ใบสมัคร '+counts.apps+' ใบ · รับชำระ '+counts.pays+' รายการ · รายจ่าย '+counts.exps+' รายการ · '+issueText;
+      if(!integrity.ok){toast('ไม่สามารถกู้คืนได้: '+integrity.errors.map(x=>x.message+' ('+x.count+')').join(' · '),'bad');return}
+      if(integrity.warnings.length)console.warn('V100.41 backup integrity warnings',integrity.warnings);
+      confirmBox({title:'ตรวจสอบไฟล์ก่อนกู้คืน',text:summary+(integrity.warnings.length?' — พบคำเตือน: '+integrity.warnings.map(x=>x.message+' ('+x.count+')').join(' · '):' — ไม่พบความผิดปกติระดับร้ายแรง')+' — ยังไม่มีการเปลี่ยนข้อมูลจนกว่าจะยืนยัน',danger:true,ok:'ยืนยันนำเข้า',ok2:()=>{
         undoPush('นำเข้าไฟล์'); 
         if(s.applications&&!s.apps){s.apps=s.applications;delete s.applications}
         if(s.payments&&!s.pays){s.pays=s.payments;delete s.payments}
