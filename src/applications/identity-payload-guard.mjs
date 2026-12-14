@@ -11,8 +11,8 @@ const BENEFICIARY_PUBLIC_FIELDS = new Set([
 function normalizeId(value, label) {
   if (value == null || value === "") return null;
   if (typeof value !== "string") throw new TypeError(label + " must be a string.");
-  const normalized = value.replace(/[\\s-]/g, "");
-  if (!/^\\d{13}$/.test(normalized)) throw new TypeError(label + " must be 13 digits.");
+  const normalized = value.replace(/[\s-]/g, "");
+  if (!/^\d{13}$/.test(normalized)) throw new TypeError(label + " must be 13 digits.");
   return normalized;
 }
 
@@ -59,7 +59,7 @@ export function separateApplicationIdentity(applicantData) {
   });
 
   // Defence in depth: the public object must not contain common identity keys.
-  const forbidden = new Set(["idc", "idcard", "nationalid", "beneidc", "id_card"]);
+  const forbidden = new Set(["idc", "idcard", "nationalid", "beneidc"]);
   const inspect = (value) => {
     if (!value || typeof value !== "object") return;
     for (const [key, nested] of Object.entries(value)) {
