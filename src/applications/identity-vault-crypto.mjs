@@ -25,17 +25,23 @@ function validateIdentityPayload(payload) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     fail("Private identity payload must be an object.");
   }
-  if (payload.applicantId !== null && typeof payload.applicantId !== "string") {
-    fail("Applicant identity must be a string or null.");
+  if (Object.keys(payload).some((key) => !["applicantId", "beneficiaries"].includes(key))) {
+    fail("Private identity payload contains an unsupported field.");
+  }
+  if (payload.applicantId !== null &&
+      (typeof payload.applicantId !== "string" || !/^\\d{13}$/.test(payload.applicantId))) {
+    fail("Applicant identity must be a normalized 13-digit string or null.");
   }
   if (!Array.isArray(payload.beneficiaries)) {
     fail("Beneficiary identity collection must be an array.");
   }
   for (const entry of payload.beneficiaries) {
     if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
+        Object.keys(entry).some((key) => !["index", "nationalId"].includes(key)) ||
         !Number.isSafeInteger(entry.index) || entry.index < 0 ||
-        (entry.nationalId !== null && typeof entry.nationalId !== "string")) {
-      fail("Beneficiary identity entry has an invalid shape.");
+        (entry.nationalId !== null &&
+          (typeof entry.nationalId !== "string" || !/^\\d{13}$/.test(entry.nationalId)))) {
+      fail("Beneficiary identity entry must contain only an index and a normalized 13-digit ID or null.");
     }
   }
   return payload;
