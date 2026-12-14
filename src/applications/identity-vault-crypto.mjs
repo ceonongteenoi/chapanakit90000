@@ -2,9 +2,24 @@ const ENVELOPE_FORMAT = "chapanakit-identity-vault";
 const ENVELOPE_VERSION = 1;
 const ALGORITHM = "AES-256-GCM";
 const AAD_PREFIX = "chapanakit-identity-vault:v1:key:";
+const ENVELOPE_KEYS = [
+  "format", "formatVersion", "algorithm", "keyVersion", "nonceHex", "ciphertextHex",
+];
 
 function fail(message) {
   throw new TypeError(message);
+}
+
+function isPlainRecord(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function hasExactKeys(value, expected) {
+  const actual = Object.keys(value).sort();
+  const wanted = [...expected].sort();
+  return actual.length === wanted.length && actual.every((key, index) => key === wanted[index]);
 }
 
 function validateKeyHex(value) {
@@ -22,11 +37,8 @@ function validateKeyVersion(value) {
 }
 
 function validateIdentityPayload(payload) {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    fail("Private identity payload must be an object.");
-  }
-  if (Object.keys(payload).some((key) => !["applicantId", "beneficiaries"].includes(key))) {
-    fail("Private identity payload contains an unsupported field.");
+  if (!isPlainRecord(payload) || !hasExactKeys(payload, ["applicantId", "beneficiaries"])) {
+    fail("Private identity payload must contain only applicantId and beneficiaries.");
   }
   if (payload.applicantId !== null &&
       (typeof payload.applicantId !== "string" || !/^\d{13}$/.test(payload.applicantId))) {
@@ -35,14 +47,16 @@ function validateIdentityPayload(payload) {
   if (!Array.isArray(payload.beneficiaries)) {
     fail("Beneficiary identity collection must be an array.");
   }
+  const seenIndexes = new Set();
   for (const entry of payload.beneficiaries) {
-    if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
-        Object.keys(entry).some((key) => !["index", "nationalId"].includes(key)) ||
+    if (!isPlainRecord(entry) || !hasExactKeys(entry, ["index", "nationalId"]) ||
         !Number.isSafeInteger(entry.index) || entry.index < 0 ||
+        seenIndexes.has(entry.index) ||
         (entry.nationalId !== null &&
           (typeof entry.nationalId !== "string" || !/^\d{13}$/.test(entry.nationalId)))) {
-      fail("Beneficiary identity entry must contain only an index and a normalized 13-digit ID or null.");
+      fail("Beneficiary identity entry must contain a unique index and a normalized 13-digit ID or null.");
     }
+    seenIndexes.add(entry.index);
   }
   return payload;
 }
@@ -71,11 +85,9 @@ function additionalData(version) {
 }
 
 /**
- * Encrypts the private applicant/beneficiary identity payload.
+ * Encrypts a strict private applicant/beneficiary identity snapshot.
  * The caller must persist the returned envelope inside a restricted private
  * vault using a real database transaction. This function never persists data.
- * The 256-bit key must be injected by a trusted server runtime and must never
- * be sent to a browser or stored in source control.
  */
 export async function encryptIdentityPayload({
   identityPayload,
@@ -85,11 +97,19 @@ export async function encryptIdentityPayload({
 }) {
   const provider = getCrypto(cryptoProvider);
   const version = validateKeyVersion(keyVersion);
-  const payload = validateIdentityPayload(identityPayload);
+  validateIdentityPayload(identityPayload);
   const rawKey = validateKeyHex(encryptionKeyHex);
+
+  // Snapshot and validate before the first await to prevent caller mutation
+  // between validation and encryption (time-of-check/time-of-use).
+  const serialized = JSON.stringify(identityPayload);
+  if (typeof serialized !== "string") fail("Private identity payload could not be serialized.");
+  const payloadSnapshot = JSON.parse(serialized);
+  validateIdentityPayload(payloadSnapshot);
+  const plaintext = new TextEncoder().encode(JSON.stringify(payloadSnapshot));
+
   const key = await provider.subtle.importKey("raw", rawKey, { name: "AES-GCM" }, false, ["encrypt"]);
   const nonce = provider.getRandomValues(new Uint8Array(12));
-  const plaintext = new TextEncoder().encode(JSON.stringify(payload));
   const ciphertext = await provider.subtle.encrypt({
     name: "AES-GCM",
     iv: nonce,
@@ -109,7 +129,8 @@ export async function encryptIdentityPayload({
 
 /**
  * Server-only verification/decryption helper for authorized vault workflows.
- * Do not expose this function through a public API or staff browser client.
+ * Select the key by envelope.keyVersion in a trusted server-side keyring before
+ * calling this function. Never expose it through a public browser API.
  */
 export async function decryptIdentityPayload({
   envelope,
@@ -117,7 +138,7 @@ export async function decryptIdentityPayload({
   cryptoProvider,
 }) {
   const provider = getCrypto(cryptoProvider);
-  if (!envelope || typeof envelope !== "object" ||
+  if (!isPlainRecord(envelope) || !hasExactKeys(envelope, ENVELOPE_KEYS) ||
       envelope.format !== ENVELOPE_FORMAT ||
       envelope.formatVersion !== ENVELOPE_VERSION ||
       envelope.algorithm !== ALGORITHM) {
