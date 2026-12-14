@@ -65,17 +65,47 @@ test("blocks same-fund match and still reports a different-fund warning", () => 
   assert.equal(result.warnings.length, 1);
 });
 
-test("does not treat inactive statuses as duplicates", () => {
+test("allows reapplication for the explicitly approved terminal statuses", () => {
   const result = classifyApplicationDuplicates({
     identityFingerprint: fingerprint,
     candidateFundIds: ["fund-A"],
     activeStatuses: ["pending", "approved"],
     existingApplications: [
-      { reference: "APP-007", identityFingerprint: fingerprint, fundIds: ["fund-A"], status: "withdrawn" },
+      { reference: "APP-007", identityFingerprint: fingerprint, fundIds: ["fund-A"], status: "rejected" },
     ],
   });
   assert.equal(result.allowed, true);
   assert.deepEqual(result.sameFundMatches, []);
+});
+
+
+test("blocks same-fund applications with an unknown status fail-closed", () => {
+  for (const unknownStatus of ["awaiting_manual_check", "legacy_pending", null, ""]) {
+    const result = classifyApplicationDuplicates({
+      identityFingerprint: fingerprint,
+      candidateFundIds: ["fund-A"],
+      activeStatuses: ["submitted", "under_review", "approved"],
+      existingApplications: [
+        { reference: "APP-UNKNOWN", identityFingerprint: fingerprint, fundIds: ["fund-A"], status: unknownStatus },
+      ],
+    });
+    assert.equal(result.blocked, true, "unknown status must block: " + String(unknownStatus));
+    assert.equal(result.allowed, false);
+  }
+});
+
+test("unknown status in another fund warns but does not block", () => {
+  const result = classifyApplicationDuplicates({
+    identityFingerprint: fingerprint,
+    candidateFundIds: ["fund-A"],
+    activeStatuses: ["submitted", "under_review", "approved"],
+    existingApplications: [
+      { reference: "APP-UNKNOWN-OTHER", identityFingerprint: fingerprint, fundIds: ["fund-B"], status: "legacy_pending" },
+    ],
+  });
+  assert.equal(result.blocked, false);
+  assert.equal(result.allowed, true);
+  assert.deepEqual(result.warnings, [{ reference: "APP-UNKNOWN-OTHER", matchedFundIds: ["fund-B"] }]);
 });
 
 test("does not reveal identity fingerprint or unrelated record fields in results", () => {
