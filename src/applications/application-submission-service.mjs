@@ -99,24 +99,25 @@ export async function submitApplicationWithPolicy({
         };
       }
 
-      // Raw applicant/beneficiary identifiers are sent only to the trusted
-      // encryption boundary. They are never spread into the public application
-      // insert payload.
-      const identityVaultRef = await transaction.encryptAndStoreIdentity({
-        identityPayload: prepared.value.privateIdentityPayload,
-        identityFingerprint,
-      });
-      if (typeof identityVaultRef !== "string" || !identityVaultRef.trim()) {
-        throw new TypeError("Encrypted identity vault reference was not returned.");
-      }
-
+      // Insert only public application fields. The identity fingerprint,
+      // encrypted envelope, and vault reference belong in restricted storage,
+      // never in the public application row or its API response.
       const record = await transaction.insertApplication({
         applicantData: prepared.value.applicantData,
         fundIds: [...prepared.value.fundIds],
         tambonId: prepared.value.tambonId,
         status: prepared.value.status,
+      });
+      if (!record || typeof record.id !== "string" || !record.id.trim()) {
+        throw new TypeError("A public application identifier was not returned.");
+      }
+
+      // This private write must use the same database transaction. If it fails,
+      // the adapter must roll back the public application insert as well.
+      await transaction.encryptAndStoreIdentity({
+        applicationId: record.id,
+        identityPayload: prepared.value.privateIdentityPayload,
         identityFingerprint,
-        identityVaultRef,
       });
 
       return {
