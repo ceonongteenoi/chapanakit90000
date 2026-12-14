@@ -46,9 +46,8 @@ export function classifyApplicationDuplicates({
     // Only explicitly known terminal/reapply states are ignored.
     // Unknown or malformed statuses are treated as active for safety.
     if (typeof record.status === "string" && REAPPLY_ALLOWED_STATUSES.has(record.status)) continue;
-    const statusIsKnownActive = typeof record.status === "string" && activeSet.has(record.status);
-    const statusIsUnknown = !statusIsKnownActive;
-    if (!statusIsKnownActive && !statusIsUnknown) continue;
+    // The only statuses that permit reapplication are explicitly enumerated.
+    // Every active or unrecognized status remains protected.
 
     const recordFunds = uniqueStrings(record.fundIds ?? [], "existing application fundIds");
     const same = recordFunds.filter(id => candidateSet.has(id));
