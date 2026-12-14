@@ -48,12 +48,14 @@ function makeTransactionalRepository({ failVault = false, existing = [] } = {}) 
         const stagedApplications = committedApplications.map((item) => ({ ...item, fundIds: [...item.fundIds] }));
         const stagedPrivateIndex = new Map(committedPrivateIndex);
         const tx = {
-          async findActiveApplications({ identityFingerprint, activeStatuses: statuses }) {
-            trace.push("find-active");
-            return stagedApplications.filter((item) =>
-              stagedPrivateIndex.get(item.id)?.identityFingerprint === identityFingerprint &&
-              statuses.includes(item.status)
-            );
+          async findApplicationsByIdentity({ identityFingerprint }) {
+            trace.push("find-identity");
+            return stagedApplications
+              .filter((item) => stagedPrivateIndex.get(item.id)?.identityFingerprint === identityFingerprint)
+              .map((item) => ({
+                ...item,
+                identityFingerprint: stagedPrivateIndex.get(item.id).identityFingerprint,
+              }));
           },
           async insertApplication(publicPayload) {
             trace.push("insert-public");
@@ -106,7 +108,7 @@ test("V100.62 stores public application and private identity index separately in
   const repository = makeTransactionalRepository();
   const result = await submitApplicationWithPolicy({ ...request(), repository });
   assert.equal(result.ok, true);
-  assert.deepEqual(repository.trace, ["find-active", "insert-public", "store-private-vault"]);
+  assert.deepEqual(repository.trace, ["find-identity", "insert-public", "store-private-vault"]);
   assert.equal(repository.applications.length, 1);
   assert.equal(repository.privateIndex.size, 1);
   assert.equal(JSON.stringify(repository.applications).includes(nationalId), false);
@@ -121,7 +123,7 @@ test("V100.62 rolls back the public application when private vault persistence f
   assert.equal(result.error.code, "ATOMIC_SUBMISSION_FAILED");
   assert.equal(repository.applications.length, 0);
   assert.equal(repository.privateIndex.size, 0);
-  assert.deepEqual(repository.trace, ["find-active", "insert-public", "store-private-vault"]);
+  assert.deepEqual(repository.trace, ["find-identity", "insert-public", "store-private-vault"]);
 });
 
 test("V100.62 blocks active same-fund duplicates before either write", async () => {
@@ -139,7 +141,7 @@ test("V100.62 blocks active same-fund duplicates before either write", async () 
   const result = await submitApplicationWithPolicy({ ...request(), repository });
   assert.equal(result.ok, false);
   assert.equal(result.error.code, "SAME_FUND_DUPLICATE");
-  assert.deepEqual(repository.trace, ["find-active"]);
+  assert.deepEqual(repository.trace, ["find-identity"]);
   assert.equal(repository.applications.length, 1);
   assert.equal(repository.privateIndex.size, 1);
 });

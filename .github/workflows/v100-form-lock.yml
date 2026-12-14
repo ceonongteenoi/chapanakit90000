@@ -1,7 +1,7 @@
 name: V100 application and access regression
 on:
   pull_request:
-    branches: [v100.24-ui-accessibility, v100.25-quality-gates-preview, v100.34-codeandchill-design-preview, v100.35-smart-dashboard-member360-preview, v100.36-financial-audit-preview, v100.37-activity-timeline-preview, v100.38-document-center-preview, v100.39-notification-center-preview, v100.40-backup-recovery-preview, v100.41-data-integrity-preview, v100.42-backup-history-preview, v100.43-backup-preview-security-preview, v100.44-premium-login-interactions-preview, v100.45-login-runtime-qa-preview, v100.46-duplicate-policy-preview, v100.47-atomic-application-preview, v100.48-production-integration-audit-preview, v100.49-fix-application-sync-ledger-preview, v10050-application-sync-readiness-preview, v10051-application-submission-contract-preview, v10054-atomic-application-service-preview, v10055-remove-supplementary-funds-preview, v10056-active-application-status-policy-preview, v10057-account-fund-access-preview, v10058-rbac-policy-alignment-preview, v10059-application-transaction-architecture-preview, v10060-identity-vault-encryption-preview, v10061-identity-vault-hardening-preview, v10062-atomic-vault-transaction-contract-preview, v10063-response-data-minimization-preview]
+    branches: [v100.24-ui-accessibility, v100.25-quality-gates-preview, v100.34-codeandchill-design-preview, v100.35-smart-dashboard-member360-preview, v100.36-financial-audit-preview, v100.37-activity-timeline-preview, v100.38-document-center-preview, v100.39-notification-center-preview, v100.40-backup-recovery-preview, v100.41-data-integrity-preview, v100.42-backup-history-preview, v100.43-backup-preview-security-preview, v100.44-premium-login-interactions-preview, v100.45-login-runtime-qa-preview, v100.46-duplicate-policy-preview, v100.47-atomic-application-preview, v100.48-production-integration-audit-preview, v100.49-fix-application-sync-ledger-preview, v10050-application-sync-readiness-preview, v10051-application-submission-contract-preview, v10054-atomic-application-service-preview, v10055-remove-supplementary-funds-preview, v10056-active-application-status-policy-preview, v10057-account-fund-access-preview, v10058-rbac-policy-alignment-preview, v10059-application-transaction-architecture-preview, v10060-identity-vault-encryption-preview, v10061-identity-vault-hardening-preview, v10062-atomic-vault-transaction-contract-preview, v10063-response-data-minimization-preview, v10064-unknown-status-duplicate-guard-preview]
     paths:
       - "index.html"
       - "src/applications/**"
@@ -34,11 +34,12 @@ on:
       - "docs/V100.58-RBAC-POLICY-ALIGNMENT.md"
       - "docs/V100.59-APPLICATION-TRANSACTION-ARCHITECTURE-PROPOSAL.md"
       - "docs/V100.60-IDENTITY-VAULT-ENCRYPTION.md"
+      - "docs/V100.64-FAIL-CLOSED-UNKNOWN-APPLICATION-STATUS.md"
       - "supabase/audit/**"
       - "supabase/migrations/**"
       - ".github/workflows/v100-form-lock.yml"
   push:
-    branches: [v100.25-quality-gates-preview, v100.34-codeandchill-design-preview, v100.35-smart-dashboard-member360-preview, v100.36-financial-audit-preview, v100.37-activity-timeline-preview, v100.38-document-center-preview, v100.39-notification-center-preview, v100.40-backup-recovery-preview, v100.41-data-integrity-preview, v100.42-backup-history-preview, v100.45-login-runtime-qa-preview, v100.46-duplicate-policy-preview, v100.48-production-integration-audit-preview, v10050-application-sync-readiness-preview, v10056-active-application-status-policy-preview, v10057-account-fund-access-preview, v10058-rbac-policy-alignment-preview, v10059-application-transaction-architecture-preview, v10060-identity-vault-encryption-preview, v10061-identity-vault-hardening-preview, v10062-atomic-vault-transaction-contract-preview]
+    branches: [v100.25-quality-gates-preview, v100.34-codeandchill-design-preview, v100.35-smart-dashboard-member360-preview, v100.36-financial-audit-preview, v100.37-activity-timeline-preview, v100.38-document-center-preview, v100.39-notification-center-preview, v100.40-backup-recovery-preview, v100.41-data-integrity-preview, v100.42-backup-history-preview, v100.45-login-runtime-qa-preview, v100.46-duplicate-policy-preview, v100.48-production-integration-audit-preview, v10050-application-sync-readiness-preview, v10056-active-application-status-policy-preview, v10057-account-fund-access-preview, v10058-rbac-policy-alignment-preview, v10059-application-transaction-architecture-preview, v10060-identity-vault-encryption-preview, v10061-identity-vault-hardening-preview, v10062-atomic-vault-transaction-contract-preview, v10063-response-data-minimization-preview, v10064-unknown-status-duplicate-guard-preview]
     paths:
       - "index.html"
       - "src/applications/**"
@@ -147,3 +148,5 @@ jobs:
         run: node --test tests/v10062-atomic-vault-transaction-contract.test.mjs
       - name: Verify V100.63 public response data minimization
         run: node --test tests/v10063-response-data-minimization.test.mjs
+      - name: Verify V100.64 fail-closed unknown application statuses
+        run: node --test tests/v10064-unknown-status-duplicate-guard.test.mjs

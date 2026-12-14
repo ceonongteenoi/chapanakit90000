@@ -6,7 +6,7 @@ const request = {
   applicantData: { funds: ["CENTRAL"], applicantName: "Synthetic Applicant" },
   localStatus: "pending",
   nationalId: "1111111111111",
-  hmacSecret: "synthetic-v10063-hmac-secret",
+  hmacSecret: "synthetic-v10063-hmac-secret-for-tests",
   hmacKeyVersion: 1,
   profile: {
     is_active: true,
@@ -27,7 +27,7 @@ function repository(overrides = {}) {
     calls,
     async withIdentityTransaction(_fingerprint, callback) {
       return callback({
-        async findActiveApplications() {
+        async findApplicationsByIdentity() {
           calls.push("find");
           return [];
         },
