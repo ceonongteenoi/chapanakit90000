@@ -30,7 +30,7 @@ test("staff-assisted intake requires authenticated scoped permission", () => {
 test("public intake is not allowed to create members or impersonate staff", () => {
   const p = c.channels.selfService;
   assert.equal(p.createsPendingApplicationOnly, true);
-  assert.equal(p.serverAssignedActor, false);
+  assert.equal(p.clientMaySetActor, false);
   assert.equal(p.antiAbuseRequired, true);
   assert.equal(p.contactVerificationRequired, true);
 });
