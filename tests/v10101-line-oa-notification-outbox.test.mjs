@@ -29,6 +29,9 @@ test("queue, attempts, retry control and safe message templates exist", () => {
   assert.match(html, /id="queue"/);
   assert.match(html, /attempts/);
   assert.match(html, /function retry\(key\)/);
+  assert.match(html, /จำลอง timeout/);
+  assert.match(html, /จำลองส่งสำเร็จ/);
+  assert.match(html, /x\.attempts\+\+/);
   assert.match(html, /const templates=/);
   assert.match(html, /ไม่ส่งข้อความจริง/);
 });
