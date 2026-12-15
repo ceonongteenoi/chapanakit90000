@@ -22,6 +22,7 @@ test("SQL uses one row update and limits execution to service_role", async () =>
   assert.match(sql, /update public\.v67_member_portal_credentials as c/i);
   assert.match(sql, /least\(coalesce\(c\.failed_attempts, 0\) \+ 1, 5\)/i);
   assert.match(sql, /interval '15 minutes'/i);
+  assert.match(sql, /for update/i);
   assert.match(sql, /security invoker/i);
   assert.match(sql, /revoke all on function[\s\S]*from public, anon, authenticated/i);
   assert.match(sql, /grant execute on function[\s\S]*to service_role/i);
