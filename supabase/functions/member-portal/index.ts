@@ -1,16 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { readJsonBody } from "../_shared/request-guards.js";
+import { corsForRequest } from "../_shared/cors-allowlist.js";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
-  "Cache-Control": "no-store",
-};
 const reply = (status:number, body:Record<string,unknown>) =>
-  new Response(JSON.stringify(body), {status, headers:cors});
+  new Response(JSON.stringify(body), {status, headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const encoder = new TextEncoder();
 const ITERATIONS = 310000;
 const SESSION_HOURS = 12;
@@ -126,8 +120,7 @@ async function verifyPin(db:any,memberId:string,pin:string) {
   return {ok:true,cred};
 }
 
-Deno.serve(async(req:Request)=>{
-  if(req.method==="OPTIONS") return new Response("ok",{headers:cors});
+async function handleRequest(req:Request){
   if(req.method!=="POST") return reply(405,{error:"Method not allowed"});
   try {
     const parsedBody=await readJsonBody(req);
@@ -284,4 +277,14 @@ Deno.serve(async(req:Request)=>{
     console.error(error);
     return reply(500,{error:"ระบบขัดข้องชั่วคราว กรุณาลองใหม่"});
   }
+}
+
+Deno.serve(async(req:Request)=>{
+  const cors = corsForRequest(req, Deno.env.get("APP_ALLOWED_ORIGINS") || "");
+  if(!cors.allowed) return new Response(JSON.stringify({error:"Origin not allowed"}),{status:403,headers:{"Content-Type":"application/json","Vary":"Origin"}});
+  if(req.method==="OPTIONS") return new Response("ok",{status:204,headers:cors.headers});
+  const response = await handleRequest(req);
+  const headers = new Headers(response.headers);
+  for(const [key,value] of Object.entries(cors.headers)) headers.set(key,value);
+  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 });

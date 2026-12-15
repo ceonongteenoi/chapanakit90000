@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { readJsonBody } from '../_shared/request-guards.js';
+import { corsForRequest } from '../_shared/cors-allowlist.js';
 
 const ROLES = ['admin', 'treasurer', 'registrar', 'collector', 'auditor'];
 const PERMISSIONS = ['member.view','member.create','member.edit','member.archive','intake.scan','app.view','app.edit','app.decide','fin.view','fin.receive','fin.void','fin.expense','claim.view','claim.create','claim.verify','claim.approve','claim.pay','levy.manage','report.export','audit.view','settings.manage','users.manage','backup.manage'];
@@ -10,13 +11,8 @@ const cleanOverrides = (value: any) => {
   const deny = Array.isArray(src.deny) ? [...new Set(src.deny.filter((p: unknown) => typeof p === 'string' && OVERRIDABLE.includes(p) && !allow.includes(p)))].slice(0, OVERRIDABLE.length) : [];
   return { allow, deny };
 };
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const fail = (message: string, status = 400) => json({ error: message }, status);
 
 const url = Deno.env.get('SUPABASE_URL')!;
@@ -62,8 +58,7 @@ async function otherActiveAdmins(exceptId: string) {
   return users.filter((u) => u.id !== exceptId && isActiveAdmin(u)).length;
 }
 
-Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+async function handleRequest(req: Request) {
   if (req.method !== 'POST') return fail('Method not allowed', 405);
 
   const parsedBody = await readJsonBody(req);
@@ -166,4 +161,14 @@ Deno.serve(async (req: Request) => {
     console.error(error);
     return fail('เกิดข้อผิดพลาดในเซิร์ฟเวอร์', 500);
   }
+}
+
+Deno.serve(async (req: Request) => {
+  const cors = corsForRequest(req, Deno.env.get('APP_ALLOWED_ORIGINS') || '');
+  if (!cors.allowed) return new Response(JSON.stringify({ error: 'Origin not allowed' }), { status: 403, headers: { 'Content-Type': 'application/json', 'Vary': 'Origin' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors.headers });
+  const response = await handleRequest(req);
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(cors.headers)) headers.set(key, value);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 });
