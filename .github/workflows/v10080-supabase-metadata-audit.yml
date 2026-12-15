@@ -1,0 +1,33 @@
+name: V100.80 Supabase Metadata Audit Plan
+
+on:
+  push:
+    branches: [v10080-supabase-metadata-audit-preview]
+    paths:
+      - 'tests/fixtures/v10080-supabase-metadata-inventory.json'
+      - 'tests/v10080-supabase-metadata-inventory.test.mjs'
+      - 'docs/V100.80-READ-ONLY-SUPABASE-METADATA-AUDIT.md'
+      - '.github/workflows/v10080-supabase-metadata-audit.yml'
+  pull_request:
+    branches: [v10079-postgrest-authorization-test-plan-preview]
+    paths:
+      - 'tests/fixtures/v10080-supabase-metadata-inventory.json'
+      - 'tests/v10080-supabase-metadata-inventory.test.mjs'
+      - 'docs/V100.80-READ-ONLY-SUPABASE-METADATA-AUDIT.md'
+      - '.github/workflows/v10080-supabase-metadata-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-metadata-plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate read-only metadata inventory
+        run: node --test tests/v10080-supabase-metadata-inventory.test.mjs
+      - name: Regression — authorization readiness
+        run: node --test tests/v10077-authorization-readiness.test.mjs tests/v10079-postgrest-authorization-matrix.test.mjs

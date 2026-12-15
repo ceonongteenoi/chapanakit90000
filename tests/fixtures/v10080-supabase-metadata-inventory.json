@@ -1,0 +1,157 @@
+{
+  "version": "V100.80",
+  "purpose": "Read-only inventory of Supabase authorization metadata before isolated PostgREST tests",
+  "environment": "isolated_preview_only",
+  "executionStatus": "specification_only_not_executed",
+  "dataClass": "catalog_metadata_only",
+  "productionAllowed": false,
+  "applicationRowsAllowed": false,
+  "secretValuesAllowed": false,
+  "queryCatalog": [
+    {
+      "id": "META-001",
+      "area": "schemas_and_relations",
+      "catalogs": [
+        "information_schema.schemata",
+        "information_schema.tables",
+        "pg_catalog.pg_class",
+        "pg_catalog.pg_namespace"
+      ],
+      "collect": [
+        "schema_name",
+        "relation_name",
+        "relation_type",
+        "row_level_security_enabled",
+        "row_level_security_forced"
+      ],
+      "exclude": [
+        "row contents",
+        "row counts",
+        "sample records"
+      ],
+      "scope": "approved application schemas only"
+    },
+    {
+      "id": "META-002",
+      "area": "rls_policies",
+      "catalogs": [
+        "pg_catalog.pg_policies"
+      ],
+      "collect": [
+        "schemaname",
+        "tablename",
+        "policyname",
+        "permissive",
+        "roles",
+        "cmd",
+        "qual_present",
+        "with_check_present"
+      ],
+      "exclude": [
+        "evaluating policy expressions against real users or rows"
+      ],
+      "scope": "approved application schemas only"
+    },
+    {
+      "id": "META-003",
+      "area": "table_grants",
+      "catalogs": [
+        "information_schema.table_privileges"
+      ],
+      "collect": [
+        "grantee",
+        "table_schema",
+        "table_name",
+        "privilege_type",
+        "is_grantable"
+      ],
+      "exclude": [
+        "data access"
+      ],
+      "scope": "approved application schemas only"
+    },
+    {
+      "id": "META-004",
+      "area": "column_grants",
+      "catalogs": [
+        "information_schema.column_privileges"
+      ],
+      "collect": [
+        "grantee",
+        "table_schema",
+        "table_name",
+        "column_name",
+        "privilege_type",
+        "is_grantable"
+      ],
+      "exclude": [
+        "column values"
+      ],
+      "scope": "approved application schemas only"
+    },
+    {
+      "id": "META-005",
+      "area": "triggers",
+      "catalogs": [
+        "information_schema.triggers",
+        "pg_catalog.pg_trigger"
+      ],
+      "collect": [
+        "trigger_schema",
+        "event_object_table",
+        "trigger_name",
+        "event_manipulation",
+        "action_timing",
+        "action_orientation",
+        "enabled_state"
+      ],
+      "exclude": [
+        "trigger execution",
+        "table data"
+      ],
+      "scope": "approved application schemas only"
+    },
+    {
+      "id": "META-006",
+      "area": "edge_and_database_functions",
+      "catalogs": [
+        "information_schema.routines",
+        "pg_catalog.pg_proc",
+        "pg_catalog.pg_namespace"
+      ],
+      "collect": [
+        "routine_schema",
+        "routine_name",
+        "routine_type",
+        "security_definer_flag",
+        "volatility",
+        "configured_search_path_present"
+      ],
+      "exclude": [
+        "function source bodies",
+        "secrets",
+        "environment variables",
+        "invocation"
+      ],
+      "scope": "approved application schemas only"
+    }
+  ],
+  "requiredControls": [
+    "Use a dedicated isolated Supabase project, never Production.",
+    "Use a read-only database role with catalog visibility only.",
+    "Use a short-lived credential supplied through protected CI secrets; never print or persist it.",
+    "Do not query public application tables, views, materialized views, storage objects, auth user rows, or business records.",
+    "Do not select pg_get_functiondef, routine_definition, policy expressions, trigger definitions, or secret-bearing settings.",
+    "Do not execute RPCs, Edge Functions, triggers, migrations, DDL, DML, or PostgREST writes.",
+    "Redact project identifiers, role names, and any environment-specific identifiers before attaching evidence.",
+    "If catalog visibility requires broader privileges, stop and request a least-privilege review."
+  ],
+  "evidenceStatus": "not_collected",
+  "stopConditions": [
+    "environment_is_not_confirmed_isolated",
+    "credential_is_not_read_only",
+    "catalog_query_requires_application_row_access",
+    "secret_or_function_body_would_be_exposed",
+    "unexpected_schema_or_object_is_discovered"
+  ]
+}
