@@ -44,8 +44,11 @@ test("only an authorized approval transition may create a member atomically", ()
   assert.equal(c.lifecycle.reviewAndApprovalPermissionsSeparate, true);
 });
 
-test("PII is excluded from browser persistence and public tracking", () => {
-  for (const v of Object.values(c.privacy)) assert.equal(v, true);
+test("full ID card is absent from browser persistence, logs, analytics and response", () => {
+  for (const key of ["fullIdInLocalStorage", "fullIdInLogs", "fullIdInAnalytics", "fullIdInResponse"]) {
+    assert.equal(c.privacy[key], false, key);
+  }
+  assert.equal(c.privacy.publicTrackingUsesOpaqueReference, true);
 });
 
 test("duplicate and idempotency rules preserve fund requirements", () => {
