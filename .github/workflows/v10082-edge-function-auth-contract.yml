@@ -1,0 +1,24 @@
+name: V100.82 Edge Function Auth Contract
+
+on:
+  pull_request:
+    paths:
+      - 'docs/V100.82-EDGE-FUNCTION-AUTHORIZATION-PLAN.md'
+      - 'tests/fixtures/v10082-edge-function-auth-contract.json'
+      - 'tests/v10082-edge-function-auth-contract.test.mjs'
+      - '.github/workflows/v10082-edge-function-auth-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run synthetic authorization contract tests
+        run: node --test tests/v10082-edge-function-auth-contract.test.mjs
