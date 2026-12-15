@@ -1,0 +1,31 @@
+name: V100.86 Edge request guards
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/_shared/request-guards.js"
+      - "supabase/functions/member-portal/index.ts"
+      - "supabase/functions/admin-users/index.ts"
+      - "tests/v10086-edge-request-guards.test.mjs"
+      - ".github/workflows/v10086-edge-request-guards.yml"
+  push:
+    branches: ["v10086-edge-request-guards-preview"]
+    paths:
+      - "supabase/functions/_shared/request-guards.js"
+      - "supabase/functions/member-portal/index.ts"
+      - "supabase/functions/admin-users/index.ts"
+      - "tests/v10086-edge-request-guards.test.mjs"
+      - ".github/workflows/v10086-edge-request-guards.yml"
+permissions:
+  contents: read
+concurrency:
+  group: v10086-request-guards-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  request-guard-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10086-edge-request-guards.test.mjs
