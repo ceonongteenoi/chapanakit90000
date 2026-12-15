@@ -1,0 +1,80 @@
+{
+  "version": "100.83",
+  "scope": "read-only-source-review",
+  "projectRef": "yskgbuytmmwhpdgdvgzz",
+  "productionAllowed": false,
+  "supabaseMutationsAllowed": false,
+  "realMemberDataAllowed": false,
+  "functions": [
+    {
+      "slug": "member-portal",
+      "version": 8,
+      "verifyJwt": false
+    },
+    {
+      "slug": "admin-users",
+      "version": 5,
+      "verifyJwt": false
+    }
+  ],
+  "findings": [
+    {
+      "id": "EF-01",
+      "severity": "high",
+      "topic": "global-rate-limit",
+      "status": "not-found-in-reviewed-handler",
+      "remediation": "shared atomic server-side rate limiter"
+    },
+    {
+      "id": "EF-02",
+      "severity": "high",
+      "topic": "pin-counter-race",
+      "status": "read-then-write-counter",
+      "remediation": "atomic increment and lock operation"
+    },
+    {
+      "id": "EF-03",
+      "severity": "medium",
+      "topic": "request-size-limit",
+      "status": "not-found-before-json-parse",
+      "remediation": "enforce byte limit and return 413"
+    },
+    {
+      "id": "EF-04",
+      "severity": "medium",
+      "topic": "content-type",
+      "status": "not-explicitly-validated",
+      "remediation": "require application/json"
+    },
+    {
+      "id": "EF-05",
+      "severity": "medium",
+      "topic": "cors-origin",
+      "status": "wildcard-origin",
+      "remediation": "approved origin allowlist"
+    },
+    {
+      "id": "EF-06",
+      "severity": "medium",
+      "topic": "id-card-hash",
+      "status": "plain-sha256-without-pepper",
+      "remediation": "assess keyed HMAC migration"
+    },
+    {
+      "id": "EF-07",
+      "severity": "policy",
+      "topic": "staff-password-policy",
+      "status": "minimum-10-alphanumeric-vs-project-minimum-6",
+      "remediation": "confirm policy before code change"
+    }
+  ],
+  "existingControls": [
+    "member session token stored as SHA-256 hash",
+    "12-hour absolute session expiry",
+    "30-minute idle timeout",
+    "PBKDF2-SHA256 PIN hash with random salt and 310000 iterations",
+    "staff JWT verified with Supabase Auth getUser",
+    "staff active profile and role checked",
+    "admin role read from server-side app_metadata"
+  ]
+}
