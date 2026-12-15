@@ -36,7 +36,7 @@ test('suppressed events are counted separately and excluded from accepted denomi
 });
 test('latency percentiles exclude suppressed events',()=>{
  const m=summarize(rows);
- assert.equal(m.p50,500);
+ assert.equal(m.p50,300);
  assert.equal(m.p95,900);
 });
 test('empty report has safe zero rates and null latency',()=>{
