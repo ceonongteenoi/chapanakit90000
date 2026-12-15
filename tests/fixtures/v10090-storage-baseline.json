@@ -1,0 +1,71 @@
+{
+  "bucket": {
+    "id": "docs",
+    "public": false,
+    "file_size_limit": null,
+    "allowed_mime_types": null
+  },
+  "policies": [
+    {
+      "name": "docs_delete",
+      "command": "DELETE",
+      "roles": [
+        "authenticated"
+      ],
+      "allowed_app_roles": [
+        "admin"
+      ]
+    },
+    {
+      "name": "docs_insert",
+      "command": "INSERT",
+      "roles": [
+        "authenticated"
+      ],
+      "allowed_app_roles": [
+        "admin",
+        "treasurer",
+        "registrar"
+      ]
+    },
+    {
+      "name": "docs_read",
+      "command": "SELECT",
+      "roles": [
+        "authenticated"
+      ],
+      "allowed_app_roles": [
+        "admin",
+        "treasurer",
+        "registrar",
+        "auditor"
+      ]
+    },
+    {
+      "name": "docs_update",
+      "command": "UPDATE",
+      "roles": [
+        "authenticated"
+      ],
+      "allowed_app_roles": [
+        "admin",
+        "treasurer",
+        "registrar"
+      ]
+    }
+  ],
+  "app_role_function": {
+    "security_definer": false,
+    "search_path": ""
+  },
+  "evidence_scope": "metadata-only; no object paths, file contents, member records, or payment records",
+  "private_current_app_role": {
+    "security_definer": true,
+    "search_path": "",
+    "requires_auth_uid": true,
+    "checks_app_active": true,
+    "reads_raw_app_meta_data": true,
+    "anon_schema_usage": false,
+    "authenticated_schema_usage": true
+  }
+}
