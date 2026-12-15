@@ -1,0 +1,24 @@
+name: V100.93 Enrollment Pathway Inventory
+
+on:
+  pull_request:
+    paths:
+      - 'docs/V100.93-ENROLLMENT-PATHWAY-INVENTORY.md'
+      - 'tests/fixtures/v10093-enrollment-pathway-inventory.json'
+      - 'tests/v10093-enrollment-pathway-inventory.test.mjs'
+      - '.github/workflows/v10093-enrollment-pathway-inventory.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  enrollment-pathway-inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V100.93 enrollment pathway contract tests
+        run: node --test tests/v10093-enrollment-pathway-inventory.test.mjs
