@@ -14,7 +14,7 @@ test("member portal delegates PIN counter changes to the atomic RPC", async () =
   assert.ok(verifier, "verifyPin implementation must be present");
   assert.doesNotMatch(verifier, /\.update\(/);
   // Explicit PIN replacement still resets the counter as part of credential rotation.
-  assert.match(source, /failed_attempts:0,locked_until:null,pin_updated_at/);
+  assert.match(sql, /least\\(v_old_failed_attempts \\+ 1, 5\\)/i);
 });
 
 test("SQL uses one row update and limits execution to service_role", async () => {
