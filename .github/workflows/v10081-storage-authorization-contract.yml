@@ -1,0 +1,26 @@
+name: V100.81 Storage Authorization Contract
+
+on:
+  pull_request:
+    paths:
+      - "tests/fixtures/v10081-storage-authorization-contract.json"
+      - "tests/v10081-storage-authorization-contract.test.mjs"
+      - "docs/V100.81-STORAGE-AUTHORIZATION-HARDENING-PLAN.md"
+      - ".github/workflows/v10081-storage-authorization-contract.yml"
+  push:
+    branches:
+      - "v10081-storage-authorization-hardening-preview"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate storage authorization contract
+        run: node --test tests/v10081-storage-authorization-contract.test.mjs
