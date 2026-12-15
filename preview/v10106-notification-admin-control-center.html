@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V101.06 | Notification Admin Control Center</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141d33;--line:#263550;--muted:#9aabc5;--text:#edf3ff;--cyan:#68d8e8;--green:#71d6a2;--amber:#f2c46d;--red:#f08c91}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#1c3150 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1220px;margin:auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.12em;font-weight:800}.muted,.hint{color:var(--muted)}h1{font-size:clamp(26px,4vw,38px);margin:6px 0}h2{font-size:18px;margin:0 0 14px}.stamp{border:1px solid #3a5575;border-radius:999px;padding:8px 13px;color:var(--cyan);font-size:12px}
+.notice{margin:22px 0;padding:14px 16px;border:1px solid #80663b;background:#332a1a;border-radius:14px;color:#f5dca8}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.panel,.metric{background:linear-gradient(145deg,#18243b,#111a2d);border:1px solid var(--line);border-radius:17px;padding:18px;min-width:0}.metric small{color:var(--muted)}.metric strong{display:block;font-size:29px;letter-spacing:-.03em;margin:8px 0 2px}.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}.section{margin-top:22px}.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.filters{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}select,input{background:#0e1728;color:var(--text);border:1px solid #344763;border-radius:10px;padding:10px 12px;min-width:130px}button{background:#1b5265;color:#eaffff;border:1px solid #38788b;border-radius:10px;padding:9px 13px;cursor:pointer}button:hover{filter:brightness(1.15)}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}.tag{display:inline-block;border-radius:999px;padding:3px 8px;font-size:11px;background:#263650;color:#cfe3ff}.tag.ok{background:#163d35;color:#91e7bd}.tag.warn{background:#49391d;color:#f7d48c}.tag.fail{background:#4b252d;color:#ffb3b7}.table-wrap{overflow:auto}.detail{margin-top:12px;padding:14px;border:1px solid #38506f;border-radius:12px;background:#0d1729;display:none}.detail.open{display:block}.kv{display:grid;grid-template-columns:150px 1fr;gap:6px;font-size:13px}.kv span:nth-child(odd){color:var(--muted)}.roles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.role{border:1px solid var(--line);border-radius:12px;padding:13px}.role strong{display:block;margin-bottom:4px}.audit{display:grid;gap:10px}.audit-item{border-left:2px solid #46778a;padding:2px 0 4px 13px;font-size:13px}.footer{margin-top:22px;color:var(--muted);font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:520px){main{padding:20px 13px}.grid{gap:8px}.metric{padding:13px}.metric strong{font-size:24px}.roles{grid-template-columns:1fr}.kv{grid-template-columns:1fr;gap:2px}.kv span:nth-child(even){margin-bottom:7px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="eyebrow">CHA-PHANAKIT 4 TAMBON · OPERATIONS</div><h1>ศูนย์ควบคุมการแจ้งเตือน</h1><div class="muted">V101.06 · Admin Control Center · หน้าจอจำลองสำหรับเจ้าหน้าที่</div></div><div class="stamp">PREVIEW / SYNTHETIC DATA</div></header>
+<div class="notice"><strong>โหมดสาธิตเท่านั้น</strong> — ตัวเลขและรายการทั้งหมดเป็นข้อมูลสมมติ ไม่มีการส่งข้อความจริง ไม่มีการเชื่อมผู้ให้บริการ และไม่มีการบันทึกถาวรหรือแก้ไขสิทธิ์บัญชีจริง</div>
+<section class="grid" aria-label="ภาพรวมตัวชี้วัด">
+<div class="metric"><small>รายการในคิว</small><strong>128</strong><span class="hint">รอดำเนินการ 86 · กำลังทำงาน 42</span></div>
+<div class="metric"><small>ส่งสำเร็จ (24 ชม.)</small><strong class="good">96.8%</strong><span class="hint">จากเหตุการณ์ตัวอย่าง 1,250 รายการ</span></div>
+<div class="metric"><small>ส่งไม่สำเร็จ</small><strong class="bad">18</strong><span class="hint">แยกตามรหัสสาเหตุด้านล่าง</span></div>
+<div class="metric"><small>รายการรอตรวจสอบ DLQ</small><strong class="warn">7</strong><span class="hint">ไม่มีการ replay จากหน้าจอนี้</span></div>
+</section>
+<section class="section layout">
+<div class="panel"><h2>สุขภาพช่องทาง</h2><div class="table-wrap"><table><thead><tr><th>ช่องทาง</th><th>สถานะผู้ให้บริการ</th><th>Breaker</th><th>คิวค้าง</th><th>ผลสำเร็จ</th></tr></thead><tbody>
+<tr><td>LINE OA</td><td><span class="tag ok">Healthy · demo</span></td><td><span class="tag ok">Closed</span></td><td>74</td><td>98.1%</td></tr>
+<tr><td>Email</td><td><span class="tag warn">Degraded · demo</span></td><td><span class="tag warn">Half-open</span></td><td>31</td><td>91.4%</td></tr>
+<tr><td>SMS</td><td><span class="tag fail">Unavailable · demo</span></td><td><span class="tag fail">Open</span></td><td>23</td><td>82.0%</td></tr>
+</tbody></table></div><p class="hint">สถานะเป็น snapshot จำลอง ไม่ได้ตรวจสุขภาพ provider จริง</p></div>
+<div class="panel"><h2>สิทธิ์การควบคุม</h2><div class="roles">
+<div class="role"><strong>Read-only Operator</strong><span class="hint">ดูภาพรวม สุขภาพช่องทาง และตัวชี้วัดเท่านั้น</span></div>
+<div class="role"><strong>Notification Operator</strong><span class="hint">พัก/เปิดช่องทาง และตรวจสอบ DLQ ตามขอบเขตที่ได้รับ</span></div>
+<div class="role"><strong>Consent Owner</strong><span class="hint">สมาชิกควบคุมความยินยอม เจ้าหน้าที่สร้างหรือคืน consent ไม่ได้</span></div>
+<div class="role"><strong>Audit Reviewer</strong><span class="hint">อ่านประวัติการกระทำแบบ append-only</span></div>
+</div><p class="hint">แสดงเมทริกซ์แนวคิดเท่านั้น ไม่ได้ผูกกับ Auth/RLS จริง</p></div>
+</section>
+<section class="section panel"><h2>ประวัติเหตุการณ์แจ้งเตือน</h2>
+<div class="filters"><select id="fund"><option value="">ทุกกองทุน</option><option>ฌาปนกิจสงเคราะห์ 4 ตำบล</option><option>กองทุนสวัสดิการลาดบัวขาว</option></select>
+<select id="channel"><option value="">ทุกช่องทาง</option><option>LINE OA</option><option>Email</option><option>SMS</option></select>
+<select id="purpose"><option value="">ทุกวัตถุประสงค์</option><option>แจ้งสถานะใบสมัคร</option><option>แจ้งเตือนการชำระ</option><option>แจ้งข่าวสาร</option></select>
+<select id="status"><option value="">ทุกสถานะ</option><option>ส่งสำเร็จ</option><option>รอดำเนินการ</option><option>ส่งไม่สำเร็จ</option><option>ระงับ</option></select>
+<input id="search" type="search" placeholder="ค้นหา Event ID / reason code" aria-label="ค้นหาเหตุการณ์"><button id="reset" type="button">ล้างตัวกรอง</button></div>
+<div class="table-wrap"><table><thead><tr><th>Event ID</th><th>กองทุน</th><th>ช่องทาง</th><th>วัตถุประสงค์</th><th>สถานะ</th><th>เวลา</th><th></th></tr></thead><tbody id="events"></tbody></table></div>
+<div id="detail" class="detail" aria-live="polite"></div><p id="count" class="hint"></p></section>
+<section class="section layout">
+<div class="panel"><h2>Dead-letter review</h2><div class="table-wrap"><table><thead><tr><th>รหัส</th><th>เหตุผล</th><th>อายุรายการ</th><th>สถานะ</th></tr></thead><tbody><tr><td>DLQ-2081</td><td>PROVIDER_TIMEOUT</td><td>18 นาที</td><td><span class="tag warn">รอตรวจ</span></td></tr><tr><td>DLQ-2076</td><td>RETRY_EXHAUSTED</td><td>2 ชม.</td><td><span class="tag warn">รอตรวจ</span></td></tr><tr><td>DLQ-2062</td><td>EXPIRED_EVENT</td><td>1 วัน</td><td><span class="tag">หมดอายุ</span></td></tr></tbody></table></div><p class="hint">ไม่มีปุ่มส่งซ้ำ การ replay จริงต้องตรวจ consent ล่าสุด, suppression, expiry, deduplication, permission และสุขภาพ provider ฝั่ง server ก่อนเสมอ</p></div>
+<div class="panel"><h2>Audit timeline</h2><div class="audit"><div class="audit-item"><strong>21:14 · OPERATOR_PAUSE</strong><br><span class="hint">actor: STAFF-DEMO-04 · channel: SMS · scope: fund-demo</span></div><div class="audit-item"><strong>20:58 · DLQ_REVIEW_OPENED</strong><br><span class="hint">actor: STAFF-DEMO-02 · item: DLQ-2081</span></div><div class="audit-item"><strong>20:42 · BREAKER_OPENED</strong><br><span class="hint">system: provider failure threshold · channel: SMS</span></div></div><p class="hint">ตัวอย่างบันทึกแบบ append-only; ผู้ตรวจสอบไม่มีสิทธิ์แก้ไขประวัติ</p></div>
+</section>
+<p class="footer">Security boundary: ไม่มีชื่อสมาชิก เลขบัตร เบอร์โทร อีเมล ปลายทาง หรือเนื้อหาข้อความใน event detail · ไม่มี localStorage · ไม่มี API call</p>
+</main>
+<script>
+const rows=[
+{id:'EVT-DEMO-901',fund:'ฌาปนกิจสงเคราะห์ 4 ตำบล',channel:'LINE OA',purpose:'แจ้งสถานะใบสมัคร',status:'ส่งสำเร็จ',time:'21:12',reason:'DELIVERED',state:'queued → accepted → delivered',corr:'CORR-DEMO-A91'},
+{id:'EVT-DEMO-902',fund:'กองทุนสวัสดิการลาดบัวขาว',channel:'Email',purpose:'แจ้งเตือนการชำระ',status:'ส่งไม่สำเร็จ',time:'21:08',reason:'PROVIDER_TIMEOUT',state:'queued → retrying → dead_letter',corr:'CORR-DEMO-B42'},
+{id:'EVT-DEMO-903',fund:'ฌาปนกิจสงเคราะห์ 4 ตำบล',channel:'SMS',purpose:'แจ้งข่าวสาร',status:'ระงับ',time:'20:59',reason:'CHANNEL_PAUSED',state:'queued → suppressed',corr:'CORR-DEMO-C18'},
+{id:'EVT-DEMO-904',fund:'กองทุนสวัสดิการลาดบัวขาว',channel:'LINE OA',purpose:'แจ้งเตือนการชำระ',status:'รอดำเนินการ',time:'20:45',reason:'QUEUE_PENDING',state:'queued',corr:'CORR-DEMO-D77'},
+{id:'EVT-DEMO-905',fund:'ฌาปนกิจสงเคราะห์ 4 ตำบล',channel:'Email',purpose:'แจ้งข่าวสาร',status:'ส่งสำเร็จ',time:'20:31',reason:'DELIVERED',state:'queued → accepted → delivered',corr:'CORR-DEMO-E05'},
+{id:'EVT-DEMO-906',fund:'กองทุนสวัสดิการลาดบัวขาว',channel:'SMS',purpose:'แจ้งสถานะใบสมัคร',status:'ส่งไม่สำเร็จ',time:'20:17',reason:'RETRY_EXHAUSTED',state:'queued → retrying → dead_letter',corr:'CORR-DEMO-F63'}
+];
+const el=id=>document.getElementById(id);
+function render(){const f=el('fund').value,c=el('channel').value,p=el('purpose').value,s=el('status').value,q=el('search').value.toLowerCase();
+const filtered=rows.filter(r=>(!f||r.fund===f)&&(!c||r.channel===c)&&(!p||r.purpose===p)&&(!s||r.status===s)&&(!q||r.id.toLowerCase().includes(q)||r.reason.toLowerCase().includes(q)));
+el('events').innerHTML=filtered.map(r=>'<tr><td>'+r.id+'</td><td>'+r.fund+'</td><td>'+r.channel+'</td><td>'+r.purpose+'</td><td>'+r.status+'</td><td>'+r.time+'</td><td><button type="button" data-id="'+r.id+'">รายละเอียด</button></td></tr>').join('')||'<tr><td colspan="7">ไม่พบรายการตามตัวกรอง</td></tr>';
+el('count').textContent='แสดง '+filtered.length+' จาก '+rows.length+' เหตุการณ์ตัวอย่าง';
+document.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>detail(b.dataset.id)));
+}
+function detail(id){const r=rows.find(x=>x.id===id);el('detail').classList.add('open');el('detail').innerHTML='<strong>รายละเอียดเหตุการณ์ · '+r.id+'</strong><div class="kv"><span>Reason code</span><span>'+r.reason+'</span><span>State transitions</span><span>'+r.state+'</span><span>Timestamp (demo)</span><span>'+r.time+'</span><span>Correlation ref</span><span>'+r.corr+'</span></div><p class="hint">ข้อมูลจำลอง ไม่มี PII หรือข้อมูลปลายทาง</p>';}
+['fund','channel','purpose','status','search'].forEach(id=>el(id).addEventListener('input',render));
+el('reset').addEventListener('click',()=>{['fund','channel','purpose','status','search'].forEach(id=>el(id).value='');el('detail').classList.remove('open');render()});
+render();
+</script></body></html>
