@@ -6,6 +6,7 @@ on:
       - "tests/v10090-storage-upload-hardening.test.mjs"
       - "tests/fixtures/v10090-storage-baseline.json"
       - "docs/V100.90-STORAGE-UPLOAD-HARDENING.md"
+      - "supabase/audits/v10090-storage-metadata-audit.sql"
       - ".github/workflows/v10090-storage-upload-hardening.yml"
   push:
     branches: ["v10090-storage-upload-hardening-preview"]
