@@ -1,5 +1,7 @@
 const DEFAULT_MAX_JSON_BODY_BYTES = 64 * 1024;
+/** @returns {{ ok: false, status: number, error: string }} */
 function failure(status, error) { return { ok: false, status, error }; }
+/** @param {Request} request @param {number} [maxBytes] @returns {Promise<{ ok: true, value: Record<string, unknown> } | { ok: false, status: number, error: string }>} */
 export async function readJsonBody(request, maxBytes = DEFAULT_MAX_JSON_BODY_BYTES) {
   const contentType = (request.headers.get("content-type") || "").split(";", 1)[0].trim().toLowerCase();
   if (!contentType || (contentType !== "application/json" && !/^application\/[a-z0-9!#$&^_.+-]+\+json$/.test(contentType))) {
