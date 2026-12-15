@@ -1,0 +1,28 @@
+name: V100.84 Edge Function Hardening Contracts
+
+on:
+  pull_request:
+    paths:
+      - 'docs/V100.84-EDGE-FUNCTION-HARDENING-CONTRACTS.md'
+      - 'tests/fixtures/v10084-edge-function-hardening-contracts.json'
+      - 'tests/v10084-edge-function-hardening-contracts.test.mjs'
+      - '.github/workflows/v10084-edge-function-hardening-contracts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v10084-hardening-contracts-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V100.84 hardening contract tests
+        run: node --test tests/v10084-edge-function-hardening-contracts.test.mjs
