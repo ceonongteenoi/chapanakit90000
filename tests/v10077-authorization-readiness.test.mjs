@@ -89,3 +89,42 @@ test("requirements enumerate the unresolved governance and implementation gates"
   ]);
   assert.equal(requirements.productionAllowedByThisGate, false);
 });
+
+test("non-plain records with inherited values are rejected", () => {
+  const complete = completeInput();
+  const decisions = Object.assign(Object.create({ reviewer_capability: "approved" }), complete.decisions);
+  const evidence = Object.assign(Object.create({ route_and_edge_function_mapping: true }), complete.evidence);
+  delete decisions.reviewer_capability;
+  delete evidence.route_and_edge_function_mapping;
+  const result = evaluateAuthorizationReadiness({ decisions, evidence });
+  assert.equal(result.ready, false);
+  assert.equal(result.productionAllowed, false);
+  assert.equal(result.reason, "readiness_requirements_incomplete");
+  assert.equal(result.missingDecisions.length, 6);
+  assert.equal(result.missingEvidence.length, 7);
+});
+
+test("accessor properties are not invoked or accepted as evidence", () => {
+  let invoked = false;
+  const decisions = completeInput().decisions;
+  Object.defineProperty(decisions, "reviewer_capability", {
+    enumerable: true,
+    get() { invoked = true; return "approved"; },
+  });
+  const result = evaluateAuthorizationReadiness({ decisions, evidence: completeInput().evidence });
+  assert.equal(invoked, false);
+  assert.equal(result.ready, false);
+  assert.deepEqual(result.missingDecisions, ["reviewer_capability"]);
+});
+
+test("throwing proxy reflection traps fail closed", () => {
+  const hostile = new Proxy({}, {
+    getPrototypeOf() { throw new Error("blocked reflection"); },
+  });
+  const result = evaluateAuthorizationReadiness(hostile);
+  assert.equal(result.ready, false);
+  assert.equal(result.productionAllowed, false);
+  assert.equal(result.reason, "invalid_readiness_record");
+  assert.equal(result.missingDecisions.length, 6);
+  assert.equal(result.missingEvidence.length, 7);
+});
