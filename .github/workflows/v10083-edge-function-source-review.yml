@@ -1,0 +1,24 @@
+name: V100.83 Edge Function Source Review
+
+on:
+  pull_request:
+    paths:
+      - 'docs/V100.83-EDGE-FUNCTION-SOURCE-REVIEW.md'
+      - 'tests/fixtures/v10083-edge-function-source-review.json'
+      - 'tests/v10083-edge-function-source-review.test.mjs'
+      - '.github/workflows/v10083-edge-function-source-review.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-review-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run source review safety tests
+        run: node --test tests/v10083-edge-function-source-review.test.mjs
