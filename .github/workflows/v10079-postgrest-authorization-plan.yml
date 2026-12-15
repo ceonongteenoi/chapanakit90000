@@ -1,0 +1,33 @@
+name: V100.79 PostgREST Authorization Test Plan
+
+on:
+  pull_request:
+    paths:
+      - "tests/fixtures/v10079-postgrest-authorization-matrix.json"
+      - "tests/v10079-postgrest-authorization-matrix.test.mjs"
+      - "docs/V100.79-ISOLATED-POSTGREST-AUTHORIZATION-TEST-PLAN.md"
+      - ".github/workflows/v10079-postgrest-authorization-plan.yml"
+  push:
+    branches:
+      - "v10079-postgrest-authorization-test-plan-preview"
+    paths:
+      - "tests/fixtures/v10079-postgrest-authorization-matrix.json"
+      - "tests/v10079-postgrest-authorization-matrix.test.mjs"
+      - "docs/V100.79-ISOLATED-POSTGREST-AUTHORIZATION-TEST-PLAN.md"
+      - ".github/workflows/v10079-postgrest-authorization-plan.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-test-plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate isolated authorization test matrix
+        run: node --test tests/v10079-postgrest-authorization-matrix.test.mjs
+      - name: Re-run policy and readiness guardrails
+        run: node --test tests/v10069-model-b-policy.test.mjs tests/v10070-legacy-evidence-policy.test.mjs tests/v10073-transaction-policy.test.mjs tests/v10075-authorization-policy.test.mjs tests/v10076-agent-guidelines.test.mjs tests/v10077-authorization-readiness.test.mjs
