@@ -1,0 +1,28 @@
+name: V100.88 Distributed rate limit contracts
+on:
+  pull_request:
+    paths:
+      - "supabase/proposals/v10088_distributed_rate_limit.sql"
+      - "tests/v10088-distributed-rate-limit.test.mjs"
+      - "docs/V100.88-DISTRIBUTED-RATE-LIMIT.md"
+      - ".github/workflows/v10088-distributed-rate-limit.yml"
+  push:
+    branches: ["v10088-distributed-rate-limit-preview"]
+    paths:
+      - "supabase/proposals/v10088_distributed_rate_limit.sql"
+      - "tests/v10088-distributed-rate-limit.test.mjs"
+      - ".github/workflows/v10088-distributed-rate-limit.yml"
+permissions:
+  contents: read
+concurrency:
+  group: v10088-distributed-rate-limit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rate-limit-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10088-distributed-rate-limit.test.mjs
