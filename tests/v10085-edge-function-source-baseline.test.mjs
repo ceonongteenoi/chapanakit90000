@@ -39,7 +39,7 @@ test("admin endpoint preserves a final active administrator", () => {
 test("baseline documents known hardening gaps rather than claiming they are fixed", () => {
   assert.match(member, /Access-Control-Allow-Origin/);
   assert.match(admin, /Access-Control-Allow-Origin/);
-  assert.match(manifest, /Source snapshot only/);
+  assert.match(manifest, /Exact source snapshot only/);
   assert.match(manifest, /distributed rate limiting/);
   assert.match(manifest, /explicit approval/);
 });
