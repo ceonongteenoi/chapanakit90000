@@ -1,0 +1,27 @@
+name: V100.90 Storage upload hardening
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/v10090-storage-upload-hardening.test.mjs"
+      - "tests/fixtures/v10090-storage-baseline.json"
+      - "docs/V100.90-STORAGE-UPLOAD-HARDENING.md"
+      - ".github/workflows/v10090-storage-upload-hardening.yml"
+  push:
+    branches: ["v10090-storage-upload-hardening-preview"]
+    paths:
+      - "index.html"
+      - "tests/v10090-storage-upload-hardening.test.mjs"
+      - "tests/fixtures/v10090-storage-baseline.json"
+      - ".github/workflows/v10090-storage-upload-hardening.yml"
+permissions:
+  contents: read
+jobs:
+  storage-hardening-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10090-storage-upload-hardening.test.mjs
