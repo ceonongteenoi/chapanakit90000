@@ -1,0 +1,25 @@
+name: V101.05 Provider Health and Dead-letter
+on:
+  pull_request:
+    paths:
+      - 'preview/v10105-provider-health-dead-letter.html'
+      - 'docs/V101.05-PROVIDER-HEALTH-DEAD-LETTER.md'
+      - 'tests/v10105-provider-health-dead-letter.test.mjs'
+      - '.github/workflows/v10105-provider-health-dead-letter.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  provider-health-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run provider health contract tests
+        run: node --test tests/v10105-provider-health-dead-letter.test.mjs
+      - name: Check preview privacy boundaries
+        run: |
+          ! grep -Eiq 'supabase\.co|api\.line\.me|Authorization: Bearer|service_role' preview/v10105-provider-health-dead-letter.html
+          grep -q 'ไม่มีการส่งจริง' preview/v10105-provider-health-dead-letter.html
