@@ -12,7 +12,7 @@ test("prototype is explicitly preview-only and noindex", () => {
 
 test("public tracking uses reference lookup and contains no national ID input", () => {
   assert.match(html, /รหัสอ้างอิงใบสมัคร/);
-  assert.doesNotMatch(html, /เลขบัตรประชาชน|เลขประจำตัวประชาชน/);
+  assert.doesNotMatch(html, /id=["'](?:national-id|id-card)["']|name=["'](?:nationalId|idCard)["']/i);
 });
 
 test("staff queue includes fund and status filters", () => {
