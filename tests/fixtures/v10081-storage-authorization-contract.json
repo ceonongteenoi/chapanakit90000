@@ -1,0 +1,44 @@
+{
+  "version": "V100.81",
+  "status": "planned_not_executed",
+  "environment": "isolated_preview_only",
+  "dataClass": "synthetic_file_fixtures_only",
+  "productionAllowed": false,
+  "realStorageObjectsAllowed": false,
+  "mutationsApplied": false,
+  "currentMetadata": {
+    "bucket": "docs",
+    "bucketPublic": false,
+    "policies": {
+      "readRoles": ["admin", "treasurer", "registrar", "auditor"],
+      "writeRoles": ["admin", "treasurer", "registrar"],
+      "deleteRoles": ["admin"],
+      "scope": "bucket_and_role_only"
+    },
+    "fileSizeLimit": null,
+    "allowedMimeTypes": null,
+    "documentMetadataTable": "public.v67_documents"
+  },
+  "requiredScenarios": [
+    {"id":"anonymous-read-denied","role":"anon","operation":"read","expected":"deny"},
+    {"id":"anonymous-upload-denied","role":"anon","operation":"insert","expected":"deny"},
+    {"id":"member-own-document-read","role":"member","operation":"read_own","expected":"allow_only_if_explicitly_enabled"},
+    {"id":"member-other-document-read","role":"member","operation":"read_other","expected":"deny"},
+    {"id":"registrar-own-tambon-read","role":"registrar","operation":"read","scope":"assigned_tambon","expected":"allow_if_document_permission"},
+    {"id":"registrar-cross-tambon-read","role":"registrar","operation":"read","scope":"other_tambon","expected":"deny"},
+    {"id":"registrar-cross-fund-upload","role":"registrar","operation":"insert","scope":"ungranted_fund","expected":"deny"},
+    {"id":"treasurer-finance-document-read","role":"treasurer","operation":"read","scope":"assigned_tambon_and_fund","expected":"allow_if_finance_permission"},
+    {"id":"treasurer-other-member-document-read","role":"treasurer","operation":"read","scope":"other_tambon","expected":"deny"},
+    {"id":"auditor-read-only-scoped","role":"auditor","operation":"read","scope":"explicit_audit_scope","expected":"allow_if_audit_permission"},
+    {"id":"auditor-upload-denied","role":"auditor","operation":"insert","expected":"deny"},
+    {"id":"collector-document-read-denied","role":"collector","operation":"read","expected":"deny"},
+    {"id":"forged-client-role-ignored","role":"registrar","operation":"read","clientRole":"admin","expected":"deny_if_not_authorized_by_trusted_profile"},
+    {"id":"forged-object-path-denied","role":"registrar","operation":"read","scope":"path_points_to_other_record","expected":"deny"},
+    {"id":"orphan-object-denied","role":"registrar","operation":"read","scope":"no_document_metadata_row","expected":"deny"},
+    {"id":"mime-not-allowlisted-denied","role":"registrar","operation":"insert","mime":"application/x-executable","expected":"deny"},
+    {"id":"oversize-upload-denied","role":"registrar","operation":"insert","size":"over_configured_limit","expected":"deny"},
+    {"id":"unauthorized-replacement-denied","role":"registrar","operation":"update","scope":"other_record_object","expected":"deny"},
+    {"id":"admin-delete-audited","role":"admin","operation":"delete","expected":"allow_with_audit"},
+    {"id":"cross-role-signed-url-denied","role":"member","operation":"signed_url","scope":"other_member","expected":"deny"}
+  ]
+}
