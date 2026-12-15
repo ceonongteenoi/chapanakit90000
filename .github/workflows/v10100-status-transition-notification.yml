@@ -1,0 +1,24 @@
+name: V101.00 Status Transition & Notification Prototype
+
+on:
+  pull_request:
+    paths:
+      - 'preview/v10100-status-transition-notification.html'
+      - 'docs/V101.00-STATUS-TRANSITION-NOTIFICATION.md'
+      - 'tests/v10100-status-transition-notification.test.mjs'
+      - '.github/workflows/v10100-status-transition-notification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  status-transition-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V101.00 prototype checks
+        run: node --test tests/v10100-status-transition-notification.test.mjs
