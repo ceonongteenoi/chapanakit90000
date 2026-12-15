@@ -1,0 +1,113 @@
+{
+  "version": "100.82",
+  "scope": "synthetic-contract-only",
+  "productionAllowed": false,
+  "supabaseMutationsAllowed": false,
+  "realMemberDataAllowed": false,
+  "functions": [
+    "member-portal",
+    "admin-users"
+  ],
+  "scenarios": [
+    {
+      "id": "AUTH-01",
+      "case": "missing credential",
+      "expected": "401"
+    },
+    {
+      "id": "AUTH-02",
+      "case": "malformed bearer token",
+      "expected": "401"
+    },
+    {
+      "id": "AUTH-03",
+      "case": "expired JWT",
+      "expected": "401"
+    },
+    {
+      "id": "AUTH-04",
+      "case": "wrong issuer or audience",
+      "expected": "401"
+    },
+    {
+      "id": "AUTH-05",
+      "case": "revoked member session",
+      "expected": "401"
+    },
+    {
+      "id": "AUTH-06",
+      "case": "expired member session",
+      "expected": "401"
+    },
+    {
+      "id": "AUTH-07",
+      "case": "member reads own permitted record",
+      "expected": "allow"
+    },
+    {
+      "id": "AUTH-08",
+      "case": "member reads another member record",
+      "expected": "403-or-non-enumerating-404"
+    },
+    {
+      "id": "AUTH-09",
+      "case": "member changes role through request payload",
+      "expected": "403"
+    },
+    {
+      "id": "AUTH-10",
+      "case": "non-admin calls admin-users",
+      "expected": "403"
+    },
+    {
+      "id": "AUTH-11",
+      "case": "admin role sourced from client payload only",
+      "expected": "403"
+    },
+    {
+      "id": "AUTH-12",
+      "case": "cross-fund access without scope",
+      "expected": "403"
+    },
+    {
+      "id": "AUTH-13",
+      "case": "cross-tambon access without scope",
+      "expected": "403"
+    },
+    {
+      "id": "AUTH-14",
+      "case": "unsupported HTTP method",
+      "expected": "405"
+    },
+    {
+      "id": "AUTH-15",
+      "case": "oversized request body",
+      "expected": "413-or-400"
+    },
+    {
+      "id": "AUTH-16",
+      "case": "unsupported content type",
+      "expected": "415-or-400"
+    },
+    {
+      "id": "AUTH-17",
+      "case": "PIN brute-force threshold reached",
+      "expected": "429"
+    },
+    {
+      "id": "AUTH-18",
+      "case": "replayed member session exchange",
+      "expected": "deny-or-idempotent"
+    },
+    {
+      "id": "AUTH-19",
+      "case": "error path response",
+      "expected": "no-secret-no-stack"
+    },
+    {
+      "id": "AUTH-20",
+      "case": "audit event",
+      "expected": "actor-action-outcome-without-credentials"
+    }
+  ]
+}
