@@ -17,33 +17,61 @@ const REQUIRED_EVIDENCE = Object.freeze([
   "explicit_release_approval",
 ]);
 
-function isRecord(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
+function isPlainRecord(value) {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function readOwnRecordField(record, key) {
+  const descriptor = Object.getOwnPropertyDescriptor(record, key);
+  if (!descriptor || !Object.hasOwn(descriptor, "value")) return {};
+  return isPlainRecord(descriptor.value) ? descriptor.value : {};
+}
+
+function invalidResult() {
+  return {
+    ready: false,
+    productionAllowed: false,
+    reason: "invalid_readiness_record",
+    missingDecisions: [...REQUIRED_DECISIONS],
+    missingEvidence: [...REQUIRED_EVIDENCE],
+  };
 }
 
 /**
- * Evaluate whether the proposed application-authorization contract may move
- * from design into an isolated implementation phase. This is a pure gate:
- * it performs no I/O and never authorizes Production deployment by itself.
+ * Pure fail-closed gate. It reads only own data properties, never invokes
+ * caller-provided getters, performs no I/O, and never authorizes Production.
  */
 export function evaluateAuthorizationReadiness(input) {
-  if (!isRecord(input)) {
-    return { ready: false, productionAllowed: false, reason: "invalid_readiness_record", missingDecisions: [...REQUIRED_DECISIONS], missingEvidence: [...REQUIRED_EVIDENCE] };
+  try {
+    if (!isPlainRecord(input)) return invalidResult();
+
+    const decisions = readOwnRecordField(input, "decisions");
+    const evidence = readOwnRecordField(input, "evidence");
+    const missingDecisions = REQUIRED_DECISIONS.filter((key) => {
+      const descriptor = Object.getOwnPropertyDescriptor(decisions, key);
+      return !descriptor || !Object.hasOwn(descriptor, "value") || descriptor.value !== "approved";
+    });
+    const missingEvidence = REQUIRED_EVIDENCE.filter((key) => {
+      const descriptor = Object.getOwnPropertyDescriptor(evidence, key);
+      return !descriptor || !Object.hasOwn(descriptor, "value") || descriptor.value !== true;
+    });
+    const ready = missingDecisions.length === 0 && missingEvidence.length === 0;
+
+    return {
+      ready,
+      productionAllowed: false,
+      reason: ready ? "isolated_implementation_review_required" : "readiness_requirements_incomplete",
+      missingDecisions,
+      missingEvidence,
+    };
+  } catch {
+    // Proxies and hostile objects may throw from reflection traps; deny safely.
+    return invalidResult();
   }
-
-  const decisions = isRecord(input.decisions) ? input.decisions : {};
-  const evidence = isRecord(input.evidence) ? input.evidence : {};
-  const missingDecisions = REQUIRED_DECISIONS.filter((key) => decisions[key] !== "approved");
-  const missingEvidence = REQUIRED_EVIDENCE.filter((key) => evidence[key] !== true);
-  const ready = missingDecisions.length === 0 && missingEvidence.length === 0;
-
-  return {
-    ready,
-    productionAllowed: false,
-    reason: ready ? "isolated_implementation_review_required" : "readiness_requirements_incomplete",
-    missingDecisions,
-    missingEvidence,
-  };
 }
 
 export function getAuthorizationReadinessRequirements() {
