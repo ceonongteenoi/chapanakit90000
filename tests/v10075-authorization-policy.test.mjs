@@ -61,7 +61,9 @@ test("auditor remains read-only", () => {
 test("applicant can edit and submit only their own draft", () => {
   const applicant = actor({ kind: "applicant", userId: "synthetic-applicant", permissions: [] });
   assert.equal(authorizeApplicationAction({ actor: applicant, application: app(), action: "edit_intake" }).allowed, true);
-  assert.equal(authorizeApplicationAction({ actor: applicant, application: app(), action: "submit" }).allowed, false);
+  assert.equal(authorizeApplicationAction({ actor: applicant, application: app(), action: "submit" }).reason, "missing_required_permission");
+  const selfSubmitter = actor({ kind: "applicant", userId: "synthetic-applicant", permissions: ["applications.self_submit"] });
+  assert.equal(authorizeApplicationAction({ actor: selfSubmitter, application: app(), action: "submit" }).to, "submitted");
   assert.equal(authorizeApplicationAction({ actor: applicant, application: app({ applicantUserId: "someone-else" }), action: "edit_intake" }).reason, "not_application_owner");
 });
 
