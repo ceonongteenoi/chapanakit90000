@@ -1,0 +1,24 @@
+name: V100.97 Enrollment UI Prototype
+
+on:
+  pull_request:
+    paths:
+      - 'preview/v10097-enrollment-dual-channel.html'
+      - 'docs/V100.97-ENROLLMENT-UI-PROTOTYPE.md'
+      - 'tests/v10097-enrollment-ui-prototype.test.mjs'
+      - '.github/workflows/v10097-enrollment-ui-prototype.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui-prototype-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V100.97 prototype checks
+        run: node --test tests/v10097-enrollment-ui-prototype.test.mjs
