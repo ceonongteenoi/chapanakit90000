@@ -33,3 +33,13 @@ test("rejects malformed JSON and non-object JSON values", async () => {
   assert.equal((await readJsonBody(jsonRequest("[]"))).status, 400);
   assert.equal((await readJsonBody(jsonRequest("null"))).status, 400);
 });
+
+test("both deployed endpoint sources use the shared request guard", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const member = await readFile("supabase/functions/member-portal/index.ts", "utf8");
+  const admin = await readFile("supabase/functions/admin-users/index.ts", "utf8");
+  assert.match(member, /readJsonBody/);
+  assert.match(admin, /readJsonBody/);
+  assert.doesNotMatch(member, /req\.json\(/);
+  assert.doesNotMatch(admin, /req\.json\(/);
+});
