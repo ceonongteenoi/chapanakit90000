@@ -14,13 +14,13 @@ test("member portal delegates PIN counter changes to the atomic RPC", async () =
   assert.ok(verifier, "verifyPin implementation must be present");
   assert.doesNotMatch(verifier, /\.update\(/);
   // Explicit PIN replacement still resets the counter as part of credential rotation.
-  assert.match(sql, /least\\(v_old_failed_attempts \\+ 1, 5\\)/i);
+  assert.match(source, /failed_attempts:0,locked_until:null,pin_updated_at/);
 });
 
 test("SQL uses one row update and limits execution to service_role", async () => {
   const sql = await readFile(sqlPath, "utf8");
   assert.match(sql, /update public\.v67_member_portal_credentials as c/i);
-  assert.match(sql, /least\(coalesce\(c\.failed_attempts, 0\) \+ 1, 5\)/i);
+  assert.match(sql, /least\(v_old_failed_attempts \+ 1, 5\)/i);
   assert.match(sql, /interval '15 minutes'/i);
   assert.match(sql, /for update/i);
   assert.match(sql, /security invoker/i);
