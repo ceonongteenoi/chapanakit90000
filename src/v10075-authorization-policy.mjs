@@ -99,7 +99,10 @@ export function authorizeApplicationAction({ actor, application, action }) {
   const transition = TRANSITIONS[action];
   if (!transition) return deny("unknown_or_unsupported_action");
   if (!transition.from.has(application.status)) return deny("invalid_state_transition");
-  if (!hasPermission(actor, transition.permission)) return deny("missing_required_permission");
+  const requiredPermission = action === "submit" && actor.kind === "applicant"
+    ? "applications.self_submit"
+    : transition.permission;
+  if (!hasPermission(actor, requiredPermission)) return deny("missing_required_permission");
 
   // Generic role labels, including admin, never grant decision authority.
   if ((action === "approve" || action === "reject") &&
@@ -117,7 +120,7 @@ export function authorizeApplicationAction({ actor, application, action }) {
     reason: "authorized_transition",
     from: application.status,
     to: transition.to,
-    requiredPermission: transition.permission,
+    requiredPermission,
   };
 }
 
