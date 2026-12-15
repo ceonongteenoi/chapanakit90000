@@ -32,6 +32,7 @@ test("application update RLS checks applications.update and has no separate deci
 
 test("application table grants authenticated broad DML, with RLS as the row-level boundary", () => {
   assert.deepEqual(audit.tables["public.v67_applications"].authenticated_table_privileges, ["SELECT", "INSERT", "UPDATE", "DELETE"]);
+  assert.deepEqual(audit.tables["public.v67_applications"].authenticated_column_update_privileges, ["status", "decided_at", "decision_note"]);
   assert.equal(audit.application_policies.delete_policy_present, false);
 });
 
