@@ -1,0 +1,20 @@
+name: V100.72 Application source contract audit
+
+on:
+  push:
+    branches:
+      - v10072-application-source-contract-audit-preview
+  pull_request:
+    branches:
+      - v10072-application-source-contract-audit-preview
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run synthetic source contract tests
+        run: node --test tests/v10072-source-contract.test.mjs

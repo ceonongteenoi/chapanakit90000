@@ -1,0 +1,57 @@
+{
+  "audit_date": "2026-12-15",
+  "function_slug": "v70-sync",
+  "status": "ACTIVE",
+  "version": 7,
+  "verify_jwt": true,
+  "source_sha256": "0d40a9a467f5f3fd255fdbd9f847127232642e6019adc4ab8144ff46115e1ac8",
+  "application_entity": {
+    "table": "v67_applications",
+    "insert_fields": [
+      "legacy_id",
+      "application_no",
+      "applicant_member_id",
+      "applicant_data",
+      "tambon_id",
+      "status",
+      "submitted_at",
+      "decision_note"
+    ],
+    "update_fields": [
+      "applicant_data",
+      "tambon_id",
+      "status",
+      "submitted_at",
+      "decided_at",
+      "decision_note"
+    ],
+    "allowed_status": [
+      "draft",
+      "submitted",
+      "under_review",
+      "approved",
+      "rejected",
+      "cancelled"
+    ],
+    "delete_allowed": false
+  },
+  "observed_controls": {
+    "verifies_jwt": true,
+    "verifies_auth_user": true,
+    "requires_active_profile": true,
+    "uses_caller_jwt_for_business_row_write": true,
+    "uses_service_role_for_sync_ledger": true,
+    "per_fund_grant_validation_in_function": false,
+    "same_fund_duplicate_validation_in_function": false,
+    "nested_applicant_data_schema_validation": false,
+    "application_identity_encryption": false,
+    "application_fund_fanout": false,
+    "application_status_transition_guard": false,
+    "sync_ledger_and_business_write_single_transaction": false
+  },
+  "limitations": [
+    "RLS remains an independent enforcement layer; this snapshot does not replace policy inspection.",
+    "No business rows or secret values were read.",
+    "This is a read-only snapshot of deployed source, not an executable test of the remote function."
+  ]
+}
