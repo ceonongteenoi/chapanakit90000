@@ -1,0 +1,51 @@
+{
+  "version": "100.84",
+  "scope": "preview-contract-only",
+  "productionAllowed": false,
+  "supabaseMutationsAllowed": false,
+  "realMemberDataAllowed": false,
+  "implementationAllowed": false,
+  "contracts": [
+    {
+      "id": "EF-01",
+      "topic": "distributed-rate-limit",
+      "required": ["shared-storage", "atomic-update", "privacy-preserving-key", "retry-after", "concurrency-tests"],
+      "forbidden": ["in-memory-production-counter", "raw-id-card-key", "raw-ip-logging"]
+    },
+    {
+      "id": "EF-02",
+      "topic": "atomic-pin-counter",
+      "required": ["single-atomic-operation", "parallel-attempt-tests", "lock-boundary-tests"],
+      "forbidden": ["read-then-write-counter"]
+    },
+    {
+      "id": "EF-03",
+      "topic": "request-body-limit",
+      "required": ["stream-byte-limit-before-json-parse", "oversize-413", "malformed-body-tests"]
+    },
+    {
+      "id": "EF-04",
+      "topic": "content-type",
+      "required": ["application-json-only", "unsupported-415", "options-preflight"]
+    },
+    {
+      "id": "EF-05",
+      "topic": "cors-allowlist",
+      "required": ["exact-origin-match", "no-wildcard", "vary-origin", "auth-independent"]
+    }
+  ],
+  "releaseGates": [
+    "version-controlled-edge-function-source",
+    "isolated-concurrency-tests",
+    "request-guard-tests",
+    "verified-frontend-origins",
+    "migration-and-rollback-review",
+    "explicit-user-approval-before-supabase-write"
+  ],
+  "unresolvedPolicy": [
+    "staff-password-minimum-length",
+    "request-body-size-thresholds",
+    "rate-limit-thresholds",
+    "approved-cors-origins"
+  ]
+}

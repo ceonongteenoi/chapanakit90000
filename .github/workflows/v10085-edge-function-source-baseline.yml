@@ -1,0 +1,32 @@
+name: V100.85 Edge Function source baseline
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/member-portal/**"
+      - "supabase/functions/admin-users/**"
+      - "docs/V100.85-EDGE-FUNCTION-SOURCE-BASELINE.md"
+      - "tests/v10085-edge-function-source-baseline.test.mjs"
+      - ".github/workflows/v10085-edge-function-source-baseline.yml"
+  push:
+    branches:
+      - "v10085-edge-function-source-baseline-preview"
+    paths:
+      - "supabase/functions/member-portal/**"
+      - "supabase/functions/admin-users/**"
+      - "docs/V100.85-EDGE-FUNCTION-SOURCE-BASELINE.md"
+      - "tests/v10085-edge-function-source-baseline.test.mjs"
+      - ".github/workflows/v10085-edge-function-source-baseline.yml"
+permissions:
+  contents: read
+concurrency:
+  group: v10085-source-baseline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-baseline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10085-edge-function-source-baseline.test.mjs
