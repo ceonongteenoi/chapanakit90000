@@ -1,0 +1,61 @@
+{
+  "version": "100.96",
+  "scope": "dual-channel-workflow-contract-only",
+  "productionChanged": false,
+  "supabaseMutations": false,
+  "realMemberRowsRead": false,
+  "realPaymentRowsRead": false,
+  "channels": {
+    "selfService": {
+      "enabledInDesign": true,
+      "createsPendingApplicationOnly": true,
+      "requiresStaffJwt": false,
+      "serverAssignedActor": false,
+      "antiAbuseRequired": true,
+      "contactVerificationRequired": true
+    },
+    "staffAssisted": {
+      "enabledInDesign": true,
+      "createsPendingApplicationOnly": true,
+      "requiresStaffJwt": true,
+      "requiresActiveProfile": true,
+      "permission": "applications.create",
+      "tambonAndFundScopeRequired": true
+    }
+  },
+  "sharedPipeline": {
+    "sameDto": true,
+    "sameValidation": true,
+    "sameDuplicateRules": true,
+    "sameApprovalQueue": true,
+    "sameAuditModel": true
+  },
+  "lifecycle": {
+    "initialStatus": "pending_review",
+    "memberCreatedBeforeApproval": false,
+    "memberCreatedOnlyAfterApproval": true,
+    "approvalAtomic": true,
+    "submitterMayApproveOwn": false,
+    "reviewAndApprovalPermissionsSeparate": true
+  },
+  "privacy": {
+    "fullIdInLocalStorage": false,
+    "fullIdInLogs": false,
+    "fullIdInAnalytics": false,
+    "fullIdInResponse": false,
+    "publicTrackingUsesOpaqueReference": true
+  },
+  "duplicates": {
+    "sameFund": "block_atomically",
+    "crossFund": "warning_requires_acknowledgement",
+    "idempotencyReplayCreatesDuplicate": false
+  },
+  "requiredGates": [
+    "public intake verification method",
+    "document retention and consent policy",
+    "approval authority matrix",
+    "ID-card ciphertext writer and key lifecycle",
+    "isolated staging tests with synthetic data",
+    "explicit approval before live Supabase or Production changes"
+  ]
+}
