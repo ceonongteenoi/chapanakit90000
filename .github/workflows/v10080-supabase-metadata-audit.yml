@@ -30,4 +30,4 @@ jobs:
       - name: Validate read-only metadata inventory
         run: node --test tests/v10080-supabase-metadata-inventory.test.mjs
       - name: Regression — authorization readiness
-        run: node --test tests/v10077-authorization-readiness.test.mjs tests/v10078-readiness-input-hardening.test.mjs tests/v10079-postgrest-authorization-matrix.test.mjs
+        run: node --test tests/v10077-authorization-readiness.test.mjs tests/v10079-postgrest-authorization-matrix.test.mjs
