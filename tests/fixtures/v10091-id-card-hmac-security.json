@@ -1,0 +1,42 @@
+{
+  "version": "100.91",
+  "scope": "read-only-source-review-and-design",
+  "projectRef": "yskgbuytmmwhpdgdvgzz",
+  "productionAllowed": false,
+  "supabaseMutationsAllowed": false,
+  "secretsChanged": false,
+  "memberRowsRead": false,
+  "paymentRowsRead": false,
+  "observed": {
+    "function": "member-portal",
+    "functionVersion": 8,
+    "legacyAlgorithm": "SHA-256",
+    "legacyLookupColumn": "v67_members.id_card_hash",
+    "legacyColumnNullable": true,
+    "legacyUniqueIndex": "v67_members_id_card_hash_key",
+    "ciphertextColumnExists": true,
+    "last4ColumnExists": true,
+    "sessionTokenUsesSameSha256Helper": true,
+    "allHashWritersLocated": false
+  },
+  "proposal": {
+    "algorithm": "HMAC-SHA-256",
+    "serverOnlyKey": true,
+    "keyVersionRequired": true,
+    "newHashColumn": "id_card_hash_hmac",
+    "newKeyVersionColumn": "id_card_hash_key_version",
+    "keepLegacyColumnDuringTransition": true,
+    "lookupOrder": ["hmac", "legacy-sha256"],
+    "rehashOnlyAfterPinVerified": true,
+    "sessionTokenHashBehaviorUnchanged": true,
+    "noSensitiveValuesInLogs": true
+  },
+  "releaseGates": [
+    "locate all readers and writers",
+    "verify ciphertext handling without accessing real member data",
+    "test schema and unique index on isolated database",
+    "set server-only secret with explicit approval",
+    "test legacy login, HMAC login, duplicate handling, concurrency, rollback, and key rotation",
+    "verify no sensitive values in client bundle, logs, or analytics"
+  ]
+}
