@@ -1,0 +1,20 @@
+name: V100.73 Model B transaction contract
+
+on:
+  push:
+    branches:
+      - v10073-application-transaction-contract-preview
+  pull_request:
+    branches:
+      - v10073-application-transaction-contract-preview
+
+jobs:
+  transaction-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run synthetic transaction policy tests
+        run: node --test tests/v10073-transaction-policy.test.mjs
