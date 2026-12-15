@@ -1,0 +1,24 @@
+name: V100.91 ID Card HMAC Security Contract
+
+on:
+  pull_request:
+    paths:
+      - 'docs/V100.91-ID-CARD-HMAC-SECURITY.md'
+      - 'tests/fixtures/v10091-id-card-hmac-security.json'
+      - 'tests/v10091-id-card-hmac-security.test.mjs'
+      - '.github/workflows/v10091-id-card-hmac-security.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  id-card-hmac-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V100.91 contract tests
+        run: node --test tests/v10091-id-card-hmac-security.test.mjs
