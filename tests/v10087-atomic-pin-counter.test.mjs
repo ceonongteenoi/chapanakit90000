@@ -10,8 +10,11 @@ test("member portal delegates PIN counter changes to the atomic RPC", async () =
   assert.match(source, /rpc\(["']record_member_pin_attempt["']/);
   assert.match(source, /p_member_id:\s*memberId/);
   assert.match(source, /p_pin_valid:\s*pinValid/);
-  assert.doesNotMatch(source, /update\(\{[^}]*failed_attempts/s);
-  assert.doesNotMatch(source, /update\(\{[^}]*locked_until/s);
+  const verifier = source.split("async function verifyPin")[1].split("\n}\n\nDeno.serve")[0];
+  assert.ok(verifier, "verifyPin implementation must be present");
+  assert.doesNotMatch(verifier, /\.update\(/);
+  // Explicit PIN replacement still resets the counter as part of credential rotation.
+  assert.match(source, /failed_attempts:0,locked_until:null,pin_updated_at/);
 });
 
 test("SQL uses one row update and limits execution to service_role", async () => {
