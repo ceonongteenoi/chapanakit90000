@@ -1,0 +1,24 @@
+name: V100.99 Document Review & Audit Prototype
+
+on:
+  pull_request:
+    paths:
+      - 'preview/v10099-document-review-audit.html'
+      - 'docs/V100.99-DOCUMENT-REVIEW-AUDIT.md'
+      - 'tests/v10099-document-review-audit.test.mjs'
+      - '.github/workflows/v10099-document-review-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  document-review-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V100.99 prototype checks
+        run: node --test tests/v10099-document-review-audit.test.mjs
