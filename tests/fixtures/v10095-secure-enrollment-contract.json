@@ -1,0 +1,60 @@
+{
+  "version": "100.95",
+  "scope": "contract-and-metadata-review-only",
+  "productionChanged": false,
+  "supabaseMutations": false,
+  "secretsChanged": false,
+  "memberRowsRead": false,
+  "paymentRowsRead": false,
+  "schema": {
+    "applicationsHasApplicantDataJsonb": true,
+    "membersHasIdCardHashUniqueIndex": true,
+    "membersHasCiphertextColumn": true,
+    "memberFundsHasUniqueMemberFundIndex": true,
+    "fundsHasActiveAndTambonScope": true,
+    "profilesHasActiveRoleAndPermissionOverrides": true
+  },
+  "rls": {
+    "applicationsInsertRequiresPermissionAndTambonScope": true,
+    "membersInsertRequiresPermissionAndTambonScope": true,
+    "membersUpdateRequiresPermissionAndTambonScope": true,
+    "memberFundsInsertRequiresAdminOrScopedTreasurer": true,
+    "memberFundsUniqueConstraintIsFinalGuard": true
+  },
+  "authorization": {
+    "roleFromRequestBodyAllowed": false,
+    "trustUserEditableMetadataForAuthorization": false,
+    "defaultToServiceRoleBypass": false,
+    "verifyJwt": true,
+    "activeProfileRequired": true,
+    "permissionAndTambonCheckedServerSide": true
+  },
+  "request": {
+    "acceptArbitraryApplicantDataJsonb": false,
+    "acceptCallerSuppliedHash": false,
+    "acceptCallerSuppliedCiphertext": false,
+    "acceptCallerSuppliedRole": false,
+    "idCardTransientOnly": true,
+    "responseEchoesFullIdCard": false
+  },
+  "businessRules": {
+    "sameFundDuplicateBlocked": true,
+    "crossFundDuplicateWarningOnly": true,
+    "sameFundRaceIsAtomic": true,
+    "idempotencyRequired": true,
+    "partialWritesRolledBack": true
+  },
+  "unresolved": {
+    "publicOrStaffAuthenticatedIntake": true,
+    "memberCreatedAtApprovalOrSubmission": true,
+    "ciphertextWriterAndKeyLifecycle": true
+  },
+  "requiredGates": [
+    "confirm enrollment intake authorization model",
+    "confirm approval lifecycle and member creation point",
+    "verify ciphertext writer and key lifecycle",
+    "implement isolated staging tests with synthetic data",
+    "security review all role and tambon paths",
+    "explicit approval before production secrets, schema, Edge Function or deployment"
+  ]
+}
