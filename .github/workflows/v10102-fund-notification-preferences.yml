@@ -1,0 +1,24 @@
+name: V101.02 Fund Notification Preferences Prototype
+
+on:
+  pull_request:
+    paths:
+      - 'preview/v10102-fund-notification-preferences.html'
+      - 'docs/V101.02-FUND-NOTIFICATION-PREFERENCES.md'
+      - 'tests/v10102-fund-notification-preferences.test.mjs'
+      - '.github/workflows/v10102-fund-notification-preferences.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  consent-preferences-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V101.02 prototype checks
+        run: node --test tests/v10102-fund-notification-preferences.test.mjs
