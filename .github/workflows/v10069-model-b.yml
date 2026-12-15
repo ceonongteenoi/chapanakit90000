@@ -1,0 +1,31 @@
+name: V100.69 Model B synthetic policy tests
+
+on:
+  pull_request:
+    branches:
+      - v10067-application-data-model-design-preview
+    paths:
+      - "tests/v10069-model-b-policy.mjs"
+      - "tests/v10069-model-b-policy.test.mjs"
+      - ".github/workflows/v10069-model-b.yml"
+  push:
+    branches:
+      - v10069-model-b-synthetic-tests-preview
+    paths:
+      - "tests/v10069-model-b-policy.mjs"
+      - "tests/v10069-model-b-policy.test.mjs"
+      - ".github/workflows/v10069-model-b.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Model B synthetic policy tests
+        run: node --test tests/v10069-model-b-policy.test.mjs
