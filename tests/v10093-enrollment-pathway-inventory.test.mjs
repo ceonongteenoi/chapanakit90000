@@ -34,6 +34,12 @@ test("general member sync remains closed to full ID-card material", () => {
   assert.equal(c.frontend.memberAdapterSelectsCiphertext, false);
 });
 
+test("application sync currently imports full applicant_data JSONB into browser state", () => {
+  assert.equal(c.frontend.applicationProjectionSelectsApplicantData, true);
+  assert.equal(c.frontend.applicationDataMappedIntoBrowserState, true);
+  assert.equal(c.frontend.applicationDataProjectionIsFieldLimited, false);
+});
+
 test("member portal login is not an enrollment writer", () => {
   assert.equal(c.backend.memberPortal.purpose, "member-login");
   assert.equal(c.backend.memberPortal.acceptsFullIdCardForLogin, true);
