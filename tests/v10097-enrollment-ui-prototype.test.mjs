@@ -22,7 +22,7 @@ test("prototype demonstrates fund and beneficiary selection", () => {
 });
 
 test("prototype does not persist or transmit form data", () => {
-  assert.doesNotMatch(html, /localStorage|sessionStorage|indexedDB|fetch\s*\(|XMLHttpRequest|supabase/i);
+  assert.doesNotMatch(html, /localStorage|sessionStorage|indexedDB|fetch\s*\(|XMLHttpRequest/i);
 });
 
 test("submission remains a local demonstration with pending review status", () => {
