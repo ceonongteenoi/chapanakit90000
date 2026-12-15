@@ -47,4 +47,10 @@ test("audit snapshot does not contain object paths or member/payment values", ()
   assert.equal(baseline.evidence_scope, "metadata-only; no object paths, file contents, member records, or payment records");
   assert.equal(baseline.app_role_function.security_definer, false);
   assert.equal(baseline.app_role_function.search_path, "");
+  assert.equal(baseline.private_current_app_role.security_definer, true);
+  assert.equal(baseline.private_current_app_role.search_path, "");
+  assert.equal(baseline.private_current_app_role.requires_auth_uid, true);
+  assert.equal(baseline.private_current_app_role.checks_app_active, true);
+  assert.equal(baseline.private_current_app_role.anon_schema_usage, false);
+  assert.equal(baseline.private_current_app_role.authenticated_schema_usage, true);
 });
