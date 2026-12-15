@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { readJsonBody } from '../_shared/request-guards.js';
 
 const ROLES = ['admin', 'treasurer', 'registrar', 'collector', 'auditor'];
 const PERMISSIONS = ['member.view','member.create','member.edit','member.archive','intake.scan','app.view','app.edit','app.decide','fin.view','fin.receive','fin.void','fin.expense','claim.view','claim.create','claim.verify','claim.approve','claim.pay','levy.manage','report.export','audit.view','settings.manage','users.manage','backup.manage'];
@@ -65,6 +66,10 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (req.method !== 'POST') return fail('Method not allowed', 405);
 
+  const parsedBody = await readJsonBody(req);
+  if (!parsedBody.ok) return fail(parsedBody.error, parsedBody.status);
+  const body = parsedBody.value as any;
+
   const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) return fail('ยังไม่ได้เข้าสู่ระบบ', 401);
   const { data: auth, error: authErr } = await admin.auth.getUser(token);
@@ -72,8 +77,6 @@ Deno.serve(async (req: Request) => {
   const me = auth.user;
   if (!isActiveAdmin(me)) return fail('ต้องเป็นผู้ดูแลระบบที่เปิดใช้งานเท่านั้น', 403);
 
-  let body: any;
-  try { body = await req.json(); } catch { return fail('ข้อมูลที่ส่งมาไม่ถูกต้อง'); }
 
   try {
     switch (body.action) {
