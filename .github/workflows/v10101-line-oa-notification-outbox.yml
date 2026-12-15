@@ -1,0 +1,24 @@
+name: V101.01 LINE OA Notification Outbox Prototype
+
+on:
+  pull_request:
+    paths:
+      - 'preview/v10101-line-oa-notification-outbox.html'
+      - 'docs/V101.01-LINE-OA-NOTIFICATION-OUTBOX.md'
+      - 'tests/v10101-line-oa-notification-outbox.test.mjs'
+      - '.github/workflows/v10101-line-oa-notification-outbox.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notification-outbox-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V101.01 prototype checks
+        run: node --test tests/v10101-line-oa-notification-outbox.test.mjs
