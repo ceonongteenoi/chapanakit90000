@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>V100.97 · ตัวอย่างระบบรับสมัครสมาชิก</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;color:#17243b;background:#f3f6fb;--navy:#12294a;--blue:#2563eb;--teal:#0f766e;--line:#dbe4f0;--muted:#64748b;--gold:#b7791f}
+*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(120deg,#10294b,#1e4775);color:white;padding:24px max(20px,calc((100vw - 1040px)/2));}header small{opacity:.8}header h1{margin:6px 0;font-size:clamp(22px,4vw,32px)}header p{margin:0;color:#d8e6f7}.wrap{max-width:1040px;margin:24px auto;padding:0 16px 48px}.notice{border:1px solid #f2d59b;background:#fff8e8;color:#79520b;padding:12px 14px;border-radius:12px;font-size:13px;margin-bottom:18px}.stepper{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}.step{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:white;color:var(--muted);font-size:13px}.step.active{background:#eaf1ff;color:#1d4ed8;border-color:#9bb9fa;font-weight:700}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);box-shadow:0 8px 28px #18365a0b}.choice{display:grid;grid-template-columns:1fr 1fr;gap:14px}.choice button{border:1px solid var(--line);background:white;border-radius:15px;padding:20px;text-align:left;cursor:pointer;color:inherit}.choice button:hover,.choice button.selected{border-color:#6090ec;background:#f3f7ff;box-shadow:0 0 0 3px #2563eb12}.choice strong{display:block;font-size:17px;margin:8px 0}.choice span{color:var(--muted);font-size:13px}.icon{font-size:26px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:650;color:#34445c}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd6e4;border-radius:10px;background:#fff;font:inherit;color:#17243b}input:focus,select:focus,textarea:focus{outline:3px solid #2563eb20;border-color:#4d83e8}.help{font-size:12px;color:var(--muted)}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:#e8edf5;color:#25344a}.btn.primary{background:var(--blue);color:white}.btn:disabled{opacity:.5;cursor:not-allowed}.hidden{display:none!important}.pill{display:inline-block;border-radius:999px;background:#fff5dc;color:#87580a;padding:4px 9px;font-size:12px}.summary{background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:14px}.summary dl{display:grid;grid-template-columns:150px 1fr;gap:8px;margin:0;font-size:14px}.summary dt{color:var(--muted)}.summary dd{margin:0;font-weight:600;overflow-wrap:anywhere}.success{text-align:center;padding:28px}.success .mark{font-size:42px;color:var(--teal)}footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}@media(max-width:650px){.choice,.grid{grid-template-columns:1fr}.summary dl{grid-template-columns:1fr;gap:2px}.summary dd{margin-bottom:8px}.wrap{margin-top:16px}}
+</style>
+</head>
+<body>
+<header><small>เว็บไซต์ฌาปนกิจสงเคราะห์ 4 ตำบล · V100.97 PREVIEW</small><h1>ระบบรับสมัครสมาชิก</h1><p>รองรับการสมัครด้วยตนเองและการสมัครโดยเจ้าหน้าที่ในกระบวนการเดียวกัน</p></header>
+<main class="wrap">
+<div class="notice"><strong>หน้าทดลองเท่านั้น</strong> ข้อมูลที่กรอกจะอยู่ในหน้านี้ชั่วคราวและไม่ถูกส่งไปยัง Supabase หรือบันทึกลงระบบจริง ห้ามกรอกข้อมูลส่วนบุคคลจริงในตัวอย่างนี้</div>
+<div class="stepper" aria-label="ขั้นตอน"><span class="step active" data-step="1">1 เลือกช่องทาง</span><span class="step" data-step="2">2 ข้อมูลผู้สมัคร</span><span class="step" data-step="3">3 เลือกกองทุน</span><span class="step" data-step="4">4 ตรวจสอบ</span></div>
+<section class="panel" id="screen-channel">
+<h2>เลือกช่องทางการสมัคร</h2><p class="help">ทั้งสองช่องทางใช้เงื่อนไขตรวจสอบและคิวอนุมัติชุดเดียวกัน</p>
+<div class="choice">
+<button type="button" data-channel="self"><span class="icon">🌐</span><strong>ประชาชนสมัครด้วยตนเอง</strong><span>กรอกข้อมูลผ่านเว็บไซต์และติดตามสถานะใบสมัคร</span></button>
+<button type="button" data-channel="staff"><span class="icon">🧑‍💼</span><strong>เจ้าหน้าที่สมัครแทน</strong><span>เจ้าหน้าที่บันทึกข้อมูลจากเอกสารที่ได้รับ โดยต้องมีสิทธิ์ในระบบจริง</span></button>
+</div>
+<div class="actions"><span class="help" id="channel-hint">กรุณาเลือกช่องทางเพื่อดำเนินการต่อ</span><button class="btn primary" id="to-applicant" disabled>ดำเนินการต่อ</button></div>
+</section>
+<section class="panel hidden" id="screen-applicant">
+<h2>ข้อมูลผู้สมัคร</h2><p class="help">ตัวอย่างช่องกรอกเบื้องต้น ต้องปรับให้ตรงกับใบสมัครฉบับจริงก่อนใช้งาน</p>
+<div class="grid">
+<div class="field"><label for="prefix">คำนำหน้า</label><select id="prefix"><option value="">เลือกคำนำหน้า</option><option>นาย</option><option>นาง</option><option>นางสาว</option></select></div>
+<div class="field"><label for="fund">ประเภทผู้สมัคร</label><select id="applicant-type"><option>สมัครใหม่</option><option>สมัครเพิ่มกองทุน</option></select></div>
+<div class="field"><label for="first">ชื่อ (ข้อมูลตัวอย่าง)</label><input id="first" autocomplete="off" placeholder="ชื่อสมมติ"></div>
+<div class="field"><label for="last">นามสกุล</label><input id="last" autocomplete="off" placeholder="นามสกุลสมมติ"></div>
+<div class="field"><label for="birth">วันเดือนปีเกิด</label><input id="birth" type="date"></div>
+<div class="field"><label for="contact">เบอร์ติดต่อ (ตัวอย่าง)</label><input id="contact" inputmode="tel" autocomplete="off" placeholder="ไม่ต้องใช้เบอร์จริง"></div>
+<div class="field full"><label for="address">ที่อยู่</label><textarea id="address" placeholder="ที่อยู่สมมติสำหรับทดสอบ"></textarea></div>
+<div class="field full"><label><input type="checkbox" id="consent" style="width:auto"> ยืนยันว่าได้อ่านคำชี้แจงและยินยอมให้ใช้ข้อมูลเพื่อพิจารณาใบสมัคร (ตัวอย่าง)</label><span class="help">ระบบจริงต้องเก็บข้อความฉบับที่ยินยอมและเวลายินยอมอย่างตรวจสอบย้อนหลังได้</span></div>
+</div>
+<div class="actions"><button class="btn" data-back="1">ย้อนกลับ</button><button class="btn primary" id="to-fund">ต่อไป</button></div>
+</section>
+<section class="panel hidden" id="screen-fund">
+<h2>เลือกกองทุน</h2><p class="help">เลือกกองทุนที่ต้องการสมัคร ระบบจริงจะโหลดเฉพาะกองทุนที่เปิดรับสมัคร</p>
+<div class="grid">
+<div class="field full"><label for="fund">กองทุนที่สมัคร</label><select id="fund"><option value="">เลือกกองทุน</option><option>ฌาปนกิจสงเคราะห์ 4 ตำบล</option><option>กองทุนสวัสดิการลาดบัวขาว</option></select></div>
+<div class="field full"><label for="beneficiary">ชื่อผู้รับผลประโยชน์ (ตัวอย่าง)</label><input id="beneficiary" placeholder="ชื่อสมมติ"></div>
+<div class="field"><label for="beneficiary-prefix">คำนำหน้าผู้รับผลประโยชน์</label><select id="beneficiary-prefix"><option value="">เลือกคำนำหน้า</option><option>นาย</option><option>นาง</option><option>นางสาว</option></select></div>
+<div class="field"><label for="relation">ความสัมพันธ์</label><input id="relation" placeholder="เช่น บุตร (ข้อมูลสมมติ)"></div>
+</div>
+<div class="actions"><button class="btn" data-back="2">ย้อนกลับ</button><button class="btn primary" id="to-review">ตรวจสอบข้อมูล</button></div>
+</section>
+<section class="panel hidden" id="screen-review">
+<h2>ตรวจสอบก่อนส่งใบสมัคร</h2><p class="help">ตัวอย่างสรุปข้อมูลก่อนส่ง ระบบจริงต้อง mask ข้อมูลระบุตัวบุคคลและมีหน้าจอแก้ไขข้อมูลได้</p>
+<div class="summary"><dl id="summary"></dl></div>
+<div class="notice" style="margin-top:14px;margin-bottom:0">เมื่อส่งจริง ใบสมัครจะมีสถานะ <strong>รอตรวจสอบ</strong> เท่านั้น ยังไม่สร้างสมาชิกและยังไม่เปิดสิทธิ์กองทุนจนกว่าจะได้รับอนุมัติ</div>
+<div class="actions"><button class="btn" data-back="3">กลับไปแก้ไข</button><button class="btn primary" id="submit-demo">ส่งตัวอย่างใบสมัคร</button></div>
+</section>
+<section class="panel hidden" id="screen-done"><div class="success"><div class="mark">✓</div><h2>จำลองการส่งใบสมัครสำเร็จ</h2><p>สถานะตัวอย่าง: <span class="pill">รอตรวจสอบ</span></p><p id="reference" class="help"></p><p class="help">รหัสนี้สร้างในเบราว์เซอร์เพื่อสาธิตเท่านั้น ไม่ใช่เลขใบสมัครจริง</p><button class="btn primary" id="restart">เริ่มตัวอย่างใหม่</button></div></section>
+<footer>V100.97 UI Prototype · ไม่เชื่อมต่อฐานข้อมูล · ไม่มีการจัดเก็บหรือส่งข้อมูล</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);let channel="";let step=1;
+function show(n){step=n;["channel","applicant","fund","review","done"].forEach((k,i)=>$("#screen-"+k).classList.toggle("hidden",i!==n-1));document.querySelectorAll(".step").forEach(el=>{el.classList.toggle("active",Number(el.dataset.step)===n);el.classList.toggle("done",Number(el.dataset.step)<n)});}
+document.querySelectorAll("[data-channel]").forEach(b=>b.addEventListener("click",()=>{channel=b.dataset.channel;document.querySelectorAll("[data-channel]").forEach(x=>x.classList.toggle("selected",x===b));$("#channel-hint").textContent=channel==="self"?"ช่องทาง: ประชาชนสมัครด้วยตนเอง":"ช่องทาง: เจ้าหน้าที่สมัครแทน";$("#to-applicant").disabled=false;}));
+$("#to-applicant").addEventListener("click",()=>show(2));
+$("[data-back='1']").addEventListener("click",()=>show(1));
+$("#to-fund").addEventListener("click",()=>{if(!$("#prefix").value||!$("#first").value.trim()||!$("#last").value.trim()||!$("#birth").value||!$("#consent").checked){alert("กรุณากรอกข้อมูลจำลองที่จำเป็นและยืนยันคำชี้แจง");return;}show(3);});
+$("[data-back='2']").addEventListener("click",()=>show(2));
+$("#to-review").addEventListener("click",()=>{if(!$("#fund").value||!$("#beneficiary").value.trim()){alert("กรุณาเลือกกองทุนและกรอกชื่อผู้รับผลประโยชน์สมมติ");return;}const rows=[["ช่องทาง",channel==="self"?"สมัครด้วยตนเอง":"เจ้าหน้าที่สมัครแทน"],["ชื่อผู้สมัคร",$("#prefix").value+$("#first").value+" "+$("#last").value],["วันเกิด",$("#birth").value],["กองทุน",$("#fund").value],["ผู้รับผลประโยชน์",($("#beneficiary-prefix").value||"ไม่ระบุ")+" "+$("#beneficiary").value],["ความสัมพันธ์",$("#relation").value||"ไม่ระบุ"]];$("#summary").innerHTML=rows.map(([k,v])=>"<dt>"+k+"</dt><dd></dd>").join("");[...$("#summary").querySelectorAll("dd")].forEach((el,i)=>el.textContent=rows[i][1]);show(4);});
+$("[data-back='3']").addEventListener("click",()=>show(3));
+$("#submit-demo").addEventListener("click",()=>{const ref="DEMO-"+Math.random().toString(36).slice(2,8).toUpperCase();$("#reference").textContent="รหัสอ้างอิงตัวอย่าง: "+ref;show(5);});
+$("#restart").addEventListener("click",()=>{document.querySelectorAll("input,textarea").forEach(el=>{if(el.type==="checkbox")el.checked=false;else el.value="";});document.querySelectorAll("select").forEach(el=>el.selectedIndex=0);channel="";$("#to-applicant").disabled=true;document.querySelectorAll("[data-channel]").forEach(el=>el.classList.remove("selected"));$("#channel-hint").textContent="กรุณาเลือกช่องทางเพื่อดำเนินการต่อ";show(1);});
+</script>
+</body></html>
