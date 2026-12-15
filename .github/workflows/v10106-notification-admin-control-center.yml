@@ -1,0 +1,25 @@
+name: V101.06 Notification Admin Control Center
+on:
+  pull_request:
+    paths:
+      - 'preview/v10106-notification-admin-control-center.html'
+      - 'docs/V101.06-NOTIFICATION-ADMIN-CONTROL-CENTER.md'
+      - 'tests/v10106-notification-admin-control-center.test.mjs'
+      - '.github/workflows/v10106-notification-admin-control-center.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  admin-control-center-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run access and privacy contract tests
+        run: node --test tests/v10106-notification-admin-control-center.test.mjs
+      - name: Verify preview is offline and synthetic
+        run: |
+          ! grep -Eiq 'supabase\\.co|api\\.line\\.me|Authorization: Bearer|service_role|localStorage' preview/v10106-notification-admin-control-center.html
+          grep -q 'ไม่มีการส่งข้อความจริง' preview/v10106-notification-admin-control-center.html
