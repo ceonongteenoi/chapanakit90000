@@ -41,9 +41,10 @@ test("every case has a defined actor, expected outcome, and evidence requirement
 
 test("privileged direct-path bypasses and malformed authority cases are expected to deny", () => {
   const byId = Object.fromEntries(matrix.cases.map((item) => [item.id, item]));
-  for (const id of ["AUTHZ-001","AUTHZ-002","AUTHZ-003","AUTHZ-005","AUTHZ-006","AUTHZ-008","AUTHZ-009","AUTHZ-010","AUTHZ-011","AUTHZ-012","AUTHZ-013","AUTHZ-014","AUTHZ-021"]) {
+  for (const id of ["AUTHZ-001","AUTHZ-002","AUTHZ-003","AUTHZ-005","AUTHZ-006","AUTHZ-008","AUTHZ-009","AUTHZ-010","AUTHZ-011","AUTHZ-012","AUTHZ-013","AUTHZ-014"]) {
     assert.equal(byId[id].expected, "deny", id);
   }
+  assert.equal(byId["AUTHZ-021"].expected, "deny_and_preserve_source");
 });
 
 test("test-plan metadata never claims backend execution or Production readiness", () => {
