@@ -1,0 +1,24 @@
+name: V100.96 Dual Enrollment Workflow
+
+on:
+  pull_request:
+    paths:
+      - 'docs/V100.96-DUAL-ENROLLMENT-WORKFLOW.md'
+      - 'tests/fixtures/v10096-dual-enrollment-workflow.json'
+      - 'tests/v10096-dual-enrollment-workflow.test.mjs'
+      - '.github/workflows/v10096-dual-enrollment-workflow.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dual-enrollment-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V100.96 contract tests
+        run: node --test tests/v10096-dual-enrollment-workflow.test.mjs
