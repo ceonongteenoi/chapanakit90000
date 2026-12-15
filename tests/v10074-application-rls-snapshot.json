@@ -10,6 +10,11 @@
         "INSERT",
         "UPDATE",
         "DELETE"
+      ],
+      "authenticated_column_update_privileges": [
+        "status",
+        "decided_at",
+        "decision_note"
       ]
     },
     "public.v70_sync_operations": {
