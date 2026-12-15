@@ -24,9 +24,14 @@
       "donation"
     ],
     "applicationAllowedByClientSync": false,
-    "memberAdapterSelects": ["id_card_last4"],
+    "memberAdapterSelects": [
+      "id_card_last4"
+    ],
     "memberAdapterSelectsHash": false,
-    "memberAdapterSelectsCiphertext": false
+    "memberAdapterSelectsCiphertext": false,
+    "applicationProjectionSelectsApplicantData": true,
+    "applicationDataMappedIntoBrowserState": true,
+    "applicationDataProjectionIsFieldLimited": false
   },
   "backend": {
     "memberPortal": {
@@ -35,21 +40,47 @@
       "acceptsFullIdCardForLogin": true,
       "hashAlgorithm": "SHA-256",
       "hashComputedServerSide": true,
-      "reads": ["v67_members.id_card_hash"],
+      "reads": [
+        "v67_members.id_card_hash"
+      ],
       "isEnrollmentWriter": false
     },
     "v70Sync": {
       "version": 7,
       "applicationMappingPresent": true,
       "memberInsertAllowlist": [
-        "member_code", "prefix", "first_name", "last_name", "full_name",
-        "id_card_last4", "date_of_birth", "phone", "address", "tambon_id",
-        "applied_at", "coverage_start", "deceased_at", "consent_at", "notes"
+        "member_code",
+        "prefix",
+        "first_name",
+        "last_name",
+        "full_name",
+        "id_card_last4",
+        "date_of_birth",
+        "phone",
+        "address",
+        "tambon_id",
+        "applied_at",
+        "coverage_start",
+        "deceased_at",
+        "consent_at",
+        "notes"
       ],
       "memberUpdateAllowlist": [
-        "prefix", "first_name", "last_name", "full_name", "id_card_last4",
-        "date_of_birth", "phone", "address", "tambon_id", "member_status",
-        "applied_at", "coverage_start", "deceased_at", "consent_at", "notes"
+        "prefix",
+        "first_name",
+        "last_name",
+        "full_name",
+        "id_card_last4",
+        "date_of_birth",
+        "phone",
+        "address",
+        "tambon_id",
+        "member_status",
+        "applied_at",
+        "coverage_start",
+        "deceased_at",
+        "consent_at",
+        "notes"
       ],
       "acceptsIdCardHash": false,
       "acceptsIdCardCiphertext": false,
