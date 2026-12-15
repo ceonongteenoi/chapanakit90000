@@ -8,7 +8,8 @@ function parseOrigin(value) {
     return url.origin;
   } catch { return null; }
 }
-export function corsForRequest(request, configuredOrigins = ""): { allowed: boolean; headers: Record<string, string> } {
+/** @returns {{ allowed: boolean, headers: Record<string, string> }} */
+export function corsForRequest(request, configuredOrigins = "") {
   const origin = request.headers.get("Origin");
   if (!origin) return { allowed: true, headers: {} };
   const entries = String(configuredOrigins).split(",").map((v) => v.trim()).filter(Boolean);
