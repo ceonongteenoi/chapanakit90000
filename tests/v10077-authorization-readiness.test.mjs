@@ -90,7 +90,7 @@ test("requirements enumerate the unresolved governance and implementation gates"
   assert.equal(requirements.productionAllowedByThisGate, false);
 });
 
-test("inherited decision and evidence values are not accepted", () => {
+test("non-plain records with inherited values are rejected", () => {
   const complete = completeInput();
   const decisions = Object.assign(Object.create({ reviewer_capability: "approved" }), complete.decisions);
   const evidence = Object.assign(Object.create({ route_and_edge_function_mapping: true }), complete.evidence);
@@ -98,8 +98,10 @@ test("inherited decision and evidence values are not accepted", () => {
   delete evidence.route_and_edge_function_mapping;
   const result = evaluateAuthorizationReadiness({ decisions, evidence });
   assert.equal(result.ready, false);
-  assert.deepEqual(result.missingDecisions, ["reviewer_capability"]);
-  assert.deepEqual(result.missingEvidence, ["route_and_edge_function_mapping"]);
+  assert.equal(result.productionAllowed, false);
+  assert.equal(result.reason, "readiness_requirements_incomplete");
+  assert.equal(result.missingDecisions.length, 6);
+  assert.equal(result.missingEvidence.length, 7);
 });
 
 test("accessor properties are not invoked or accepted as evidence", () => {
