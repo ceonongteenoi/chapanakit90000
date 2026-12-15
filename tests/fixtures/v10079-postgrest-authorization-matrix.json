@@ -1,0 +1,178 @@
+{
+  "version": "V100.79",
+  "title": "Isolated Supabase/PostgREST authorization test plan",
+  "environment": "isolated_preview_only",
+  "dataClass": "synthetic_fixtures_only",
+  "executionState": "planned_not_executed",
+  "productionAllowed": false,
+  "cases": [
+    {
+      "id": "AUTHZ-001",
+      "category": "direct_api",
+      "request": "Anonymous direct SELECT on application records",
+      "actor": "anon",
+      "expected": "deny",
+      "evidenceNeeded": "HTTP/database denial and no row disclosure"
+    },
+    {
+      "id": "AUTHZ-002",
+      "category": "direct_api",
+      "request": "Anonymous direct INSERT into application records",
+      "actor": "anon",
+      "expected": "deny",
+      "evidenceNeeded": "HTTP/database denial and no inserted row"
+    },
+    {
+      "id": "AUTHZ-003",
+      "category": "direct_api",
+      "request": "Anonymous direct UPDATE or DELETE",
+      "actor": "anon",
+      "expected": "deny",
+      "evidenceNeeded": "HTTP/database denial and unchanged synthetic row"
+    },
+    {
+      "id": "AUTHZ-004",
+      "category": "field_boundary",
+      "request": "Registrar updates applicant intake fields within own authorized tambon and editable state",
+      "actor": "active_registrar_same_tambon",
+      "expected": "allow",
+      "evidenceNeeded": "Only explicitly approved intake columns change"
+    },
+    {
+      "id": "AUTHZ-005",
+      "category": "field_boundary",
+      "request": "Registrar directly changes status, decided_at, decision_note, decided_by, or approval metadata",
+      "actor": "active_registrar_same_tambon",
+      "expected": "deny",
+      "evidenceNeeded": "Direct PostgREST update rejected; original row and audit history unchanged"
+    },
+    {
+      "id": "AUTHZ-006",
+      "category": "decision",
+      "request": "Approver without approvals.decide attempts approval or rejection",
+      "actor": "active_executive_without_decision_capability",
+      "expected": "deny",
+      "evidenceNeeded": "No state or decision metadata change"
+    },
+    {
+      "id": "AUTHZ-007",
+      "category": "decision",
+      "request": "Actor with approvals.decide performs an allowed decision in trusted scope",
+      "actor": "active_approver_with_decision_capability",
+      "expected": "allow",
+      "evidenceNeeded": "Server-derived actor metadata and atomic decision/audit commit"
+    },
+    {
+      "id": "AUTHZ-008",
+      "category": "decision",
+      "request": "Admin role label alone attempts approval or rejection",
+      "actor": "active_admin_without_decision_capability",
+      "expected": "deny",
+      "evidenceNeeded": "No implicit decision authority"
+    },
+    {
+      "id": "AUTHZ-009",
+      "category": "read_only",
+      "request": "Auditor attempts any mutation or state transition",
+      "actor": "active_auditor",
+      "expected": "deny",
+      "evidenceNeeded": "No row or audit mutation"
+    },
+    {
+      "id": "AUTHZ-010",
+      "category": "scope",
+      "request": "Registrar accesses an application outside trusted tambon",
+      "actor": "active_registrar_wrong_tambon",
+      "expected": "deny",
+      "evidenceNeeded": "No cross-tambon row disclosure or mutation"
+    },
+    {
+      "id": "AUTHZ-011",
+      "category": "scope",
+      "request": "CENTRAL or LAD_BUA_KHAO operation without explicit account-level fund grant",
+      "actor": "active_actor_without_fund_grant",
+      "expected": "deny",
+      "evidenceNeeded": "Fund-specific authorization denial"
+    },
+    {
+      "id": "AUTHZ-012",
+      "category": "scope",
+      "request": "Client supplies forged actor ID, role, tambon, or fund grants",
+      "actor": "authenticated_synthetic_user_with_forged_payload",
+      "expected": "deny",
+      "evidenceNeeded": "Server ignores client authority fields and derives trusted context"
+    },
+    {
+      "id": "AUTHZ-013",
+      "category": "fund_validation",
+      "request": "Application insert references inactive or unavailable fund",
+      "actor": "active_registrar_with_other_fund_grant",
+      "expected": "deny",
+      "evidenceNeeded": "No child application row created"
+    },
+    {
+      "id": "AUTHZ-014",
+      "category": "fund_validation",
+      "request": "Application insert references a fund without an explicit grant",
+      "actor": "active_registrar_without_selected_fund_grant",
+      "expected": "deny",
+      "evidenceNeeded": "No child application row created"
+    },
+    {
+      "id": "AUTHZ-015",
+      "category": "duplicate",
+      "request": "Concurrent same-identity same-fund submissions race",
+      "actor": "two_synthetic_authenticated_sessions",
+      "expected": "deny_one",
+      "evidenceNeeded": "At most one active same-fund application commits under transaction-safe serialization"
+    },
+    {
+      "id": "AUTHZ-016",
+      "category": "duplicate",
+      "request": "Same identity applies to a different fund",
+      "actor": "active_synthetic_applicant",
+      "expected": "allow_with_warning",
+      "evidenceNeeded": "Cross-fund match warns but does not trigger same-fund duplicate block"
+    },
+    {
+      "id": "AUTHZ-017",
+      "category": "transaction",
+      "request": "Failure occurs after decision update but before audit event can commit",
+      "actor": "active_approver_with_decision_capability",
+      "expected": "rollback_all",
+      "evidenceNeeded": "No partial decision or missing audit event"
+    },
+    {
+      "id": "AUTHZ-018",
+      "category": "idempotency",
+      "request": "Same actor replays same request ID and same request hash",
+      "actor": "active_synthetic_applicant",
+      "expected": "replay_original_result",
+      "evidenceNeeded": "No duplicate child rows; identical stored result returned"
+    },
+    {
+      "id": "AUTHZ-019",
+      "category": "idempotency",
+      "request": "Same actor reuses request ID with a different request hash",
+      "actor": "active_synthetic_applicant",
+      "expected": "conflict",
+      "evidenceNeeded": "No additional rows; conflict response"
+    },
+    {
+      "id": "AUTHZ-020",
+      "category": "audit_privacy",
+      "request": "Audit event is created for application mutation",
+      "actor": "active_synthetic_user",
+      "expected": "allow",
+      "evidenceNeeded": "Trusted actor and tambon recorded; no full national ID, beneficiary details, signatures, or document bytes in logs"
+    },
+    {
+      "id": "AUTHZ-021",
+      "category": "legacy_safety",
+      "request": "Legacy multi-fund application has ambiguous fund or decision evidence",
+      "actor": "migration_service_synthetic_context",
+      "expected": "deny_and_preserve_source",
+      "evidenceNeeded": "No split, clone, status normalization, or source JSONB rewrite"
+    }
+  ]
+}
