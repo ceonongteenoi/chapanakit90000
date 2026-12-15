@@ -1,0 +1,31 @@
+name: V100.76 Agent Guidance Safety Gate
+
+on:
+  pull_request:
+    paths:
+      - "AGENTS.md"
+      - "tests/v10076-agent-guidelines.test.mjs"
+      - ".github/workflows/v10076-agent-guidelines.yml"
+  push:
+    branches:
+      - "v10076-agent-guidelines-preview"
+    paths:
+      - "AGENTS.md"
+      - "tests/v10076-agent-guidelines.test.mjs"
+      - ".github/workflows/v10076-agent-guidelines.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  agent-guidance-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify project agent guardrails
+        run: node --test tests/v10076-agent-guidelines.test.mjs
+      - name: Re-run authorization policy contract
+        run: node --test tests/v10075-authorization-policy.test.mjs
