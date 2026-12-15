@@ -1,0 +1,24 @@
+name: V100.95 Secure Enrollment Contract
+
+on:
+  pull_request:
+    paths:
+      - 'docs/V100.95-SECURE-ENROLLMENT-API-CONTRACT.md'
+      - 'tests/fixtures/v10095-secure-enrollment-contract.json'
+      - 'tests/v10095-secure-enrollment-contract.test.mjs'
+      - '.github/workflows/v10095-secure-enrollment-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secure-enrollment-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V100.95 secure enrollment contract tests
+        run: node --test tests/v10095-secure-enrollment-contract.test.mjs
