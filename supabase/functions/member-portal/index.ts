@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
+import { readJsonBody } from "../_shared/request-guards.js";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -125,13 +126,15 @@ Deno.serve(async(req:Request)=>{
   if(req.method==="OPTIONS") return new Response("ok",{headers:cors});
   if(req.method!=="POST") return reply(405,{error:"Method not allowed"});
   try {
+    const parsedBody=await readJsonBody(req);
+    if(!parsedBody.ok) return reply(parsedBody.status,{error:parsedBody.error});
+    const body=parsedBody.value as Record<string,unknown>;
     const url=Deno.env.get("SUPABASE_URL")||"";
     const secretMapRaw=Deno.env.get("SUPABASE_SECRET_KEYS");
     const secretMap=secretMapRaw?JSON.parse(secretMapRaw):{};
     const serviceKey=secretMap.default||Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||Deno.env.get("SUPABASE_SECRET_KEY")||"";
     if(!url||!serviceKey) return reply(500,{error:"Server configuration missing"});
     const db=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
-    const body=await req.json().catch(()=>({}));
     const action=String(body.action||"");
 
     if(action==="member_login") {
