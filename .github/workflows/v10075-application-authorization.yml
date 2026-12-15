@@ -1,0 +1,29 @@
+name: V100.75 Application Authorization Policy
+
+on:
+  pull_request:
+    paths:
+      - "src/v10075-authorization-policy.mjs"
+      - "tests/v10075-authorization-policy.test.mjs"
+      - ".github/workflows/v10075-application-authorization.yml"
+  push:
+    branches:
+      - "v10075-application-authorization-design-preview"
+    paths:
+      - "src/v10075-authorization-policy.mjs"
+      - "tests/v10075-authorization-policy.test.mjs"
+      - ".github/workflows/v10075-application-authorization.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-authorization-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run V100.75 synthetic authorization tests
+        run: node --test tests/v10075-authorization-policy.test.mjs
