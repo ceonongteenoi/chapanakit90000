@@ -1,0 +1,115 @@
+{
+  "audit_date": "2026-12-15",
+  "project": "production metadata read-only inspection",
+  "tables": {
+    "public.v67_applications": {
+      "rls_enabled": true,
+      "force_rls": false,
+      "authenticated_table_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "authenticated_column_update_privileges": [
+        "status",
+        "decided_at",
+        "decision_note"
+      ]
+    },
+    "public.v70_sync_operations": {
+      "rls_enabled": true,
+      "authenticated_policy": "ALL USING false WITH CHECK false",
+      "service_role_table_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    }
+  },
+  "application_policies": {
+    "insert": {
+      "roles": [
+        "authenticated"
+      ],
+      "command": "INSERT",
+      "with_check": "private.v67_has_permission('applications.create') AND (private.v67_profile_role()='admin' OR tambon_id=private.v67_profile_tambon())"
+    },
+    "select": {
+      "roles": [
+        "authenticated"
+      ],
+      "command": "SELECT",
+      "using": "private.v67_profile_role() IN ('admin','executive','auditor') OR (private.v67_has_permission('applications.read') AND tambon_id=private.v67_profile_tambon())"
+    },
+    "update": {
+      "roles": [
+        "authenticated"
+      ],
+      "command": "UPDATE",
+      "using": "private.v67_has_permission('applications.update') AND (private.v67_profile_role()='admin' OR tambon_id=private.v67_profile_tambon())",
+      "with_check": "private.v67_has_permission('applications.update') AND (private.v67_profile_role()='admin' OR tambon_id=private.v67_profile_tambon())"
+    },
+    "delete_policy_present": false
+  },
+  "permission_helper": {
+    "security_definer": true,
+    "owner": "postgres",
+    "search_path": "",
+    "uses_auth_uid": true,
+    "requires_active_profile": true,
+    "role_permissions": {
+      "registrar": [
+        "applications.read",
+        "applications.create",
+        "applications.update"
+      ],
+      "executive": [
+        "applications.read",
+        "approvals.decide"
+      ],
+      "auditor": [
+        "applications.read",
+        "audit.read"
+      ],
+      "admin": "all unless explicit override"
+    },
+    "permission_overrides": "JSONB object on v67_profiles"
+  },
+  "application_triggers": [
+    "v67_applications_audit AFTER INSERT OR UPDATE OR DELETE -> private.v67_audit_row()",
+    "v67_applications_touch_updated_at BEFORE UPDATE -> private.v67_touch_updated_at()"
+  ],
+  "audit_helper": {
+    "security_definer": true,
+    "owner": "postgres",
+    "search_path": "",
+    "uses_auth_uid": true,
+    "hashes_previous_hash_event_time_actor_role_action_table_entity_id_changed_field_names": true,
+    "hashes_old_or_new_field_values": false,
+    "application_tambon_id_populated": false
+  },
+  "fund_grant_storage": {
+    "dedicated_grant_or_permission_base_tables_found_in_public_or_private": false,
+    "current_profile_permission_overrides_column": "public.v67_profiles.permission_overrides",
+    "application_insert_policy_checks_fund_specific_grant": false
+  },
+  "security_advisor": [
+    {
+      "name": "auth_leaked_password_protection",
+      "level": "WARN",
+      "status": "disabled"
+    }
+  ],
+  "boundaries": {
+    "read_only_catalog_and_policy_metadata": true,
+    "business_rows_read": false,
+    "secrets_read": false,
+    "writes": false,
+    "ddl": false,
+    "policy_changes": false,
+    "auth_settings_changes": false,
+    "edge_function_deployment": false
+  }
+}

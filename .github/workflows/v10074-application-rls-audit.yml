@@ -1,0 +1,20 @@
+name: V100.74 Application RLS security audit
+
+on:
+  push:
+    branches:
+      - v10074-application-rls-security-audit-preview
+  pull_request:
+    branches:
+      - v10074-application-rls-security-audit-preview
+
+jobs:
+  application-rls-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run synthetic RLS snapshot assertions
+        run: node --test tests/v10074-application-rls.test.mjs
