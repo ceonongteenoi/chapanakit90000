@@ -1,0 +1,75 @@
+{
+  "version": "100.93",
+  "scope": "read-only-source-inventory",
+  "productionChanged": false,
+  "supabaseMutations": false,
+  "secretsChanged": false,
+  "memberRowsRead": false,
+  "paymentRowsRead": false,
+  "frontend": {
+    "ocrRunsInBrowser": true,
+    "ocrOutputField": "idc",
+    "saveAppStoresApplicantDataObject": true,
+    "saveAppPersistsWholeStateToLocalStorage": true,
+    "applicationSubmitUsesLocalState": true,
+    "applicationSubmitCallsV70Sync": false,
+    "fullIdCardMayPersistInBrowserStorage": true,
+    "v70SyncAllowedEntities": [
+      "member",
+      "payment",
+      "expense",
+      "claim",
+      "member_fund",
+      "beneficiary",
+      "donation"
+    ],
+    "applicationAllowedByClientSync": false,
+    "memberAdapterSelects": ["id_card_last4"],
+    "memberAdapterSelectsHash": false,
+    "memberAdapterSelectsCiphertext": false
+  },
+  "backend": {
+    "memberPortal": {
+      "version": 8,
+      "purpose": "member-login",
+      "acceptsFullIdCardForLogin": true,
+      "hashAlgorithm": "SHA-256",
+      "hashComputedServerSide": true,
+      "reads": ["v67_members.id_card_hash"],
+      "isEnrollmentWriter": false
+    },
+    "v70Sync": {
+      "version": 7,
+      "applicationMappingPresent": true,
+      "memberInsertAllowlist": [
+        "member_code", "prefix", "first_name", "last_name", "full_name",
+        "id_card_last4", "date_of_birth", "phone", "address", "tambon_id",
+        "applied_at", "coverage_start", "deceased_at", "consent_at", "notes"
+      ],
+      "memberUpdateAllowlist": [
+        "prefix", "first_name", "last_name", "full_name", "id_card_last4",
+        "date_of_birth", "phone", "address", "tambon_id", "member_status",
+        "applied_at", "coverage_start", "deceased_at", "consent_at", "notes"
+      ],
+      "acceptsIdCardHash": false,
+      "acceptsIdCardCiphertext": false,
+      "isEnrollmentWriter": false
+    }
+  },
+  "migrationReadiness": {
+    "safeToBackfillHmac": false,
+    "enrollmentEndpointExistsInInspectedPaths": false,
+    "ciphertextKeyHandlingVerified": false,
+    "needsBrowserRetentionDesign": true,
+    "needsServerSideEnrollmentDesign": true,
+    "needsExternalWriterConfirmation": true
+  },
+  "requiredGates": [
+    "confirm external SQL and import writers",
+    "verify ciphertext writer and key lifecycle without reading PII",
+    "design server-side enrollment authorization and HMAC",
+    "remove full ID-card persistence from browser storage",
+    "test with synthetic data",
+    "explicit approval for live secrets, schema, or Edge Function changes"
+  ]
+}
