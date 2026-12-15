@@ -1,0 +1,33 @@
+name: V100.77 Authorization Readiness Gate
+
+on:
+  pull_request:
+    paths:
+      - "src/v10077-authorization-readiness.mjs"
+      - "tests/v10077-authorization-readiness.test.mjs"
+      - "docs/V100.77-AUTHORIZATION-READINESS-GATE.md"
+      - ".github/workflows/v10077-authorization-readiness.yml"
+  push:
+    branches:
+      - "v10077-authorization-readiness-gate-preview"
+    paths:
+      - "src/v10077-authorization-readiness.mjs"
+      - "tests/v10077-authorization-readiness.test.mjs"
+      - "docs/V100.77-AUTHORIZATION-READINESS-GATE.md"
+      - ".github/workflows/v10077-authorization-readiness.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  authorization-readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test authorization readiness gate
+        run: node --test tests/v10077-authorization-readiness.test.mjs
+      - name: Re-run prior authorization and agent guardrails
+        run: node --test tests/v10075-authorization-policy.test.mjs tests/v10076-agent-guidelines.test.mjs
