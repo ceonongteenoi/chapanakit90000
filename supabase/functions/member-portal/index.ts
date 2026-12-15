@@ -29,7 +29,9 @@ function unb64(s:string) {
 }
 async function derive(pin:string, salt:Uint8Array, iterations:number) {
   const key = await crypto.subtle.importKey("raw", encoder.encode(pin), "PBKDF2", false, ["deriveBits"]);
-  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations},key,256));
+  const saltBuffer = new ArrayBuffer(salt.byteLength);
+  new Uint8Array(saltBuffer).set(salt);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:saltBuffer,iterations},key,256));
 }
 function equal(a:Uint8Array,b:Uint8Array) {
   if(a.length!==b.length) return false;
@@ -128,7 +130,7 @@ Deno.serve(async(req:Request)=>{
   try {
     const parsedBody=await readJsonBody(req);
     if(!parsedBody.ok) return reply(parsedBody.status,{error:parsedBody.error});
-    const body=parsedBody.value as Record<string,unknown>;
+    const body=parsedBody.value as any;
     const url=Deno.env.get("SUPABASE_URL")||"";
     const secretMapRaw=Deno.env.get("SUPABASE_SECRET_KEYS");
     const secretMap=secretMapRaw?JSON.parse(secretMapRaw):{};
