@@ -8,6 +8,7 @@ import {
 const actor = {
   userId: 'synthetic-user-001',
   active: true,
+  canCreateApplications: true,
   tambonId: 'synthetic-tambon-a',
   explicitFundGrants: ['synthetic-central-fund', 'synthetic-lad-fund']
 };
@@ -133,6 +134,14 @@ test('duplicate fund selection in one request is rejected', () => {
 test('inactive actor is rejected', () => {
   const result = plan(['synthetic-local-a'], [], { actor: { ...actor, active: false } });
   assert.equal(result.ok, false);
+});
+
+test('application creation requires a trusted create permission', () => {
+  for (const canCreateApplications of [false, undefined]) {
+    const result = plan(['synthetic-local-a'], [], { actor: { ...actor, canCreateApplications } });
+    assert.equal(result.ok, false);
+    assert.equal(result.errors[0].code, 'APPLICATION_CREATE_PERMISSION_REQUIRED');
+  }
 });
 
 test('unrelated identity records do not affect the request', () => {
