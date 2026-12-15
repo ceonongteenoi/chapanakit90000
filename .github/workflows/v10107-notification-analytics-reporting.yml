@@ -1,0 +1,25 @@
+name: V101.07 Notification Analytics Reporting
+on:
+  pull_request:
+    paths:
+      - 'preview/v10107-notification-analytics-reporting.html'
+      - 'docs/V101.07-NOTIFICATION-ANALYTICS-REPORTING.md'
+      - 'tests/v10107-notification-analytics-reporting.test.mjs'
+      - '.github/workflows/v10107-notification-analytics-reporting.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  notification-analytics-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run analytics metric and privacy tests
+        run: node --test tests/v10107-notification-analytics-reporting.test.mjs
+      - name: Verify preview privacy boundary
+        run: |
+          ! grep -Eiq 'supabase\\.co|api\\.line\\.me|Authorization: Bearer|service_role|localStorage' preview/v10107-notification-analytics-reporting.html
+          grep -q 'ข้อมูลจำลองเท่านั้น' preview/v10107-notification-analytics-reporting.html
