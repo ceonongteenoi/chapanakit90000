@@ -101,26 +101,28 @@ function memberShape(m:any,tambon:string|null) {
     tambon
   };
 }
+async function recordPinAttempt(db:any,memberId:string,pinValid:boolean) {
+  const {data,error}=await db.rpc("record_member_pin_attempt",{
+    p_member_id:memberId,
+    p_pin_valid:pinValid
+  }).maybeSingle();
+  if(error) throw error;
+  if(!data) throw new Error("Atomic PIN counter returned no credential row");
+  return data;
+}
 async function verifyPin(db:any,memberId:string,pin:string) {
   const {data:cred,error}=await db.from("v67_member_portal_credentials")
-    .select("member_id,pin_salt,pin_hash,iterations,failed_attempts,locked_until")
+    .select("member_id,pin_salt,pin_hash,iterations,locked_until")
     .eq("member_id",memberId).maybeSingle();
   if(error||!cred) return {ok:false,missing:true};
   if(cred.locked_until && new Date(cred.locked_until).getTime()>Date.now())
     return {ok:false,locked:true};
-  if(cred.locked_until && new Date(cred.locked_until).getTime()<=Date.now()) {
-    await db.from("v67_member_portal_credentials").update({failed_attempts:0,locked_until:null}).eq("member_id",memberId);
-    cred.failed_attempts=0;
-  }
   const computed=await derive(pin,unb64(cred.pin_salt),cred.iterations||ITERATIONS);
-  if(!equal(computed,unb64(cred.pin_hash))) {
-    const fails=(cred.failed_attempts||0)+1;
-    await db.from("v67_member_portal_credentials").update({
-      failed_attempts:Math.min(fails,5),
-      locked_until:fails>=5?new Date(Date.now()+15*60*1000).toISOString():null
-    }).eq("member_id",memberId);
-    return {ok:false,locked:fails>=5};
-  }
+  const pinValid=equal(computed,unb64(cred.pin_hash));
+  // The database serializes this state transition under the credential row lock.
+  const attempt=await recordPinAttempt(db,memberId,pinValid);
+  if(attempt.locked) return {ok:false,locked:true};
+  if(!pinValid || !attempt.accepted) return {ok:false,locked:false};
   return {ok:true,cred};
 }
 
@@ -153,9 +155,6 @@ Deno.serve(async(req:Request)=>{
         if(verified.locked) return reply(429,{error:"รหัสถูกระงับชั่วคราวจากการกรอกผิดหลายครั้ง กรุณาลองใหม่ภายหลัง"});
         return reply(401,{error:GENERIC});
       }
-      await db.from("v67_member_portal_credentials").update({
-        failed_attempts:0,locked_until:null,last_login_at:new Date().toISOString()
-      }).eq("member_id",member.id);
       const [paymentsResult,tambon]=await Promise.all([
         db.from("v67_payments").select("id,receipt_no,payment_type,payment_period,amount,payment_method,payment_status,paid_at",{count:"exact"})
           .eq("member_id",member.id).eq("payment_status","paid").order("paid_at",{ascending:false}).range(0,49),

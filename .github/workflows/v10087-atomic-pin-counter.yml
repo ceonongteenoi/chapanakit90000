@@ -1,0 +1,38 @@
+name: V100.87 Atomic PIN counter
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/member-portal/index.ts"
+      - "supabase/proposals/v10087_record_member_pin_attempt.sql"
+      - "tests/v10087-atomic-pin-counter.test.mjs"
+      - "docs/V100.87-ATOMIC-PIN-COUNTER.md"
+      - ".github/workflows/v10087-atomic-pin-counter.yml"
+  push:
+    branches: ["v10087-atomic-pin-counter-preview"]
+    paths:
+      - "supabase/functions/member-portal/index.ts"
+      - "supabase/proposals/v10087_record_member_pin_attempt.sql"
+      - "tests/v10087-atomic-pin-counter.test.mjs"
+      - ".github/workflows/v10087-atomic-pin-counter.yml"
+permissions:
+  contents: read
+concurrency:
+  group: v10087-atomic-pin-counter-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  atomic-pin-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10087-atomic-pin-counter.test.mjs
+  deno-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check --no-lock supabase/functions/member-portal/index.ts supabase/functions/admin-users/index.ts
