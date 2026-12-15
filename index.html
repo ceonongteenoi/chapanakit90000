@@ -2547,10 +2547,10 @@ function renderWiz(skipSync){
       '<label class="chk'+(d.consent?' on':'')+'"><input type="checkbox" data-wf="consent"'+(d.consent?' checked':'')+' data-onchange="wizConsent"> ผู้สมัครยินยอมให้เก็บ ใช้ เปิดเผยข้อมูลส่วนบุคคลและรูปบัตรเพื่อการดำเนินงานกองทุนตาม PDPA <b>*</b></label>'+
       '<label class="chk'+(d.readAck?' on':'')+'" style="margin-top:8px"><input type="checkbox" data-wf="readAck"'+(d.readAck?' checked':'')+' data-onchange="wizRead"> ข้าพเจ้าได้อ่านข้อมูลในใบสมัครทั้งหมดครบถ้วนและถูกต้องแล้ว ขอลงลายมือชื่อรับรองด้านล่าง <b>*</b></label>'+
       (can('app.decide')?'<label class="chk'+(W.auto?' on':'')+'" style="margin-top:8px"><input type="checkbox" data-wauto'+(W.auto?' checked':'')+' data-onchange="wizAuto"> อนุมัติเป็นสมาชิกทันทีหลังยื่น (สิทธิ์ประธาน)</label>':'')+
-      '</div></div><input type="file" id="wizFile" accept="image/*" hidden data-onchange="wizFile"><input type="file" id="wizDocFile" accept="image/*,application/pdf" hidden data-onchange="wizDocFile">';
+      '</div></div><input type="file" id="wizFile" accept="image/jpeg,image/png,image/webp" hidden data-onchange="wizFile"><input type="file" id="wizDocFile" accept="image/jpeg,image/png,image/webp,application/pdf" hidden data-onchange="wizDocFile">';
     foot='<span class="sm fa grow">'+(W.editId?'แก้ไขใบสมัคร '+(IDX.a.get(W.editId)||{no:''}).no:W.applicationType==='add-fund'?'สมัครเพิ่มกองทุนจากสมาชิกเดิม':W.cloneId?'ยื่นใหม่จากใบเดิม':'ใบสมัครใหม่')+'</span><button class="btn ghost" data-act="wizBack">เลือกวิธีใหม่</button><button class="btn" data-act="wizDraft">'+ic('doc')+' บันทึกฉบับร่าง</button><button class="btn primary" data-act="wizSubmit">'+ic('check')+' ยื่นใบสมัคร</button><button class="btn ok" data-act="wizNext">'+ic('scan')+' ยื่น + สแกนรายต่อไป</button>';
   }
-  if(st!==3)body+='<input type="file" id="wizFile" accept="image/*" hidden data-onchange="wizFile">';
+  if(st!==3)body+='<input type="file" id="wizFile" accept="image/jpeg,image/png,image/webp" hidden data-onchange="wizFile">';
   openModal('รับสมัครสมาชิก · สแกนบัตรประชาชน',body,foot,'wide');
   if(st===2&&W.mode==='camera'&&!W.camErr)startCam();
   if(st===3){bindSig();idHint();wizRelayout()}
@@ -4266,13 +4266,13 @@ A.permSave=()=>{if(!need('users.manage'))return;const st=S.settings;st.rolePerms
 A.roleNew=()=>{if(!need('users.manage'))return;const n=(prompt('ชื่อบทบาทใหม่ (เช่น ตัวแทนตำบลหนองบัว)')||'').trim();if(!n)return;const st=S.settings;st.customRoles=st.customRoles||{};st.customRoles['x'+Date.now().toString(36)]={name:n,perms:['member.view','fin.view']};applyRoles(st);audit('users.role',n,'เพิ่มบทบาท');save();render()};
 /* แนบหลักฐานการชำระ */
 async function proofRead(f){if(f.type==='application/pdf'){if(f.size>9e5)throw new Error('ไฟล์ PDF ใหญ่เกิน 900 KB');return{name:f.name,type:'pdf',data:await fileURL(f)}}
- if(!/^image\//.test(f.type))throw new Error('แนบได้เฉพาะรูปภาพหรือ PDF');const d=await fileURL(f);let s=await shrink(d,1100,.7);if(s.length>45e4)s=await shrink(d,800,.6);return{name:f.name,type:'img',data:s}}
-{const pf=payForm;payForm=function(a,b){pf(a,b);const f=$('#pForm');if(f&&!$('#pProof')){const n=f.querySelector('[name=note]'),w=n?n.closest('.field'):null;(w||f).insertAdjacentHTML(w?'afterend':'beforeend','<div class="field"><label>แนบหลักฐานการชำระ (สลิป / รูปใบเสร็จ / PDF)</label><input class="input" type="file" id="pProof" accept="image/*,application/pdf"><div class="xs fa">ย่อรูปอัตโนมัติ · เก็บไว้กับใบเสร็จ แก้ไขหรือลบภายหลังไม่ได้</div></div>')}}
+ if(!['image/jpeg','image/png','image/webp'].includes(f.type))throw new Error('แนบได้เฉพาะ JPEG, PNG, WebP หรือ PDF');if(f.size>10*1024*1024)throw new Error('ไฟล์รูปใหญ่เกิน 10 MB');const d=await fileURL(f);let s=await shrink(d,1100,.7);if(s.length>45e4)s=await shrink(d,800,.6);return{name:f.name,type:'img',data:s}}
+{const pf=payForm;payForm=function(a,b){pf(a,b);const f=$('#pForm');if(f&&!$('#pProof')){const n=f.querySelector('[name=note]'),w=n?n.closest('.field'):null;(w||f).insertAdjacentHTML(w?'afterend':'beforeend','<div class="field"><label>แนบหลักฐานการชำระ (สลิป / รูปใบเสร็จ / PDF)</label><input class="input" type="file" id="pProof" accept="image/jpeg,image/png,image/webp,application/pdf"><div class="xs fa">ย่อรูปอัตโนมัติ · เก็บไว้กับใบเสร็จ แก้ไขหรือลบภายหลังไม่ได้</div></div>')}}
  const fp=F.pay;F.pay=async f=>{const n=S.pays.length,el=f.querySelector('#pProof');let pr=null;if(el&&el.files[0]){try{pr=await proofRead(el.files[0])}catch(e){toast(e.message,'bad');return}}
   fp(f);const nw=S.pays.slice(n);if(pr&&nw.length){nw.forEach(p=>p.proof=pr);audit('fin.proof',nw.map(p=>p.no).join(', '),'แนบหลักฐานการชำระ '+pr.name);save();render()}}
  const rc=receipt;receipt=function(p){return rc(p)+(p.proof&&p.proof.type==='img'?'<div class="pd" style="page-break-before:always"><h3>หลักฐานการชำระ '+p.no+'</h3><img src="'+p.proof.data+'" style="max-width:100%"></div>':'')}}
 A.proofView=d=>{const p=S.pays.find(x=>x.id===d.id);if(!p)return;const pr=p.proof;
- openModal('หลักฐานการชำระ '+p.no,pr?(pr.type==='img'?'<img src="'+pr.data+'" style="max-width:100%;border-radius:10px">':'<iframe src="'+pr.data+'" style="width:100%;height:60vh;border:0"></iframe>'):'<p class="fa">ยังไม่มีหลักฐานแนบ'+(can('fin.receive')?' · แนบได้ครั้งเดียว แก้ไขภายหลังไม่ได้':'')+'</p>'+(can('fin.receive')?'<input class="input" type="file" id="pfLate" accept="image/*,application/pdf" data-id="'+p.id+'">':''),
+ openModal('หลักฐานการชำระ '+p.no,pr?(pr.type==='img'?'<img src="'+pr.data+'" style="max-width:100%;border-radius:10px">':'<iframe src="'+pr.data+'" style="width:100%;height:60vh;border:0"></iframe>'):'<p class="fa">ยังไม่มีหลักฐานแนบ'+(can('fin.receive')?' · แนบได้ครั้งเดียว แก้ไขภายหลังไม่ได้':'')+'</p>'+(can('fin.receive')?'<input class="input" type="file" id="pfLate" accept="image/jpeg,image/png,image/webp,application/pdf" data-id="'+p.id+'">':''),
   '<button class="btn" data-act="modalClose">ปิด</button>'+(!pr&&can('fin.receive')?'<button class="btn primary" data-act="proofSave" data-id="'+p.id+'">แนบหลักฐาน</button>':''),'sm')};
 A.proofSave=async d=>{const p=S.pays.find(x=>x.id===d.id),el=$('#pfLate');if(!p||p.proof||!need('fin.receive')||!el.files[0]){toast('เลือกไฟล์ก่อน','warn');return}try{p.proof=await proofRead(el.files[0])}catch(e){toast(e.message,'bad');return}audit('fin.proof',p.no,'แนบหลักฐานภายหลัง');save();closeModal();render();toast('แนบหลักฐานแล้ว','ok')};
 {let t=0;const dec=()=>{document.querySelectorAll('td,.mono,b').forEach(e=>{if(e.children.length||e.dataset.pf)return;const m=e.textContent.trim().match(/^RC\d{4}-\d{5}$/);if(!m)return;const p=S.pays.find(x=>x.no===m[0]);if(!p)return;e.dataset.pf=1;e.insertAdjacentHTML('beforeend',' <button class="btn t" data-act="proofView" data-id="'+p.id+'" title="หลักฐานการชำระ" style="padding:1px 7px">'+(p.proof?'📎':'＋')+'</button>')})};
@@ -4724,8 +4724,14 @@ function ppFit(root){root.querySelectorAll('.ap').forEach(p=>{p.style.cssText+='
 
 
 /* ===== v61: Storage ส่วนตัว+Signed URL · Realtime · ลายเซ็น SVG · เริ่มใช้งานจริง ===== */
-async function sbUpload(t){const v=BLK.get(t),m=String(v).match(/^data:([^;,]+)(;base64)?,([\s\S]*)$/),mime=m?m[1]:'application/octet-stream',bin=m&&m[2]?Uint8Array.from(atob(m[3]),c=>c.charCodeAt(0)):new TextEncoder().encode(m?decodeURIComponent(m[3]):String(v)),c=SB.cfg;await sbAuth();
- const r=await fetch(c.url+'/storage/v1/object/docs/'+t.replace(':','/'),{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.sess.at,'Content-Type':mime,'x-upsert':'true'},body:bin});if(!r.ok)throw new Error('อัปโหลดไฟล์ไม่สำเร็จ ('+r.status+') ตรวจว่ารัน SQL ที่ bucket docs แล้ว')}
+const SB_STORAGE_ALLOWED_MIME=new Set(['image/jpeg','image/png','image/webp','application/pdf']);
+const SB_STORAGE_MAX_BYTES=10*1024*1024;
+async function sbUpload(t){const v=BLK.get(t),m=String(v).match(/^data:([^;,]+)(;base64)?,([\\s\\S]*)$/),mime=m?m[1]:'application/octet-stream',bin=m&&m[2]?Uint8Array.from(atob(m[3]),c=>c.charCodeAt(0)):new TextEncoder().encode(m?decodeURIComponent(m[3]):String(v)),c=SB.cfg;
+ if(!SB_STORAGE_ALLOWED_MIME.has(mime))throw new Error('ชนิดไฟล์ไม่รองรับ อนุญาตเฉพาะ JPEG, PNG, WebP และ PDF');
+ if(bin.byteLength>SB_STORAGE_MAX_BYTES)throw new Error('ไฟล์ใหญ่เกิน 10 MB กรุณาลดขนาดก่อนอัปโหลด');
+ if(!bin.byteLength)throw new Error('ไฟล์ว่าง ไม่สามารถอัปโหลดได้');
+ await sbAuth();
+ const r=await fetch(c.url+'/storage/v1/object/docs/'+t.replace(':','/'),{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.sess.at,'Content-Type':mime,'x-upsert':'true'},body:bin});if(!r.ok)throw new Error('อัปโหลดไฟล์ไม่สำเร็จ ('+r.status+') ตรวจสิทธิ์และข้อจำกัด bucket docs')}
 async function sbDownload(t){const c=SB.cfg,p=t.replace(':','/'),s=await sbf('/storage/v1/object/sign/docs/'+p,{m:'POST',b:JSON.stringify({expiresIn:120})});if(!s||!s.signedURL)throw new Error('no signed url');
  const r=await fetch(c.url+'/storage/v1'+s.signedURL);if(!r.ok)throw new Error('download '+r.status);const b=await r.blob();return await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)})}
 const RT={ws:null,hb:0,tries:0,ref:1,on:false};
