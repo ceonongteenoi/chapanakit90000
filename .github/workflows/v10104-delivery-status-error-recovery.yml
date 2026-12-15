@@ -1,0 +1,25 @@
+name: V101.04 Delivery Status and Error Recovery
+on:
+  pull_request:
+    paths:
+      - 'preview/v10104-delivery-status-error-recovery.html'
+      - 'docs/V101.04-DELIVERY-STATUS-ERROR-RECOVERY.md'
+      - 'tests/v10104-delivery-status-error-recovery.test.mjs'
+      - '.github/workflows/v10104-delivery-status-error-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  delivery-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run delivery contract tests
+        run: node --test tests/v10104-delivery-status-error-recovery.test.mjs
+      - name: Check preview privacy boundaries
+        run: |
+          ! grep -Eiq 'supabase\.co|api\.line\.me|Authorization: Bearer|service_role' preview/v10104-delivery-status-error-recovery.html
+          grep -q 'ไม่เชื่อมต่อผู้ให้บริการจริง' preview/v10104-delivery-status-error-recovery.html
