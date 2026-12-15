@@ -6,6 +6,7 @@ on:
       - "supabase/functions/member-portal/index.ts"
       - "supabase/functions/admin-users/index.ts"
       - "tests/v10086-edge-request-guards.test.mjs"
+      - "docs/V100.86-EDGE-REQUEST-GUARDS.md"
       - ".github/workflows/v10086-edge-request-guards.yml"
   push:
     branches: ["v10086-edge-request-guards-preview"]
@@ -29,3 +30,11 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/v10086-edge-request-guards.test.mjs
+  deno-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check --no-lock supabase/functions/member-portal/index.ts supabase/functions/admin-users/index.ts
