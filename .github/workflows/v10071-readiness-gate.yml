@@ -1,0 +1,29 @@
+name: V100.71 Migration readiness gate tests
+
+on:
+  pull_request:
+    branches:
+      - v10070-legacy-reconciliation-spec-preview
+    paths:
+      - "tests/v10071-readiness-gate*.mjs"
+      - ".github/workflows/v10071-readiness-gate.yml"
+  push:
+    branches:
+      - v10071-migration-readiness-decision-gate-preview
+    paths:
+      - "tests/v10071-readiness-gate*.mjs"
+      - ".github/workflows/v10071-readiness-gate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  readiness-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run migration readiness gate tests
+        run: node --test tests/v10071-readiness-gate.test.mjs
