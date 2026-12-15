@@ -50,6 +50,9 @@ function fundAuthorizationError(fund, actor) {
   if (!actor || actor.active !== true || typeof actor.userId !== 'string' || !actor.userId) {
     return fail('INACTIVE_ACTOR', fund.id, 'บัญชีผู้สมัครไม่มีสิทธิ์ดำเนินการ');
   }
+  if (actor.canCreateApplications !== true) {
+    return fail('APPLICATION_CREATE_PERMISSION_REQUIRED', fund.id, 'บัญชีนี้ไม่มีสิทธิ์สร้างใบสมัคร');
+  }
   if (EXPLICIT_GRANT_CODES.has(fund.code)) {
     const grants = Array.isArray(actor.explicitFundGrants) ? actor.explicitFundGrants : [];
     if (!grants.includes(fund.id)) return fail('EXPLICIT_GRANT_REQUIRED', fund.id, 'บัญชีนี้ยังไม่ได้รับสิทธิ์กองทุน');
