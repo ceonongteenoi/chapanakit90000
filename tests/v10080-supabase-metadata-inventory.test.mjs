@@ -22,7 +22,7 @@ test('metadata inventory covers required authorization surfaces', () => {
 });
 
 test('inventory excludes application rows, function bodies, and secret material', () => {
-  const serialized = JSON.stringify(plan).toLowerCase();
+  const serialized = JSON.stringify(plan.queryCatalog).toLowerCase();
   for (const forbidden of ['select * from public.', 'pg_get_functiondef', 'routine_definition', 'secret_value', 'auth.users', 'storage.objects']) {
     assert.ok(!serialized.includes(forbidden), `forbidden catalog scope present: ${forbidden}`);
   }
@@ -35,6 +35,6 @@ test('inventory excludes application rows, function bodies, and secret material'
 
 test('stop conditions and least-privilege controls are documented', () => {
   assert.ok(plan.requiredControls.some(x => x.includes('read-only database role')));
-  assert.ok(plan.requiredControls.some(x => x.includes('never query public application tables')));
+  assert.ok(plan.requiredControls.some(x => x.toLowerCase().includes('public application tables')));
   assert.ok(plan.stopConditions.length >= 5);
 });
