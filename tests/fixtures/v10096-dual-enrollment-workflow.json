@@ -10,9 +10,9 @@
       "enabledInDesign": true,
       "createsPendingApplicationOnly": true,
       "requiresStaffJwt": false,
-      "serverAssignedActor": false,
       "antiAbuseRequired": true,
-      "contactVerificationRequired": true
+      "contactVerificationRequired": true,
+      "clientMaySetActor": false
     },
     "staffAssisted": {
       "enabledInDesign": true,
