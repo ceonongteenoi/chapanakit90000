@@ -6112,5 +6112,90 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
 })();
 </script>
 
+
+<script id="data-integrity-guardian-v1">
+/* Read-only Data Integrity Guardian. It inspects the currently loaded snapshot only. */
+function dataIntegrityScan(state){
+  const rows=[];
+  const arr=(v)=>Array.isArray(v)?v:[];
+  const members=arr(state&&state.members),funds=arr(state&&state.funds),payments=arr(state&&state.pays),
+    expenses=arr(state&&state.exps),claims=arr(state&&state.claims);
+  const memberById=new Map(members.map(m=>[String(m.id),m]));
+  const fundById=new Map(funds.map(f=>[String(f.id),f]));
+  const add=(severity,code,title,detail,recordId)=>rows.push({severity,code,title,detail,recordId:String(recordId||'—')});
+  const labelFund=id=>fundById.get(String(id))?.name||String(id||'ไม่ระบุ');
+  const labelMember=id=>memberById.get(String(id))?.fullname||String(id||'ไม่ระบุ');
+  if(!state||!state._v70Counts){
+    add('info','DATA_SOURCE','ยังยืนยันแหล่งข้อมูลสดไม่ได้','ไม่พบจำนวนแถวจาก Supabase adapter ผลตรวจนี้อ้างอิงเฉพาะข้อมูลที่โหลดอยู่ในหน้าจอ ไม่ถือเป็นการรับรองข้อมูลทั้งฐานข้อมูล','—');
+  }
+  members.forEach(m=>{
+    const links=arr(m.fundMemberships),seen=new Set();
+    links.forEach(link=>{
+      const fid=String(link.fundId||'');
+      if(!fid)return;
+      if(seen.has(fid))add('critical','DUP_MEMBER_FUND','ความสัมพันธ์สมาชิก–กองทุนซ้ำ',labelMember(m.id)+' มีความสัมพันธ์กับ '+labelFund(fid)+' มากกว่าหนึ่งรายการ',m.id);
+      seen.add(fid);
+      if(!fundById.has(fid))add('critical','ORPHAN_MEMBER_FUND','พบความสัมพันธ์ไปยังกองทุนที่ไม่มีในชุดข้อมูล',labelMember(m.id)+' อ้างถึงกองทุน '+fid,m.id);
+    });
+    arr(m.funds).forEach(fid=>{if(!fundById.has(String(fid)))add('warning','UNKNOWN_MEMBER_FUND','สมาชิกอ้างถึงรหัสกองทุนที่ไม่พบ',labelMember(m.id)+' · '+String(fid),m.id)});
+  });
+  const receiptKeys=new Map();
+  payments.forEach(p=>{
+    const id=p.id||p.no||'ไม่ทราบรหัส';
+    if(p._fundMapping&&p._fundMapping.status&&p._fundMapping.status!=='mapped')
+      add('critical','UNMAPPED_PAYMENT','รายการรับเงินระบุกองทุนไม่ได้','สถานะ '+p._fundMapping.status+' · ยอด '+(Number(p.amount)||0).toLocaleString('th-TH')+' บาท',id);
+    if(p.fundId&&!fundById.has(String(p.fundId)))add('critical','ORPHAN_PAYMENT_FUND','รายการรับเงินอ้างถึงกองทุนที่ไม่พบ',labelFund(p.fundId),id);
+    if(p.type!=='donation'&&p.memberId&&!memberById.has(String(p.memberId)))add('critical','ORPHAN_PAYMENT_MEMBER','รายการรับเงินอ้างถึงสมาชิกที่ไม่พบ',String(p.memberId),id);
+    if(!p.voided&&(!Number.isFinite(Number(p.amount))||Number(p.amount)<=0))add('warning','INVALID_PAYMENT_AMOUNT','ยอดรับเงินไม่ถูกต้อง','ยอดเงินต้องมากกว่า 0 · ปัจจุบัน '+String(p.amount),id);
+    if(!p.voided&&p.no&&p.fundId){
+      const key=String(p.fundId)+'|'+String(p.no).trim();
+      if(receiptKeys.has(key))add('critical','DUP_RECEIPT','เลขที่ใบเสร็จซ้ำภายในกองทุนเดียวกัน','เลข '+p.no+' · กองทุน '+labelFund(p.fundId)+' · รายการแรก '+receiptKeys.get(key),id);
+      else receiptKeys.set(key,id);
+    }
+  });
+  claims.forEach(c=>{
+    const id=c.id||c.no||'ไม่ทราบรหัส';
+    if(c._fundMapping&&c._fundMapping.status&&c._fundMapping.status!=='mapped')
+      add('critical','UNMAPPED_CLAIM','คำขอเคลมระบุกองทุนไม่ได้','สถานะ '+c._fundMapping.status,c.id||c.no);
+    if(c.memberId&&!memberById.has(String(c.memberId)))add('critical','ORPHAN_CLAIM_MEMBER','คำขอเคลมอ้างถึงสมาชิกที่ไม่พบ',String(c.memberId),id);
+    if(c.fundId&&!fundById.has(String(c.fundId)))add('critical','ORPHAN_CLAIM_FUND','คำขอเคลมอ้างถึงกองทุนที่ไม่พบ',String(c.fundId),id);
+    if(c.status==='approved'&&(!Number.isFinite(Number(c.approved))||Number(c.approved)<=0))add('warning','CLAIM_AMOUNT_REVIEW','เคลมอนุมัติแล้วแต่ยอดอนุมัติไม่ถูกต้อง','ตรวจสอบยอดอนุมัติของคำขอเคลม',id);
+  });
+  expenses.forEach(e=>{
+    const id=e.id||e.no||'ไม่ทราบรหัส';
+    if(e._fundMapping&&e._fundMapping.status&&e._fundMapping.status!=='mapped')
+      add('critical','UNMAPPED_EXPENSE','รายการจ่ายระบุกองทุนไม่ได้','สถานะ '+e._fundMapping.status+' · ยอด '+(Number(e.amount)||0).toLocaleString('th-TH')+' บาท',id);
+    if(e.fundId&&!fundById.has(String(e.fundId)))add('critical','ORPHAN_EXPENSE_FUND','รายการจ่ายอ้างถึงกองทุนที่ไม่พบ',String(e.fundId),id);
+    if(e.claimId&&!claims.some(c=>String(c.id)===String(e.claimId)))add('warning','ORPHAN_EXPENSE_CLAIM','รายการจ่ายอ้างถึงคำขอเคลมที่ไม่พบ',String(e.claimId),id);
+    if(!e.voided&&(!Number.isFinite(Number(e.amount))||Number(e.amount)<=0))add('warning','INVALID_EXPENSE_AMOUNT','ยอดจ่ายไม่ถูกต้อง','ยอดเงินต้องมากกว่า 0 · ปัจจุบัน '+String(e.amount),id);
+  });
+  const mapping=state&&state._fundMappingDiagnostics||{};
+  const mf=mapping.member_funds||{};
+  const unresolved=(mf.missing||0)+(mf.unknown||0)+(mf.invalid||0);
+  if(unresolved)add('critical','UNMAPPED_MEMBER_FUND','ความสัมพันธ์สมาชิก–กองทุนบางรายการถูกตัดออกจากข้อมูลที่แสดง','พบ missing '+(mf.missing||0)+' · unknown '+(mf.unknown||0)+' · invalid '+(mf.invalid||0)+' รายการ', 'v67_member_funds');
+  const counts=state&&state._v70Counts||{};
+  return {rows,summary:{critical:rows.filter(x=>x.severity==='critical').length,warning:rows.filter(x=>x.severity==='warning').length,info:rows.filter(x=>x.severity==='info').length,total:rows.length},coverage:counts,sourceVerified:Object.keys(counts).length>0,checked:{members:members.length,funds:funds.length,payments:payments.length,expenses:expenses.length,claims:claims.length}};
+}
+V.integrity=function(){
+  const result=dataIntegrityScan(S),sev={critical:'ต้องตรวจสอบ',warning:'ควรตรวจสอบ',info:'ข้อมูลไม่ครบ'};
+  const coverage=[['ทะเบียนสมาชิก','v67_members'],['กองทุน','v67_funds'],['ความสัมพันธ์สมาชิก–กองทุน','v67_member_funds'],['รับเงิน','v67_payments'],['เคลม','v67_claims'],['จ่ายเงิน','v67_expenses'],['Audit','v67_audit_events']];
+  const countText=k=>Object.prototype.hasOwnProperty.call(result.coverage,k)?Number(result.coverage[k]).toLocaleString('th-TH')+' แถว':'ไม่มีข้อมูลยืนยัน';
+  const cards=[['ต้องตรวจสอบ',result.summary.critical,'var(--bad)'],['ควรตรวจสอบ',result.summary.warning,'var(--warn)'],['ข้อมูลไม่ครบ',result.summary.info,'var(--info)'],['รายการที่ตรวจ',result.checked.members+result.checked.payments+result.checked.claims+result.checked.expenses,'var(--gold)']];
+  const cardHtml=cards.map(c=>'<div class="kpi" style="--acc:'+c[2]+'"><div class="lb">'+c[0]+'</div><div class="vl">'+c[1].toLocaleString('th-TH')+'</div><div class="dt">ผลจากข้อมูลที่โหลดอยู่</div></div>').join('');
+  const rows=result.rows.map(x=>'<tr><td><span class="pill '+(x.severity==='critical'?'p-bad':x.severity==='warning'?'p-warn':'p-info')+'">'+sev[x.severity]+'</span></td><td class="mono">'+esc(x.code)+'</td><td><b>'+esc(x.title)+'</b><div class="sm fa">'+esc(x.detail)+'</div></td><td class="mono">'+esc(x.recordId)+'</td></tr>').join('');
+  return head('Data Integrity Guardian','ตรวจสอบความสอดคล้องของสมาชิก กองทุน และธุรกรรม · โหมดอ่านอย่างเดียว')+
+    '<div class="bn '+(result.sourceVerified?'ok':'warn')+'" style="margin-bottom:13px"><div><b>'+(result.sourceVerified?'พบข้อมูลจำนวนแถวจาก Supabase adapter':'ยังไม่ยืนยันชุดข้อมูลจาก Supabase adapter')+'</b><br>'+(result.sourceVerified?'จำนวนแถวต้นทางแสดงไว้เพื่อบอกขอบเขตข้อมูลที่อ่านได้ ไม่ใช่การรับรองว่าข้อมูลถูกต้องทั้งหมด':'ผลตรวจด้านล่างอ้างอิงเฉพาะชุดข้อมูลที่มีในหน้าจอ และอาจไม่ครอบคลุมฐานข้อมูลกลาง')+'<br><span class="sm">ไม่มีการแก้ไข เพิ่ม หรือลบข้อมูลใด ๆ</span></div></div>'+
+    '<div class="grid g4" style="margin-bottom:13px">'+cardHtml+'</div>'+
+    '<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>ขอบเขตข้อมูลต้นทาง</h3><span class="sub">จำนวนแถวที่ Adapter อ่านได้</span></div><div class="tw"><table class="t"><thead><tr><th>ชุดข้อมูล</th><th>ตารางต้นทาง</th><th>จำนวนแถว</th></tr></thead><tbody>'+coverage.map(x=>'<tr><td>'+x[0]+'</td><td class="mono">'+x[1]+'</td><td class="num">'+countText(x[1])+'</td></tr>').join('')+'</tbody></table></div></div>'+
+    '<div class="card an"><div class="ch"><h3>ผลการตรวจพบ</h3><span class="sub">'+result.summary.total+' ประเด็น</span></div><div class="tw"><table class="t"><thead><tr><th>ระดับ</th><th>รหัส</th><th>รายละเอียด</th><th>รหัสรายการ</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4"><div class="empty">ไม่พบประเด็นจากกฎตรวจสอบชุดนี้ในข้อมูลที่โหลดอยู่</div></td></tr>')+'</tbody></table></div><p class="sm fa" style="margin:10px 0 0">ระบบนี้เป็นตัวช่วยคัดกรอง ไม่แก้ไขข้อมูลอัตโนมัติ และผล “ไม่พบประเด็น” ไม่ได้หมายความว่าฐานข้อมูลทั้งหมดผ่านการตรวจสอบทุกด้าน</p></div>';
+};
+if(!NAV.some(n=>n.p==='integrity')){
+  const auditIndex=NAV.findIndex(n=>n.p==='audit');
+  NAV.splice(auditIndex<0?NAV.length:auditIndex,0,{p:'integrity',i:'shield',t:'Data Integrity Guardian',perm:'audit.view'});
+}
+if(typeof A!=='undefined')A.integrityRefresh=()=>render();
+window.__DATA_INTEGRITY_SCAN__=dataIntegrityScan;
+</script>
+
 </body>
 </html>
