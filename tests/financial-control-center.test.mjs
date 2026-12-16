@@ -165,3 +165,21 @@ test('Admin Intelligence accepts only valid exact Content-Range totals', () => {
   assert.equal(parse('0-0/-1'), null);
   assert.equal(parse('0-0/9007199254740992'), null);
 });
+
+
+test('Admin Intelligence requires an active Supabase admin profile before reading counts', () => {
+  const start = html.indexOf('function adminIntelIsDatabaseAdmin(profile){');
+  const end = html.indexOf('\nfunction adminIntelParseExactCount', start);
+  assert.notEqual(start, -1, 'database-admin verifier must exist');
+  assert.notEqual(end, -1, 'database-admin verifier must be isolated');
+  const verify = vm.runInNewContext('(' + html.slice(start, end).replace(/^function adminIntelIsDatabaseAdmin/, 'function') + ')', {});
+  assert.equal(verify({app_role:'admin',is_active:true}), true);
+  assert.equal(verify({app_role:'admin',is_active:false}), false);
+  assert.equal(verify({app_role:'auditor',is_active:true}), false);
+  assert.equal(verify({app_role:'executive',is_active:true}), false);
+  assert.equal(verify(null), false);
+  assert.ok(html.includes("sbf('/auth/v1/user')"), 'refresh must verify the Supabase-authenticated identity');
+  assert.ok(html.includes("sbf('/rest/v1/v67_profiles?select=app_role,is_active&user_id=eq.'+encodeURIComponent(authUser.id))"), 'refresh must load only the authenticated user profile through RLS');
+  assert.ok(html.includes("!Array.isArray(profileRows)||profileRows.length!==1||!adminIntelIsDatabaseAdmin(profileRows[0])"), 'refresh must fail closed unless exactly one active admin profile is returned');
+  assert.ok(html.indexOf("adminIntelIsDatabaseAdmin(profileRows[0])") < html.indexOf("ADMIN_INTEL_TABLES.map(async x=>[x[1],await adminIntelReadCount(x[1])])"), 'profile authorization must happen before any intelligence count request');
+});
