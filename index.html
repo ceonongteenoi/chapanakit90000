@@ -6227,34 +6227,45 @@ window.__DATA_INTEGRITY_SCAN__=dataIntegrityScan;
 function financialControlSnapshot(state){
   const funds=Array.isArray(state&&state.funds)?state.funds:[];
   const pays=Array.isArray(state&&state.pays)?state.pays:[];
+  const donations=Array.isArray(state&&state.donations)?state.donations:[];
   const exps=Array.isArray(state&&state.exps)?state.exps:[];
+  const allIncome=pays.concat(donations);
   const amountOf=x=>Number(x&&x.amount);
   const validAmount=x=>Number.isFinite(amountOf(x))&&amountOf(x)>0;
   const sum=(xs,fn)=>xs.reduce((n,x)=>n+(Number(fn(x))||0),0);
-  const activeRows=xs=>xs.filter(x=>!x.voided);
+  const paidIncome=allIncome.filter(x=>x&&x.paymentStatus==='paid');
+  const paidExpenses=exps.filter(x=>x&&x.status==='paid');
+  const nonPaidIncome=allIncome.filter(x=>!x||x.paymentStatus!=='paid');
+  const nonPaidExpenses=exps.filter(x=>!x||x.status!=='paid');
   const rows=funds.map(f=>{
-    const income=activeRows(pays).filter(p=>validAmount(p)&&String(p.fundId||'')===String(f.id));
-    const expense=activeRows(exps).filter(e=>validAmount(e)&&String(e.fundId||'')===String(f.id));
+    const income=paidIncome.filter(p=>validAmount(p)&&String(p.fundId||'')===String(f.id));
+    const expense=paidExpenses.filter(e=>validAmount(e)&&String(e.fundId||'')===String(f.id));
     const opening=Number(f.opening)||0,received=sum(income,p=>p.amount),spent=sum(expense,e=>e.amount);
     return {fundId:String(f.id),fundName:String(f.name||f.id),opening,received,spent,balance:opening+received-spent,
       paymentCount:income.length,expenseCount:expense.length};
   });
   const knownFund=id=>!!id&&funds.some(f=>String(f.id)===String(id));
-  const mappedExceptions=(xs)=>activeRows(xs).filter(x=>validAmount(x)&&!knownFund(x.fundId));
-  const unassignedPays=mappedExceptions(pays).filter(p=>!p.fundId);
-  const unknownPays=mappedExceptions(pays).filter(p=>!!p.fundId);
-  const unassignedExps=mappedExceptions(exps).filter(e=>!e.fundId);
-  const unknownExps=mappedExceptions(exps).filter(e=>!!e.fundId);
-  const invalidPays=activeRows(pays).filter(p=>!validAmount(p));
-  const invalidExps=activeRows(exps).filter(e=>!validAmount(e));
+  const mappedExceptions=xs=>xs.filter(x=>validAmount(x)&&!knownFund(x.fundId));
+  const unassignedPays=mappedExceptions(paidIncome).filter(p=>!p.fundId);
+  const unknownPays=mappedExceptions(paidIncome).filter(p=>!!p.fundId);
+  const unassignedExps=mappedExceptions(paidExpenses).filter(e=>!e.fundId);
+  const unknownExps=mappedExceptions(paidExpenses).filter(e=>!!e.fundId);
+  const invalidPays=paidIncome.filter(p=>!validAmount(p));
+  const invalidExps=paidExpenses.filter(e=>!validAmount(e));
+  const refundedPays=allIncome.filter(p=>p&&p.paymentStatus==='refunded');
+  const nonPaidIncomeAmount=sum(nonPaidIncome.filter(validAmount),p=>p.amount);
+  const nonPaidExpenseAmount=sum(nonPaidExpenses.filter(validAmount),e=>e.amount);
   return {rows,totals:{opening:sum(rows,x=>x.opening),received:sum(rows,x=>x.received),spent:sum(rows,x=>x.spent),balance:sum(rows,x=>x.balance)},
     exceptions:{unassignedPaymentCount:unassignedPays.length,unassignedPaymentAmount:sum(unassignedPays,p=>p.amount),
       unknownPaymentCount:unknownPays.length,unknownPaymentAmount:sum(unknownPays,p=>p.amount),
       unassignedExpenseCount:unassignedExps.length,unassignedExpenseAmount:sum(unassignedExps,e=>e.amount),
       unknownExpenseCount:unknownExps.length,unknownExpenseAmount:sum(unknownExps,e=>e.amount),
       invalidPaymentCount:invalidPays.length,invalidPaymentAmount:sum(invalidPays,p=>p.amount),
-      invalidExpenseCount:invalidExps.length,invalidExpenseAmount:sum(invalidExps,e=>e.amount)},
-    source:{funds:funds.length,payments:pays.length,expenses:exps.length},readOnly:true};
+      invalidExpenseCount:invalidExps.length,invalidExpenseAmount:sum(invalidExps,e=>e.amount),
+      nonPaidPaymentCount:nonPaidIncome.length,nonPaidPaymentAmount:nonPaidIncomeAmount,
+      refundedPaymentCount:refundedPays.length,refundedPaymentAmount:sum(refundedPays,p=>validAmount(p)?p.amount:0),
+      nonPaidExpenseCount:nonPaidExpenses.length,nonPaidExpenseAmount:nonPaidExpenseAmount},
+    source:{funds:funds.length,payments:pays.length,donations:donations.length,expenses:exps.length},readOnly:true};
 }
 const FIN_CONTROL={data:null,_source:null,_v70Counts:null,busy:false,error:''};
 async function financialControlReadTable(table,projection){
@@ -6275,16 +6286,18 @@ async function financialControlRefresh(){
   FIN_CONTROL.busy=true;FIN_CONTROL.error='';render();
   try{
     await sbAuth();
-    const [fundRows,paymentRows,expenseRows]=await Promise.all([
+    const [fundRows,paymentRows,donationRows,expenseRows]=await Promise.all([
       financialControlReadTable('v67_funds','id,name,opening_balance'),
       financialControlReadTable('v67_payments','id,fund_id,amount,payment_status,paid_at,created_at'),
+      financialControlReadTable('v70_donations','id,fund_id,amount,payment_status,donation_date,created_at'),
       financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')
     ]);
     const data={
       funds:fundRows.map(f=>({id:String(f.id),name:String(f.name||f.id),opening:Number(f.opening_balance)||0})),
-      pays:paymentRows.map(p=>({id:p.id,fundId:p.fund_id?String(p.fund_id):null,amount:Number(p.amount),voided:p.payment_status==='voided'})),
-      exps:expenseRows.map(e=>({id:e.id,fundId:e.fund_id?String(e.fund_id):null,amount:Number(e.amount),voided:e.status==='voided'})),
-      _v70Counts:{v67_funds:fundRows.length,v67_payments:paymentRows.length,v67_expenses:expenseRows.length},
+      pays:paymentRows.map(p=>({id:p.id,fundId:p.fund_id?String(p.fund_id):null,amount:Number(p.amount),paymentStatus:p.payment_status})),
+      donations:donationRows.map(p=>({id:p.id,fundId:p.fund_id?String(p.fund_id):null,amount:Number(p.amount),paymentStatus:p.payment_status})),
+      exps:expenseRows.map(e=>({id:e.id,fundId:e.fund_id?String(e.fund_id):null,amount:Number(e.amount),status:e.status})),
+      _v70Counts:{v67_funds:fundRows.length,v67_payments:paymentRows.length,v70_donations:donationRows.length,v67_expenses:expenseRows.length},
       _source:{provider:'supabase',connection:'connected',readOnly:true,environment:'production',lastSuccessfulReadAt:new Date().toISOString()}
     };
     FIN_CONTROL.data=data;FIN_CONTROL._source=data._source;FIN_CONTROL._v70Counts=data._v70Counts;
@@ -6293,7 +6306,7 @@ async function financialControlRefresh(){
   finally{FIN_CONTROL.busy=false;render()}
 }
 function financialControlSourceStatus(state){
-  const required=['v67_funds','v67_payments','v67_expenses'];
+  const required=['v67_funds','v67_payments','v70_donations','v67_expenses'];
   const source=state&&state._source||{},counts=state&&state._v70Counts||{};
   const missingTables=required.filter(k=>!Object.prototype.hasOwnProperty.call(counts,k)||!Number.isInteger(Number(counts[k]))||Number(counts[k])<0);
   const readAt=Date.parse(source.lastSuccessfulReadAt||''),age=Date.now()-readAt;
@@ -6310,7 +6323,7 @@ V.finControl=function(){
     const missing=status.missingTables.length?'<br>ตารางที่ยังไม่มีข้อมูลอ่านสำเร็จ: '+status.missingTables.map(esc).join(', '):'';
     const error=FIN_CONTROL.error?'<br>รายละเอียด: '+esc(FIN_CONTROL.error):'';
     return head('Financial Control Center','รายงานการเงิน · อ่านจากฐานข้อมูลกลางโดยตรง')+
-      '<div class="bn '+(FIN_CONTROL.error?'bad':'warn')+'" style="margin-bottom:13px"><div><b>ยังไม่แสดงยอดการเงินจนกว่าจะอ่าน Supabase สำเร็จ</b><br>ระบบจะอ่านเฉพาะตารางกองทุน รายการรับเงิน และรายการจ่ายเงิน ผ่านเซสชันที่เข้าสู่ระบบและ RLS ของ Supabase โดยไม่ใช้ข้อมูล localStorage และไม่เขียนข้อมูลกลับ'+missing+error+'<br><span class="sm">จำกัดการอ่านไว้ที่โดเมน Production · ข้อมูลจะอยู่ในหน่วยความจำของหน้านี้เท่านั้น</span></div></div>'+
+      '<div class="bn '+(FIN_CONTROL.error?'bad':'warn')+'" style="margin-bottom:13px"><div><b>ยังไม่แสดงยอดการเงินจนกว่าจะอ่าน Supabase สำเร็จ</b><br>ระบบจะอ่านเฉพาะตารางกองทุน รายการรับเงิน รายการบริจาค และรายการจ่ายเงิน ผ่านเซสชันที่เข้าสู่ระบบและ RLS ของ Supabase โดยไม่ใช้ข้อมูล localStorage และไม่เขียนข้อมูลกลับ'+missing+error+'<br><span class="sm">จำกัดการอ่านไว้ที่โดเมน Production · ข้อมูลจะอยู่ในหน่วยความจำของหน้านี้เท่านั้น</span></div></div>'+
       '<div class="card"><div class="ch"><h3>สถานะแหล่งข้อมูล</h3><span class="pill p-warn">รอโหลดข้อมูลจริง</span></div><div class="tw"><table class="t"><tbody><tr><td>ผู้ให้บริการ</td><td class="mono">'+esc(status.provider)+'</td></tr><tr><td>สภาพแวดล้อม</td><td>'+esc(status.environment)+'</td></tr><tr><td>เวลาอ่านล่าสุด</td><td>'+(status.fresh?'ภายใน 5 นาที':'ยังไม่มีข้อมูล')+'</td></tr><tr><td>การเขียนข้อมูล</td><td>ปิด · Read-only</td></tr></tbody></table></div><div style="padding:12px"><button class="btn primary" data-act="finControlRefresh" '+(FIN_CONTROL.busy?'disabled':'')+'>'+(FIN_CONTROL.busy?'กำลังอ่าน Supabase…':'โหลดรายงานจาก Supabase')+'</button></div></div>';
   }
   const r=financialControlSnapshot(FIN_CONTROL.data);
@@ -6318,12 +6331,12 @@ V.finControl=function(){
   const cardHtml=cards.map(x=>'<div class="kpi"><div class="lb">'+x[0]+'</div><div class="vl mono">'+money(x[1])+'</div><div class="dt">บาท · Supabase Production · อ่านอย่างเดียว</div></div>').join('');
   const rows=r.rows.map(x=>'<tr><td><b>'+esc(x.fundName)+'</b><div class="sm fa mono">'+esc(x.fundId)+'</div></td><td class="num mono">'+money(x.opening)+'</td><td class="num mono">'+money(x.received)+'</td><td class="num mono">'+money(x.spent)+'</td><td class="num mono"><b>'+money(x.balance)+'</b></td><td class="num">'+x.paymentCount+' / '+x.expenseCount+'</td></tr>').join('');
   const e=r.exceptions;
-  const exceptionRows=[['รับเงินไม่ระบุกองทุน',e.unassignedPaymentCount,e.unassignedPaymentAmount],['รับเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownPaymentCount,e.unknownPaymentAmount],['จ่ายเงินไม่ระบุกองทุน',e.unassignedExpenseCount,e.unassignedExpenseAmount],['จ่ายเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownExpenseCount,e.unknownExpenseAmount],['รับเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidPaymentCount,e.invalidPaymentAmount],['จ่ายเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidExpenseCount,e.invalidExpenseAmount]];
+  const exceptionRows=[['รับเงินสถานะยังไม่ชำระ/ยกเลิก/คืนเงิน (ไม่รวมยอด)',e.nonPaidPaymentCount,e.nonPaidPaymentAmount],['ในนั้นเป็นรายการคืนเงิน',e.refundedPaymentCount,e.refundedPaymentAmount],['จ่ายเงินยังไม่จ่าย/อนุมัติ/ปฏิเสธ/ยกเลิก (ไม่รวมยอด)',e.nonPaidExpenseCount,e.nonPaidExpenseAmount],['รับเงินไม่ระบุกองทุน',e.unassignedPaymentCount,e.unassignedPaymentAmount],['รับเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownPaymentCount,e.unknownPaymentAmount],['จ่ายเงินไม่ระบุกองทุน',e.unassignedExpenseCount,e.unassignedExpenseAmount],['จ่ายเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownExpenseCount,e.unknownExpenseAmount],['รับเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidPaymentCount,e.invalidPaymentAmount],['จ่ายเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidExpenseCount,e.invalidExpenseAmount]];
   return head('Financial Control Center','ภาพรวมยอดรับ–จ่ายแยกกองทุน · โหมดอ่านอย่างเดียว')+
     '<div class="bn warn" style="margin-bottom:13px"><div><b>รายงานจาก Supabase Production · อ่านอย่างเดียว</b><br>อ่านข้อมูลสำเร็จภายใน 5 นาทีล่าสุด และแสดงเฉพาะรายการที่บัญชีนี้มีสิทธิ์อ่านตาม RLS หากบัญชีเป็นเหรัญญิกหรือมีขอบเขตตำบล รายงานอาจไม่ใช่ภาพรวมทุกตำบล ยอดนี้ไม่ใช่การกระทบยอดกับบัญชีธนาคาร และไม่รวมรายการที่ยกเลิกแล้ว</div></div>'+
     '<div class="grid g4" style="margin-bottom:13px">'+cardHtml+'</div>'+
     '<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>สรุปแยกตามกองทุน</h3><span class="sub">'+r.rows.length+' กองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>กองทุน</th><th class="num">ยอดยกมา</th><th class="num">รายรับ</th><th class="num">รายจ่าย</th><th class="num">คงเหลือ</th><th class="num">รับ/จ่าย (รายการ)</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6"><div class="empty">ไม่มีข้อมูลกองทุนที่โหลดอยู่</div></td></tr>')+'</tbody></table></div></div>'+
-    '<div class="card an"><div class="ch"><h3>รายการที่ต้องตรวจสอบ</h3><span class="sub">ไม่รวมยอดเหล่านี้ในตารางกองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th class="num">จำนวนรายการ</th><th class="num">ยอดเงิน</th></tr></thead><tbody>'+exceptionRows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num mono">'+money(x[2])+'</td></tr>').join('')+'</tbody></table></div><p class="sm fa" style="margin-top:10px">จำนวนข้อมูลที่โหลด: '+r.source.funds+' กองทุน · '+r.source.payments+' รายการรับ · '+r.source.expenses+' รายการจ่าย · <button class="btn s" data-act="finControlRefresh" '+(FIN_CONTROL.busy?'disabled':'')+'>รีเฟรช</button></p></div>';
+    '<div class="card an"><div class="ch"><h3>รายการที่ต้องตรวจสอบ</h3><span class="sub">ไม่รวมยอดเหล่านี้ในตารางกองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th class="num">จำนวนรายการ</th><th class="num">ยอดเงิน</th></tr></thead><tbody>'+exceptionRows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num mono">'+money(x[2])+'</td></tr>').join('')+'</tbody></table></div><p class="sm fa" style="margin-top:10px">จำนวนข้อมูลที่โหลด: '+r.source.funds+' กองทุน · '+r.source.payments+' รายการรับ · '+r.source.donations+' รายการบริจาค · '+r.source.expenses+' รายการจ่าย · <button class="btn s" data-act="finControlRefresh" '+(FIN_CONTROL.busy?'disabled':'')+'>รีเฟรช</button></p></div>';
 };
 A.finControlRefresh=financialControlRefresh;
 const ADMIN_INTEL_TABLES=[
