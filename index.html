@@ -6304,6 +6304,7 @@ V.finControl=function(){
     '<div class="card an"><div class="ch"><h3>รายการที่ต้องตรวจสอบ</h3><span class="sub">ไม่รวมยอดเหล่านี้ในตารางกองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th class="num">จำนวนรายการ</th><th class="num">ยอดเงิน</th></tr></thead><tbody>'+exceptionRows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num mono">'+money(x[2])+'</td></tr>').join('')+'</tbody></table></div><p class="sm fa" style="margin-top:10px">จำนวนข้อมูลที่โหลด: '+r.source.funds+' กองทุน · '+r.source.payments+' รายการรับ · '+r.source.expenses+' รายการจ่าย · <button class="btn s" data-act="finControlRefresh" '+(FIN_CONTROL.busy?'disabled':'')+'>รีเฟรช</button></p></div>';
 };
 A.finControlRefresh=financialControlRefresh;
+setInterval(()=>{if(FIN_CONTROL._source){const age=Date.now()-Date.parse(FIN_CONTROL._source.lastSuccessfulReadAt||'');if(!Number.isFinite(age)||age>300000){FIN_CONTROL.data=null;FIN_CONTROL._source=null;FIN_CONTROL._v70Counts=null;if(ui.page==='finControl')render()}}},30000);
 if(!NAV.some(n=>n.p==='finControl')){
   const idx=NAV.findIndex(n=>n.p==='integrity');
   NAV.splice(idx<0?NAV.length:idx+1,0,{p:'finControl',i:'wallet',t:'Financial Control Center',perm:'fin.view'});
