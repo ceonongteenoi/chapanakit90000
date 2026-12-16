@@ -101,6 +101,7 @@ test('financial page enforces finance permission and Wrangler preview config is 
   assert.ok(html.includes('window.__V100_NETWORK_GUARD__'));
   assert.ok(html.includes("location.hostname!=='chapanakit90000.vercel.app'"));
   assert.ok(html.includes("financialControlReadTable('v67_funds','id,name,opening_balance')"));
+  assert.ok(html.includes("encodeURIComponent(projection)+'&order=id.asc'"), 'paged financial reads must use deterministic ordering');
   assert.ok(html.includes("financialControlReadTable('v67_payments','id,fund_id,amount,payment_status,paid_at,created_at')"));
   assert.ok(html.includes("financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')"));
   assert.ok(html.includes("A.finControlRefresh=financialControlRefresh"));
