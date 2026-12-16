@@ -1,0 +1,28 @@
+name: V101.09 Notification Incident Runbooks
+on:
+  pull_request:
+    paths:
+      - 'preview/v10109-notification-incident-runbooks.html'
+      - 'tests/v10109-notification-incident-runbooks.test.mjs'
+      - 'docs/V101.09-NOTIFICATION-INCIDENT-RUNBOOKS.md'
+      - '.github/workflows/v10109-notification-incident-runbooks.yml'
+  push:
+    branches:
+      - 'v10109-notification-incident-runbooks-preview'
+    paths:
+      - 'preview/v10109-notification-incident-runbooks.html'
+      - 'tests/v10109-notification-incident-runbooks.test.mjs'
+      - 'docs/V101.09-NOTIFICATION-INCIDENT-RUNBOOKS.md'
+      - '.github/workflows/v10109-notification-incident-runbooks.yml'
+permissions:
+  contents: read
+jobs:
+  incident-runbook-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run incident response and privacy contracts
+        run: node --test tests/v10109-notification-incident-runbooks.test.mjs
