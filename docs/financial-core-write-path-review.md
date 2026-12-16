@@ -144,3 +144,12 @@ A second direct inspection of the deployed Edge Function v7 source corrected the
 The repository now contains the deployed Production v7 source snapshot and baseline assertions. Direct checks against the currently deployed source confirmed the snapshot's key invariants: caller JWT is used for business-table writes, active profiles are required, payment void reasons remain supported, implicit paid defaults exist for both payment and donation, and permanent delete is enabled for exactly two relationship entities. The source-safety workflow is present, but no GitHub Actions run was returned for the latest commit at review time; therefore, the committed Node test has not yet been independently confirmed by GitHub Actions.
 
 No Production Edge Function, database schema, RLS policy, Auth setting, or business record was changed.
+
+
+### Frontend status-mapping correction — 2026-12-16
+
+The read-only legacy `V67Adapter` previously converted a missing `payment_status` to the literal `paid` for both normalized payments and donations. This invented a persisted-looking status at the presentation layer and obscured the difference between an explicit `paid` value and a missing value.
+
+The adapter now preserves a missing status as `null`. Existing legacy aggregation compatibility remains explicit in `isSettledPayment`, which continues to treat null-status local legacy records as settled for backward compatibility; the adapter no longer rewrites the source status to `paid`. Regression assertions were added to `tests/financial-control-center.test.mjs`.
+
+CI evidence: run 49790066088 executed 20 tests and reported 19 pass / 1 fail because an older assertion still expected the previous `|| 'paid'` mapping. That assertion was updated in commit 6429d4b7f8597f02e3653e26a69c7e2d1c0d9472. GitHub Actions did not return a new run for that follow-up commit at review time, so the corrected suite is **not yet CI-verified**. No production schema, RLS, Edge Function, or business records were changed.
