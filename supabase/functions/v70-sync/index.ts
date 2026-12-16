@@ -4,6 +4,7 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
+import { evaluateGenericRefundStatusUpdate } from "./payment-refund-guard.mjs";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -199,6 +200,10 @@ Deno.serve(async (req: Request) => {
     }
 
     const payload = validatePayload(entity, operation, body.payload || {});
+    const refundStatusGuard = evaluateGenericRefundStatusUpdate({ operation, entity, payload });
+    if (!refundStatusGuard.allowed) {
+      return reply(409, { error: refundStatusGuard.message, code: refundStatusGuard.code });
+    }
     if (operation === "update" && entity === "payment" && payload.payment_status === "voided" && !String(payload.void_reason || "").trim()) {
       return reply(422, { error: "กรุณาระบุเหตุผลก่อนยกเลิกรายการชำระ" });
     }
