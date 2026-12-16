@@ -84,7 +84,7 @@ assert.notEqual(countStart, -1, 'count adapter must use the hardened HEAD implem
 assert.notEqual(countEnd, -1, 'count adapter source must be bounded');
 const countAdapter = source.slice(countStart, countEnd);
 assert.match(countAdapter, /method:'HEAD'/, 'row counts must not download records');
-assert.doesNotMatch(countAdapter, /select=\\*/, 'count adapter must not request every column');
+assert.ok(!countAdapter.includes('select=*'), 'count adapter must not request every column');
 assert.match(countAdapter, /v67_profiles:'user_id'/, 'profile count must use its actual primary key');
 assert.match(countAdapter, /v67_app_settings:'setting_key'/, 'settings count must use its actual primary key');
 console.log('Data Integrity Guardian regression: PASS');
