@@ -29,6 +29,22 @@ assert.match(
 );
 assert.match(source, /void_reason/, "Payment void reason must remain supported.");
 
+assert.match(
+  source,
+  /evaluateGenericRefundStatusUpdate\(\{ operation, entity, payload \}\)/,
+  "Generic Sync updates must block payment and donation refund status changes.",
+);
+assert.match(
+  source,
+  /refundStatusGuard\.code/,
+  "Blocked generic refund requests must return a stable policy code.",
+);
+assert.match(
+  source,
+  /from "\.\/payment-refund-guard\.mjs"/,
+  "The refund policy guard must be wired into the Sync source.",
+);
+
 const implicitPaidDefaults = source.match(
   /if \(!writePayload\.payment_status\) writePayload\.payment_status = "paid"/g,
 ) ?? [];
