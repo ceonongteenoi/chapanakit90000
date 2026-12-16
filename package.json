@@ -1,0 +1,15 @@
+{
+  "name": "chapanakit-v70-staging-api",
+  "version": "70.1.0",
+  "private": true,
+  "description": "Read-only Vercel API adapter for Chapanakit v70 staging with Neon PostgreSQL and existing Supabase Auth",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  },
+  "scripts": {
+    "test": "sh tests/run-checks.sh"
+  }
+}
