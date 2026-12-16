@@ -1,0 +1,28 @@
+name: V101.08 Notification Anomaly Alerting
+on:
+  pull_request:
+    paths:
+      - 'preview/v10108-notification-anomaly-alerting.html'
+      - 'tests/v10108-notification-anomaly-alerting.test.mjs'
+      - 'docs/V101.08-NOTIFICATION-ANOMALY-ALERTING.md'
+      - '.github/workflows/v10108-notification-anomaly-alerting.yml'
+  push:
+    branches:
+      - 'v10108-notification-anomaly-alerting-preview'
+    paths:
+      - 'preview/v10108-notification-anomaly-alerting.html'
+      - 'tests/v10108-notification-anomaly-alerting.test.mjs'
+      - 'docs/V101.08-NOTIFICATION-ANOMALY-ALERTING.md'
+      - '.github/workflows/v10108-notification-anomaly-alerting.yml'
+permissions:
+  contents: read
+jobs:
+  notification-anomaly-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run alert rule and privacy contract tests
+        run: node --test tests/v10108-notification-anomaly-alerting.test.mjs
