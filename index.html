@@ -6392,7 +6392,7 @@ V.adminIntel=function(){
 };
 A.adminIntelRefresh=adminIntelRefresh;
 if(!NAV.some(n=>n.p==='adminIntel'))NAV.splice(Math.max(0,NAV.findIndex(n=>n.p==='audit')),{p:'adminIntel',i:'brain-circuit',t:'Admin Intelligence Center',perm:'admin.intelligence'});
-setInterval(()=>{if(ADMIN_INTEL.lastReadAt&&Date.now()-Date.parse(ADMIN_INTEL.lastReadAt)>300000){ADMIN_INTEL.data=null;ADMIN_INTEL.lastReadAt='';if(ui.page==='adminIntel')render()}},30000);
+setInterval(()=>{if(ADMIN_INTEL.lastReadAt){const age=Date.now()-Date.parse(ADMIN_INTEL.lastReadAt);if(!Number.isFinite(age)||age< -60000||age>300000){ADMIN_INTEL.data=null;ADMIN_INTEL.lastReadAt='';if(ui.page==='adminIntel')render()}}},30000);
 
 setInterval(()=>{if(FIN_CONTROL._source){const age=Date.now()-Date.parse(FIN_CONTROL._source.lastSuccessfulReadAt||'');if(!Number.isFinite(age)||age>300000){FIN_CONTROL.data=null;FIN_CONTROL._source=null;FIN_CONTROL._v70Counts=null;if(ui.page==='finControl')render()}}},30000);
 if(!NAV.some(n=>n.p==='finControl')){
