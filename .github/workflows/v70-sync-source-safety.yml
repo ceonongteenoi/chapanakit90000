@@ -8,6 +8,7 @@ on:
       - "tests/v70-sync-source-baseline.test.mjs"
       - "tests/v70-sync-expense-transition.test.mjs"
       - "tests/v70-sync-expense-authorization.test.mjs"
+      - "tests/v70-sync-idempotency-contract.test.mjs"
       - ".github/workflows/v70-sync-source-safety.yml"
   push:
     branches: [fix/admin-intelligence-content-range-semantics]
@@ -16,6 +17,7 @@ on:
       - "tests/v70-sync-source-baseline.test.mjs"
       - "tests/v70-sync-expense-transition.test.mjs"
       - "tests/v70-sync-expense-authorization.test.mjs"
+      - "tests/v70-sync-idempotency-contract.test.mjs"
       - ".github/workflows/v70-sync-source-safety.yml"
 
 permissions:
@@ -35,3 +37,5 @@ jobs:
         run: node --test tests/v70-sync-expense-transition.test.mjs
       - name: Test proposed expense authorization policy
         run: node --test tests/v70-sync-expense-authorization.test.mjs
+      - name: Test proposed idempotency replay contract
+        run: node --test tests/v70-sync-idempotency-contract.test.mjs
