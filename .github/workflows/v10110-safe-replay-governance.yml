@@ -1,0 +1,28 @@
+name: V101.10 Safe Replay Governance
+on:
+  pull_request:
+    paths:
+      - 'preview/v10110-safe-replay-governance.html'
+      - 'tests/v10110-safe-replay-governance.test.mjs'
+      - 'docs/V101.10-SAFE-REPLAY-GOVERNANCE.md'
+      - '.github/workflows/v10110-safe-replay-governance.yml'
+  push:
+    branches:
+      - 'v10110-safe-replay-governance-preview'
+    paths:
+      - 'preview/v10110-safe-replay-governance.html'
+      - 'tests/v10110-safe-replay-governance.test.mjs'
+      - 'docs/V101.10-SAFE-REPLAY-GOVERNANCE.md'
+      - '.github/workflows/v10110-safe-replay-governance.yml'
+permissions:
+  contents: read
+jobs:
+  safe-replay-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run replay governance and privacy contracts
+        run: node --test tests/v10110-safe-replay-governance.test.mjs
