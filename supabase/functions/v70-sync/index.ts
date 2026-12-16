@@ -257,7 +257,8 @@ Deno.serve(async (req: Request) => {
         if (!writePayload.member_status) writePayload.member_status = "pending";
       } else if (entity === "payment") {
         writePayload.collector_id = actor.id;
-        if (!writePayload.payment_status) writePayload.payment_status = "paid";
+        // Missing confirmation must never be interpreted as money received.
+        if (!writePayload.payment_status) writePayload.payment_status = "pending";
       } else if (entity === "expense") {
         writePayload.created_by = actor.id;
         if (!writePayload.status) writePayload.status = "pending";
@@ -278,7 +279,8 @@ Deno.serve(async (req: Request) => {
       } else if (entity === "member_fund") {
         if (!writePayload.status) writePayload.status = "active";
       } else if (entity === "donation") {
-        if (!writePayload.payment_status) writePayload.payment_status = "paid";
+        // Missing confirmation must never be interpreted as money received.
+        if (!writePayload.payment_status) writePayload.payment_status = "pending";
       }
     } else if (operation === "update") {
       if (entity === "member" || entity === "claim" || entity === "application") {
