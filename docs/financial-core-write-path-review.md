@@ -168,3 +168,26 @@ The helper is deliberately **not imported or called by the deployed Edge Functio
 Added `tests/v70-sync-expense-transition.test.mjs` for allowed transitions, bypass prevention, terminal-state reopening, invalid states, and no-op requests. The source-safety workflow now runs this test file as a separate CI step.
 
 No Production schema, RLS policy, Edge Function, Auth setting, or financial/member record was changed.
+
+
+### Production expense authorization map — read-only verification 2026-12-16
+
+The current Production role helper and `v67_expenses` RLS policies were inspected without changing data or permissions.
+
+Default role grants in `private.v67_has_permission`:
+- `admin`: all permission keys.
+- `executive`: includes `approvals.decide`, but does not include `expenses.update`.
+- `treasurer`: includes `expenses.update`, but does not include `approvals.decide`.
+- `permission_overrides` can explicitly override a key for an individual active profile; therefore, role defaults are not the complete effective permission map.
+
+Current `v67_expenses` policies:
+- INSERT: Admin, or Treasurer with `expenses.create` scoped to a non-central fund in the caller's tambon.
+- UPDATE: Admin, or Treasurer with `expenses.update` scoped to a non-central fund in the caller's tambon. The policy does not check `approvals.decide`.
+- SELECT: Admin, Executive, and Auditor; Treasurer only with `expenses.read` and the same fund/tambon scope.
+- DELETE: Admin, or scoped Treasurer with `expenses.update`.
+
+The deployed Edge Function accepts expense status updates without checking the previous state. It stamps `approved_by` or `paid_by` based on the requested status, but the current RLS policy does not enforce a separate approval permission or distinct approver/payer identity. Thus the current design does not establish two-person control. The generic `v67_approval_requests` table exists, but this inspection does not establish that it is wired to expense approval.
+
+Implementation consequence: do not simply add `approvals.decide` to a UI button or assume Executive can approve expenses today. The eventual database transaction must explicitly define the approver and payer permission paths, Admin override semantics, tambon/fund boundaries, and whether `approved_by` must differ from `paid_by`. Keep existing RLS as a boundary until a reviewed migration replaces it coherently.
+
+This was read-only metadata inspection. No Production rows, schema, RLS, grants, profiles, or Edge Function were changed.
