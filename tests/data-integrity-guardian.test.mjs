@@ -24,7 +24,7 @@ const state = {
   ],
   claims: [{ id: 'C1', memberId: 'M404', fundId: 'F1', status: 'submitted' }],
   exps: [{ id: 'E1', claimId: 'C404', fundId: 'F1', amount: -10, voided: false }],
-  _v70Counts: { v67_members: 2, v67_funds: 2, v67_member_funds: 3, v67_payments: 4, v67_claims: 1, v67_expenses: 1, v67_audit_events: 0 },
+  _v70Counts: Object.fromEntries(['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_levy_items','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'].map(k=>[k,0])),
   _fundMappingDiagnostics: {}
 };
 const result = scan(state);
@@ -44,6 +44,12 @@ assert.equal(result.summary.total, result.rows.length);
 const noSource = scan({ members: [], funds: [], pays: [], claims: [], exps: [] });
 assert.equal(noSource.sourceVerified, false);
 assert.ok(noSource.rows.some(x => x.code === 'DATA_SOURCE'));
+const partialSource = scan({ ...state, _v70Counts: { v67_members: 2 } });
+assert.equal(partialSource.sourceVerified, false, 'one table count must not imply complete source coverage');
+const crossFundOnly = scan({ members: [], funds: [{id:'F1'},{id:'F2'}], pays: [
+  {id:'A',no:'0001',fundId:'F1',amount:1}, {id:'B',no:'0001',fundId:'F2',amount:1}
+], claims: [], exps: [], _v70Counts: state._v70Counts });
+assert.ok(!crossFundOnly.rows.some(x => x.code === 'DUP_RECEIPT'), 'receipt numbers may repeat across different funds');
 assert.match(source, /V\.integrity=function\(\)/);
 assert.match(source, /Data Integrity Guardian/);
 assert.match(source, /perm:'audit\.view'/);
