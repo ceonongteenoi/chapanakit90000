@@ -93,6 +93,14 @@ assert.equal(allFunds.fundMembershipReview.length, 1, 'aggregate result must ret
 assert.ok(source.includes("v67_member_funds:'id,member_id,fund_id,status,joined_at'"), 'adapter must load fund membership status and join date');
 assert.ok(source.includes('fundMemberships:fundMembershipsByMember.get(m.id)||[]'), 'member model must retain per-fund membership metadata');
 assert.ok(source.includes('memberActiveFundIds(m)'), 'claim fund choices must use active member-fund relationships');
+const activeFundStart = source.indexOf('function memberActiveFundIds(');
+const activeFundEnd = source.indexOf('function fundRuleSummary(', activeFundStart);
+assert.notEqual(activeFundStart, -1, 'active fund selector helper must exist');
+assert.notEqual(activeFundEnd, -1, 'active fund selector helper must have an end marker');
+const activeFundHelper = vm.runInNewContext(source.slice(activeFundStart, activeFundEnd) + '\\nmemberActiveFundIds', {});
+assert.deepEqual(Array.from(activeFundHelper(member)), ['F1', 'F5'], 'ended fund memberships must not be selectable for claims');
+assert.ok(source.includes("S.funds.filter(f=>f.active&&memberActiveFundIds(m).includes(f.id))"), 'claim form must limit fund choices to active member-fund links');
+assert.ok(source.includes("!memberActiveFundIds(m).includes(f.fundId.value)"), 'claim submission must reject a fund the member is not active in');
 assert.ok(source.includes('function evaluate(m,dd,ck,fundId)'), 'claim eligibility must accept the selected fund');
 assert.ok(source.includes('evaluate(m,f.deathDate.value,f.cause.value,f.fundId.value)'), 'claim form must calculate eligibility against its selected fund');
 
