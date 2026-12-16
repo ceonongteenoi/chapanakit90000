@@ -5,6 +5,8 @@ on:
       - 'index.html'
       - 'modern-professional-ui.css'
       - 'tests/v93-modern-ui.test.mjs'
+      - 'tests/data-integrity-guardian.test.mjs'
+      - 'tests/financial-control-center.test.mjs'
       - '.github/workflows/v93-modern-ui.yml'
   push:
     branches: [main]
@@ -12,6 +14,8 @@ on:
       - 'index.html'
       - 'modern-professional-ui.css'
       - 'tests/v93-modern-ui.test.mjs'
+      - 'tests/data-integrity-guardian.test.mjs'
+      - 'tests/financial-control-center.test.mjs'
       - '.github/workflows/v93-modern-ui.yml'
 jobs:
   visual-layer:
@@ -22,4 +26,4 @@ jobs:
         with:
           node-version: 22
       - name: Run V93 visual-layer checks
-        run: node --test tests/v93-modern-ui.test.mjs
+        run: node --test tests/v93-modern-ui.test.mjs tests/data-integrity-guardian.test.mjs tests/financial-control-center.test.mjs

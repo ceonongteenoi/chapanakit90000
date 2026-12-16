@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const start = html.indexOf('function financialControlSnapshot(state){');
+const end = html.indexOf('\nV.finControl=function()', start);
+assert.notEqual(start, -1, 'financial snapshot helper must exist');
+assert.notEqual(end, -1, 'financial snapshot helper must end before its view');
+const snapshot = vm.runInNewContext('(' + html.slice(start, end).replace(/^function financialControlSnapshot/, 'function') + ')', {});
+
+test('financial totals are isolated by fund and include opening balances', () => {
+  const result = snapshot({
+    funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000},{id:'F2',name:'กองทุนสอง',opening:200}],
+    pays: [{id:'P1',fundId:'F1',amount:100,voided:false}],
+    exps: [{id:'E1',fundId:'F1',amount:40,voided:false}]
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(result.rows)), [
+    {fundId:'F1',fundName:'กองทุนหนึ่ง',opening:1000,received:100,spent:40,balance:1060,paymentCount:1,expenseCount:1},
+    {fundId:'F2',fundName:'กองทุนสอง',opening:200,received:0,spent:0,balance:200,paymentCount:0,expenseCount:0}
+  ]);
+  assert.equal(result.totals.balance,1260);
+});
+
+test('voided and invalid amounts never inflate fund totals and are reported separately', () => {
+  const result = snapshot({
+    funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000}],
+    pays: [
+      {id:'P1',fundId:'F1',amount:100,voided:false},
+      {id:'P2',fundId:'F1',amount:500,voided:true},
+      {id:'P3',fundId:'F1',amount:-50,voided:false},
+      {id:'P4',fundId:'F1',amount:0,voided:false}
+    ],
+    exps: [
+      {id:'E1',fundId:'F1',amount:40,voided:false},
+      {id:'E2',fundId:'F1',amount:80,voided:true},
+      {id:'E3',fundId:'F1',amount:-10,voided:false}
+    ]
+  });
+  assert.equal(result.rows[0].received,100);
+  assert.equal(result.rows[0].spent,40);
+  assert.equal(result.rows[0].balance,1060);
+  assert.equal(result.exceptions.invalidPaymentCount,2);
+  assert.equal(result.exceptions.invalidPaymentAmount,-50);
+  assert.equal(result.exceptions.invalidExpenseCount,1);
+  assert.equal(result.exceptions.invalidExpenseAmount,-10);
+});
+
+test('unassigned and unknown-fund transactions are excluded from fund totals', () => {
+  const result = snapshot({
+    funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:0}],
+    pays: [
+      {id:'P1',fundId:null,amount:25,voided:false},
+      {id:'P2',fundId:'F404',amount:30,voided:false}
+    ],
+    exps: [
+      {id:'E1',fundId:'',amount:5,voided:false},
+      {id:'E2',fundId:'F404',amount:7,voided:false}
+    ]
+  });
+  assert.equal(result.totals.received,0);
+  assert.equal(result.totals.spent,0);
+  assert.equal(result.exceptions.unassignedPaymentAmount,25);
+  assert.equal(result.exceptions.unknownPaymentAmount,30);
+  assert.equal(result.exceptions.unassignedExpenseAmount,5);
+  assert.equal(result.exceptions.unknownExpenseAmount,7);
+});
+
+test('snapshot is read-only and tolerates missing collections', () => {
+  const input = {funds:[{id:'F1',opening:10}],pays:[{fundId:'F1',amount:2}],exps:[]};
+  const before = JSON.stringify(input);
+  const result = snapshot(input);
+  assert.equal(JSON.stringify(input),before);
+  assert.equal(result.readOnly,true);
+  assert.equal(snapshot(null).rows.length,0);
+});
