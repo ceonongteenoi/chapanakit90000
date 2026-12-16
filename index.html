@@ -4500,7 +4500,7 @@ const V67Adapter = (() => {
       if(!r.ok)throw new Error(r.status+' '+table+': ไม่สามารถอ่านจำนวนแถวได้');
       const cr=r.headers.get('content-range')||r.headers.get('Content-Range')||'';
       if(cr==='*/0'){out[table]=0;return}
-      const m=cr.match(/^(\\d+)-(\\d+)\\/(\\d+)$/);
+      const m=cr.match(/^(\d+)-(\d+)\/(\d+)$/);
       if(!m)throw new Error('อ่านจำนวนแถว '+table+' ไม่สำเร็จ (Content-Range ไม่พร้อม)');
       const start=Number(m[1]),end=Number(m[2]),total=Number(m[3]);
       if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||!Number.isSafeInteger(total)||start!==0||end<start||total<1||end>=total)
