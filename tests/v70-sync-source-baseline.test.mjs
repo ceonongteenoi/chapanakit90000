@@ -6,6 +6,17 @@ const source = readFileSync(
   "utf8",
 );
 
+const appSource = readFileSync(
+  new URL("../index.html", import.meta.url),
+  "utf8",
+);
+const syncTransportReferences = [...appSource.matchAll(/v70SyncRequest\\s*\\(/g)];
+assert.equal(
+  syncTransportReferences.length,
+  1,
+  "The Sync transport must remain unconnected to business forms until end-to-end write-path and RLS tests pass.",
+);
+
 // Safety checks for the reviewed Production v7 source snapshot and local remediation.
 // Production remains unchanged until a separately approved deployment.
 assert.match(source, /Deno\.serve/);
