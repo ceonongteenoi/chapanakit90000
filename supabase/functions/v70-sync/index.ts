@@ -59,14 +59,14 @@ const TABLES: Record<string, {
     insert: ["member_id","fund_id","status","joined_at"],
     update: ["status","joined_at"],
     select: "id,member_id,fund_id,status,joined_at,created_at",
-    deleteAllowed: true,
+    deleteAllowed: false,
   },
   beneficiary: {
     table: "v67_member_beneficiaries",
     insert: ["member_id","full_name","relationship","phone","age","id_card_last4"],
     update: ["full_name","relationship","phone","age","id_card_last4"],
     select: "id,member_id,full_name,relationship,phone,age,id_card_last4,created_at,legacy_source_key",
-    deleteAllowed: true,
+    deleteAllowed: false,
   },
   donation: {
     table: "v70_donations",
