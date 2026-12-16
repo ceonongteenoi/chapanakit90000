@@ -153,3 +153,18 @@ The read-only legacy `V67Adapter` previously converted a missing `payment_status
 The adapter now preserves a missing status as `null`. Existing legacy aggregation compatibility remains explicit in `isSettledPayment`, which continues to treat null-status local legacy records as settled for backward compatibility; the adapter no longer rewrites the source status to `paid`. Regression assertions were added to `tests/financial-control-center.test.mjs`.
 
 CI evidence: run 49790066088 executed 20 tests and reported 19 pass / 1 fail because an older assertion still expected the previous `|| 'paid'` mapping. That assertion was updated in commit 6429d4b7f8597f02e3653e26a69c7e2d1c0d9472. GitHub Actions did not return a new run for that follow-up commit at review time, so the corrected suite is **not yet CI-verified**. No production schema, RLS, Edge Function, or business records were changed.
+
+
+### Proposed expense transition guard — 2026-12-16
+
+An isolated pure helper now describes the proposed expense state graph in `supabase/functions/v70-sync/expense-transition.mjs`:
+
+- `pending → approved` or `pending → rejected`
+- `approved → paid`
+- Direct `pending → paid`, changes out of `paid` / `rejected` / `voided`, invalid states, and no-op transitions are rejected.
+
+The helper is deliberately **not imported or called by the deployed Edge Function**. It does not decide who may approve or pay, does not implement separation of duties, and does not write audit events. Those checks must be designed against the actual permission model and enforced in the eventual atomic database transaction. The transition graph remains a proposal pending policy confirmation.
+
+Added `tests/v70-sync-expense-transition.test.mjs` for allowed transitions, bypass prevention, terminal-state reopening, invalid states, and no-op requests. The source-safety workflow now runs this test file as a separate CI step.
+
+No Production schema, RLS policy, Edge Function, Auth setting, or financial/member record was changed.
