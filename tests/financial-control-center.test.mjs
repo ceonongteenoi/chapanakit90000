@@ -107,8 +107,8 @@ test('legacy finance aggregates include only settled payments and paid expenses'
   for (const status of ['pending','approved','rejected','voided']) {
     assert.equal(isSettledExpense({amount:10,status}), false, status+' expense must not affect cash totals');
   }
-  assert.ok(html.includes("paymentStatus:p.payment_status||'paid'"), 'normalized payments must retain their real payment status');
-  assert.ok(html.includes("paymentStatus:p.payment_status||'paid',voided:p.payment_status==='voided'"), 'donations must retain their real payment status');
+  assert.ok(html.includes("paymentStatus:p.payment_status??null"), 'normalized payments must preserve missing status without inventing paid');
+  assert.ok(html.includes("paymentStatus:p.payment_status??null,voided:p.payment_status==='voided'"), 'donations must preserve missing status without inventing paid');
   assert.ok(html.includes("status:e.status||'pending',voided:e.status==='voided'"), 'normalized expenses must retain their real workflow status');
   assert.ok(html.includes("filter(isSettledPayment)"), 'fund summaries must use the settled payment predicate');
   assert.ok(html.includes("filter(isSettledExpense)"), 'fund summaries must use the paid expense predicate');
