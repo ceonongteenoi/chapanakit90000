@@ -87,9 +87,9 @@ test('financial reports fail closed unless a fresh, read-only Supabase source is
   const counts = Object.fromEntries(required.map(key => [key, 0]));
   const localOnly = sourceStatus({funds:[{id:'F1',opening:500}],_v70Counts:counts});
   assert.equal(localOnly.verified, false);
-  const freshSupabase = sourceStatus({_v70Counts:counts,_source:{provider:'supabase',connection:'connected',readOnly:true,environment:'staging',lastSuccessfulReadAt:new Date().toISOString()}});
+  const freshSupabase = sourceStatus({_v70Counts:counts,_source:{provider:'supabase',connection:'connected',readOnly:true,environment:'production',lastSuccessfulReadAt:new Date().toISOString()}});
   assert.equal(freshSupabase.verified, true);
-  assert.equal(freshSupabase.environment, 'staging');
+  assert.equal(freshSupabase.environment, 'production');
   const missingCoverage = {...counts}; delete missingCoverage.v67_payments;
   assert.equal(sourceStatus({_v70Counts:missingCoverage,_source:{provider:'supabase',connection:'connected',readOnly:true,environment:'production',lastSuccessfulReadAt:new Date().toISOString()}}).verified, false);
   const stale = new Date(Date.now() - 6 * 60 * 1000).toISOString();
