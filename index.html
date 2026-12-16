@@ -6235,6 +6235,7 @@ function financialControlSnapshot(state){
     source:{funds:funds.length,payments:pays.length,expenses:exps.length},readOnly:true};
 }
 V.finControl=function(){
+  if(!can('fin.view')){need('fin.view');return '<div class="bn bad"><div><b>ไม่มีสิทธิ์เข้าถึงรายงานการเงิน</b><br>กรุณาติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์ที่เหมาะสม</div></div>';}
   const r=financialControlSnapshot(S);
   const cards=[['ยอดยกมา',r.totals.opening],['รายรับที่ระบุกองทุน',r.totals.received],['รายจ่ายที่ระบุกองทุน',r.totals.spent],['ยอดคงเหลือตามรายการ',r.totals.balance]];
   const cardHtml=cards.map(x=>'<div class="kpi"><div class="lb">'+x[0]+'</div><div class="vl mono">'+money(x[1])+'</div><div class="dt">บาท · ข้อมูลที่โหลดอยู่</div></div>').join('');
