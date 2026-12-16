@@ -114,14 +114,19 @@ This section is based on the currently deployed Edge Function source and read-on
 - Expense INSERT/UPDATE/DELETE RLS is limited to Admin or scoped Treasurer for non-central funds in the Treasurer's tambon; read access is role-scoped.
 - Do not replace caller-JWT RLS with an unrestricted service-role business write.
 
-### Repository/source-of-truth gap
+### Repository/source-of-truth gap — resolved for source tracking
 
-The deployed `v70-sync` source is retrievable from Production, but a repository search for its `operation_key` implementation found no tracked source file in the active project branch. Therefore, this review does not patch the deployed function or create a speculative duplicate source file. First establish the canonical version-controlled Supabase function directory and deployment workflow; then port the reviewed source, add tests, and only deploy after explicit approval.
+The deployed `v70-sync` Production v7 source has now been captured in the repository at `supabase/functions/v70-sync/index.ts`. The snapshot was retrieved directly from the active Supabase function and contains no embedded service-role secret. A baseline test and GitHub Actions workflow were added:
+
+- `tests/v70-sync-source-baseline.test.mjs`
+- `.github/workflows/v70-sync-source-safety.yml`
+
+This establishes a reviewable source-controlled snapshot; it does **not** yet establish a deployment workflow or prove that a future deployment is safe. The snapshot is intentionally unchanged from Production v7 apart from a three-line provenance/safety header. The baseline checks currently document the existing implicit `paid` defaults and two permanent-delete flags; those assertions must be replaced when the approved remediation is implemented.
 
 ### Required next implementation order
 
-1. Establish canonical version-controlled source for `v70-sync` and a repeatable local test harness.
-2. Add regression tests for payment void reason, paid-vs-pending defaults, expense transition graph, separation of duties, delete restrictions, and idempotent retry recovery.
+1. Map every current and planned caller of `v70-sync`, including payment, donation, expense, member-fund, and beneficiary flows, before changing defaults or delete behavior.
+2. Add isolated tests for expense transition graph, separation of duties, authorization boundaries, delete restrictions, and idempotent retry recovery.
 3. Design the atomic Postgres write routine with caller identity and permission checks; preserve existing audit triggers and RLS semantics.
 4. Design receipt counter allocation keyed by `fund_id` plus explicit document series; do not decide whether payment and donation share a series until the actual receipt policy is confirmed.
 5. Run isolated concurrency and authorization tests across roles/tambons before any Production migration or Edge Function deployment.
@@ -132,3 +137,10 @@ No Production schema, RLS, grants, Auth settings, Edge Function, or business rec
 ### Review correction — payment void reason
 
 A second direct inspection of the deployed Edge Function v7 source corrected the earlier finding: `void_reason` **is** included in `TABLES.payment.update`. The validation and write path are aligned for the reason field. This is not a confirmed defect. The previous bullet above is explicitly withdrawn to prevent an unnecessary code change. The remaining risks below are still subject to the stated source and database evidence.
+
+
+### Source snapshot tracking update — 2026-12-16
+
+The repository now contains the deployed Production v7 source snapshot and baseline assertions. Direct checks against the currently deployed source confirmed the snapshot's key invariants: caller JWT is used for business-table writes, active profiles are required, payment void reasons remain supported, implicit paid defaults exist for both payment and donation, and permanent delete is enabled for exactly two relationship entities. The source-safety workflow is present, but no GitHub Actions run was returned for the latest commit at review time; therefore, the committed Node test has not yet been independently confirmed by GitHub Actions.
+
+No Production Edge Function, database schema, RLS policy, Auth setting, or business record was changed.
