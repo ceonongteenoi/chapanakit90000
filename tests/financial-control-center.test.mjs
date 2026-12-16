@@ -114,6 +114,8 @@ test('legacy finance aggregates include only settled payments and paid expenses'
   assert.ok(html.includes("filter(isSettledExpense)"), 'fund summaries must use the paid expense predicate');
   assert.ok(html.includes("isSettledPayment(r.obj)"), 'ledger KPI totals must exclude pending and refunded receipts');
   assert.ok(html.includes("isSettledExpense(r.obj)"), 'ledger KPI totals must exclude pending and approved expenses');
+  assert.ok(html.includes("function financeRowStatus(r)"), 'ledger rows must visibly identify unsettled workflow states');
+  assert.ok(html.includes("r.kind==='in'&&isSettledPayment(r.obj)?'<button class=\"btn t\" data-act=\"receipt\""), 'receipt printing must be limited to settled payments');
 });
 
 test('unassigned and unknown-fund transactions are excluded from fund totals', () => {
