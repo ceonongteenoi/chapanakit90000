@@ -65,7 +65,9 @@ function addAudit(action,outcome,reason){const event=makeAuditEvent({eventId:'AU
 function render(){
  const a=actor(),fund=$('fund').value;
  $('actorNote').textContent='ผู้ใช้จำลอง: '+a.id+' · '+a.role+' · ขอบเขต '+fund;
- $('records').innerHTML=records.map((r,i)=>'<button class="record '+(i===selected?'active':'')+'" data-index="'+i+'"><span class="flag">'+(r.consent==='active'?'ACTIVE':'WITHDRAWN')+'</span><b>'+r.ref+'</b><small>'+r.fundLabel+' · '+r.source+'</small></button>').join('');
+ const visibleRecords=records.map((r,i)=>({r,i})).filter(x=>x.r.fund===fund);
+ if(!visibleRecords.some(x=>x.i===selected)) selected=visibleRecords.length?visibleRecords[0].i:0;
+ $('records').innerHTML=visibleRecords.map(x=>'<button class="record '+(x.i===selected?'active':'')+'" data-index="'+x.i+'"><span class="flag">'+(x.r.consent==='active'?'ACTIVE':'WITHDRAWN')+'</span><b>'+x.r.ref+'</b><small>'+x.r.fundLabel+' · '+x.r.source+'</small></button>').join('');
  document.querySelectorAll('[data-index]').forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.index);lastReview=null;render()}));
  const r=records[selected],visible=canViewMetadata(a,r)&&r.fund===fund;
  $('detailTitle').textContent=r.ref;
@@ -75,7 +77,7 @@ function render(){
  $('source').disabled=canViewSourceDocument(a,r);
  $('result').textContent='ผลประเมิน: '+(visible?'ดู metadata ได้ตาม scope':'ปฏิเสธการเข้าถึง')+' · เอกสารต้นฉบับถูกปิดกั้นใน Preview';
 }
-$('role').addEventListener('change',()=>{lastReview=null;render()});$('fund').addEventListener('change',render);
+$('role').addEventListener('change',render);$('fund').addEventListener('change',render);
 $('review').addEventListener('click',()=>{const result=evaluateReview(actor(),records[selected]);lastReview={...result,reviewedBy:actor().id};addAudit('REVIEW',result.outcome,result.reason);$('result').textContent=result.outcome+' · '+result.reason;render()});
 $('approve').addEventListener('click',()=>{const result=evaluateApproval(actor(),records[selected],lastReview);addAudit('APPROVAL',result.outcome,result.reason);$('result').textContent=result.outcome+' · '+result.reason;render()});
 $('source').addEventListener('click',()=>{addAudit('SOURCE_ACCESS','BLOCKED','SOURCE_DOCUMENT_UNAVAILABLE');$('result').textContent='BLOCKED · SOURCE_DOCUMENT_UNAVAILABLE';render()});
