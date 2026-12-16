@@ -1958,8 +1958,8 @@ const balance=()=>sum(S.funds.filter(f=>f.active),f=>fstat(f).bal);
 const locked=d=>!!S.settings.closed&&String(d).slice(0,7)<=S.settings.closed;
 function series(n=12){const out=[];for(let i=n-1;i>=0;i--){const d=new Date(Y,MO-i,1);out.push({key:d.getFullYear()+'-'+pad(d.getMonth()+1,2),label:THM[d.getMonth()],inc:0,exp:0})}
   const map=new Map(out.map(o=>[o.key,o]));S.pays.forEach(p=>{if(p.voided)return;const o=map.get(String(p.date).slice(0,7));if(o)o.inc+=p.amount});S.exps.forEach(x=>{if(x.voided)return;const o=map.get(String(x.date).slice(0,7));if(o)o.exp+=x.amount});return out}
-function evaluate(m,dd,ck){
-  const st=S.settings,rule=st.causes[ck]||st.causes.general,mo=m?months(m.coverageStart,dd):0,f=m?fin(m):{owedAmt:0,owed:[],entry:0,dues:0};
+function evaluate(m,dd,ck,fundId){
+  const st=S.settings,rule=st.causes[ck]||st.causes.general,mo=m?months(m.coverageStart,dd):0,f=m?fin(m,fundId):{owedAmt:0,owed:[],entry:0,dues:0};
   const lines=[];let verdict='covered',amt=st.payout,refund=0,note='';
   const alive=['ปกติ','เสียชีวิต'].includes(m&&m.status);lines.push({ok:alive,label:'สถานะสมาชิกในทะเบียน',value:m?m.status:'—'});if(!alive)verdict='rejected';
   const dok=m&&dd>=m.coverageStart&&dd<=iso(NOW);lines.push({ok:!!dok,label:'วันเสียชีวิตอยู่ในช่วงคุ้มครอง',value:thD(dd)});if(!dok)verdict='rejected';
