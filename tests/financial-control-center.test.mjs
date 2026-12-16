@@ -132,6 +132,12 @@ test('Admin Intelligence cache freshness rejects invalid and future timestamps',
   assert.ok(gate.includes('Number.isFinite(intelAge)'), 'invalid timestamps must fail closed');
   assert.ok(gate.includes('intelAge>=-60000'), 'timestamps more than 60 seconds in the future must fail closed');
   assert.ok(gate.includes('intelAge<=300000'), 'cached data must expire after five minutes');
+  const timerStart = html.indexOf('setInterval(()=>{if(ADMIN_INTEL.lastReadAt)');
+  const timerEnd = html.indexOf('},30000);', timerStart);
+  assert.notEqual(timerStart, -1, 'Admin Intelligence cache cleanup timer must exist');
+  assert.notEqual(timerEnd, -1, 'Admin Intelligence cache cleanup timer must be bounded');
+  const timer = html.slice(timerStart, timerEnd);
+  assert.ok(timer.includes('!Number.isFinite(age)||age< -60000||age>300000'), 'timer must clear invalid, future-dated, and expired cache');
 });
 
 test('Admin Intelligence accepts only valid exact Content-Range totals', () => {
