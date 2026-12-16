@@ -83,7 +83,7 @@ test('snapshot is read-only and tolerates missing collections', () => {
 });
 
 test('financial reports fail closed unless a fresh, read-only Supabase source is verified', () => {
-  const required = ['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_levy_items','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'];
+  const required = ['v67_funds','v67_payments','v67_expenses'];
   const counts = Object.fromEntries(required.map(key => [key, 0]));
   const localOnly = sourceStatus({funds:[{id:'F1',opening:500}],_v70Counts:counts});
   assert.equal(localOnly.verified, false);
@@ -99,6 +99,12 @@ test('financial page enforces finance permission and Wrangler preview config is 
   assert.ok(html.includes("if(!can('fin.view'))"));
   assert.ok(html.includes('if(!status.verified||previewGuard)'));
   assert.ok(html.includes('window.__V100_NETWORK_GUARD__'));
+  assert.ok(html.includes("location.hostname!=='chapanakit90000.vercel.app'"));
+  assert.ok(html.includes("financialControlReadTable('v67_funds','id,name,opening_balance')"));
+  assert.ok(html.includes("financialControlReadTable('v67_payments','id,fund_id,amount,payment_status,paid_at,created_at')"));
+  assert.ok(html.includes("financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')"));
+  assert.ok(html.includes("A.finControlRefresh=financialControlRefresh"));
+  assert.ok(!html.includes("financialControlReadTable('v67_members'"));
   assert.ok(html.includes("perm:'fin.view'"));
   assert.equal(wrangler.name, 'chapanakit90000');
   assert.deepEqual(JSON.parse(JSON.stringify(wrangler.previews)), {});
