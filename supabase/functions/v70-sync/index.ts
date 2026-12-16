@@ -1,5 +1,5 @@
-// Source-controlled snapshot of Supabase Production v70-sync v7.
-// Captured for review only. This file is NOT deployed by this commit.
+// Reviewed source baseline for Supabase Production v70-sync v7, with repository-only hard-delete mitigation.
+// This file is NOT the deployed Edge Function; Production remains unchanged until a separately approved rollout.
 // Keep environment secrets in Supabase secrets; never commit service-role keys.
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
