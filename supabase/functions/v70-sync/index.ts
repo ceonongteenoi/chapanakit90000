@@ -1,4 +1,4 @@
-// Reviewed source baseline for Supabase Production v70-sync v7, with repository-only hard-delete mitigation.
+// Reviewed source baseline for Supabase Production v70-sync v7, with repository-only safeguards for hard deletes and unconfirmed financial statuses.
 // This file is NOT the deployed Edge Function; Production remains unchanged until a separately approved rollout.
 // Keep environment secrets in Supabase secrets; never commit service-role keys.
 
