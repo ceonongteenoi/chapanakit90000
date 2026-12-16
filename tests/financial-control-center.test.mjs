@@ -7,7 +7,7 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const wrangler = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
 const assetIgnore = await readFile(new URL('../.assetsignore', import.meta.url), 'utf8');
 const start = html.indexOf('function financialControlSnapshot(state){');
-const end = html.indexOf('\\nconst FIN_CONTROL=', start);
+const end = html.indexOf('\nconst FIN_CONTROL=', start);
 const sourceStart = html.indexOf('function financialControlSourceStatus(state){');
 const sourceEnd = html.indexOf('\nV.finControl=function()', sourceStart);
 assert.notEqual(start, -1, 'financial snapshot helper must exist');
