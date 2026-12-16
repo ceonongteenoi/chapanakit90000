@@ -44,3 +44,27 @@ Scope: read-only Production catalog inspection and branch-only implementation pl
 - No Production DDL, RLS, grants, Auth changes, Edge Function deployment, or business-data writes from this review.
 - No Preview until the branch checks pass and the visual/build quota issue is resolved.
 - No Merge or Deploy without explicit owner approval.
+
+
+## Additional Production scope verification (2026-12-16)
+
+Read-only aggregate inspection of `v67_funds`, `v67_tambons`, `v67_payments`, and `v70_donations` confirmed:
+
+- The live fund model contains five fund records: `CENTRAL`, `BAN_LAO`, `PA_FAEK`, `NONG_BUA`, and `LAD_BUA_KHAO`.
+- There is no separate group identifier on `v67_funds`; each receipt scope must therefore be based on the actual fund identity unless a separate, authoritative group table is found.
+- The central 4-tambon fund is represented by `CENTRAL` with `is_central=true`.
+- The Ban Lao and Nong Bua supplementary funds have their own `fund_id` and tambon mapping.
+- The Pa Faek–Don Tan welfare fund is a distinct fund record and is currently inactive.
+- The Lat Bua Khao welfare fund is a distinct fund record with no `tambon_id`; do not infer a tambon from its name.
+- The read-only aggregate returned zero payment rows and zero donation rows for all five funds at inspection time. No historical receipt rows need to be renumbered based on that snapshot, but any future rollout must still preserve any records created after this check.
+- `v70_donations` has a `receipt_no` column but no receipt-number uniqueness constraint was found. `v67_payments` has a global unique constraint on `receipt_no`.
+
+### Receipt scope decision still required in the design
+
+The current schema supports `fund_id` as the only verified scope key. A robust design should allocate receipt numbers using a central receipt register keyed by `fund_id` and an explicit document series. This avoids cross-table collisions between payments and donations if they use separate forms. If business policy requires payments and donations to share one number series per fund, both must allocate from the same series key and the central register must enforce uniqueness across both source tables.
+
+Do not silently choose between shared and separate payment/donation series. Confirm the actual receipt document policy against the user's supplied originals before finalizing the migration.
+
+### Frontend write-path verification
+
+The current branch's `index.html` contains the `v70SyncRequest` transport declaration but no business-form call sites. `V67Adapter` remains read-only. The Admin Intelligence panel now states this explicitly, and a regression test ensures no business-form call site is introduced before the atomic write path is ready.
