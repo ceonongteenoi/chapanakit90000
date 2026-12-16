@@ -123,6 +123,17 @@ test('financial page enforces finance permission and Wrangler preview config is 
   }
 });
 
+test('Admin Intelligence cache freshness rejects invalid and future timestamps', () => {
+  const start = html.indexOf('const intelAge=Date.now()-Date.parse(ADMIN_INTEL.lastReadAt||\'\');');
+  const end = html.indexOf('  if(!ADMIN_INTEL.data||!fresh)', start);
+  assert.notEqual(start, -1, 'Admin Intelligence must calculate cache age');
+  assert.notEqual(end, -1, 'freshness gate must precede the cache display check');
+  const gate = html.slice(start, end);
+  assert.ok(gate.includes('Number.isFinite(intelAge)'), 'invalid timestamps must fail closed');
+  assert.ok(gate.includes('intelAge>=-60000'), 'timestamps more than 60 seconds in the future must fail closed');
+  assert.ok(gate.includes('intelAge<=300000'), 'cached data must expire after five minutes');
+});
+
 test('Admin Intelligence accepts only valid exact Content-Range totals', () => {
   const start = html.indexOf('function adminIntelParseExactCount(contentRange){');
   const end = html.indexOf('\nasync function adminIntelReadCount', start);
