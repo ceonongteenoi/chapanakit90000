@@ -207,3 +207,16 @@ The proposal requires:
 The helper receives permission booleans as inputs and is not itself an authorization boundary. The eventual database transaction must resolve permissions from the active profile and `permission_overrides`, enforce fund/tambon scope, preserve caller-JWT/RLS protections, and persist the override reason in immutable audit history. It is deliberately not imported by the deployed Edge Function.
 
 CI now includes the authorization test file and triggers when either proposed expense test file changes. These are policy unit tests only; they do not prove database RLS or transaction atomicity.
+
+
+### Transaction, audit, and relationship-delete findings — read-only verification 2026-12-16
+
+Further Production metadata inspection established the following constraints for the atomic-write design:
+
+- `v70_sync_operations` has a durable unique constraint on `(user_id, operation_key)`, while `expires_at` defaults to 30 days. The timestamp alone does not release the unique key. Do not build a cleanup/retry policy that assumes expired keys can be reused; any future archival must preserve a durable deduplication tombstone or equivalent.
+- The operation ledger has a client-deny RLS policy for `anon` and `authenticated`. The current Edge Function uses its service-role client for the ledger and the caller-JWT client for business-table writes. Preserve this split in the security model, but move the operation boundary into one transaction without turning business writes into unrestricted service-role writes.
+- `v67_payments` and `v67_expenses` have AFTER INSERT/UPDATE/DELETE audit triggers invoking `private.v67_audit_row()`. The trigger function is SECURITY DEFINER, uses an empty search path, takes a transaction-scoped advisory lock for the audit hash chain, and inserts the event within the business transaction. No corresponding row-audit trigger was found on `v70_donations` in the inspected trigger set; donation audit coverage must be designed before enabling its write path.
+- `v67_members` currently has a DELETE RLS policy allowing Admin. Several dependent records use `ON DELETE CASCADE`, including `v67_member_funds`, `v67_member_beneficiaries`, member documents/requests, notification outbox entries, portal credentials, and portal sessions. Therefore, disabling only the Edge Function's direct DELETE option is insufficient to preserve relationship history. A safe remediation must address the parent member DELETE policy and all cascade paths together, with an approved archival/status-based replacement.
+- The member-fund and beneficiary tables also have their own DELETE policies. Those policies must be reviewed together with parent deletion and the sync function; changing only one access path would leave another destructive path open.
+
+Implementation consequence: the atomic transaction must keep business-row writes, their audit trigger events, receipt counter changes, and idempotency completion in the same commit/rollback boundary. Before implementation, add donation audit coverage and design a non-destructive member/relationship lifecycle. This inspection was read-only; no Production rows, schema, policies, grants, or functions were changed.
