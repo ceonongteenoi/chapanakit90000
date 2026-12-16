@@ -1,0 +1,30 @@
+name: V101.14 Evidence Access Governance
+on:
+  pull_request:
+    paths:
+      - 'preview/v10114-evidence-access-governance.html'
+      - 'preview/v10114-evidence-access-policy.mjs'
+      - 'tests/v10114-evidence-access-governance.test.mjs'
+      - 'docs/V101.14-EVIDENCE-ACCESS-GOVERNANCE.md'
+      - '.github/workflows/v10114-evidence-access-governance.yml'
+  push:
+    branches:
+      - 'v10114-evidence-access-governance-preview'
+    paths:
+      - 'preview/v10114-evidence-access-governance.html'
+      - 'preview/v10114-evidence-access-policy.mjs'
+      - 'tests/v10114-evidence-access-governance.test.mjs'
+      - 'docs/V101.14-EVIDENCE-ACCESS-GOVERNANCE.md'
+      - '.github/workflows/v10114-evidence-access-governance.yml'
+permissions:
+  contents: read
+jobs:
+  evidence-access-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run evidence access and privacy contracts
+        run: node --test tests/v10114-evidence-access-governance.test.mjs

@@ -1,0 +1,28 @@
+name: V101.13 Consent Audit Evidence
+on:
+  pull_request:
+    paths:
+      - 'preview/v10113-consent-audit-evidence.html'
+      - 'tests/v10113-consent-audit-evidence.test.mjs'
+      - 'docs/V101.13-CONSENT-AUDIT-EVIDENCE.md'
+      - '.github/workflows/v10113-consent-audit-evidence.yml'
+  push:
+    branches:
+      - 'v10113-consent-audit-evidence-preview'
+    paths:
+      - 'preview/v10113-consent-audit-evidence.html'
+      - 'tests/v10113-consent-audit-evidence.test.mjs'
+      - 'docs/V101.13-CONSENT-AUDIT-EVIDENCE.md'
+      - '.github/workflows/v10113-consent-audit-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  consent-evidence-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run consent evidence and privacy contracts
+        run: node --test tests/v10113-consent-audit-evidence.test.mjs
