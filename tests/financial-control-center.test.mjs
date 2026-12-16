@@ -187,11 +187,11 @@ test('Admin Intelligence requires an active Supabase admin profile before readin
 
 test('Admin Intelligence covers all client-readable operational tables and excludes server-only tables', () => {
   const start = html.indexOf('const ADMIN_INTEL_TABLES=[');
-  const end = html.indexOf('\\n];', start);
+  const end = html.indexOf('\n];', start);
   assert.notEqual(start, -1, 'Admin Intelligence table allowlist must exist');
   assert.notEqual(end, -1, 'Admin Intelligence table allowlist must be bounded');
   const allowlist = html.slice(start, end);
-  const names = Array.from(allowlist.matchAll(/\\['[^']+','([^']+)','[^']+'\\]/g), match => match[1]);
+  const names = Array.from(allowlist.matchAll(/\['[^']+','([^']+)','[^']+'\]/g), match => match[1]);
   assert.equal(names.length, 20, 'the dashboard must count the 20 approved operational tables');
   for (const table of [
     'v67_approval_requests',
