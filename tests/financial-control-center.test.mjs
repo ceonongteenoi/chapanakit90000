@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const wrangler = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+const assetIgnore = await readFile(new URL('../.assetsignore', import.meta.url), 'utf8');
 const start = html.indexOf('function financialControlSnapshot(state){');
 const end = html.indexOf('\nV.finControl=function()', start);
 assert.notEqual(start, -1, 'financial snapshot helper must exist');
@@ -83,4 +84,7 @@ test('financial page enforces finance permission and Wrangler preview config is 
   assert.equal(wrangler.name, 'chapanakit90000');
   assert.deepEqual(JSON.parse(JSON.stringify(wrangler.previews)), {});
   assert.equal(wrangler.assets.directory, '.');
+  for (const path of ['.git/','.wrangler/','.cursor/','.github/','docs/','neon/','tests/','wrangler.jsonc','.assetsignore']) {
+    assert.ok(assetIgnore.split(/\\r?\\n/).includes(path), `asset ignore must exclude ${path}`);
+  }
 });
