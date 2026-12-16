@@ -56,7 +56,8 @@ const financeContext = {
     ]]]),
     f: new Map([
       ['F1', { id: 'F1', name: 'กองทุนกลาง', entryFee: 100, annualFee: 0 }],
-      ['F5', { id: 'F5', name: 'กองทุนลาดบัวขาว', entryFee: 200, annualFee: 80 }]
+      ['F5', { id: 'F5', name: 'กองทุนลาดบัวขาว', entryFee: 200, annualFee: 80 }],
+      ['F2', { id: 'F2', name: 'กองทุนที่สิ้นสุด', entryFee: 0, annualFee: 40 }]
     ])
   },
   S: { settings: { entry: 100, due: 50, levy: 20 }, levies: [] },
@@ -68,10 +69,15 @@ const financeContext = {
   }
 };
 const financeFns = vm.runInNewContext(financeCode + '\n({ fin, finForFund })', financeContext);
-const member = { id: 'M-1', funds: ['F1', 'F5'], coverageStart: '2025-01-01', appliedAt: '2025-01-01', status: 'ปกติ' };
+const member = { id: 'M-1', funds: ['F1', 'F5', 'F2'], fundMemberships: [
+  { fundId: 'F1', status: 'active', joinedAt: '2025-01-01' },
+  { fundId: 'F5', status: 'active', joinedAt: '2026-01-01' },
+  { fundId: 'F2', status: 'ended', joinedAt: '2024-01-01' }
+], coverageStart: '2025-01-01', appliedAt: '2025-01-01', status: 'ปกติ' };
 const allFunds = financeFns.fin(member);
 const f1Only = financeFns.fin(member, 'F1');
 const f5Only = financeFns.fin(member, 'F5');
+const endedFund = financeFns.fin(member, 'F2');
 assert.equal(f1Only.pays.length, 2, 'F1 must not include F5 or unmapped payments');
 assert.equal(f5Only.pays.length, 3, 'F5 must not include F1 or unmapped payments');
 assert.equal(f1Only.owedAmt, 50, 'F1 annual arrears must be calculated independently');
@@ -81,6 +87,12 @@ assert.equal(allFunds.owedAmt, 200, 'aggregate arrears must sum fund-specific am
 assert.equal(allFunds.total, 360, 'aggregate paid total must exclude unassigned and voided records');
 assert.equal(allFunds.unassignedAmount, 999, 'unmapped payments must remain separately visible');
 assert.equal(allFunds.owedByFund.length, 2, 'aggregate result must retain a per-fund breakdown');
+assert.equal(endedFund.owedAmt, 0, 'ended memberships must not accrue new annual arrears');
+assert.equal(endedFund.fundMembershipReview.length, 1, 'ended memberships must be flagged for manual review');
+assert.equal(allFunds.fundMembershipReview.length, 1, 'aggregate result must retain inactive membership review flags');
+assert.ok(source.includes("v67_member_funds:'id,member_id,fund_id,status,joined_at'"), 'adapter must load fund membership status and join date');
+assert.ok(source.includes('fundMemberships:fundMembershipsByMember.get(m.id)||[]'), 'member model must retain per-fund membership metadata');
+assert.ok(source.includes('memberActiveFundIds(m)'), 'claim fund choices must use active member-fund relationships');
 assert.ok(source.includes('function evaluate(m,dd,ck,fundId)'), 'claim eligibility must accept the selected fund');
 assert.ok(source.includes('evaluate(m,f.deathDate.value,f.cause.value,f.fundId.value)'), 'claim form must calculate eligibility against its selected fund');
 
