@@ -49,7 +49,6 @@ const financeContext = {
       { id: 'p1', fundId: 'F1', type: 'entry', amount: 100, date: '2025-01-01', voided: false },
       { id: 'p2', fundId: 'F1', type: 'due', period: '2025', amount: 50, date: '2025-02-01', voided: false },
       { id: 'p3', fundId: 'F5', type: 'entry', amount: 100, date: '2025-01-01', voided: false },
-      { id: 'p4', fundId: 'F5', type: 'due', period: '2025', amount: 80, date: '2025-02-01', voided: false },
       { id: 'p7', fundId: 'F5', type: 'due', period: '2026', amount: 30, date: '2026-02-01', voided: false },
       { id: 'p5', fundId: null, type: 'due', period: '2025', amount: 999, date: '2025-03-01', voided: false },
       { id: 'p6', fundId: 'F1', type: 'due', period: '2026', amount: 50, date: '2025-04-01', voided: true }
@@ -79,12 +78,13 @@ const f1Only = financeFns.fin(member, 'F1');
 const f5Only = financeFns.fin(member, 'F5');
 const endedFund = financeFns.fin(member, 'F2');
 assert.equal(f1Only.pays.length, 2, 'F1 must not include F5 or unmapped payments');
-assert.equal(f5Only.pays.length, 3, 'F5 must not include F1 or unmapped payments');
+assert.equal(f5Only.pays.length, 2, 'F5 must not include F1 or unmapped payments');
 assert.equal(f1Only.owedAmt, 50, 'F1 annual arrears must be calculated independently');
 assert.equal(f5Only.owedAmt, 150, 'F5 must retain partial annual arrears and partial entry fee');
 assert.equal(f5Only.owedDetails[0].remaining, 50, 'a partial annual payment must not clear the year');
+assert.deepEqual(f5Only.owed, [2026], 'F5 arrears must start from its own joined_at date, not the member global coverage date');
 assert.equal(allFunds.owedAmt, 200, 'aggregate arrears must sum fund-specific amounts without mixing periods');
-assert.equal(allFunds.total, 360, 'aggregate paid total must exclude unassigned and voided records');
+assert.equal(allFunds.total, 280, 'aggregate paid total must exclude unassigned and voided records');
 assert.equal(allFunds.unassignedAmount, 999, 'unmapped payments must remain separately visible');
 assert.equal(allFunds.owedByFund.length, 2, 'aggregate result must retain a per-fund breakdown');
 assert.equal(endedFund.owedAmt, 0, 'ended memberships must not accrue new annual arrears');
