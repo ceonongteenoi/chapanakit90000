@@ -82,7 +82,7 @@ assert.equal(f5Only.pays.length, 2, 'F5 must not include F1 or unmapped payments
 assert.equal(f1Only.owedAmt, 50, 'F1 annual arrears must be calculated independently');
 assert.equal(f5Only.owedAmt, 150, 'F5 must retain partial annual arrears and partial entry fee');
 assert.equal(f5Only.owedDetails[0].remaining, 50, 'a partial annual payment must not clear the year');
-assert.deepEqual(f5Only.owed, [2026], 'F5 arrears must start from its own joined_at date, not the member global coverage date');
+assert.deepEqual(Array.from(f5Only.owed), [2026], 'F5 arrears must start from its own joined_at date, not the member global coverage date');
 assert.equal(allFunds.owedAmt, 200, 'aggregate arrears must sum fund-specific amounts without mixing periods');
 assert.equal(allFunds.total, 280, 'aggregate paid total must exclude unassigned and voided records');
 assert.equal(allFunds.unassignedAmount, 999, 'unmapped payments must remain separately visible');
