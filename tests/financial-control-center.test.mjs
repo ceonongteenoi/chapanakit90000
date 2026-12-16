@@ -290,3 +290,19 @@ test('database readiness panel reflects verified sync and financial-write blocke
   assert.ok(transport.includes("'member','payment','expense','claim','member_fund','beneficiary','donation'"));
   assert.ok(!transport.includes("'application'"), 'application remains blocked until sensitive applicant data has a reviewed secure path');
 });
+
+test('financial write path remains explicitly disabled until end-to-end integration is verified', () => {
+  assert.ok(html.includes('หน้าระบบยังไม่เรียกเส้นทางเขียนข้อมูล'));
+  assert.ok(html.includes('V67Adapter ยังคงเป็น read-only'));
+  const transportStart = html.indexOf('async function v70SyncRequest(command){');
+  const adapterStart = html.indexOf('const V67Adapter');
+  assert.notEqual(transportStart, -1);
+  assert.notEqual(adapterStart, -1);
+  const transportEnd = html.indexOf('\nasync function v70SyncProbe', transportStart);
+  assert.notEqual(transportEnd, -1);
+  const transport = html.slice(transportStart, transportEnd);
+  assert.ok(transport.includes('const allowedEntities=new Set'));
+  assert.ok(!html.slice(adapterStart, adapterStart + 12000).includes('async function insert('));
+  const calls = Array.from(html.matchAll(/v70SyncRequest\(/g));
+  assert.equal(calls.length, 1, 'only the transport declaration exists; no business form may write before the atomic path is ready');
+});
