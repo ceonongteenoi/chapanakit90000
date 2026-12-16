@@ -6,8 +6,8 @@ const source = readFileSync(
   "utf8",
 );
 
-// Baseline checks for the reviewed Production v7 snapshot. These deliberately
-// describe current behavior; remediation tests must replace unsafe expectations.
+// Safety checks for the reviewed Production v7 source snapshot and local remediation.
+// Production remains unchanged until a separately approved deployment.
 assert.match(source, /Deno\.serve/);
 assert.match(source, /admin\.auth\.getUser\(token\)/, "Caller JWT must be validated.");
 assert.match(source, /is_active !== true/, "Inactive profiles must be rejected.");
@@ -30,8 +30,18 @@ assert.equal(
 const permanentDeleteFlags = source.match(/deleteAllowed: true/g) ?? [];
 assert.equal(
   permanentDeleteFlags.length,
-  2,
-  "Production v7 currently enables permanent delete for member_fund and beneficiary.",
+  0,
+  "Permanent deletes must be disabled for every entity in the sync allowlist.",
+);
+assert.match(
+  source,
+  /member_fund:[\\s\\S]*?deleteAllowed: false/,
+  "Member-fund links must use audited status changes, not hard delete.",
+);
+assert.match(
+  source,
+  /beneficiary:[\\s\\S]*?deleteAllowed: false/,
+  "Beneficiaries must use audited status changes, not hard delete.",
 );
 assert.match(source, /v70_sync_operations/, "Idempotency ledger integration must remain present.");
 assert.doesNotMatch(source, /service_role\.[A-Za-z0-9_-]{20,}/i, "No literal service-role secret may be committed.");
