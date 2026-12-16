@@ -1,0 +1,29 @@
+name: v70-sync source snapshot safety
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/functions/v70-sync/**"
+      - "tests/v70-sync-source-baseline.test.mjs"
+      - ".github/workflows/v70-sync-source-safety.yml"
+  push:
+    branches: [fix/admin-intelligence-content-range-semantics]
+    paths:
+      - "supabase/functions/v70-sync/**"
+      - "tests/v70-sync-source-baseline.test.mjs"
+      - ".github/workflows/v70-sync-source-safety.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  source-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify reviewed source snapshot
+        run: node tests/v70-sync-source-baseline.test.mjs
