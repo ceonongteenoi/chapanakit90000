@@ -68,3 +68,63 @@ Do not silently choose between shared and separate payment/donation series. Conf
 ### Frontend write-path verification
 
 The current branch's `index.html` contains the `v70SyncRequest` transport declaration but no business-form call sites. `V67Adapter` remains read-only. The Admin Intelligence panel now states this explicitly, and a regression test ensures no business-form call site is introduced before the atomic write path is ready.
+
+
+## Deployed v70-sync v7 detailed review (2026-12-16)
+
+This section is based on the currently deployed Edge Function source and read-only Production catalog inspection. It is a review record, not a Production change.
+
+### Confirmed implementation defects and risks
+
+1. **Payment void reason is unreachable through the current allowlist.**
+   - The payment update allowlist includes `payment_status`, `payment_method`, `notes`, and `void_reason` is required by the void validation but is not actually in the deployed update allowlist.
+   - Consequently, a request that supplies the required `void_reason` is rejected by `validatePayload` before the update branch can persist it.
+   - The later update code stamps `voided_at` and `voided_by`, but this does not repair the allowlist mismatch.
+   - Fix only in a version-controlled function source after adding tests for void-with-reason, missing-reason rejection, and non-void update behavior.
+
+2. **Payment and donation inserts default to paid.**
+   - The deployed function explicitly defaults omitted `payment_status` to `paid` for both payment and donation inserts.
+   - Production table defaults also set `payment_status = 'paid'` for both tables.
+   - This is unsafe for an entry flow that may represent a payment awaiting confirmation. The caller must explicitly provide a verified settlement state, or the write path should default to `pending`; a receipt/settled state must not be inferred merely from successful form submission.
+   - Keep existing historical rows unchanged. Any default change requires a reviewed migration and explicit rollout plan.
+
+3. **Expense status transitions are not sufficiently constrained in the Edge Function.**
+   - The function accepts `pending`, `approved`, `paid`, `rejected`, and `voided` as update values without validating the previous state or an allowed transition graph.
+   - For `approved` and `paid`, it assigns the current actor to `approved_by` or `paid_by`; it does not enforce separation of duties or require a prior approval before payment.
+   - Production RLS for expense UPDATE currently permits Admin, or a Treasurer with `expenses.update` within the Treasurer's own non-central tambon fund. The policy does not separately require `approvals.decide`.
+   - Design a server/database transition routine that checks old state, actor permissions, required approval, and separation-of-duties policy atomically. Do not simply add more frontend checks.
+
+4. **Permanent delete remains enabled for relationship records.**
+   - The deployed function has `deleteAllowed: true` for `member_fund` and `beneficiary`.
+   - Production RLS also currently has DELETE policies for `v67_member_funds` (Admin or scoped Treasurer) and `v67_member_beneficiaries` (Admin).
+   - This conflicts with a strict immutable-history model if these rows are used to represent membership/fund or beneficiary history. Prefer status/end-date transitions and audited correction workflows. Confirm whether any legitimate cleanup workflow exists before removing these permissions.
+
+5. **Idempotency ledger and business write are not atomic.**
+   - The deployed function creates a `pending` ledger row through the service-role client, performs the business write through a user-token client, then finalizes the ledger in a separate request.
+   - A successful business write followed by failed ledger finalization leaves an uncertain `pending` operation. A retry with the same key then returns a conflict instead of recovering the original result.
+   - The ledger expires after 30 days; retry/recovery behavior must account for that retention window and must not permit an expired key to create a duplicate business write.
+   - Replace this with one narrowly scoped database transaction for operation reservation, authorization, receipt allocation, business write, audit event, and stored response.
+
+### Confirmed security boundaries to preserve
+
+- Edge Function JWT verification is enabled; it calls `auth.getUser(token)`, checks an active `v67_profiles` row, and performs business-table writes with the caller's JWT so RLS applies.
+- The `v70_sync_operations` table has a deny-all RLS policy for `anon` and `authenticated`; preserve this.
+- Payment INSERT RLS checks the member's tambon, selected fund's central/tambon relationship, and the caller's `payments.create` permission (unless Admin).
+- Payment UPDATE RLS is limited to Admin or scoped Treasurer with `payments.update`.
+- Donation INSERT/UPDATE RLS is limited to Admin or scoped Treasurer and fund/tambon boundaries.
+- Expense INSERT/UPDATE/DELETE RLS is limited to Admin or scoped Treasurer for non-central funds in the Treasurer's tambon; read access is role-scoped.
+- Do not replace caller-JWT RLS with an unrestricted service-role business write.
+
+### Repository/source-of-truth gap
+
+The deployed `v70-sync` source is retrievable from Production, but a repository search for its `operation_key` implementation found no tracked source file in the active project branch. Therefore, this review does not patch the deployed function or create a speculative duplicate source file. First establish the canonical version-controlled Supabase function directory and deployment workflow; then port the reviewed source, add tests, and only deploy after explicit approval.
+
+### Required next implementation order
+
+1. Establish canonical version-controlled source for `v70-sync` and a repeatable local test harness.
+2. Add regression tests for payment void reason, paid-vs-pending defaults, expense transition graph, separation of duties, delete restrictions, and idempotent retry recovery.
+3. Design the atomic Postgres write routine with caller identity and permission checks; preserve existing audit triggers and RLS semantics.
+4. Design receipt counter allocation keyed by `fund_id` plus explicit document series; do not decide whether payment and donation share a series until the actual receipt policy is confirmed.
+5. Run isolated concurrency and authorization tests across roles/tambons before any Production migration or Edge Function deployment.
+
+No Production schema, RLS, grants, Auth settings, Edge Function, or business records were changed during this review.
