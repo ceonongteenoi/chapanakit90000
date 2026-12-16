@@ -6304,6 +6304,84 @@ V.finControl=function(){
     '<div class="card an"><div class="ch"><h3>รายการที่ต้องตรวจสอบ</h3><span class="sub">ไม่รวมยอดเหล่านี้ในตารางกองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th class="num">จำนวนรายการ</th><th class="num">ยอดเงิน</th></tr></thead><tbody>'+exceptionRows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num mono">'+money(x[2])+'</td></tr>').join('')+'</tbody></table></div><p class="sm fa" style="margin-top:10px">จำนวนข้อมูลที่โหลด: '+r.source.funds+' กองทุน · '+r.source.payments+' รายการรับ · '+r.source.expenses+' รายการจ่าย · <button class="btn s" data-act="finControlRefresh" '+(FIN_CONTROL.busy?'disabled':'')+'>รีเฟรช</button></p></div>';
 };
 A.finControlRefresh=financialControlRefresh;
+const ADMIN_INTEL_TABLES=[
+  ['ตำบล','v67_tambons','ภูมิศาสตร์'],
+  ['กองทุน','v67_funds','การเงิน'],
+  ['สมาชิก','v67_members','สมาชิก'],
+  ['สมาชิกต่อกองทุน','v67_member_funds','สมาชิก'],
+  ['ผู้รับผลประโยชน์สมาชิก','v67_member_beneficiaries','สมาชิก'],
+  ['ใบสมัคร','v67_applications','งานทะเบียน'],
+  ['รายการรับเงิน','v67_payments','การเงิน'],
+  ['เคลม','v67_claims','สวัสดิการ'],
+  ['ผู้รับผลประโยชน์เคลม','v67_claim_beneficiaries','สวัสดิการ'],
+  ['รายจ่าย','v67_expenses','การเงิน'],
+  ['รอบเรียกเก็บ','v67_levy_rounds','การเงิน'],
+  ['รายการเรียกเก็บ','v67_levy_items','การเงิน'],
+  ['บัญชีผู้ใช้','v67_profiles','กำกับดูแล'],
+  ['คิวแจ้งเตือน','v67_notification_outbox','ระบบ'],
+  ['Audit Events','v67_audit_events','กำกับดูแล'],
+  ['ตั้งค่าระบบ','v67_app_settings','ระบบ'],
+  ['เงินบริจาค','v70_donations','การเงิน']
+];
+const ADMIN_INTEL={busy:false,data:null,error:'',lastReadAt:''};
+async function adminIntelReadCount(table){
+  if(!ADMIN_INTEL_TABLES.some(x=>x[1]===table))throw new Error('ตารางนี้ไม่อยู่ในรายการอนุญาต');
+  const c=SB.cfg;
+  const url=c.url+'/rest/v1/'+table+'?select=id';
+  const response=await fetch(url,{method:'HEAD',headers:{apikey:c.key,Authorization:'Bearer '+c.sess.at,Prefer:'count=exact',Range:'0-0','Range-Unit':'items'}});
+  if(!response.ok)throw new Error('อ่านจำนวน '+table+' ไม่สำเร็จ ('+response.status+')');
+  const contentRange=response.headers.get('Content-Range')||response.headers.get('content-range')||'';
+  const match=contentRange.match(/\/(\d+)$/);
+  if(!match)throw new Error('Supabase ไม่ส่งจำนวนข้อมูลแบบ exact ของ '+table);
+  return Number(match[1]);
+}
+async function adminIntelRefresh(){
+  if(!sess||sess.role!=='admin')return toast('Admin Intelligence Center เปิดได้เฉพาะผู้ดูแลระบบสูงสุด','bad');
+  if(location.hostname!=='chapanakit90000.vercel.app')return toast('หน้านี้อ่านข้อมูลจริงได้เฉพาะ Production','warn');
+  if(!SB.cfg.sess)return toast('กรุณาเข้าสู่ระบบ Supabase ก่อน','warn');
+  if(ADMIN_INTEL.busy)return;
+  ADMIN_INTEL.busy=true;ADMIN_INTEL.error='';render();
+  try{
+    await sbAuth();
+    const entries=await Promise.all(ADMIN_INTEL_TABLES.map(async x=>[x[1],await adminIntelReadCount(x[1])]));
+    ADMIN_INTEL.data=Object.fromEntries(entries);
+    ADMIN_INTEL.lastReadAt=new Date().toISOString();
+    toast('อ่านสถานะฐานข้อมูลจริงสำเร็จ · ไม่ดึงข้อมูลรายบุคคล','ok');
+  }catch(e){ADMIN_INTEL.data=null;ADMIN_INTEL.lastReadAt='';ADMIN_INTEL.error=String(e&&e.message||e).slice(0,220);toast('อ่าน Admin Intelligence ไม่สำเร็จ: '+ADMIN_INTEL.error,'bad')}
+  finally{ADMIN_INTEL.busy=false;render()}
+}
+V.adminIntel=function(){
+  if(!sess||sess.role!=='admin')return head('Admin Intelligence Center','จำกัดสิทธิ์เฉพาะ Admin')+'<div class="bn bad"><b>ไม่มีสิทธิ์เข้าถึง</b><br>หน้านี้ใช้ข้อมูลภาพรวมระดับระบบและ Audit metadata สำหรับผู้ดูแลระบบสูงสุดเท่านั้น</div>';
+  const fresh=!!ADMIN_INTEL.lastReadAt&&(Date.now()-Date.parse(ADMIN_INTEL.lastReadAt)<=300000);
+  if(!ADMIN_INTEL.data||!fresh){
+    return head('Admin Intelligence Center','ศูนย์วิเคราะห์ผู้ดูแลระบบ · ข้อมูลจริงเท่านั้น')+
+      '<div class="bn warn" style="margin-bottom:13px"><b>ยังไม่มีชุดข้อมูลจริงที่ยืนยันได้</b><br>ระบบจะอ่านเฉพาะจำนวนแถวแบบ exact จาก Supabase ผ่าน HEAD request และ RLS ไม่ดึงชื่อสมาชิก เลขบัตร รายละเอียดใบสมัคร หรือเนื้อหา Audit Log'+(ADMIN_INTEL.error?'<br>รายละเอียด: '+esc(ADMIN_INTEL.error):'')+'</div>'+
+      '<div class="card"><div class="ch"><h3>แหล่งข้อมูล</h3><span class="pill p-warn">รอเชื่อมต่อ</span></div><p class="sm fa">Supabase Production · Admin only · Read-only · 17 ตาราง</p><button class="btn primary" data-act="adminIntelRefresh" '+(ADMIN_INTEL.busy?'disabled':'')+'>'+(ADMIN_INTEL.busy?'กำลังตรวจสอบ…':'ตรวจสอบข้อมูลจริง')+'</button></div>';
+  }
+  const d=ADMIN_INTEL.data;
+  const metric=(label,key,desc)=>'<div class="kpi"><div class="lb">'+label+'</div><div class="vl mono">'+Number(d[key]||0).toLocaleString('th-TH')+'</div><div class="dt">'+desc+'</div></div>';
+  const groups=[
+    ['ภาพรวมพื้นที่และสมาชิก',[['ตำบล','v67_tambons'],['กองทุน','v67_funds'],['สมาชิก','v67_members'],['สมาชิกต่อกองทุน','v67_member_funds'],['ผู้รับผลประโยชน์สมาชิก','v67_member_beneficiaries']]],
+    ['งานทะเบียนและสวัสดิการ',[['ใบสมัคร','v67_applications'],['เคลม','v67_claims'],['ผู้รับผลประโยชน์เคลม','v67_claim_beneficiaries']]],
+    ['การเงิน',[['รายการรับเงิน','v67_payments'],['รายจ่าย','v67_expenses'],['รอบเรียกเก็บ','v67_levy_rounds'],['รายการเรียกเก็บ','v67_levy_items'],['เงินบริจาค','v70_donations']]],
+    ['การกำกับดูแลและระบบ',[['บัญชีผู้ใช้','v67_profiles'],['Audit Events','v67_audit_events'],['คิวแจ้งเตือน','v67_notification_outbox'],['ตั้งค่าระบบ','v67_app_settings']]]
+  ];
+  const insight=[];
+  if(d.v67_members===0)insight.push('ทะเบียนสมาชิกใน Supabase ยังไม่มีรายการ จึงยังไม่ควรสรุปอัตราสมาชิกหรือภาระค้างชำระ');
+  if(d.v67_payments===0&&d.v67_expenses>0)insight.push('พบรายการรายจ่าย แต่ยังไม่มีรายการรับเงินในตารางกลาง ห้ามตีความยอดคงเหลือเป็นภาพรวมบัญชีที่สมบูรณ์');
+  if(d.v67_member_funds===0)insight.push('ยังไม่มีความสัมพันธ์สมาชิกต่อกองทุนในฐานข้อมูลกลาง จึงยังวิเคราะห์สมาชิกแยกกองทุนไม่ได้');
+  if(d.v67_notification_outbox===0)insight.push('คิวแจ้งเตือนยังไม่มีรายการในฐานข้อมูลกลาง');
+  if(!insight.length)insight.push('ไม่มีเงื่อนไขเตือนพื้นฐานจากจำนวนข้อมูลที่อ่านได้ ทั้งนี้ไม่ใช่การรับรองความถูกต้องของข้อมูลทุกแถว');
+  return head('Admin Intelligence Center','ภาพรวมเชิงปฏิบัติการ · อ่านอย่างเดียว · ข้อมูลจริงจาก Supabase')+
+    '<div class="bn warn" style="margin-bottom:13px"><b>ขอบเขตข้อมูล</b><br>จำนวนแถวแบบ exact ตาม RLS ของบัญชี Admin · อ่านล่าสุด '+esc(thT(ADMIN_INTEL.lastReadAt))+' · ไม่ดึงข้อมูลส่วนบุคคลหรือเนื้อหา Audit Log · ไม่แก้ไขข้อมูล</div>'+
+    groups.map(g=>'<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>'+g[0]+'</h3><span class="sub">'+g[1].length+' ตัวชี้วัด</span></div><div class="grid g4">'+g[1].map(x=>metric(x[0],x[1],'จำนวนแถวจริง')).join('')+'</div></div>').join('')+
+    '<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>Operational Signals</h3><span class="pill p-warn">Rule-based</span></div><ul class="sm">'+insight.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="sm fa">สัญญาณนี้สร้างจากจำนวนข้อมูลจริง ไม่ใช่คำตอบจาก AI และไม่ใช่การตรวจสอบบัญชีหรือการรับรองความถูกต้องของฐานข้อมูล</p></div>'+
+    '<div class="row" style="justify-content:space-between;align-items:center"><span class="sm fa">Supabase Production · Admin only · Read-only · หมดอายุใน 5 นาที</span><button class="btn s" data-act="adminIntelRefresh" '+(ADMIN_INTEL.busy?'disabled':'')+'>รีเฟรชข้อมูล</button></div>';
+};
+A.adminIntelRefresh=adminIntelRefresh;
+if(!NAV.some(n=>n.p==='adminIntel'))NAV.splice(Math.max(0,NAV.findIndex(n=>n.p==='audit')),{p:'adminIntel',i:'brain-circuit',t:'Admin Intelligence Center',perm:'admin.intelligence'});
+setInterval(()=>{if(ADMIN_INTEL.lastReadAt&&Date.now()-Date.parse(ADMIN_INTEL.lastReadAt)>300000){ADMIN_INTEL.data=null;ADMIN_INTEL.lastReadAt='';if(ui.page==='adminIntel')render()}},30000);
+
 setInterval(()=>{if(FIN_CONTROL._source){const age=Date.now()-Date.parse(FIN_CONTROL._source.lastSuccessfulReadAt||'');if(!Number.isFinite(age)||age>300000){FIN_CONTROL.data=null;FIN_CONTROL._source=null;FIN_CONTROL._v70Counts=null;if(ui.page==='finControl')render()}}},30000);
 if(!NAV.some(n=>n.p==='finControl')){
   const idx=NAV.findIndex(n=>n.p==='integrity');
