@@ -6,6 +6,11 @@ const source = readFileSync(
   "utf8",
 );
 
+const refundGuardSource = readFileSync(
+  new URL("../supabase/functions/v70-sync/payment-refund-guard.mjs", import.meta.url),
+  "utf8",
+);
+
 const appSource = readFileSync(
   new URL("../index.html", import.meta.url),
   "utf8",
@@ -43,6 +48,17 @@ assert.match(
   source,
   /from "\.\/payment-refund-guard\.mjs"/,
   "The refund policy guard must be wired into the Sync source.",
+);
+
+
+assert.match(
+  refundGuardSource,
+  /payload\.payment_status === "refunded"/,
+  "The generic refund guard must reject refunded status for collection entities.",
+);
+assert.ok(
+  source.includes("return reply(409, { error: refundStatusGuard.message, code: refundStatusGuard.code });"),
+  "Generic refund rejection must return a conflict response before the write path.",
 );
 
 const implicitPaidDefaults = source.match(
