@@ -85,6 +85,6 @@ test('financial page enforces finance permission and Wrangler preview config is 
   assert.deepEqual(JSON.parse(JSON.stringify(wrangler.previews)), {});
   assert.equal(wrangler.assets.directory, '.');
   for (const path of ['.git/','.wrangler/','.cursor/','.github/','docs/','neon/','tests/','wrangler.jsonc','.assetsignore']) {
-    assert.ok(assetIgnore.split(/\\r?\\n/).includes(path), `asset ignore must exclude ${path}`);
+    assert.ok(assetIgnore.split(/\r?\n/).includes(path), `asset ignore must exclude ${path}`);
   }
 });
