@@ -6363,7 +6363,8 @@ async function adminIntelRefresh(){
 }
 V.adminIntel=function(){
   if(!sess||sess.role!=='admin')return head('Admin Intelligence Center','จำกัดสิทธิ์เฉพาะ Admin')+'<div class="bn bad"><b>ไม่มีสิทธิ์เข้าถึง</b><br>หน้านี้ใช้ข้อมูลภาพรวมระดับระบบและ Audit metadata สำหรับผู้ดูแลระบบสูงสุดเท่านั้น</div>';
-  const fresh=!!ADMIN_INTEL.lastReadAt&&(Date.now()-Date.parse(ADMIN_INTEL.lastReadAt)<=300000);
+  const intelAge=Date.now()-Date.parse(ADMIN_INTEL.lastReadAt||'');
+  const fresh=!!ADMIN_INTEL.lastReadAt&&Number.isFinite(intelAge)&&intelAge>=-60000&&intelAge<=300000;
   if(!ADMIN_INTEL.data||!fresh){
     return head('Admin Intelligence Center','ศูนย์วิเคราะห์ผู้ดูแลระบบ · ข้อมูลจริงเท่านั้น')+
       '<div class="bn warn" style="margin-bottom:13px"><b>ยังไม่มีชุดข้อมูลจริงที่ยืนยันได้</b><br>ระบบจะอ่านเฉพาะจำนวนแถวแบบ exact จาก Supabase ผ่าน HEAD request และ RLS ไม่ดึงชื่อสมาชิก เลขบัตร รายละเอียดใบสมัคร หรือเนื้อหา Audit Log'+(ADMIN_INTEL.error?'<br>รายละเอียด: '+esc(ADMIN_INTEL.error):'')+'</div>'+
