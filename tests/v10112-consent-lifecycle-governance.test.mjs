@@ -56,3 +56,7 @@ test('synthetic fixtures contain no direct personal identifiers',()=>{
   const ids=['EVT-CNS-001','EVT-CNS-002','EVT-CNS-003','EVT-CNS-004'];
   assert.ok(ids.every(id=>/^EVT-CNS-[0-9]{3}$/.test(id)));
 });
+test('active consent reconfirmation creates a new versioned event',()=>{
+  const result=transition({status:'active',version:3},'active','verified_reconfirmation');
+  assert.equal(result.status,'active');assert.equal(result.version,4);assert.equal(result.changed,true);
+});
