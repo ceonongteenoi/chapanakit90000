@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V101.09 | Incident Response Runbooks</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1220;--panel:#111e30;--panel2:#172840;--line:#2a405c;--text:#eef5ff;--muted:#9bacc2;--blue:#75baff;--red:#ff7883;--amber:#ffca70;--green:#6ed6ae}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#1c3c62 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 18px 56px}.top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}.eyebrow{font-size:12px;letter-spacing:.13em;font-weight:800;color:var(--blue)}h1{font-size:clamp(25px,4vw,36px);margin:6px 0}.muted{color:var(--muted)}.pill{border:1px solid #365b80;background:#142b45;color:#c7e3ff;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:800}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.tile,.panel{background:linear-gradient(145deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:16px;padding:16px}.tile strong{font-size:24px;display:block}.tile span{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px}.list h2,.detail h2{font-size:17px;margin:0 0 12px}.runbook{width:100%;text-align:left;background:#0e1a2b;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px;margin:7px 0;cursor:pointer}.runbook.active{border-color:#6ab0f1;background:#152a43}.runbook b{display:block;font-size:14px}.runbook small{color:var(--muted)}.priority{font-size:10px;font-weight:900;letter-spacing:.06em;margin-right:7px}.critical{color:var(--red)}.warning{color:var(--amber)}.info{color:var(--blue)}
+.detail-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.meta{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 16px}.tag{font-size:11px;border:1px solid #3a506c;border-radius:7px;padding:4px 8px;color:#c2d2e5}
+.callout{background:#17263a;border:1px solid #38516e;border-radius:12px;padding:13px;margin:12px 0;font-size:13px}.callout.warn{background:#2b2418;border-color:#72572e;color:#f2d9a8}.steps{list-style:none;margin:12px 0;padding:0}.step{display:flex;gap:11px;padding:13px 4px;border-bottom:1px solid #25364c}.step:last-child{border-bottom:0}.step input{width:18px;height:18px;accent-color:#5ca6e8;margin-top:3px;flex:none}.step label{display:block;cursor:pointer}.step strong{display:block;font-size:14px}.step small{display:block;color:var(--muted);margin-top:3px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.btn{background:#193653;border:1px solid #42688d;color:#e8f4ff;padding:9px 12px;border-radius:9px;font-weight:700;cursor:pointer}.btn.secondary{background:#111e30}.btn:disabled{opacity:.4;cursor:not-allowed}.progress{height:8px;border-radius:99px;background:#263950;overflow:hidden;margin:10px 0}.progress>div{height:100%;width:0;background:#63b7ee;transition:width .15s}.footer{font-size:12px;color:var(--muted);margin-top:16px}.empty{padding:25px;text-align:center;color:var(--muted)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr 1fr}}@media(max-width:440px){main{padding:18px 12px}.summary{gap:7px}.tile{padding:12px}.tile strong{font-size:20px}}
+</style></head><body><main>
+<header class="top"><div><div class="eyebrow">V101.09 · OPERATIONS PLAYBOOKS</div><h1>คู่มือรับมือเหตุการณ์ระบบแจ้งเตือน</h1><p class="muted">ขั้นตอนตอบสนองที่ทำซ้ำได้ มีผู้รับผิดชอบและเงื่อนไขยกระดับชัดเจน</p></div><span class="pill">PREVIEW · SYNTHETIC CASES</span></header>
+<section class="summary"><div class="tile"><strong id="selectedCount">0/0</strong><span>ขั้นตอนที่ทำเสร็จในคู่มือที่เลือก</span></div><div class="tile"><strong id="overallCount">0</strong><span>คู่มือที่มีข้อมูลตัวอย่าง</span></div><div class="tile"><strong>Read-only</strong><span>ไม่มีการเปลี่ยนระบบจริง</span></div></section>
+<div class="layout"><aside class="panel list"><h2>เลือกคู่มือปฏิบัติงาน</h2><div id="runbookList"></div><p class="footer">เลือกคู่มือเพื่อแสดงลำดับการตรวจสอบและข้อห้ามสำคัญ</p></aside>
+<section class="panel detail" id="detail" aria-live="polite"><div class="empty">เลือกเหตุการณ์ทางด้านซ้าย</div></section></div>
+<div class="callout warn"><b>ข้อควรระวัง:</b> ห้ามกดส่งซ้ำเพื่อแก้คิวค้าง ห้ามปิด circuit breaker ด้วยมือโดยไม่มีผู้รับผิดชอบระบบ และห้ามเปิดเผยชื่อสมาชิก เลขบัตร เบอร์โทร ปลายทาง หรือเนื้อหาข้อความใน incident log</div>
+<p class="footer">ข้อมูลเป็นตัวอย่างทั้งหมด · checklist อยู่ในหน่วยความจำของหน้านี้เท่านั้น · รีเฟรชแล้วเริ่มใหม่ · ไม่มี API, persistence, provider dispatch, Supabase หรือ Production action</p>
+</main>
+<script>
+const books=[
+{id:"RB-01",severity:"critical",title:"Provider ส่งข้อความล้มเหลวเป็นวงกว้าง",when:"Failure rate เกิน 25% และ sample ≥ 20",owner:"Notification operator + ผู้ดูแลระบบ",eta:"เริ่มตรวจสอบทันที",steps:[
+["ยืนยันขอบเขตและช่วงเวลา","ตรวจอัตราความล้มเหลวแบบ aggregate แยกกองทุน/ช่องทาง และยืนยัน sample size"],
+["ตรวจสถานะผู้ให้บริการ","ตรวจหน้า status หรือช่องทางสถานะที่ได้รับอนุญาต บันทึกเฉพาะ incident reference"],
+["หยุดการ retry ที่เสี่ยงซ้ำ","อย่าสั่งส่งซ้ำแบบ bulk ตรวจ idempotency และ backoff ก่อนดำเนินการ"],
+["ประเมินคิวและ dead-letter","แยก queued, retrying และ dead-letter โดยไม่เปิดดูข้อมูลปลายทาง"],
+["แจ้งผู้รับผิดชอบและบันทึกเหตุ","บันทึกเวลา reason code correlation ref และการตัดสินใจ ไม่บันทึก PII"],
+["ทดสอบการฟื้นตัวอย่างจำกัด","รอการยืนยันจากผู้ดูแลระบบก่อน replay; ใช้ canary/กลุ่มทดสอบที่ได้รับอนุญาตเท่านั้น"]]},
+{id:"RB-02",severity:"warning",title:"คิวแจ้งเตือนค้างเกินเกณฑ์",when:"Oldest pending age > 15 นาที",owner:"Notification operator",eta:"ตรวจสอบภายในรอบปฏิบัติงาน",steps:[
+["ตรวจอายุรายการค้าง","ดู oldest age และจำนวนรายการรวมแบบ aggregate"],
+["แยกสาเหตุการค้าง","ตรวจ consumer health, provider throttling และ retry schedule"],
+["ยืนยันว่าไม่มีการประมวลผลซ้ำ","ตรวจ idempotency key และสถานะรายการก่อน replay ทุกครั้ง"],
+["ประเมินการระบายคิว","คำนวณอัตราการระบายเทียบกับอัตรารายการเข้า และเฝ้าดู backlog"],
+["ยกระดับหากอายุเกิน 60 นาที","ส่งต่อผู้ดูแลระบบพร้อม metric และ correlation ref"]]},
+{id:"RB-03",severity:"critical",title:"Dead-letter queue เพิ่มขึ้นผิดปกติ",when:"เพิ่ม ≥ 15 เหตุการณ์ใน 15 นาที",owner:"System administrator",eta:"ยกระดับผู้ดูแลระบบ",steps:[
+["ยืนยันการเพิ่มขึ้น","เปรียบเทียบ delta ใน time window เดียวกัน ไม่ใช้ยอดสะสมแทน"],
+["จัดกลุ่มตาม reason code","ใช้รหัสข้อผิดพลาดและ channel เท่านั้น ห้ามเปิดเผย payload"],
+["ระงับการ replay อัตโนมัติที่ไม่ปลอดภัย","ตรวจว่าปัญหาต้นเหตุได้รับการแก้ก่อนนำรายการกลับเข้าคิว"],
+["ตรวจผลกระทบข้ามกองทุน","สรุปเฉพาะจำนวนและช่วงเวลา ไม่แสดงรายชื่อผู้รับ"],
+["อนุมัติแผน recovery","ให้ผู้มีอำนาจอนุมัติการ replay แบบจำกัดและตรวจผลหลังดำเนินการ"]]},
+{id:"RB-04",severity:"info",title:"Consent withdrawal เพิ่มขึ้น",when:"พบการถอนความยินยอมมากกว่าค่าฐาน",owner:"เจ้าหน้าที่ดูแลสิทธิสมาชิก",eta:"ติดตามโดยไม่เร่งรัด",steps:[
+["ยืนยันว่าเป็นเหตุการณ์ด้านสิทธิ","แยกออกจาก service failure และไม่ลดคะแนนสุขภาพ provider"],
+["เคารพสถานะ consent ล่าสุด","ไม่ส่งข้อความที่ถูกถอนความยินยอม และไม่พยายามเปิด consent กลับเอง"],
+["ตรวจเฉพาะยอดรวม","วิเคราะห์จำนวนตามช่วงเวลา/ช่องทาง โดยไม่เปิดเผยตัวตน"],
+["ส่งต่อคำถามด้านสิทธิ","ให้ช่องทางติดต่อที่เป็นทางการและไม่กดดันสมาชิก"],
+["บันทึกการดำเนินการอย่างจำกัด","ใช้ event ref และ timestamp เท่าที่จำเป็น ไม่คัดลอกข้อมูลส่วนบุคคล"]]},
+{id:"RB-05",severity:"warning",title:"Latency p95 สูงต่อเนื่อง",when:"p95 > 3 วินาที",owner:"System administrator",eta:"ตรวจแนวโน้มและ dependency",steps:[
+["ยืนยัน metric และช่วงเวลา","เปรียบเทียบ p50/p95 และจำนวนคำขอใน window เดียวกัน"],
+["แยกชั้นที่เกิดความล่าช้า","ตรวจ queue wait, provider response และ application processing"],
+["ตรวจความเปลี่ยนแปลงล่าสุด","เทียบ release/การตั้งค่าล่าสุดโดยไม่ rollback เอง"],
+["ติดตาม error rate คู่กัน","แยก latency สูงแต่สำเร็จออกจาก failure"],
+["กำหนดเกณฑ์ยกระดับ","ยกระดับหาก p95 > 8 วินาทีหรือกระทบหลายช่องทาง"]]}
+];
+let selected=books[0].id;const checked={};const $=id=>document.getElementById(id);
+function renderList(){$("runbookList").innerHTML=books.map(b=>'<button class="runbook '+(b.id===selected?'active':'')+'" data-id="'+b.id+'"><b><span class="priority '+b.severity+'">'+b.severity.toUpperCase()+'</span>'+b.title+'</b><small>'+b.id+' · '+b.when+'</small></button>').join("");document.querySelectorAll(".runbook").forEach(x=>x.onclick=()=>{selected=x.dataset.id;render();});$("overallCount").textContent=books.length;}
+function renderDetail(){const b=books.find(x=>x.id===selected);if(!b)return;const done=(checked[b.id]||[]).filter(Boolean).length;$("selectedCount").textContent=done+"/"+b.steps.length;$("detail").innerHTML='<div class="detail-head"><div><div class="eyebrow">'+b.id+' · RESPONSE PLAYBOOK</div><h2>'+b.title+'</h2></div><span class="priority '+b.severity+'">'+b.severity.toUpperCase()+'</span></div><div class="meta"><span class="tag">Trigger: '+b.when+'</span><span class="tag">Owner: '+b.owner+'</span><span class="tag">Target: '+b.eta+'</span></div><div class="progress"><div style="width:'+(done/b.steps.length*100)+'%"></div></div><p class="muted">'+done+' จาก '+b.steps.length+' ขั้นตอนเสร็จแล้ว</p><ol class="steps">'+b.steps.map((s,i)=>'<li class="step"><input type="checkbox" id="step-'+i+'" '+((checked[b.id]||[])[i]?'checked':'')+'><label for="step-'+i+'"><strong>'+(i+1)+'. '+s[0]+'</strong><small>'+s[1]+'</small></label></li>').join("")+'</ol><div class="actions"><button class="btn" id="reset">เริ่ม checklist ใหม่</button><button class="btn secondary" id="copySummary">คัดลอกสรุปขั้นตอน</button></div><div class="callout"><b>Escalation rule:</b> หากยังยืนยันสาเหตุไม่ได้ ให้คงสถานะ Incident เป็น “กำลังตรวจสอบ” และส่งต่อผู้ดูแลระบบ ห้ามสั่ง replay, resend, ปิด alert หรือแก้ consent เพื่อให้ตัวเลขกลับมาปกติ</div>';
+b.steps.forEach((_,i)=>$("step-"+i).onchange=e=>{checked[b.id]=checked[b.id]||[];checked[b.id][i]=e.target.checked;renderDetail();});$("reset").onclick=()=>{checked[b.id]=[];renderDetail();};$("copySummary").onclick=()=>{const lines=[b.id+" — "+b.title,...b.steps.map((s,i)=>(checked[b.id]||[])[i]?"[x] ":"[ ] "+(i+1)+". "+s[0])];const t=lines.join("\n");if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).catch(()=>{});};
+}
+function render(){renderList();renderDetail();}render();
+</script></body></html>
