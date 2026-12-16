@@ -66,7 +66,7 @@ const financeContext = {
     return Number(fund && fund.entryFee != null ? fund.entryFee : financeContext.S.settings.entry) || 0;
   }
 };
-const financeFns = vm.runInNewContext(financeCode + '\\n({ fin, finForFund })', financeContext);
+const financeFns = vm.runInNewContext(financeCode + '\n({ fin, finForFund })', financeContext);
 const member = { id: 'M-1', funds: ['F1', 'F5'], coverageStart: '2025-01-01', appliedAt: '2025-01-01', status: 'ปกติ' };
 const allFunds = financeFns.fin(member);
 const f1Only = financeFns.fin(member, 'F1');
