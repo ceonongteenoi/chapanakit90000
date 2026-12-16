@@ -6125,6 +6125,15 @@ function dataIntegrityScan(state){
   const add=(severity,code,title,detail,recordId)=>rows.push({severity,code,title,detail,recordId:String(recordId||'—')});
   const labelFund=id=>fundById.get(String(id))?.name||String(id||'ไม่ระบุ');
   const labelMember=id=>memberById.get(String(id))?.fullname||String(id||'ไม่ระบุ');
+  const memberHasFund=(memberId,fundId)=>{
+    const member=memberById.get(String(memberId));
+    return !!member&&arr(member.fundMemberships).some(link=>String(link.fundId||'')===String(fundId||''));
+  };
+  // Live schema inspection found a global UNIQUE(receipt_no) constraint.
+  // The agreed business rule restarts receipt numbering per fund, so the
+  // database constraint needs a reviewed migration before that workflow is enabled.
+  add('warning','RECEIPT_SCOPE_SCHEMA_MISMATCH','ขอบเขตเลขที่ใบเสร็จในฐานข้อมูลยังไม่ตรงกับกติกากองทุน',
+    'ฐานข้อมูลปัจจุบันบังคับเลขที่ใบเสร็จไม่ให้ซ้ำทั้งตาราง แต่กติกาการใช้งานกำหนดให้เริ่มเลขใหม่แยกตามกองทุน ต้องวางแผน Migration ก่อนใช้งานจริง','v67_payments');
   if(!state||!state._v70Counts){
     add('info','DATA_SOURCE','ยังยืนยันแหล่งข้อมูลสดไม่ได้','ไม่พบจำนวนแถวจาก Supabase adapter ผลตรวจนี้อ้างอิงเฉพาะข้อมูลที่โหลดอยู่ในหน้าจอ ไม่ถือเป็นการรับรองข้อมูลทั้งฐานข้อมูล','—');
   }
@@ -6146,6 +6155,8 @@ function dataIntegrityScan(state){
       add('critical','UNMAPPED_PAYMENT','รายการรับเงินระบุกองทุนไม่ได้','สถานะ '+p._fundMapping.status+' · ยอด '+(Number(p.amount)||0).toLocaleString('th-TH')+' บาท',id);
     if(p.fundId&&!fundById.has(String(p.fundId)))add('critical','ORPHAN_PAYMENT_FUND','รายการรับเงินอ้างถึงกองทุนที่ไม่พบ',labelFund(p.fundId),id);
     if(p.type!=='donation'&&p.memberId&&!memberById.has(String(p.memberId)))add('critical','ORPHAN_PAYMENT_MEMBER','รายการรับเงินอ้างถึงสมาชิกที่ไม่พบ',String(p.memberId),id);
+    if(['due','levy'].includes(String(p.type||''))&&p.memberId&&p.fundId&&memberById.has(String(p.memberId))&&!memberHasFund(p.memberId,p.fundId))
+      add('warning','PAYMENT_WITHOUT_FUND_MEMBERSHIP','รายการเรียกเก็บผูกกับกองทุนที่สมาชิกไม่ได้สมัคร','สมาชิก '+labelMember(p.memberId)+' ไม่มีความสัมพันธ์สมาชิกใน '+labelFund(p.fundId),id);
     if(!p.voided&&(!Number.isFinite(Number(p.amount))||Number(p.amount)<=0))add('warning','INVALID_PAYMENT_AMOUNT','ยอดรับเงินไม่ถูกต้อง','ยอดเงินต้องมากกว่า 0 · ปัจจุบัน '+String(p.amount),id);
     if(!p.voided&&p.no&&p.fundId){
       const key=String(p.fundId)+'|'+String(p.no).trim();
@@ -6159,6 +6170,8 @@ function dataIntegrityScan(state){
       add('critical','UNMAPPED_CLAIM','คำขอเคลมระบุกองทุนไม่ได้','สถานะ '+c._fundMapping.status,c.id||c.no);
     if(c.memberId&&!memberById.has(String(c.memberId)))add('critical','ORPHAN_CLAIM_MEMBER','คำขอเคลมอ้างถึงสมาชิกที่ไม่พบ',String(c.memberId),id);
     if(c.fundId&&!fundById.has(String(c.fundId)))add('critical','ORPHAN_CLAIM_FUND','คำขอเคลมอ้างถึงกองทุนที่ไม่พบ',String(c.fundId),id);
+    if(c.memberId&&c.fundId&&memberById.has(String(c.memberId))&&fundById.has(String(c.fundId))&&!memberHasFund(c.memberId,c.fundId))
+      add('warning','CLAIM_WITHOUT_FUND_MEMBERSHIP','คำขอเคลมไม่พบความสัมพันธ์สมาชิกในกองทุน','สมาชิก '+labelMember(c.memberId)+' ไม่มีความสัมพันธ์สมาชิกใน '+labelFund(c.fundId),id);
     if(c.status==='approved'&&(!Number.isFinite(Number(c.approved))||Number(c.approved)<=0))add('warning','CLAIM_AMOUNT_REVIEW','เคลมอนุมัติแล้วแต่ยอดอนุมัติไม่ถูกต้อง','ตรวจสอบยอดอนุมัติของคำขอเคลม',id);
   });
   expenses.forEach(e=>{
@@ -6167,6 +6180,9 @@ function dataIntegrityScan(state){
       add('critical','UNMAPPED_EXPENSE','รายการจ่ายระบุกองทุนไม่ได้','สถานะ '+e._fundMapping.status+' · ยอด '+(Number(e.amount)||0).toLocaleString('th-TH')+' บาท',id);
     if(e.fundId&&!fundById.has(String(e.fundId)))add('critical','ORPHAN_EXPENSE_FUND','รายการจ่ายอ้างถึงกองทุนที่ไม่พบ',String(e.fundId),id);
     if(e.claimId&&!claims.some(c=>String(c.id)===String(e.claimId)))add('warning','ORPHAN_EXPENSE_CLAIM','รายการจ่ายอ้างถึงคำขอเคลมที่ไม่พบ',String(e.claimId),id);
+    const linkedClaim=e.claimId?claims.find(c=>String(c.id)===String(e.claimId)):null;
+    if(linkedClaim&&e.fundId&&linkedClaim.fundId&&String(e.fundId)!==String(linkedClaim.fundId))
+      add('critical','EXPENSE_CLAIM_FUND_MISMATCH','กองทุนของรายการจ่ายไม่ตรงกับกองทุนของคำขอเคลม','รายการจ่ายอยู่ใน '+labelFund(e.fundId)+' แต่คำขอเคลมอยู่ใน '+labelFund(linkedClaim.fundId),id);
     if(!e.voided&&(!Number.isFinite(Number(e.amount))||Number(e.amount)<=0))add('warning','INVALID_EXPENSE_AMOUNT','ยอดจ่ายไม่ถูกต้อง','ยอดเงินต้องมากกว่า 0 · ปัจจุบัน '+String(e.amount),id);
   });
   const mapping=state&&state._fundMappingDiagnostics||{};
