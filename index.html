@@ -6199,5 +6199,52 @@ if(typeof A!=='undefined')A.integrityRefresh=()=>render();
 window.__DATA_INTEGRITY_SCAN__=dataIntegrityScan;
 </script>
 
+
+<script id="financial-control-center-v1">
+/* Read-only Financial Control Center. Uses the currently loaded snapshot; never writes data. */
+function financialControlSnapshot(state){
+  const funds=Array.isArray(state&&state.funds)?state.funds:[];
+  const pays=Array.isArray(state&&state.pays)?state.pays:[];
+  const exps=Array.isArray(state&&state.exps)?state.exps:[];
+  const sum=(xs,fn)=>xs.reduce((n,x)=>n+(Number(fn(x))||0),0);
+  const rows=funds.map(f=>{
+    const income=pays.filter(p=>!p.voided&&String(p.fundId||'')===String(f.id));
+    const expense=exps.filter(e=>!e.voided&&String(e.fundId||'')===String(f.id));
+    const opening=Number(f.opening)||0,received=sum(income,p=>p.amount),spent=sum(expense,e=>e.amount);
+    return {fundId:String(f.id),fundName:String(f.name||f.id),opening,received,spent,balance:opening+received-spent,
+      paymentCount:income.length,expenseCount:expense.length};
+  });
+  const assignedPays=pays.filter(p=>!p.voided&&p.fundId&&funds.some(f=>String(f.id)===String(p.fundId)));
+  const assignedExps=exps.filter(e=>!e.voided&&e.fundId&&funds.some(f=>String(f.id)===String(e.fundId)));
+  const unassignedPays=pays.filter(p=>!p.voided&&!p.fundId);
+  const unknownPays=pays.filter(p=>!p.voided&&p.fundId&&!funds.some(f=>String(f.id)===String(p.fundId)));
+  const unassignedExps=exps.filter(e=>!e.voided&&!e.fundId);
+  const unknownExps=exps.filter(e=>!e.voided&&e.fundId&&!funds.some(f=>String(f.id)===String(e.fundId)));
+  return {rows,totals:{opening:sum(rows,x=>x.opening),received:sum(rows,x=>x.received),spent:sum(rows,x=>x.spent),balance:sum(rows,x=>x.balance)},
+    exceptions:{unassignedPaymentCount:unassignedPays.length,unassignedPaymentAmount:sum(unassignedPays,p=>p.amount),
+      unknownPaymentCount:unknownPays.length,unknownPaymentAmount:sum(unknownPays,p=>p.amount),
+      unassignedExpenseCount:unassignedExps.length,unassignedExpenseAmount:sum(unassignedExps,e=>e.amount),
+      unknownExpenseCount:unknownExps.length,unknownExpenseAmount:sum(unknownExps,e=>e.amount)},
+    source:{funds:funds.length,payments:pays.length,expenses:exps.length},readOnly:true};
+}
+V.finControl=function(){
+  const r=financialControlSnapshot(S);
+  const cards=[['ยอดยกมา',r.totals.opening],['รายรับที่ระบุกองทุน',r.totals.received],['รายจ่ายที่ระบุกองทุน',r.totals.spent],['ยอดคงเหลือตามรายการ',r.totals.balance]];
+  const cardHtml=cards.map(x=>'<div class="kpi"><div class="lb">'+x[0]+'</div><div class="vl mono">'+money(x[1])+'</div><div class="dt">บาท · ข้อมูลที่โหลดอยู่</div></div>').join('');
+  const rows=r.rows.map(x=>'<tr><td><b>'+esc(x.fundName)+'</b><div class="sm fa mono">'+esc(x.fundId)+'</div></td><td class="num mono">'+money(x.opening)+'</td><td class="num mono">'+money(x.received)+'</td><td class="num mono">'+money(x.spent)+'</td><td class="num mono"><b>'+money(x.balance)+'</b></td><td class="num">'+x.paymentCount+' / '+x.expenseCount+'</td></tr>').join('');
+  const e=r.exceptions;
+  const exceptionRows=[['รับเงินไม่ระบุกองทุน',e.unassignedPaymentCount,e.unassignedPaymentAmount],['รับเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownPaymentCount,e.unknownPaymentAmount],['จ่ายเงินไม่ระบุกองทุน',e.unassignedExpenseCount,e.unassignedExpenseAmount],['จ่ายเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownExpenseCount,e.unknownExpenseAmount]];
+  return head('Financial Control Center','ภาพรวมยอดรับ–จ่ายแยกกองทุน · โหมดอ่านอย่างเดียว')+
+    '<div class="bn warn" style="margin-bottom:13px"><div><b>รายงานจากข้อมูลที่โหลดอยู่เท่านั้น</b><br>ยอดนี้ไม่ใช่การกระทบยอดกับบัญชีธนาคาร และไม่รวมรายการที่ยกเลิกแล้ว ไม่ดำเนินการบันทึกหรือแก้ไขธุรกรรม</div></div>'+
+    '<div class="grid g4" style="margin-bottom:13px">'+cardHtml+'</div>'+
+    '<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>สรุปแยกตามกองทุน</h3><span class="sub">'+r.rows.length+' กองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>กองทุน</th><th class="num">ยอดยกมา</th><th class="num">รายรับ</th><th class="num">รายจ่าย</th><th class="num">คงเหลือ</th><th class="num">รับ/จ่าย (รายการ)</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6"><div class="empty">ไม่มีข้อมูลกองทุนที่โหลดอยู่</div></td></tr>')+'</tbody></table></div></div>'+
+    '<div class="card an"><div class="ch"><h3>รายการที่ต้องตรวจสอบ</h3><span class="sub">ไม่รวมยอดเหล่านี้ในตารางกองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th class="num">จำนวนรายการ</th><th class="num">ยอดเงิน</th></tr></thead><tbody>'+exceptionRows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num mono">'+money(x[2])+'</td></tr>').join('')+'</tbody></table></div><p class="sm fa" style="margin-top:10px">จำนวนข้อมูลที่โหลด: '+r.source.funds+' กองทุน · '+r.source.payments+' รายการรับ · '+r.source.expenses+' รายการจ่าย</p></div>';
+};
+if(!NAV.some(n=>n.p==='finControl')){
+  const idx=NAV.findIndex(n=>n.p==='integrity');
+  NAV.splice(idx<0?NAV.length:idx+1,0,{p:'finControl',i:'wallet',t:'Financial Control Center',perm:'fin.view'});
+}
+</script>
+
 </body>
 </html>
