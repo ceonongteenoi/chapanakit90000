@@ -88,6 +88,34 @@ test('financial totals include only settled receipts, donations, and paid expens
   assert.equal(result.exceptions.nonPaidExpenseAmount,225);
 });
 
+const settlementStart = html.indexOf('function isSettledPayment(p){');
+const settlementEnd = html.indexOf('\\nfunction finForFund', settlementStart);
+assert.notEqual(settlementStart, -1, 'settlement predicates must exist');
+assert.notEqual(settlementEnd, -1, 'settlement predicates must precede per-fund finance calculation');
+const settlement = vm.runInNewContext('(function(){'+html.slice(settlementStart, settlementEnd)+';return {isSettledPayment,isSettledExpense}})()', {});
+
+test('legacy finance aggregates include only settled payments and paid expenses', () => {
+  const {isSettledPayment,isSettledExpense} = settlement;
+  assert.equal(isSettledPayment({amount:10}), true, 'legacy local records without status remain compatible');
+  assert.equal(isSettledPayment({amount:10,paymentStatus:'paid'}), true);
+  assert.equal(isSettledPayment({amount:10,paymentStatus:'pending'}), false);
+  assert.equal(isSettledPayment({amount:10,paymentStatus:'refunded'}), false);
+  assert.equal(isSettledPayment({amount:10,paymentStatus:'voided'}), false);
+  assert.equal(isSettledPayment({amount:10,voided:true}), false);
+  assert.equal(isSettledExpense({amount:10}), true, 'legacy local records without status remain compatible');
+  assert.equal(isSettledExpense({amount:10,status:'paid'}), true);
+  for (const status of ['pending','approved','rejected','voided']) {
+    assert.equal(isSettledExpense({amount:10,status}), false, status+' expense must not affect cash totals');
+  }
+  assert.ok(html.includes("paymentStatus:p.payment_status||'paid'"), 'normalized payments must retain their real payment status');
+  assert.ok(html.includes("paymentStatus:p.payment_status||'paid',voided:p.payment_status==='voided'"), 'donations must retain their real payment status');
+  assert.ok(html.includes("status:e.status||'pending',voided:e.status==='voided'"), 'normalized expenses must retain their real workflow status');
+  assert.ok(html.includes("filter(isSettledPayment)"), 'fund summaries must use the settled payment predicate');
+  assert.ok(html.includes("filter(isSettledExpense)"), 'fund summaries must use the paid expense predicate');
+  assert.ok(html.includes("isSettledPayment(r.obj)"), 'ledger KPI totals must exclude pending and refunded receipts');
+  assert.ok(html.includes("isSettledExpense(r.obj)"), 'ledger KPI totals must exclude pending and approved expenses');
+});
+
 test('unassigned and unknown-fund transactions are excluded from fund totals', () => {
   const result = snapshot({
     funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:0}],
