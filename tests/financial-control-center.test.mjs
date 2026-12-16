@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const wrangler = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
 const start = html.indexOf('function financialControlSnapshot(state){');
 const end = html.indexOf('\nV.finControl=function()', start);
 assert.notEqual(start, -1, 'financial snapshot helper must exist');
@@ -74,4 +75,12 @@ test('snapshot is read-only and tolerates missing collections', () => {
   assert.equal(JSON.stringify(input),before);
   assert.equal(result.readOnly,true);
   assert.equal(snapshot(null).rows.length,0);
+});
+
+test('financial page enforces finance permission and Wrangler preview config is explicit', () => {
+  assert.ok(html.includes("if(!can('fin.view'))"));
+  assert.ok(html.includes("perm:'fin.view'"));
+  assert.equal(wrangler.name, 'chapanakit90000');
+  assert.deepEqual(JSON.parse(JSON.stringify(wrangler.previews)), {});
+  assert.equal(wrangler.assets.directory, '.');
 });
