@@ -19,8 +19,8 @@ const sourceStatus = vm.runInNewContext('(' + html.slice(sourceStart, sourceEnd)
 test('financial totals are isolated by fund and include opening balances', () => {
   const result = snapshot({
     funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000},{id:'F2',name:'กองทุนสอง',opening:200}],
-    pays: [{id:'P1',fundId:'F1',amount:100,voided:false}],
-    exps: [{id:'E1',fundId:'F1',amount:40,voided:false}]
+    pays: [{id:'P1',fundId:'F1',amount:100,paymentStatus:'paid'}],
+    exps: [{id:'E1',fundId:'F1',amount:40,status:'paid'}]
   });
   assert.deepEqual(JSON.parse(JSON.stringify(result.rows)), [
     {fundId:'F1',fundName:'กองทุนหนึ่ง',opening:1000,received:100,spent:40,balance:1060,paymentCount:1,expenseCount:1},
@@ -33,15 +33,15 @@ test('voided and invalid amounts never inflate fund totals and are reported sepa
   const result = snapshot({
     funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000}],
     pays: [
-      {id:'P1',fundId:'F1',amount:100,voided:false},
-      {id:'P2',fundId:'F1',amount:500,voided:true},
-      {id:'P3',fundId:'F1',amount:-50,voided:false},
-      {id:'P4',fundId:'F1',amount:0,voided:false}
+      {id:'P1',fundId:'F1',amount:100,paymentStatus:'paid'},
+      {id:'P2',fundId:'F1',amount:500,paymentStatus:'voided'},
+      {id:'P3',fundId:'F1',amount:-50,paymentStatus:'paid'},
+      {id:'P4',fundId:'F1',amount:0,paymentStatus:'paid'}
     ],
     exps: [
-      {id:'E1',fundId:'F1',amount:40,voided:false},
-      {id:'E2',fundId:'F1',amount:80,voided:true},
-      {id:'E3',fundId:'F1',amount:-10,voided:false}
+      {id:'E1',fundId:'F1',amount:40,status:'paid'},
+      {id:'E2',fundId:'F1',amount:80,status:'voided'},
+      {id:'E3',fundId:'F1',amount:-10,status:'paid'}
     ]
   });
   assert.equal(result.rows[0].received,100);
@@ -53,16 +53,51 @@ test('voided and invalid amounts never inflate fund totals and are reported sepa
   assert.equal(result.exceptions.invalidExpenseAmount,-10);
 });
 
+
+test('financial totals include only settled receipts, donations, and paid expenses', () => {
+  const result = snapshot({
+    funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000}],
+    pays: [
+      {id:'P1',fundId:'F1',amount:100,paymentStatus:'paid'},
+      {id:'P2',fundId:'F1',amount:200,paymentStatus:'pending'},
+      {id:'P3',fundId:'F1',amount:50,paymentStatus:'refunded'},
+      {id:'P4',fundId:'F1',amount:20,paymentStatus:'voided'}
+    ],
+    donations: [
+      {id:'D1',fundId:'F1',amount:30,paymentStatus:'paid'},
+      {id:'D2',fundId:'F1',amount:40,paymentStatus:'pending'}
+    ],
+    exps: [
+      {id:'E1',fundId:'F1',amount:40,status:'paid'},
+      {id:'E2',fundId:'F1',amount:90,status:'pending'},
+      {id:'E3',fundId:'F1',amount:70,status:'approved'},
+      {id:'E4',fundId:'F1',amount:60,status:'rejected'},
+      {id:'E5',fundId:'F1',amount:5,status:'voided'}
+    ]
+  });
+  assert.equal(result.rows[0].received,130);
+  assert.equal(result.rows[0].spent,40);
+  assert.equal(result.rows[0].balance,1090);
+  assert.equal(result.rows[0].paymentCount,2);
+  assert.equal(result.rows[0].expenseCount,1);
+  assert.equal(result.exceptions.nonPaidPaymentCount,4);
+  assert.equal(result.exceptions.nonPaidPaymentAmount,310);
+  assert.equal(result.exceptions.refundedPaymentCount,1);
+  assert.equal(result.exceptions.refundedPaymentAmount,50);
+  assert.equal(result.exceptions.nonPaidExpenseCount,4);
+  assert.equal(result.exceptions.nonPaidExpenseAmount,225);
+});
+
 test('unassigned and unknown-fund transactions are excluded from fund totals', () => {
   const result = snapshot({
     funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:0}],
     pays: [
-      {id:'P1',fundId:null,amount:25,voided:false},
-      {id:'P2',fundId:'F404',amount:30,voided:false}
+      {id:'P1',fundId:null,amount:25,paymentStatus:'paid'},
+      {id:'P2',fundId:'F404',amount:30,paymentStatus:'paid'}
     ],
     exps: [
-      {id:'E1',fundId:'',amount:5,voided:false},
-      {id:'E2',fundId:'F404',amount:7,voided:false}
+      {id:'E1',fundId:'',amount:5,status:'paid'},
+      {id:'E2',fundId:'F404',amount:7,status:'paid'}
     ]
   });
   assert.equal(result.totals.received,0);
@@ -83,7 +118,7 @@ test('snapshot is read-only and tolerates missing collections', () => {
 });
 
 test('financial reports fail closed unless a fresh, read-only Supabase source is verified', () => {
-  const required = ['v67_funds','v67_payments','v67_expenses'];
+  const required = ['v67_funds','v67_payments','v70_donations','v67_expenses'];
   const counts = Object.fromEntries(required.map(key => [key, 0]));
   const localOnly = sourceStatus({funds:[{id:'F1',opening:500}],_v70Counts:counts});
   assert.equal(localOnly.verified, false);
@@ -103,6 +138,7 @@ test('financial page enforces finance permission and Wrangler preview config is 
   assert.ok(html.includes("financialControlReadTable('v67_funds','id,name,opening_balance')"));
   assert.ok(html.includes("encodeURIComponent(projection)+'&order=id.asc'"), 'paged financial reads must use deterministic ordering');
   assert.ok(html.includes("financialControlReadTable('v67_payments','id,fund_id,amount,payment_status,paid_at,created_at')"));
+  assert.ok(html.includes("financialControlReadTable('v70_donations','id,fund_id,amount,payment_status,donation_date,created_at')"));
   assert.ok(html.includes("financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')"));
   assert.ok(html.includes("A.finControlRefresh=financialControlRefresh"));
   assert.ok(html.includes('แสดงเฉพาะรายการที่บัญชีนี้มีสิทธิ์อ่านตาม RLS'), 'report must disclose RLS-scoped totals');
