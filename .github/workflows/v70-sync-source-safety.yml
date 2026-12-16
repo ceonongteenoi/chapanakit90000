@@ -6,6 +6,8 @@ on:
     paths:
       - "supabase/functions/v70-sync/**"
       - "tests/v70-sync-source-baseline.test.mjs"
+      - "tests/v70-sync-expense-transition.test.mjs"
+      - "tests/v70-sync-expense-authorization.test.mjs"
       - ".github/workflows/v70-sync-source-safety.yml"
   push:
     branches: [fix/admin-intelligence-content-range-semantics]
@@ -29,3 +31,5 @@ jobs:
         run: node tests/v70-sync-source-baseline.test.mjs
       - name: Test proposed expense transition guard
         run: node --test tests/v70-sync-expense-transition.test.mjs
+      - name: Test proposed expense authorization policy
+        run: node --test tests/v70-sync-expense-authorization.test.mjs
