@@ -106,6 +106,13 @@ test('financial page enforces finance permission and Wrangler preview config is 
   assert.ok(html.includes("financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')"));
   assert.ok(html.includes("A.finControlRefresh=financialControlRefresh"));
   assert.ok(html.includes('แสดงเฉพาะรายการที่บัญชีนี้มีสิทธิ์อ่านตาม RLS'), 'report must disclose RLS-scoped totals');
+  assert.ok(html.includes("if(!sess||sess.role!=='admin')"), 'Admin Intelligence must be admin-only');
+  assert.ok(html.includes("method:'HEAD'"), 'Admin Intelligence must count rows without downloading records');
+  assert.ok(html.includes("table==='v67_app_settings'?'setting_key':'id'"), 'settings count must use its actual primary key column');
+  assert.ok(html.includes("Prefer:'count=exact'"), 'Admin Intelligence must use exact counts');
+  assert.ok(html.includes("if(!NAV.some(n=>n.p==='adminIntel'))"), 'Admin Intelligence must be a separate navigation page');
+  assert.ok(html.includes("Rule-based"), 'operational signals must be identified as rule-based, not AI output');
+
   assert.ok(!html.includes("financialControlReadTable('v67_members'"));
   assert.ok(html.includes("perm:'fin.view'"));
   assert.equal(wrangler.name, 'chapanakit90000');
