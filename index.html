@@ -6234,19 +6234,77 @@ function financialControlSnapshot(state){
       invalidExpenseCount:invalidExps.length,invalidExpenseAmount:sum(invalidExps,e=>e.amount)},
     source:{funds:funds.length,payments:pays.length,expenses:exps.length},readOnly:true};
 }
+const FIN_CONTROL={data:null,_source:null,_v70Counts:null,busy:false,error:''};
+async function financialControlReadTable(table,projection){
+  const rows=[];let start=0;const page=500;
+  for(;;){
+    const batch=await sbf('/rest/v1/'+table+'?select='+encodeURIComponent(projection),{h:{Range:start+'-'+(start+page-1),'Range-Unit':'items'}});
+    if(!Array.isArray(batch))throw new Error('อ่าน '+table+' ไม่สำเร็จ');
+    rows.push(...batch);if(batch.length<page)break;start+=page;
+    if(start>20000)throw new Error('ข้อมูล '+table+' เกินขอบเขตที่กำหนด');
+  }
+  return rows;
+}
+async function financialControlRefresh(){
+  if(!can('fin.view'))return toast('ไม่มีสิทธิ์ดูรายงานการเงิน','bad');
+  if(location.hostname!=='chapanakit90000.vercel.app')return toast('การอ่านข้อมูลจริงเปิดได้เฉพาะโดเมน Production ที่กำหนดเท่านั้น','warn');
+  if(!SB.cfg.sess)return toast('กรุณาเข้าสู่ระบบ Supabase ก่อนโหลดรายงาน','warn');
+  if(FIN_CONTROL.busy)return;
+  FIN_CONTROL.busy=true;FIN_CONTROL.error='';render();
+  try{
+    await sbAuth();
+    const [fundRows,paymentRows,expenseRows]=await Promise.all([
+      financialControlReadTable('v67_funds','id,name,opening_balance'),
+      financialControlReadTable('v67_payments','id,fund_id,amount,payment_status,paid_at,created_at'),
+      financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')
+    ]);
+    const data={
+      funds:fundRows.map(f=>({id:String(f.id),name:String(f.name||f.id),opening:Number(f.opening_balance)||0})),
+      pays:paymentRows.map(p=>({id:p.id,fundId:p.fund_id?String(p.fund_id):null,amount:Number(p.amount),voided:p.payment_status==='voided'})),
+      exps:expenseRows.map(e=>({id:e.id,fundId:e.fund_id?String(e.fund_id):null,amount:Number(e.amount),voided:e.status==='voided'})),
+      _v70Counts:{v67_funds:fundRows.length,v67_payments:paymentRows.length,v67_expenses:expenseRows.length},
+      _source:{provider:'supabase',connection:'connected',readOnly:true,environment:'production',lastSuccessfulReadAt:new Date().toISOString()}
+    };
+    FIN_CONTROL.data=data;FIN_CONTROL._source=data._source;FIN_CONTROL._v70Counts=data._v70Counts;
+    FIN_CONTROL.error='';toast('โหลดรายงานจาก Supabase สำเร็จ · อ่านอย่างเดียว','ok');
+  }catch(e){FIN_CONTROL.data=null;FIN_CONTROL._source=null;FIN_CONTROL._v70Counts=null;FIN_CONTROL.error=String(e&&e.message||e).slice(0,220);toast('โหลดรายงานไม่สำเร็จ: '+FIN_CONTROL.error,'bad')}
+  finally{FIN_CONTROL.busy=false;render()}
+}
+function financialControlSourceStatus(state){
+  const required=['v67_funds','v67_payments','v67_expenses'];
+  const source=state&&state._source||{},counts=state&&state._v70Counts||{};
+  const missingTables=required.filter(k=>!Object.prototype.hasOwnProperty.call(counts,k)||!Number.isInteger(Number(counts[k]))||Number(counts[k])<0);
+  const readAt=Date.parse(source.lastSuccessfulReadAt||''),age=Date.now()-readAt;
+  const fresh=Number.isFinite(readAt)&&age>=-60000&&age<=300000;
+  const validEnvironment=source.environment==='production';
+  const verified=source.provider==='supabase'&&source.connection==='connected'&&source.readOnly===true&&validEnvironment&&fresh&&missingTables.length===0;
+  return {verified,missingTables,fresh,environment:validEnvironment?'production':'unknown',provider:source.provider||'unknown'};
+}
 V.finControl=function(){
-  const r=financialControlSnapshot(S);
+  if(!can('fin.view')){need('fin.view');return '<div class="bn bad"><div><b>ไม่มีสิทธิ์เข้าถึงรายงานการเงิน</b><br>กรุณาติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์ที่เหมาะสม</div></div>';}
+  const status=financialControlSourceStatus(FIN_CONTROL);
+  const previewGuard=typeof window!=='undefined'&&!!window.__V100_NETWORK_GUARD__;
+  if(!status.verified||previewGuard){
+    const missing=status.missingTables.length?'<br>ตารางที่ยังไม่มีข้อมูลอ่านสำเร็จ: '+status.missingTables.map(esc).join(', '):'';
+    const error=FIN_CONTROL.error?'<br>รายละเอียด: '+esc(FIN_CONTROL.error):'';
+    return head('Financial Control Center','รายงานการเงิน · อ่านจากฐานข้อมูลกลางโดยตรง')+
+      '<div class="bn '+(FIN_CONTROL.error?'bad':'warn')+'" style="margin-bottom:13px"><div><b>ยังไม่แสดงยอดการเงินจนกว่าจะอ่าน Supabase สำเร็จ</b><br>ระบบจะอ่านเฉพาะตารางกองทุน รายการรับเงิน และรายการจ่ายเงิน ผ่านเซสชันที่เข้าสู่ระบบและ RLS ของ Supabase โดยไม่ใช้ข้อมูล localStorage และไม่เขียนข้อมูลกลับ'+missing+error+'<br><span class="sm">จำกัดการอ่านไว้ที่โดเมน Production · ข้อมูลจะอยู่ในหน่วยความจำของหน้านี้เท่านั้น</span></div></div>'+
+      '<div class="card"><div class="ch"><h3>สถานะแหล่งข้อมูล</h3><span class="pill p-warn">รอโหลดข้อมูลจริง</span></div><div class="tw"><table class="t"><tbody><tr><td>ผู้ให้บริการ</td><td class="mono">'+esc(status.provider)+'</td></tr><tr><td>สภาพแวดล้อม</td><td>'+esc(status.environment)+'</td></tr><tr><td>เวลาอ่านล่าสุด</td><td>'+(status.fresh?'ภายใน 5 นาที':'ยังไม่มีข้อมูล')+'</td></tr><tr><td>การเขียนข้อมูล</td><td>ปิด · Read-only</td></tr></tbody></table></div><div style="padding:12px"><button class="btn primary" data-act="finControlRefresh" '+(FIN_CONTROL.busy?'disabled':'')+'>'+(FIN_CONTROL.busy?'กำลังอ่าน Supabase…':'โหลดรายงานจาก Supabase')+'</button></div></div>';
+  }
+  const r=financialControlSnapshot(FIN_CONTROL.data);
   const cards=[['ยอดยกมา',r.totals.opening],['รายรับที่ระบุกองทุน',r.totals.received],['รายจ่ายที่ระบุกองทุน',r.totals.spent],['ยอดคงเหลือตามรายการ',r.totals.balance]];
-  const cardHtml=cards.map(x=>'<div class="kpi"><div class="lb">'+x[0]+'</div><div class="vl mono">'+money(x[1])+'</div><div class="dt">บาท · ข้อมูลที่โหลดอยู่</div></div>').join('');
+  const cardHtml=cards.map(x=>'<div class="kpi"><div class="lb">'+x[0]+'</div><div class="vl mono">'+money(x[1])+'</div><div class="dt">บาท · Supabase Production · อ่านอย่างเดียว</div></div>').join('');
   const rows=r.rows.map(x=>'<tr><td><b>'+esc(x.fundName)+'</b><div class="sm fa mono">'+esc(x.fundId)+'</div></td><td class="num mono">'+money(x.opening)+'</td><td class="num mono">'+money(x.received)+'</td><td class="num mono">'+money(x.spent)+'</td><td class="num mono"><b>'+money(x.balance)+'</b></td><td class="num">'+x.paymentCount+' / '+x.expenseCount+'</td></tr>').join('');
   const e=r.exceptions;
   const exceptionRows=[['รับเงินไม่ระบุกองทุน',e.unassignedPaymentCount,e.unassignedPaymentAmount],['รับเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownPaymentCount,e.unknownPaymentAmount],['จ่ายเงินไม่ระบุกองทุน',e.unassignedExpenseCount,e.unassignedExpenseAmount],['จ่ายเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownExpenseCount,e.unknownExpenseAmount],['รับเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidPaymentCount,e.invalidPaymentAmount],['จ่ายเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidExpenseCount,e.invalidExpenseAmount]];
   return head('Financial Control Center','ภาพรวมยอดรับ–จ่ายแยกกองทุน · โหมดอ่านอย่างเดียว')+
-    '<div class="bn warn" style="margin-bottom:13px"><div><b>รายงานจากข้อมูลที่โหลดอยู่เท่านั้น</b><br>ยอดนี้ไม่ใช่การกระทบยอดกับบัญชีธนาคาร และไม่รวมรายการที่ยกเลิกแล้ว ไม่ดำเนินการบันทึกหรือแก้ไขธุรกรรม</div></div>'+
+    '<div class="bn warn" style="margin-bottom:13px"><div><b>รายงานจาก Supabase Production · อ่านอย่างเดียว</b><br>อ่านข้อมูลสำเร็จภายใน 5 นาทีล่าสุด ยอดนี้ไม่ใช่การกระทบยอดกับบัญชีธนาคาร และไม่รวมรายการที่ยกเลิกแล้ว</div></div>'+
     '<div class="grid g4" style="margin-bottom:13px">'+cardHtml+'</div>'+
     '<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>สรุปแยกตามกองทุน</h3><span class="sub">'+r.rows.length+' กองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>กองทุน</th><th class="num">ยอดยกมา</th><th class="num">รายรับ</th><th class="num">รายจ่าย</th><th class="num">คงเหลือ</th><th class="num">รับ/จ่าย (รายการ)</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6"><div class="empty">ไม่มีข้อมูลกองทุนที่โหลดอยู่</div></td></tr>')+'</tbody></table></div></div>'+
-    '<div class="card an"><div class="ch"><h3>รายการที่ต้องตรวจสอบ</h3><span class="sub">ไม่รวมยอดเหล่านี้ในตารางกองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th class="num">จำนวนรายการ</th><th class="num">ยอดเงิน</th></tr></thead><tbody>'+exceptionRows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num mono">'+money(x[2])+'</td></tr>').join('')+'</tbody></table></div><p class="sm fa" style="margin-top:10px">จำนวนข้อมูลที่โหลด: '+r.source.funds+' กองทุน · '+r.source.payments+' รายการรับ · '+r.source.expenses+' รายการจ่าย</p></div>';
+    '<div class="card an"><div class="ch"><h3>รายการที่ต้องตรวจสอบ</h3><span class="sub">ไม่รวมยอดเหล่านี้ในตารางกองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th class="num">จำนวนรายการ</th><th class="num">ยอดเงิน</th></tr></thead><tbody>'+exceptionRows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num mono">'+money(x[2])+'</td></tr>').join('')+'</tbody></table></div><p class="sm fa" style="margin-top:10px">จำนวนข้อมูลที่โหลด: '+r.source.funds+' กองทุน · '+r.source.payments+' รายการรับ · '+r.source.expenses+' รายการจ่าย · <button class="btn s" data-act="finControlRefresh" '+(FIN_CONTROL.busy?'disabled':'')+'>รีเฟรช</button></p></div>';
 };
+A.finControlRefresh=financialControlRefresh;
+setInterval(()=>{if(FIN_CONTROL._source){const age=Date.now()-Date.parse(FIN_CONTROL._source.lastSuccessfulReadAt||'');if(!Number.isFinite(age)||age>300000){FIN_CONTROL.data=null;FIN_CONTROL._source=null;FIN_CONTROL._v70Counts=null;if(ui.page==='finControl')render()}}},30000);
 if(!NAV.some(n=>n.p==='finControl')){
   const idx=NAV.findIndex(n=>n.p==='integrity');
   NAV.splice(idx<0?NAV.length:idx+1,0,{p:'finControl',i:'wallet',t:'Financial Control Center',perm:'fin.view'});
