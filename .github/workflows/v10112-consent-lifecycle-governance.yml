@@ -1,0 +1,28 @@
+name: V101.12 Consent Lifecycle Governance
+on:
+  pull_request:
+    paths:
+      - 'preview/v10112-consent-lifecycle-governance.html'
+      - 'tests/v10112-consent-lifecycle-governance.test.mjs'
+      - 'docs/V101.12-CONSENT-LIFECYCLE-GOVERNANCE.md'
+      - '.github/workflows/v10112-consent-lifecycle-governance.yml'
+  push:
+    branches:
+      - 'v10112-consent-lifecycle-governance-preview'
+    paths:
+      - 'preview/v10112-consent-lifecycle-governance.html'
+      - 'tests/v10112-consent-lifecycle-governance.test.mjs'
+      - 'docs/V101.12-CONSENT-LIFECYCLE-GOVERNANCE.md'
+      - '.github/workflows/v10112-consent-lifecycle-governance.yml'
+permissions:
+  contents: read
+jobs:
+  consent-lifecycle-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run consent lifecycle and privacy contracts
+        run: node --test tests/v10112-consent-lifecycle-governance.test.mjs
