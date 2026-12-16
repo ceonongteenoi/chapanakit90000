@@ -6324,6 +6324,9 @@ const ADMIN_INTEL_TABLES=[
   ['เงินบริจาค','v70_donations','การเงิน']
 ];
 const ADMIN_INTEL={busy:false,data:null,error:'',lastReadAt:''};
+function adminIntelIsDatabaseAdmin(profile){
+  return !!profile&&profile.app_role==='admin'&&profile.is_active===true;
+}
 function adminIntelParseExactCount(contentRange){
   const value=String(contentRange||'').trim();
   if(value==='*/0')return 0;
@@ -6354,6 +6357,10 @@ async function adminIntelRefresh(){
   ADMIN_INTEL.busy=true;ADMIN_INTEL.error='';render();
   try{
     await sbAuth();
+    const authUser=await sbf('/auth/v1/user');
+    if(!authUser||typeof authUser.id!=='string'||!authUser.id)throw new Error('ไม่สามารถยืนยันตัวตน Supabase ได้');
+    const profileRows=await sbf('/rest/v1/v67_profiles?select=app_role,is_active&user_id=eq.'+encodeURIComponent(authUser.id));
+    if(!Array.isArray(profileRows)||profileRows.length!==1||!adminIntelIsDatabaseAdmin(profileRows[0]))throw new Error('บัญชี Supabase นี้ไม่มีสิทธิ์ Admin ที่ใช้งานอยู่');
     const entries=await Promise.all(ADMIN_INTEL_TABLES.map(async x=>[x[1],await adminIntelReadCount(x[1])]));
     ADMIN_INTEL.data=Object.fromEntries(entries);
     ADMIN_INTEL.lastReadAt=new Date().toISOString();
