@@ -1,0 +1,20 @@
+name: Fund mapping regression
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [fix/fund-mapping-reconciliation-preview]
+    paths:
+      - index.html
+      - tests/fund-mapping-regression.mjs
+      - .github/workflows/fund-mapping-regression.yml
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run fund mapping and per-fund arrears regression
+        run: node tests/fund-mapping-regression.mjs
