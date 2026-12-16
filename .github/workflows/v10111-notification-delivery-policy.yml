@@ -1,0 +1,28 @@
+name: V101.11 Notification Delivery Policy
+on:
+  pull_request:
+    paths:
+      - 'preview/v10111-notification-delivery-policy.html'
+      - 'tests/v10111-notification-delivery-policy.test.mjs'
+      - 'docs/V101.11-NOTIFICATION-DELIVERY-POLICY.md'
+      - '.github/workflows/v10111-notification-delivery-policy.yml'
+  push:
+    branches:
+      - 'v10111-notification-delivery-policy-preview'
+    paths:
+      - 'preview/v10111-notification-delivery-policy.html'
+      - 'tests/v10111-notification-delivery-policy.test.mjs'
+      - 'docs/V101.11-NOTIFICATION-DELIVERY-POLICY.md'
+      - '.github/workflows/v10111-notification-delivery-policy.yml'
+permissions:
+  contents: read
+jobs:
+  delivery-policy-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run delivery policy and privacy contracts
+        run: node --test tests/v10111-notification-delivery-policy.test.mjs
