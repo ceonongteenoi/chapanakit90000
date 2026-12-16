@@ -79,8 +79,8 @@ assert.equal(allFunds.owedAmt, 230, 'aggregate arrears must sum fund-specific am
 assert.equal(allFunds.total, 330, 'aggregate paid total must exclude unassigned and voided records');
 assert.equal(allFunds.unassignedAmount, 999, 'unmapped payments must remain separately visible');
 assert.equal(allFunds.owedByFund.length, 2, 'aggregate result must retain a per-fund breakdown');
-assert.match(source, /function evaluate\\(m,dd,ck,fundId\\)/, 'claim eligibility must accept the selected fund');
-assert.match(source, /evaluate\\(m,f\\.deathDate\\.value,f\\.cause\\.value,f\\.fundId\\.value\\)/, 'claim form must calculate eligibility against its selected fund');
+assert.ok(source.includes('function evaluate(m,dd,ck,fundId)'), 'claim eligibility must accept the selected fund');
+assert.ok(source.includes('evaluate(m,f.deathDate.value,f.cause.value,f.fundId.value)'), 'claim form must calculate eligibility against its selected fund');
 
 console.log('Fund mapping regression: PASS');
 console.log('Covered: mapped, missing, unknown, invalid, diagnostic totals, source traceability, and no F1 fallback.');
