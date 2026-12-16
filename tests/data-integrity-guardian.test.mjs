@@ -77,5 +77,15 @@ assert.ok(!crossFundOnly.rows.some(x => x.code === 'DUP_RECEIPT'), 'receipt numb
 assert.match(source, /V\.integrity=function\(\)/);
 assert.match(source, /Data Integrity Guardian/);
 assert.match(source, /perm:'audit\.view'/);
+
+const countStart = source.indexOf('// Lightweight diagnostics: HEAD + exact count; never download table rows.');
+const countEnd = source.indexOf('async function load()', countStart);
+assert.notEqual(countStart, -1, 'count adapter must use the hardened HEAD implementation');
+assert.notEqual(countEnd, -1, 'count adapter source must be bounded');
+const countAdapter = source.slice(countStart, countEnd);
+assert.match(countAdapter, /method:'HEAD'/, 'row counts must not download records');
+assert.doesNotMatch(countAdapter, /select=\\*/, 'count adapter must not request every column');
+assert.match(countAdapter, /v67_profiles:'user_id'/, 'profile count must use its actual primary key');
+assert.match(countAdapter, /v67_app_settings:'setting_key'/, 'settings count must use its actual primary key');
 console.log('Data Integrity Guardian regression: PASS');
 console.log('Covered: duplicate member-fund links, fund-scoped receipt duplicates, unresolved mapping, orphan references, invalid amounts, and source coverage.');
