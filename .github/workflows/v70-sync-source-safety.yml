@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "supabase/functions/v70-sync/**"
+      - "index.html"
+      - "tests/fund-mapping-regression.mjs"
+      - "tests/v91-regression.mjs"
       - "tests/v70-sync-source-baseline.test.mjs"
       - "tests/v70-sync-expense-transition.test.mjs"
       - "tests/v70-sync-expense-authorization.test.mjs"
@@ -42,3 +45,7 @@ jobs:
         run: node --test tests/v70-sync-idempotency-contract.test.mjs
       - name: Test proposed paid expense reversal guard
         run: node --test tests/v70-sync-expense-reversal.test.mjs
+      - name: Test fund mapping and per-fund arrears regression
+        run: node tests/fund-mapping-regression.mjs
+      - name: Test inline scripts and V91 regression checks
+        run: node tests/v91-regression.mjs
