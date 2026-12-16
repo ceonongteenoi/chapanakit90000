@@ -100,6 +100,15 @@ The profile and permission helper functions are SECURITY DEFINER and derive the 
 9. Test that a caller cannot use RPC arguments to change actor, fund, tambon, member, status, receipt number, or audit attribution outside their permission.
 10. Do not create a Production migration or change deployed Edge Function until all tests pass in a disposable Supabase project.
 
+
+## Immediate source-level mitigation applied (not deployed)
+
+The source-controlled `v70-sync` allowlist now sets `deleteAllowed: false` for both `member_fund` and `beneficiary`. The source safety test now fails if any entity re-enables permanent deletion through this Edge Function.
+
+This closes only the Edge Function route in the repository source. It does **not** change the deployed Production v7 function, direct authenticated table DML grants, RLS DELETE policies, or the parent-member cascade path. Those remain open remediation items requiring a separately reviewed database migration and deployment approval. Do not represent this source-only mitigation as a Production fix.
+
+A beneficiary archival/status field has not yet been verified in the live schema. Until its lifecycle and audit design are implemented, beneficiary deletion remains disabled rather than pretending an existing update is an archival operation.
+
 ## Explicit exclusions
 
 - No role, grant, policy, trigger, function, or schema was created or altered.
