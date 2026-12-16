@@ -1951,7 +1951,7 @@ function fin(m,fundId){
   const parts=fundIds.map(id=>finForFund(m,id)),pays=parts.flatMap(x=>x.pays);
   const owedByFund=parts.filter(x=>x.owedAmt>0).map(x=>({fundId:x.fundId,fundName:x.fundName,years:x.owed,details:x.owedDetails,entryOwed:x.entryOwed,amount:x.owedAmt,membershipStatus:x.membershipStatus}));
   const fundMembershipReview=parts.filter(x=>x.reviewRequired).map(x=>({fundId:x.fundId,fundName:x.fundName,status:x.membershipStatus,joinedAt:x.joinedAt}));
-  const owed=parts.flatMap(x=>x.owed.map(y=>x.fundName+' · '+y));
+  const owed=parts.length===1?parts[0].owed:parts.flatMap(x=>x.owed.map(y=>x.fundName+' · '+y));
   const owedDetails=parts.flatMap(x=>x.owedDetails.map(d=>({...d,fundId:x.fundId,fundName:x.fundName})));
   const last=pays.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
   const unassignedPays=allPays.filter(p=>!p.voided&&!p.fundId);
