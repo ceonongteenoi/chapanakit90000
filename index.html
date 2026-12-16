@@ -6234,16 +6234,34 @@ function financialControlSnapshot(state){
       invalidExpenseCount:invalidExps.length,invalidExpenseAmount:sum(invalidExps,e=>e.amount)},
     source:{funds:funds.length,payments:pays.length,expenses:exps.length},readOnly:true};
 }
+function financialControlSourceStatus(state){
+  const required=['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_levy_items','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'];
+  const source=state&&state._source||{},counts=state&&state._v70Counts||{};
+  const missingTables=required.filter(k=>!Object.prototype.hasOwnProperty.call(counts,k)||!Number.isInteger(Number(counts[k]))||Number(counts[k])<0);
+  const readAt=Date.parse(source.lastSuccessfulReadAt||''),age=Date.now()-readAt;
+  const fresh=Number.isFinite(readAt)&&age>=-60000&&age<=300000;
+  const validEnvironment=['preview','staging','production'].includes(source.environment);
+  const verified=source.provider==='supabase'&&source.connection==='connected'&&source.readOnly===true&&validEnvironment&&fresh&&missingTables.length===0;
+  return {verified,missingTables,fresh,environment:validEnvironment?source.environment:'unknown',provider:source.provider||'unknown'};
+}
 V.finControl=function(){
   if(!can('fin.view')){need('fin.view');return '<div class="bn bad"><div><b>ไม่มีสิทธิ์เข้าถึงรายงานการเงิน</b><br>กรุณาติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์ที่เหมาะสม</div></div>';}
+  const status=financialControlSourceStatus(S);
+  const previewGuard=typeof window!=='undefined'&&!!window.__V100_NETWORK_GUARD__;
+  if(!status.verified||previewGuard){
+    const missing=status.missingTables.length?'<br>ตารางที่ยังไม่มีจำนวนแถวรับรอง: '+status.missingTables.map(esc).join(', '):'';
+    return head('Financial Control Center','รายงานการเงิน · ตรวจสอบแหล่งข้อมูลก่อนแสดงยอด')+
+      '<div class="bn bad" style="margin-bottom:13px"><div><b>ยังไม่แสดงยอดการเงิน เพราะยืนยันข้อมูลสดจาก Supabase ไม่ได้</b><br>ข้อมูลใน Preview ปัจจุบันมีการบันทึกผ่าน localStorage และปิดการเชื่อมต่อเขียนข้อมูลระยะไกล จึงห้ามนำตัวเลขในเครื่องมาใช้แทนยอดจริง'+missing+'<br><span class="sm">จะแสดงรายงานเมื่อ Adapter อ่าน Supabase สำเร็จ มีข้อมูลครบตามขอบเขต และระบุเวลาอ่านล่าสุดไม่เกิน 5 นาที โดยเป็นการอ่านอย่างเดียว</span></div></div>'+
+      '<div class="card"><div class="ch"><h3>สถานะแหล่งข้อมูล</h3><span class="pill p-bad">ยังไม่ผ่านการยืนยัน</span></div><div class="tw"><table class="t"><tbody><tr><td>ผู้ให้บริการ</td><td class="mono">'+esc(status.provider)+'</td></tr><tr><td>สภาพแวดล้อม</td><td>'+esc(status.environment)+'</td></tr><tr><td>เวลาอ่านล่าสุดสด</td><td>'+(status.fresh?'อยู่ในช่วง 5 นาที':'ไม่มีข้อมูลหรือเก่าเกิน 5 นาที')+'</td></tr><tr><td>Preview network guard</td><td>'+(previewGuard?'เปิดใช้งาน':'ไม่พบ')+'</td></tr></tbody></table></div></div>';
+  }
   const r=financialControlSnapshot(S);
   const cards=[['ยอดยกมา',r.totals.opening],['รายรับที่ระบุกองทุน',r.totals.received],['รายจ่ายที่ระบุกองทุน',r.totals.spent],['ยอดคงเหลือตามรายการ',r.totals.balance]];
-  const cardHtml=cards.map(x=>'<div class="kpi"><div class="lb">'+x[0]+'</div><div class="vl mono">'+money(x[1])+'</div><div class="dt">บาท · ข้อมูลที่โหลดอยู่</div></div>').join('');
+  const cardHtml=cards.map(x=>'<div class="kpi"><div class="lb">'+x[0]+'</div><div class="vl mono">'+money(x[1])+'</div><div class="dt">บาท · Supabase '+esc(status.environment)+' · อ่านอย่างเดียว</div></div>').join('');
   const rows=r.rows.map(x=>'<tr><td><b>'+esc(x.fundName)+'</b><div class="sm fa mono">'+esc(x.fundId)+'</div></td><td class="num mono">'+money(x.opening)+'</td><td class="num mono">'+money(x.received)+'</td><td class="num mono">'+money(x.spent)+'</td><td class="num mono"><b>'+money(x.balance)+'</b></td><td class="num">'+x.paymentCount+' / '+x.expenseCount+'</td></tr>').join('');
   const e=r.exceptions;
   const exceptionRows=[['รับเงินไม่ระบุกองทุน',e.unassignedPaymentCount,e.unassignedPaymentAmount],['รับเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownPaymentCount,e.unknownPaymentAmount],['จ่ายเงินไม่ระบุกองทุน',e.unassignedExpenseCount,e.unassignedExpenseAmount],['จ่ายเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownExpenseCount,e.unknownExpenseAmount],['รับเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidPaymentCount,e.invalidPaymentAmount],['จ่ายเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidExpenseCount,e.invalidExpenseAmount]];
   return head('Financial Control Center','ภาพรวมยอดรับ–จ่ายแยกกองทุน · โหมดอ่านอย่างเดียว')+
-    '<div class="bn warn" style="margin-bottom:13px"><div><b>รายงานจากข้อมูลที่โหลดอยู่เท่านั้น</b><br>ยอดนี้ไม่ใช่การกระทบยอดกับบัญชีธนาคาร และไม่รวมรายการที่ยกเลิกแล้ว ไม่ดำเนินการบันทึกหรือแก้ไขธุรกรรม</div></div>'+
+    '<div class="bn warn" style="margin-bottom:13px"><div><b>รายงานจาก Supabase '+esc(status.environment)+' · อ่านอย่างเดียว</b><br>ข้อมูลอ่านสำเร็จภายใน 5 นาทีล่าสุด ยอดนี้ไม่ใช่การกระทบยอดกับบัญชีธนาคาร และไม่รวมรายการที่ยกเลิกแล้ว</div></div>'+
     '<div class="grid g4" style="margin-bottom:13px">'+cardHtml+'</div>'+
     '<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>สรุปแยกตามกองทุน</h3><span class="sub">'+r.rows.length+' กองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>กองทุน</th><th class="num">ยอดยกมา</th><th class="num">รายรับ</th><th class="num">รายจ่าย</th><th class="num">คงเหลือ</th><th class="num">รับ/จ่าย (รายการ)</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6"><div class="empty">ไม่มีข้อมูลกองทุนที่โหลดอยู่</div></td></tr>')+'</tbody></table></div></div>'+
     '<div class="card an"><div class="ch"><h3>รายการที่ต้องตรวจสอบ</h3><span class="sub">ไม่รวมยอดเหล่านี้ในตารางกองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th class="num">จำนวนรายการ</th><th class="num">ยอดเงิน</th></tr></thead><tbody>'+exceptionRows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num mono">'+money(x[2])+'</td></tr>').join('')+'</tbody></table></div><p class="sm fa" style="margin-top:10px">จำนวนข้อมูลที่โหลด: '+r.source.funds+' กองทุน · '+r.source.payments+' รายการรับ · '+r.source.expenses+' รายการจ่าย</p></div>';
