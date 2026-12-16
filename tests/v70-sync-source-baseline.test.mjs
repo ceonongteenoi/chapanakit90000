@@ -35,13 +35,13 @@ assert.equal(
 );
 assert.match(
   source,
-  /member_fund:[\\s\\S]*?deleteAllowed: false/,
-  "Member-fund links must use audited status changes, not hard delete.",
+  /member_fund: \{[^}]*deleteAllowed: false/s,
+  "Member-fund links must not be hard-deleted through Sync.",
 );
 assert.match(
   source,
-  /beneficiary:[\\s\\S]*?deleteAllowed: false/,
-  "Beneficiaries must use audited status changes, not hard delete.",
+  /beneficiary: \{[^}]*deleteAllowed: false/s,
+  "Beneficiaries must not be hard-deleted through Sync until audited archival exists.",
 );
 assert.match(source, /v70_sync_operations/, "Idempotency ledger integration must remain present.");
 assert.doesNotMatch(source, /service_role\.[A-Za-z0-9_-]{20,}/i, "No literal service-role secret may be committed.");
