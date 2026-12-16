@@ -122,3 +122,23 @@ test('financial page enforces finance permission and Wrangler preview config is 
     assert.ok(assetIgnore.split(/\r?\n/).includes(path), `asset ignore must exclude ${path}`);
   }
 });
+
+test('Admin Intelligence accepts only valid exact Content-Range totals', () => {
+  const start = html.indexOf('function adminIntelParseExactCount(contentRange){');
+  const end = html.indexOf('\nasync function adminIntelReadCount', start);
+  assert.notEqual(start, -1, 'exact-count parser must exist');
+  assert.notEqual(end, -1, 'exact-count parser must end before the request adapter');
+  const parse = vm.runInNewContext('(' + html.slice(start, end).replace(/^function adminIntelParseExactCount/, 'function') + ')', {});
+  assert.equal(parse('0-0/5'), 5);
+  assert.equal(parse('0-0/0'), 0);
+  assert.equal(parse('*/0'), 0);
+  assert.equal(parse('10-19/100'), 100);
+  assert.equal(parse(' 0-0/17 '), 17);
+  assert.equal(parse(''), null);
+  assert.equal(parse(null), null);
+  assert.equal(parse('0-0/*'), null);
+  assert.equal(parse('not-a-range/17'), null);
+  assert.equal(parse('0-0/17extra'), null);
+  assert.equal(parse('0-0/-1'), null);
+  assert.equal(parse('0-0/9007199254740992'), null);
+});

@@ -6324,6 +6324,13 @@ const ADMIN_INTEL_TABLES=[
   ['เงินบริจาค','v70_donations','การเงิน']
 ];
 const ADMIN_INTEL={busy:false,data:null,error:'',lastReadAt:''};
+function adminIntelParseExactCount(contentRange){
+  const value=String(contentRange||'').trim();
+  const match=value.match(/^(?:\d+-\d+|\*)\/(\d+)$/);
+  if(!match)return null;
+  const count=Number(match[1]);
+  return Number.isSafeInteger(count)&&count>=0?count:null;
+}
 async function adminIntelReadCount(table){
   if(!ADMIN_INTEL_TABLES.some(x=>x[1]===table))throw new Error('ตารางนี้ไม่อยู่ในรายการอนุญาต');
   const c=SB.cfg;
@@ -6332,9 +6339,9 @@ async function adminIntelReadCount(table){
   const response=await fetch(url,{method:'HEAD',headers:{apikey:c.key,Authorization:'Bearer '+c.sess.at,Prefer:'count=exact',Range:'0-0','Range-Unit':'items'}});
   if(!response.ok)throw new Error('อ่านจำนวน '+table+' ไม่สำเร็จ ('+response.status+')');
   const contentRange=response.headers.get('Content-Range')||response.headers.get('content-range')||'';
-  const match=contentRange.match(/\/(\d+)$/);
-  if(!match)throw new Error('Supabase ไม่ส่งจำนวนข้อมูลแบบ exact ของ '+table);
-  return Number(match[1]);
+  const exactCount=adminIntelParseExactCount(contentRange);
+  if(exactCount===null)throw new Error('Supabase ไม่ส่งจำนวนข้อมูลแบบ exact ของ '+table);
+  return exactCount;
 }
 async function adminIntelRefresh(){
   if(!sess||sess.role!=='admin')return toast('Admin Intelligence Center เปิดได้เฉพาะผู้ดูแลระบบสูงสุด','bad');
