@@ -41,6 +41,30 @@ assert.ok(!codes.includes('ORPHAN_PAYMENT_MEMBER') || !result.rows.some(x => x.r
 assert.equal(result.sourceVerified, true);
 assert.equal(result.summary.total, result.rows.length);
 
+assert.ok(codes.includes('RECEIPT_SCOPE_SCHEMA_MISMATCH'), 'the current global receipt uniqueness constraint must be disclosed as incompatible with per-fund numbering');
+
+const relationshipChecks = scan({
+  members: [
+    { id: 'M1', fullname: 'สมาชิกหนึ่ง', fundMemberships: [{ fundId: 'F1', status: 'active' }] }
+  ],
+  funds: [{ id: 'F1', name: 'กองทุนหนึ่ง' }, { id: 'F2', name: 'กองทุนสอง' }],
+  pays: [
+    { id: 'PD1', type: 'due', memberId: 'M1', fundId: 'F1', amount: 50, voided: false },
+    { id: 'PD2', type: 'due', memberId: 'M1', fundId: 'F2', amount: 50, voided: false },
+    { id: 'PE1', type: 'entry', memberId: 'M1', fundId: 'F2', amount: 200, voided: false }
+  ],
+  claims: [{ id: 'C1', memberId: 'M1', fundId: 'F2', status: 'submitted' }],
+  exps: [{ id: 'E1', claimId: 'C1', fundId: 'F1', amount: 10, voided: false }],
+  _v70Counts: state._v70Counts,
+  _fundMappingDiagnostics: {}
+});
+const relationshipCodes = relationshipChecks.rows.map(x => x.code);
+assert.ok(relationshipCodes.includes('PAYMENT_WITHOUT_FUND_MEMBERSHIP'), 'annual dues must be tied to a member-fund relationship');
+assert.ok(relationshipCodes.includes('CLAIM_WITHOUT_FUND_MEMBERSHIP'), 'claims must be tied to a member-fund relationship');
+assert.ok(relationshipCodes.includes('EXPENSE_CLAIM_FUND_MISMATCH'), 'claim-linked expenses must use the claim fund');
+assert.ok(!relationshipChecks.rows.some(x => x.code === 'PAYMENT_WITHOUT_FUND_MEMBERSHIP' && x.recordId === 'PD1'), 'valid annual dues must not be flagged');
+assert.ok(!relationshipChecks.rows.some(x => x.code === 'PAYMENT_WITHOUT_FUND_MEMBERSHIP' && x.recordId === 'PE1'), 'entry fees must not be forced to require an existing membership');
+
 const noSource = scan({ members: [], funds: [], pays: [], claims: [], exps: [] });
 assert.equal(noSource.sourceVerified, false);
 assert.ok(noSource.rows.some(x => x.code === 'DATA_SOURCE'));
