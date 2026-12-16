@@ -1927,13 +1927,32 @@ function audit(action,target,detail){const prev=S.audit.length?S.audit[S.audit.l
 function undoPush(label){undoStack.push({label,d:clone({members:S.members,apps:S.apps,pays:S.pays,exps:S.exps,claims:S.claims,levies:S.levies,funds:S.funds,users:S.users,settings:S.settings,notes:S.notes,views:S.views})});if(undoStack.length>5)undoStack.shift()}
 function undo(){const u=undoStack.pop();if(!u){toast('ไม่มีรายการให้เลิกทำ','warn');return}Object.assign(S,u.d);reindex();audit('undo','ระบบ','เลิกทำ: '+u.label);save();render();toast('เลิกทำแล้ว: '+u.label,'ok')}
 function note(to,text,page){S.notes.unshift({id:uid('n'),to,text,at:isoNow(),read:false,page});if(S.notes.length>150)S.notes.pop()}
-function fin(m){
-  const pays=(IDX.pm.get(m.id)||[]).filter(p=>!p.voided),entry=sum(pays.filter(p=>p.type==='entry'),p=>p.amount),dues=pays.filter(p=>p.type==='due'),yrs=new Set(dues.map(p=>p.period));
+function finForFund(m,fundId){
+  const pays=(IDX.pm.get(m.id)||[]).filter(p=>!p.voided&&p.fundId===fundId),fund=IDX.f.get(fundId)||{};
+  const entry=sum(pays.filter(p=>p.type==='entry'),p=>p.amount),dues=pays.filter(p=>p.type==='due'),yrs=new Set(dues.map(p=>String(p.period)));
   const st=new Date(m.coverageStart||m.appliedAt).getFullYear();let ey=Y;if(m.deathDate)ey=new Date(m.deathDate).getFullYear();if(m.archivedAt)ey=Math.min(ey,new Date(m.archivedAt).getFullYear());
   const owed=[];for(let y=st;y<=ey;y++)if(!yrs.has(String(y)))owed.push(y);
-  const eo=m.status==='เก็บถาวร'?0:Math.max(0,S.settings.entry-entry),last=pays.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
-  const lo=S.levies.filter(l=>l.status==='open'&&!pays.some(p=>p.type==='levy'&&p.period===l.id)).length*S.settings.levy;
-  return{pays,entry,entryOwed:eo,owed,owedAmt:owed.length*S.settings.due+eo,last,total:sum(pays,p=>p.amount),levyOwed:lo,dues:sum(dues,p=>p.amount)}}
+  const entryFee=typeof fundEntryFee==='function'?fundEntryFee(fundId):(Number(fund.entryFee)||Number(S.settings.entry)||0);
+  const annualDue=Number(fund.annualFee)>0?Number(fund.annualFee):Number(S.settings.due)||0;
+  const entryOwed=m.status==='เก็บถาวร'?0:Math.max(0,entryFee-entry);
+  const last=pays.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+  const primaryFund=(m.funds||[])[0]||'F1';
+  const levies=S.levies.filter(l=>l.status==='open'&&(l.fundId?l.fundId===fundId:fundId===primaryFund)&&!pays.some(p=>p.type==='levy'&&p.period===l.id));
+  const levyOwed=sum(levies,l=>Number(l.per)||Number(fund.perDeathFee)||Number(S.settings.levy)||0);
+  const fundName=fund.name||fundId;
+  return{fundId,fundName,pays,entry,entryOwed,owed,owedAmt:owed.length*annualDue+entryOwed,last,total:sum(pays,p=>p.amount),levyOwed,dues:sum(dues,p=>p.amount),annualDue};
+}
+function fin(m,fundId){
+  const allPays=IDX.pm.get(m.id)||[];
+  const fundIds=fundId?[fundId]:[...new Set([...(Array.isArray(m.funds)?m.funds:[]),...allPays.map(p=>p.fundId).filter(Boolean)])];
+  if(!fundIds.length)fundIds.push('F1');
+  const parts=fundIds.map(id=>finForFund(m,id)),pays=parts.flatMap(x=>x.pays);
+  const owedByFund=parts.filter(x=>x.owedAmt>0).map(x=>({fundId:x.fundId,fundName:x.fundName,years:x.owed,entryOwed:x.entryOwed,amount:x.owedAmt}));
+  const owed=parts.flatMap(x=>x.owed.map(y=>x.fundName+' · '+y));
+  const last=pays.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+  const unassignedPays=allPays.filter(p=>!p.voided&&!p.fundId);
+  return{pays,entry:sum(parts,x=>x.entry),entryOwed:sum(parts,x=>x.entryOwed),owed,owedByFund,owedAmt:sum(parts,x=>x.owedAmt),last,total:sum(pays,p=>p.amount),levyOwed:sum(parts,x=>x.levyOwed),dues:sum(parts,x=>x.dues),unassignedPays,unassignedAmount:sum(unassignedPays,p=>p.amount)}
+}
 function fstat(f){const i=sum((IDX.pf.get(f.id)||[]).filter(p=>!p.voided),p=>p.amount),o=sum((IDX.ef.get(f.id)||[]).filter(x=>!x.voided),x=>x.amount);return{inc:i,out:o,bal:f.opening+i-o}}
 const balance=()=>sum(S.funds.filter(f=>f.active),f=>fstat(f).bal);
 const locked=d=>!!S.settings.closed&&String(d).slice(0,7)<=S.settings.closed;
@@ -2675,10 +2694,10 @@ function mFilter(){
   if(f.hideArch&&!f.status)a=a.filter(m=>m.status!=='เก็บถาวร');
   if(q)a=a.filter(m=>searchKey([m.fullname,m.code,m.idc,m.phone,m.tambon,m.moo].join(' ')).includes(q));
   if(f.tambon)a=a.filter(m=>m.tambon===f.tambon);if(f.status)a=a.filter(m=>m.status===f.status);if(f.fund)a=a.filter(m=>(Array.isArray(m.funds)?m.funds:[]).includes(f.fund));
-  if(f.pay==='owed')a=a.filter(m=>fin(m).owedAmt>0);if(f.pay==='clear')a=a.filter(m=>fin(m).owedAmt===0);
+  if(f.pay==='owed')a=a.filter(m=>fin(m,f.fund||undefined).owedAmt>0);if(f.pay==='clear')a=a.filter(m=>fin(m,f.fund||undefined).owedAmt===0);
   if(f.recent)a=a.filter(m=>{const d=dateKey(m.appliedAt),now=dateKey(iso(NOW));if(!d)return false;const ageDays=days(d,now);return ageDays>=0&&ageDays<=Number(f.recent)});
   if(f.ageMin)a=a.filter(m=>ageOf(m.dob)>=Number(f.ageMin));
-  a.sort((x,y)=>{let p,q;switch(f.sort){case 'name':p=x.fullname;q=y.fullname;break;case 'age':p=ageOf(x.dob);q=ageOf(y.dob);break;case 'tambon':p=x.tambon;q=y.tambon;break;case 'status':p=x.status;q=y.status;break;case 'applied':p=dateKey(x.appliedAt);q=dateKey(y.appliedAt);break;case 'owed':p=fin(x).owedAmt;q=fin(y).owedAmt;break;default:p=x.code;q=y.code}
+  a.sort((x,y)=>{let p,q;switch(f.sort){case 'name':p=x.fullname;q=y.fullname;break;case 'age':p=ageOf(x.dob);q=ageOf(y.dob);break;case 'tambon':p=x.tambon;q=y.tambon;break;case 'status':p=x.status;q=y.status;break;case 'applied':p=dateKey(x.appliedAt);q=dateKey(y.appliedAt);break;case 'owed':p=fin(x,f.fund||undefined).owedAmt;q=fin(y,f.fund||undefined).owedAmt;break;default:p=x.code;q=y.code}
     const c=typeof p==='number'?p-q:String(p??'').localeCompare(String(q??''),'th',{numeric:true,sensitivity:'base'});return c*f.dir||String(x.id).localeCompare(String(y.id))});return a}
 const viewFilters=()=>{const o={};['tambon','status','fund','pay','recent','ageMin'].forEach(k=>{if(ui.m[k])o[k]=ui.m[k]});return o};
 V.members=function(){const f=ui.m;
@@ -2694,7 +2713,7 @@ function mTable(){
   const rows=arr.slice((f.page-1)*f.size,f.page*f.size),all=rows.length&&rows.every(m=>f.sel.has(m.id));
   const th=(k,l)=>'<th class="so" data-act="mSort" data-k="'+k+'">'+l+(f.sort===k?(f.dir>0?' ▲':' ▼'):'')+'</th>';
   $('#mTable').innerHTML='<div class="tw"><table class="t"><thead><tr><th style="width:34px"><input type="checkbox" data-act="mSelAll"'+(all?' checked':'')+'></th>'+th('code','รหัส')+th('name','ชื่อ-สกุล')+'<th>เลขบัตร (PDPA)</th>'+th('tambon','ตำบล/หมู่')+th('age','อายุ')+th('status','สถานะ')+'<th>กองทุน</th>'+th('owed','ค้างชำระ')+th('applied','เริ่มคุ้มครอง')+'<th></th></tr></thead><tbody>'+
-   (rows.length?rows.map(m=>{const fi=fin(m);return '<tr class="'+(f.sel.has(m.id)?'sel':'')+'" data-act="memberView" data-id="'+m.id+'"><td><input type="checkbox" data-act="mSel" data-id="'+m.id+'"'+(f.sel.has(m.id)?' checked':'')+'></td><td class="mono sm">'+esc(m.code)+'</td>'+
+   (rows.length?rows.map(m=>{const fi=fin(m,f.fund||undefined);return '<tr class="'+(f.sel.has(m.id)?'sel':'')+'" data-act="memberView" data-id="'+m.id+'"><td><input type="checkbox" data-act="mSel" data-id="'+m.id+'"'+(f.sel.has(m.id)?' checked':'')+'></td><td class="mono sm">'+esc(m.code)+'</td>'+
     '<td><b>'+esc(m.fullname)+'</b>'+(m.couple?' <span class="pill p-vio">สมัครคู่</span>':'')+'<div class="xs fa">'+esc(m.phone)+'</div></td><td class="mono sm fa">'+mask(m.idc)+'</td>'+
     '<td class="sm"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+TCOL[m.tambon]+';margin-right:6px"></i>'+esc(m.tambon)+' <span class="fa">ม.'+m.moo+'</span></td><td class="num">'+ageOf(m.dob)+'</td>'+
     '<td><span class="pill '+MPILL[m.status]+'">'+m.status+'</span></td><td class="xs fa">'+m.funds.map(x=>esc((IDX.f.get(x)||{name:x}).name.replace('กองทุน','').trim())).join(', ')+'</td>'+
@@ -2933,7 +2952,7 @@ function claimBoard(){
   return '<div class="row wrap" style="margin-bottom:11px">'+[['submitted','p-info','ยื่น'],['verified','p-vio','ตรวจเอกสาร'],['approved','p-warn','อนุมัติ'],['paid','p-ok','จ่ายแล้ว'],['rejected','p-bad','ปฏิเสธ']].map(x=>'<span class="pill '+x[1]+'">'+x[2]+' '+list.filter(c=>c.status===x[0]).length+'</span>').join('')+'</div>'+
   '<div class="kb">'+CCOL.map(col=>{const items=list.filter(c=>c.status===col[0]).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
     return '<div class="kc" data-drop="col:'+col[0]+'"><h4><i style="width:9px;height:9px;border-radius:3px;background:'+col[2]+';display:inline-block"></i>'+col[1]+'<span class="n">'+items.length+'</span></h4>'+
-     (items.length?items.map(c=>{const m=IDX.m.get(c.memberId),ev=evaluate(m,c.deathDate,c.cause),nx={submitted:'verified',verified:'approved',approved:'paid'}[c.status];
+     (items.length?items.map(c=>{const m=IDX.m.get(c.memberId),ev=evaluate(m,c.deathDate,c.cause,c.fundId),nx={submitted:'verified',verified:'approved',approved:'paid'}[c.status];
        return '<div class="kd" draggable="true" data-drag="claim" data-id="'+c.id+'" style="--kc2:'+col[2]+'" data-act="claimView" data-id="'+c.id+'"><div class="tt">'+esc(m?m.fullname:'—')+'</div><div class="mm mono">'+c.no+' · '+thD(c.deathDate)+'</div><div class="mm">'+esc(S.settings.causes[c.cause].name.split(' (')[0])+'</div>'+
        '<div class="ff"><span class="pill '+(ev.verdict==='covered'?'p-ok':'p-bad')+'">'+money0(c.approved!=null?c.approved:ev.amt)+'</span><span class="pill p-mute">'+Object.values(c.docs).filter(Boolean).length+'/5</span>'+
        (nx&&can(nx==='verified'?'claim.verify':nx==='approved'?'claim.approve':'claim.pay')?'<button class="btn t" style="margin-left:auto" data-act="claimAdvance" data-id="'+c.id+'" data-to="'+nx+'">▸</button>':'')+'</div></div>'}).join(''):'<div class="empty xs" style="padding:20px">ว่าง</div>')+'</div>'}).join('')+'</div>'}
@@ -2942,7 +2961,7 @@ V.claims=function(){return head('เรื่องเคลมฌาปนก�
   '<div class="tb"><input class="input search" placeholder="ค้นหา เลขที่เคลม / ชื่อผู้เสียชีวิต" value="'+esc(ui.c.q)+'" data-oninput="cSearch"></div><div id="cBoard">'+claimBoard()+'</div>'};
 function claimDrawer(id){
   const c=IDX.c.get(id);if(!c)return;const m=IDX.m.get(c.memberId);ui.dw={t:'c',id};
-  const ev=evaluate(m,c.deathDate,c.cause),dn=Object.values(c.docs).filter(Boolean).length;
+  const ev=evaluate(m,c.deathDate,c.cause,c.fundId),dn=Object.values(c.docs).filter(Boolean).length;
   const body='<div class="sect"><h4>'+ic('users')+' ผู้เสียชีวิต</h4><dl class="kv"><dt>ชื่อ</dt><dd>'+esc(m?m.fullname:'—')+' <span class="pill p-mute mono">'+(m?m.code:'')+'</span></dd><dt>เลขที่เคลม</dt><dd class="mono">'+c.no+'</dd><dt>วันเสียชีวิต</dt><dd>'+thD(c.deathDate)+'</dd><dt>สาเหตุ</dt><dd>'+esc(S.settings.causes[c.cause].name)+'</dd><dt>ใบมรณบัตร</dt><dd class="mono">'+esc(c.certNo||'—')+'</dd><dt>อายุสมาชิก</dt><dd>'+ev.mo+' เดือน</dd></dl></div>'+
    '<div class="sect"><h4>'+ic('shield')+' ผลคำนวณสิทธิ</h4>'+ev.lines.map(l=>'<div class="row sm" style="padding:4px 0"><span style="color:'+(l.ok?'var(--ok)':'var(--bad)')+'">'+(l.ok?ic('check'):ic('x'))+'</span><span class="grow">'+esc(l.label)+'</span><span class="mono">'+esc(l.value)+'</span></div>').join('')+
    '<div class="bn '+(ev.verdict==='covered'?'ok':'bad')+'" style="margin-top:10px">'+ic('wallet')+'<div><b>'+money0(ev.amt)+'</b> '+(ev.refund?'· คืนเงินสมทบ '+money0(ev.refund):'')+(ev.note?'<div class="xs">'+esc(ev.note)+'</div>':'')+'</div></div>'+
@@ -2969,7 +2988,7 @@ function claimForm(mid){
    '<div class="field"><label>เลขบัญชีผู้รับ</label><input class="input mono" name="account"></div><div class="field s2"><label>ธนาคาร</label><input class="input" name="bank" value="ธนาคารเพื่อการเกษตรและสหกรณ์การเกษตร"></div></div><div id="claimCalcBox" style="margin-top:12px"></div></form>';
   openModal('ยื่นเรื่องเคลมฌาปนกิจ',body,'<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="submitForm" data-f="cForm">'+ic('check')+' ยื่นเรื่อง</button>');claimCalc();focusModal()}
 function claimCalc(){const f=$('#cForm');if(!f)return;const m=IDX.m.get(f.memberId.value),box=$('#claimCalcBox');if(!m||!box)return;
-  const ev=evaluate(m,f.deathDate.value,f.cause.value);
+  const ev=evaluate(m,f.deathDate.value,f.cause.value,f.fundId.value);
   box.innerHTML='<div class="bn '+(ev.verdict==='covered'?'ok':'bad')+'">'+ic('shield')+'<div><b>ผลคำนวณอัตโนมัติ: '+money0(ev.amt)+'</b>'+(ev.refund?' · คืนเงินสมทบ '+money0(ev.refund):'')+'<div class="xs">'+esc(ev.note||'เข้าเกณฑ์คุ้มครองครบถ้วน')+'</div></div></div>'+
    '<div class="sect">'+ev.lines.map(l=>'<div class="row sm" style="padding:3px 0"><span style="color:'+(l.ok?'var(--ok)':'var(--bad)')+'">'+(l.ok?ic('check'):ic('x'))+'</span><span class="grow">'+esc(l.label)+'</span><span class="mono">'+esc(l.value)+'</span></div>').join('')+'</div>';
   const bi=f.beneIndex;if(bi&&m.beneficiaries.length)bi.innerHTML=m.beneficiaries.map((b,i)=>'<option value="'+i+'">ลำดับ '+(i+1)+' · '+esc(v100BeneficiaryDisplayName(b))+' ('+esc(b.rel)+')</option>').join('')}
@@ -2982,7 +3001,7 @@ function report(t){
   if(t==='roster'){const r=S.members.filter(m=>m.status!=='เก็บถาวร').sort((a,b)=>a.tambon.localeCompare(b.tambon,'th')||a.code.localeCompare(b.code));
     return{title:REP.roster,cols:['รหัส','ชื่อ-สกุล','ตำบล','หมู่','อายุ','สถานะ','เริ่มคุ้มครอง','ค้างชำระ'],rows:r.map(m=>[m.code,m.fullname,m.tambon,m.moo,ageOf(m.dob),m.status,thD(m.coverageStart),fin(m).owedAmt]),totals:['','','','','','','รวมค้าง',sum(r,m=>fin(m).owedAmt)]}}
   if(t==='arrears'){const r=S.members.map(m=>({m,f:fin(m)})).filter(x=>x.f.owedAmt>0);
-    return{title:REP.arrears,cols:['รหัส','ชื่อ-สกุล','ตำบล','เบอร์โทร','ปีที่ค้าง','ค้างรวม','ชำระล่าสุด'],rows:r.map(x=>[x.m.code,x.m.fullname,x.m.tambon,x.m.phone,x.f.owed.join('/'),x.f.owedAmt,x.f.last?thD(x.f.last.date):'—']),totals:['','','','','รวม',sum(r,x=>x.f.owedAmt),'']}}
+    return{title:REP.arrears,cols:['รหัส','ชื่อ-สกุล','ตำบล','เบอร์โทร','กองทุน / ปีที่ค้าง','ค้างรวม','ชำระล่าสุด'],rows:r.map(x=>[x.m.code,x.m.fullname,x.m.tambon,x.m.phone,x.f.owedByFund.map(v=>v.fundName+': '+v.years.join('/')).join(' · '),x.f.owedAmt,x.f.last?thD(x.f.last.date):'—']),totals:['','','','','รวม',sum(r,x=>x.f.owedAmt),'']}}
   if(t==='claims')return{title:REP.claims,cols:['เลขที่','ผู้เสียชีวิต','วันเสียชีวิต','สาเหตุ','สถานะ','อนุมัติ','วันจ่าย'],rows:S.claims.map(c=>[c.no,mName(c.memberId),thD(c.deathDate),S.settings.causes[c.cause].name,c.status,c.approved!=null?c.approved:evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause).amt,c.payout?thD(c.payout.date):'—']),totals:['','','','','รวมจ่าย',sum(S.exps.filter(x=>x.type==='claim'&&!x.voided),x=>x.amount),'']};
   if(t==='levy'){const r=S.levies.map(l=>{const p=S.pays.filter(x=>x.type==='levy'&&x.period===l.id&&!x.voided);return[l.no,l.claimId?(IDX.c.get(l.claimId)||{}).no:'',thD(l.date),l.members,l.per,p.length,sum(p,x=>x.amount),l.status]});
     return{title:REP.levy,cols:['เลขที่เรียกเก็บ','จากเคลม','วันที่','สมาชิก','ต่อราย','เก็บได้(คน)','เก็บได้(บาท)','สถานะ'],rows:r,totals:['','','','','','รวม',sum(r,x=>x[6]),'']}}
@@ -3500,24 +3519,24 @@ A.claimAdvance=d=>{const c=IDX.c.get(d.id);if(!c)return;
   if(!canMove(c,d.to)){toast('เลื่อนขั้นไม่ได้ (สิทธิ์หรือลำดับขั้นไม่ถูกต้อง)','bad');beep('err');return}
   if(d.to==='paid'){A.claimPay({id:c.id});return}
   if(d.to==='verified'&&c.status==='submitted'&&Object.values(c.docs).filter(Boolean).length<5){toast('เอกสารยังไม่ครบ 5 รายการ','warn');claimDrawer(c.id);return}
-  const ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause);
+  const ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause,c.fundId);
   if(d.to==='approved'){openModal('อนุมัติจ่ายฌาปนกิจ '+c.no,'<div class="bn '+(ev.verdict==='covered'?'ok':'warn')+'">'+ic('shield')+'<div>ยอดตามกติกา <b>'+money0(ev.amt)+'</b>'+(ev.note?'<div class="xs">'+esc(ev.note)+'</div>':'')+'</div></div>'+
     '<div class="field"><label>ยอดที่อนุมัติ</label><input class="input mono" id="apAmt" type="number" value="'+ev.amt+'"></div><div class="field"><label>เหตุผล/มติ (จำเป็นถ้าเปลี่ยนยอด)</label><textarea class="input" id="apReason"></textarea></div>',
     '<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="claimApproveOk" data-id="'+c.id+'">อนุมัติ</button>','sm');return}
   undoPush('เลื่อนขั้น '+c.no);c.status=d.to;c.timeline.push({at:isoNow(),by:sess.name,act:{verified:'ตรวจเอกสารครบถ้วน',submitted:'ส่งกลับให้ตรวจใหม่'}[d.to]||d.to,note:'โดย '+sess.name});
   audit('claim.'+d.to,c.no,'เลื่อนสถานะเป็น '+d.to);note('m:'+c.memberId,'เคลม '+c.no+' เปลี่ยนสถานะ','portal');reindex();save();render();toast('อัปเดตสถานะ '+c.no+' แล้ว','ok',true)};
-A.claimApproveOk=d=>{const c=IDX.c.get(d.id),ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause),amt=Number($('#apAmt').value)||0,rs=$('#apReason').value.trim();
+A.claimApproveOk=d=>{const c=IDX.c.get(d.id),ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause,c.fundId),amt=Number($('#apAmt').value)||0,rs=$('#apReason').value.trim();
   if(amt!==ev.amt&&!rs){toast('ต้องระบุเหตุผลเมื่อเปลี่ยนยอด','warn');return}
   undoPush('อนุมัติ '+c.no);c.status='approved';c.approved=amt;c.override=amt!==ev.amt?rs:'';
   c.timeline.push({at:isoNow(),by:sess.name,act:'อนุมัติจ่าย',note:money0(amt)+(rs?' · '+rs:'')});audit('claim.approved',c.no,'อนุมัติ '+money0(amt));
   note('m:'+c.memberId,'เคลม '+c.no+' อนุมัติยอด '+money0(amt),'portal');save();closeModal();render();toast('อนุมัติแล้ว','ok',true)};
 A.claimReject=d=>{if(!need('claim.approve'))return;const c=IDX.c.get(d.id);
   confirmBox({title:'ปฏิเสธการจ่าย '+c.no,text:'ระบุเหตุผลตามข้อบังคับ ระบบจะตั้งคืนเงินสมทบให้อัตโนมัติถ้าเข้าเงื่อนไข',danger:true,ok:'ปฏิเสธ',reason:true,ok2:r=>{
-    const ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause);undoPush('ปฏิเสธ '+c.no);c.status='rejected';c.rejectReason=r;c.approved=0;
+    const ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause,c.fundId);undoPush('ปฏิเสธ '+c.no);c.status='rejected';c.rejectReason=r;c.approved=0;
     c.timeline.push({at:isoNow(),by:sess.name,act:'ปฏิเสธการจ่าย',note:r});
     if(ev.refund>0){S.counters.expense++;S.exps.push({id:uid('e'),no:'EX'+(Y+543)+'-'+pad(S.counters.expense,5),fundId:c.fundId,type:'refund',amount:ev.refund,date:iso(NOW),payee:c.beneName,claimId:c.id,note:'คืนเงินสมทบ',voided:false,by:sess.username,at:isoNow()})}
     audit('claim.rejected',c.no,'ปฏิเสธ: '+r);reindex();save();render();toast('บันทึกการปฏิเสธแล้ว','warn',true)}})};
-A.claimPay=d=>{if(!need('claim.pay'))return;const c=IDX.c.get(d.id),ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause),amt=c.approved!=null?c.approved:ev.amt;
+A.claimPay=d=>{if(!need('claim.pay'))return;const c=IDX.c.get(d.id),ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause,c.fundId),amt=c.approved!=null?c.approved:ev.amt;
   openModal('สั่งจ่ายเงินฌาปนกิจ '+c.no,'<form id="poForm" data-form="payout" data-id="'+c.id+'"><div class="bn ok">'+ic('wallet')+'<div>จ่ายให้ <b>'+esc(c.beneName)+'</b> ยอด <b>'+money0(amt)+'</b></div></div>'+
    '<div class="fg c2">'+fld('จำนวนเงิน <b>*</b>','amount',amt,'number')+
    '<div class="field" style="margin:0"><label>กองทุน</label><select class="input" name="fundId">'+S.funds.filter(f=>f.active).map(f=>'<option value="'+f.id+'"'+(f.id===c.fundId?' selected':'')+'>'+esc(f.name)+' ('+money0(fstat(f).bal)+')</option>').join('')+'</select></div>'+
@@ -3526,7 +3545,7 @@ A.claimPay=d=>{if(!need('claim.pay'))return;const c=IDX.c.get(d.id),ev=evaluate(
    '<div class="field s2" style="margin:0"><label>เลขอ้างอิง</label><input class="input mono" name="ref"></div></div>'+
    '<label class="chk on" style="margin-top:12px"><input type="checkbox" name="makeLevy" checked data-onchange="chkStyle"> สร้างการเรียกเก็บสมาชิกคนละ '+money0(S.settings.levy)+'</label></form>',
    '<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn ok" data-act="submitForm" data-f="poForm">'+ic('check')+' ยืนยันสั่งจ่าย</button>')};
-A.claimPrint=d=>{const c=IDX.c.get(d.id),m=IDX.m.get(c.memberId),ev=evaluate(m,c.deathDate,c.cause);
+A.claimPrint=d=>{const c=IDX.c.get(d.id),m=IDX.m.get(c.memberId),ev=evaluate(m,c.deathDate,c.cause,c.fundId);
   printDoc('<div class="pd"><div class="hd"><div><h2>'+esc(S.settings.org)+'</h2></div><div style="text-align:right"><h2>บันทึกการพิจารณาจ่ายฌาปนกิจ</h2><div>'+c.no+'</div><div>'+thD(iso(NOW))+'</div></div></div>'+
    '<table><tr><th style="width:150px">ผู้เสียชีวิต</th><td>'+esc(m?m.fullname:'')+'</td></tr><tr><th>วันเสียชีวิต</th><td>'+thD(c.deathDate)+' · '+esc(S.settings.causes[c.cause].name)+'</td></tr><tr><th>อายุสมาชิก</th><td>'+ev.mo+' เดือน</td></tr>'+
    '<tr><th>ผู้รับผลประโยชน์</th><td>'+esc(c.beneName)+' ('+esc(c.beneRel)+')</td></tr><tr><th>เอกสาร</th><td>'+CDOC.map(x=>(c.docs[x[0]]?'☑ ':'☐ ')+x[1]).join(' · ')+'</td></tr>'+
