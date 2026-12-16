@@ -273,3 +273,20 @@ test('Admin Intelligence covers all client-readable operational tables and exclu
   assert.ok(html.includes('Read-only · 20 ตาราง'));
   assert.ok(html.includes('20 ตารางที่อนุญาตตาม RLS'));
 });
+
+test('database readiness panel reflects verified sync and financial-write blockers', () => {
+  assert.ok(html.includes('ผลตรวจฐานข้อมูลกลาง · สถานะล่าสุด'));
+  assert.ok(html.includes('migration 20261214074022 เพิ่ม application ใน CHECK constraint'));
+  assert.ok(html.includes('หน้าเว็บยังบล็อกการส่ง application โดยตั้งใจ'));
+  assert.ok(html.includes('การบันทึก Sync ยังไม่เป็นธุรกรรมเดียว'));
+  assert.ok(html.includes('UNIQUE(receipt_no) ทั้งระบบ'));
+  assert.ok(!html.includes('ตัวควบคุมคำสั่ง Sync ยังไม่รองรับใบสมัคร'));
+  assert.ok(!html.includes('ข้อจำกัด entity_type ยังขาด application'));
+  const transportStart = html.indexOf('async function v70SyncRequest(command){');
+  const transportEnd = html.indexOf('\nasync function v70SyncProbe', transportStart);
+  assert.notEqual(transportStart, -1);
+  assert.notEqual(transportEnd, -1);
+  const transport = html.slice(transportStart, transportEnd);
+  assert.ok(transport.includes("'member','payment','expense','claim','member_fund','beneficiary','donation'"));
+  assert.ok(!transport.includes("'application'"), 'application remains blocked until sensitive applicant data has a reviewed secure path');
+});
