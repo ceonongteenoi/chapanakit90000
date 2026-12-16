@@ -39,7 +39,7 @@ assert.doesNotMatch(source, /fundId:e\.fund_id\?fundLegacy\.get\(e\.fund_id\):'F
 
 
 const finStart = source.indexOf('function finForFund(');
-const finEnd = source.indexOf('\\nfunction fstat(', finStart);
+const finEnd = source.indexOf('function fstat(', finStart);
 assert.notEqual(finStart, -1, 'per-fund finance calculator must exist');
 assert.notEqual(finEnd, -1, 'per-fund finance calculator must have a stable end marker');
 const financeCode = source.slice(finStart, finEnd);
