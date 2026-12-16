@@ -76,11 +76,10 @@ This section is based on the currently deployed Edge Function source and read-on
 
 ### Confirmed implementation defects and risks
 
-1. **Payment void reason is unreachable through the current allowlist.**
-   - The payment update allowlist includes `payment_status`, `payment_method`, `notes`, and `void_reason` is required by the void validation but is not actually in the deployed update allowlist.
-   - Consequently, a request that supplies the required `void_reason` is rejected by `validatePayload` before the update branch can persist it.
-   - The later update code stamps `voided_at` and `voided_by`, but this does not repair the allowlist mismatch.
-   - Fix only in a version-controlled function source after adding tests for void-with-reason, missing-reason rejection, and non-void update behavior.
+1. **Payment void-reason validation is internally consistent (not a defect).**
+   - Reinspection of the deployed v7 source confirms `void_reason` is present in the payment update allowlist.
+   - The function requires a non-empty reason when `payment_status = voided`, rejects a reason on non-void updates, and stamps `voided_at` / `voided_by` for void operations.
+   - The earlier review note claiming an allowlist mismatch was incorrect and is withdrawn. Keep regression tests for the valid and invalid cases, but do not change this behavior without a separate requirement.
 
 2. **Payment and donation inserts default to paid.**
    - The deployed function explicitly defaults omitted `payment_status` to `paid` for both payment and donation inserts.
@@ -128,3 +127,8 @@ The deployed `v70-sync` source is retrievable from Production, but a repository 
 5. Run isolated concurrency and authorization tests across roles/tambons before any Production migration or Edge Function deployment.
 
 No Production schema, RLS, grants, Auth settings, Edge Function, or business records were changed during this review.
+
+
+### Review correction — payment void reason
+
+A second direct inspection of the deployed Edge Function v7 source corrected the earlier finding: `void_reason` **is** included in `TABLES.payment.update`. The validation and write path are aligned for the reason field. This is not a confirmed defect. The previous bullet above is explicitly withdrawn to prevent an unnecessary code change. The remaining risks below are still subject to the stated source and database evidence.
