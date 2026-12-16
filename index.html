@@ -6326,10 +6326,13 @@ const ADMIN_INTEL_TABLES=[
 const ADMIN_INTEL={busy:false,data:null,error:'',lastReadAt:''};
 function adminIntelParseExactCount(contentRange){
   const value=String(contentRange||'').trim();
-  const match=value.match(/^(?:\d+-\d+|\*)\/(\d+)$/);
+  if(value==='*/0')return 0;
+  const match=value.match(/^(\d+)-(\d+)\/(\d+)$/);
   if(!match)return null;
-  const count=Number(match[1]);
-  return Number.isSafeInteger(count)&&count>=0?count:null;
+  const start=Number(match[1]),end=Number(match[2]),count=Number(match[3]);
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||!Number.isSafeInteger(count))return null;
+  if(count<1||start<0||end<start||end>=count)return null;
+  return count;
 }
 async function adminIntelReadCount(table){
   if(!ADMIN_INTEL_TABLES.some(x=>x[1]===table))throw new Error('ตารางนี้ไม่อยู่ในรายการอนุญาต');
