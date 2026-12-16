@@ -191,3 +191,19 @@ The deployed Edge Function accepts expense status updates without checking the p
 Implementation consequence: do not simply add `approvals.decide` to a UI button or assume Executive can approve expenses today. The eventual database transaction must explicitly define the approver and payer permission paths, Admin override semantics, tambon/fund boundaries, and whether `approved_by` must differ from `paid_by`. Keep existing RLS as a boundary until a reviewed migration replaces it coherently.
 
 This was read-only metadata inspection. No Production rows, schema, RLS, grants, profiles, or Edge Function were changed.
+
+
+### Proposed expense authorization guard — 2026-12-16
+
+Added `supabase/functions/v70-sync/expense-authorization.mjs` as a pure, isolated policy helper with tests in `tests/v70-sync-expense-authorization.test.mjs`.
+
+The proposal requires:
+- approval/rejection to have the effective `approvals.decide` permission;
+- the expense creator cannot approve or reject their own expense;
+- payment requires effective payment permission and an existing `approved_by` attribution;
+- where separation of duties is required, the payer must differ from the approver;
+- an explicit Admin override requires an Admin identity and a non-empty reason, and returns `requiresAuditEvent: true`.
+
+The helper receives permission booleans as inputs and is not itself an authorization boundary. The eventual database transaction must resolve permissions from the active profile and `permission_overrides`, enforce fund/tambon scope, preserve caller-JWT/RLS protections, and persist the override reason in immutable audit history. It is deliberately not imported by the deployed Edge Function.
+
+CI now includes the authorization test file and triggers when either proposed expense test file changes. These are policy unit tests only; they do not prove database RLS or transaction atomicity.
