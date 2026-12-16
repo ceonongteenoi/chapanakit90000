@@ -6238,7 +6238,7 @@ const FIN_CONTROL={data:null,_source:null,_v70Counts:null,busy:false,error:''};
 async function financialControlReadTable(table,projection){
   const rows=[];let start=0;const page=500;
   for(;;){
-    const batch=await sbf('/rest/v1/'+table+'?select='+encodeURIComponent(projection),{h:{Range:start+'-'+(start+page-1),'Range-Unit':'items'}});
+    const batch=await sbf('/rest/v1/'+table+'?select='+encodeURIComponent(projection)+'&order=id.asc',{h:{Range:start+'-'+(start+page-1),'Range-Unit':'items'}});
     if(!Array.isArray(batch))throw new Error('อ่าน '+table+' ไม่สำเร็จ');
     rows.push(...batch);if(batch.length<page)break;start+=page;
     if(start>20000)throw new Error('ข้อมูล '+table+' เกินขอบเขตที่กำหนด');
