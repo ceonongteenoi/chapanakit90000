@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V101.14 Evidence Access Governance</title>
+<style>
+:root{color-scheme:dark;--bg:#081321;--panel:#112239;--line:#2d4968;--text:#edf5ff;--muted:#a9bbd0;--blue:#83c5ff;--green:#76d9b3;--amber:#ffd27d;--red:#ff8994}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#21496c,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:26px 16px 48px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.kicker{font-size:11px;letter-spacing:.15em;color:var(--blue);font-weight:900}h1{font-size:clamp(25px,4vw,36px);margin:5px 0}.muted,small{color:var(--muted)}
+.pill{border:1px solid #3b638b;background:#142e4b;color:#cfe8ff;border-radius:99px;padding:7px 11px;font-size:11px;font-weight:900}
+.notice{margin:16px 0;padding:13px;border:1px solid #795d32;background:#2c2418;border-radius:12px;color:#f4dfb6;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,.9fr);gap:13px}.panel{background:linear-gradient(145deg,var(--panel),#0d1b2c);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:13px}
+h2{font-size:17px;margin:0 0 12px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+select,button{background:#173653;color:var(--text);border:1px solid #45688b;border-radius:9px;padding:10px;font:inherit}
+button{cursor:pointer;font-weight:800}button:disabled{opacity:.4;cursor:not-allowed}
+.records{display:grid;gap:8px}.record{width:100%;text-align:left;background:#0c1a2a;border-color:var(--line)}.record.active{border-color:var(--blue);background:#142d47}
+.record b{display:block}.record small{display:block}.flag{float:right;font-size:10px;color:var(--amber)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field{background:#0a1928;border:1px solid var(--line);border-radius:9px;padding:10px}.field span{display:block;color:var(--muted);font-size:11px}.field b{font-size:13px;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.primary{background:#17456a;border-color:#5c94c3}.danger{background:#48242b;border-color:#9d4d58}
+.result{margin-top:10px;padding:11px;border-radius:9px;background:#0b1928;border:1px solid var(--line);font-size:13px}
+.audit{font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;background:#091522;border:1px solid var(--line);padding:11px;border-radius:9px;min-height:56px}
+.matrix{width:100%;border-collapse:collapse;font-size:12px}.matrix th,.matrix td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}.matrix th{color:var(--blue)}
+.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}@media(max-width:430px){main{padding:20px 12px}.fields{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header class="top"><div><div class="kicker">MEMBER DATA GOVERNANCE / V101.14</div><h1>Evidence Access Governance</h1><div class="muted">กำกับสิทธิ์เข้าถึงหลักฐานและแยกหน้าที่ผู้ปฏิบัติงาน</div></div><span class="pill">STATIC PREVIEW · SYNTHETIC DATA</span></header>
+<div class="notice"><b>ขอบเขตการทดลอง:</b> ข้อมูลจำลองเท่านั้น ไม่มีไฟล์หลักฐานจริง ไม่มีการเชื่อมต่อ API / Supabase และไม่มีการบันทึกถาวร หน้านี้ไม่ใช่ระบบอนุมัติทางกฎหมายหรือการอนุมัติส่งข้อความ</div>
+<section class="panel">
+<h2>จำลองบทบาทผู้ใช้งาน</h2>
+<div class="controls"><label>บทบาท <select id="role"><option value="evidence_capture">เจ้าหน้าที่รับหลักฐาน</option><option value="evidence_reviewer">ผู้ตรวจสอบหลักฐาน</option><option value="evidence_approver">ผู้อนุมัติ</option><option value="evidence_auditor">ผู้ตรวจสอบย้อนหลัง</option></select></label><label>ขอบเขตกองทุน <select id="fund"><option value="4-tambon">4 ตำบล</option><option value="lad-bua-khao">ลาดบัวขาว</option></select></label></div>
+<div class="muted" id="actorNote">ผู้ใช้จำลอง: capture-01 · สิทธิ์ตามบทบาทและกองทุนที่เลือก</div>
+</section>
+<div class="grid">
+<section class="panel"><h2>ทะเบียนหลักฐานจำลอง</h2><div id="records" class="records"></div><p class="muted">แสดงเฉพาะ metadata และรหัสอ้างอิงแบบ opaque ไม่เปิดเผยเอกสารต้นฉบับหรือข้อมูลส่วนบุคคล</p></section>
+<section class="panel"><h2 id="detailTitle">รายละเอียดการเข้าถึง</h2><div id="detail" class="muted">เลือกรายการเพื่อประเมินสิทธิ์</div><div id="result" class="result">เลือกบทบาทและรายการเพื่อเริ่มตรวจสอบ</div>
+<div class="actions"><button id="review" class="primary">จำลองตรวจหลักฐาน</button><button id="approve" class="primary">จำลองอนุมัติ</button><button id="source" class="danger">เปิดเอกสารต้นฉบับ</button></div>
+</section></div>
+<section class="panel"><h2>ตารางแยกหน้าที่ (Separation of Duties)</h2><table class="matrix"><thead><tr><th>บทบาท</th><th>ดู Metadata</th><th>ตรวจหลักฐาน</th><th>อนุมัติ</th><th>ดูไฟล์ต้นฉบับ</th></tr></thead><tbody>
+<tr><td>เจ้าหน้าที่รับหลักฐาน</td><td class="good">ตามกองทุน</td><td>ไม่ได้</td><td>ไม่ได้</td><td class="bad">ไม่ได้</td></tr>
+<tr><td>ผู้ตรวจสอบหลักฐาน</td><td class="good">ตามกองทุน</td><td class="good">ไม่ใช่ผู้สร้าง</td><td>ไม่ได้</td><td class="bad">ไม่ได้</td></tr>
+<tr><td>ผู้อนุมัติ</td><td class="good">ตามกองทุน</td><td>ไม่ได้</td><td class="good">คนละบุคคล</td><td class="bad">ไม่ได้</td></tr>
+<tr><td>ผู้ตรวจสอบย้อนหลัง</td><td class="good">ตามกองทุน</td><td>ไม่ได้</td><td>ไม่ได้</td><td class="bad">ไม่ได้</td></tr>
+</tbody></table></section>
+<section class="panel"><h2>Audit log (session only)</h2><div id="audit" class="audit">[PREVIEW] Governance simulator ready · no persistence</div></section>
+<section class="panel"><h2>ข้อกำหนดก่อนใช้งานจริง</h2><div class="muted">ต้องบังคับสิทธิ์ที่ server / database ไม่ใช่เฉพาะ browser, ใช้ actor identity จาก session ที่ตรวจสอบแล้ว, ตรวจ scope ทุก request, เก็บ audit แบบ append-only, ใช้ timestamp จาก server, ป้องกันผู้สร้างตรวจหรืออนุมัติรายการตนเอง และประเมิน consent ล่าสุดก่อนการส่งทุกครั้ง</div></section>
+</main>
+<script type="module">
+import {ROLES,inScope,canViewMetadata,canViewSourceDocument,evaluateReview,evaluateApproval,makeAuditEvent} from './v10114-evidence-access-policy.mjs';
+const records=[
+ {ref:'EVREF-101',fund:'4-tambon',fundLabel:'4 ตำบล',createdBy:'capture-01',consent:'active',evidenceComplete:true,source:'verified_opt_in',policy:'CNS-POL-2',integrity:'sha256:fixture-101'},
+ {ref:'EVREF-102',fund:'lad-bua-khao',fundLabel:'ลาดบัวขาว',createdBy:'capture-02',consent:'active',evidenceComplete:false,source:'legacy_import',policy:'CNS-POL-1',integrity:'missing'},
+ {ref:'EVREF-103',fund:'4-tambon',fundLabel:'4 ตำบล',createdBy:'capture-03',consent:'withdrawn',evidenceComplete:true,source:'withdrawal_request',policy:'CNS-POL-2',integrity:'sha256:fixture-103'}
+];
+const users={
+ evidence_capture:{id:'capture-01',role:ROLES.CAPTURE,funds:['4-tambon','lad-bua-khao']},
+ evidence_reviewer:{id:'reviewer-01',role:ROLES.REVIEW,funds:['4-tambon','lad-bua-khao']},
+ evidence_approver:{id:'approver-01',role:ROLES.APPROVE,funds:['4-tambon','lad-bua-khao']},
+ evidence_auditor:{id:'auditor-01',role:ROLES.AUDIT,funds:['4-tambon','lad-bua-khao']}
+};
+let selected=0,lastReview=null;const $=id=>document.getElementById(id);
+function actor(){const u=users[$('role').value];return {...u,funds:[...u.funds]}}
+function addAudit(action,outcome,reason){const event=makeAuditEvent({eventId:'AUD-'+(Date.now()%100000),recordRef:records[selected].ref,actorRole:actor().role,action,outcome,reasonCode:reason,createdAt:'session-only'});$('audit').textContent=JSON.stringify(event)+'\n'+$('audit').textContent.split('\n').slice(0,4).join('\n')}
+function render(){
+ const a=actor(),fund=$('fund').value;
+ $('actorNote').textContent='ผู้ใช้จำลอง: '+a.id+' · '+a.role+' · ขอบเขต '+fund;
+ $('records').innerHTML=records.map((r,i)=>'<button class="record '+(i===selected?'active':'')+'" data-index="'+i+'"><span class="flag">'+(r.consent==='active'?'ACTIVE':'WITHDRAWN')+'</span><b>'+r.ref+'</b><small>'+r.fundLabel+' · '+r.source+'</small></button>').join('');
+ document.querySelectorAll('[data-index]').forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.index);lastReview=null;render()}));
+ const r=records[selected],visible=canViewMetadata(a,r)&&r.fund===fund;
+ $('detailTitle').textContent=r.ref;
+ $('detail').innerHTML=visible?'<div class="fields">'+[['กองทุน',r.fundLabel],['Consent',r.consent],['แหล่งที่มา',r.source],['Policy version',r.policy],['Integrity reference',r.integrity],['Evidence completeness',r.evidenceComplete?'ครบ':'ไม่ครบ']].map(x=>'<div class="field"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>':'<span class="bad">ไม่มีสิทธิ์เข้าถึง metadata ของรายการนี้ หรืออยู่นอกขอบเขตกองทุน</span>';
+ $('review').disabled=!(a.role===ROLES.REVIEW&&visible);
+ $('approve').disabled=!(a.role===ROLES.APPROVE&&visible);
+ $('source').disabled=canViewSourceDocument(a,r);
+ $('result').textContent='ผลประเมิน: '+(visible?'ดู metadata ได้ตาม scope':'ปฏิเสธการเข้าถึง')+' · เอกสารต้นฉบับถูกปิดกั้นใน Preview';
+}
+$('role').addEventListener('change',()=>{lastReview=null;render()});$('fund').addEventListener('change',render);
+$('review').addEventListener('click',()=>{const result=evaluateReview(actor(),records[selected]);lastReview={...result,reviewedBy:actor().id};addAudit('REVIEW',result.outcome,result.reason);$('result').textContent=result.outcome+' · '+result.reason;render()});
+$('approve').addEventListener('click',()=>{const result=evaluateApproval(actor(),records[selected],lastReview);addAudit('APPROVAL',result.outcome,result.reason);$('result').textContent=result.outcome+' · '+result.reason;render()});
+$('source').addEventListener('click',()=>{addAudit('SOURCE_ACCESS','BLOCKED','SOURCE_DOCUMENT_UNAVAILABLE');$('result').textContent='BLOCKED · SOURCE_DOCUMENT_UNAVAILABLE';render()});
+render();
+</script></body></html>
