@@ -306,3 +306,20 @@ test('financial write path remains explicitly disabled until end-to-end integrat
   const calls = Array.from(html.matchAll(/v70SyncRequest\(/g));
   assert.equal(calls.length, 1, 'only the transport declaration exists; no business form may write before the atomic path is ready');
 });
+
+
+test('legacy finance adapter preserves missing payment statuses without inventing paid state', () => {
+  assert.equal(
+    (html.match(/paymentStatus:p\.payment_status\?\?null/g) || []).length,
+    2,
+    'both payment and donation mappings must preserve null status',
+  );
+  assert.ok(
+    !html.includes("paymentStatus:p.payment_status||'paid'"),
+    'adapter must not silently convert a missing status to paid',
+  );
+  assert.ok(
+    html.includes("p.paymentStatus==null||p.paymentStatus==='paid'"),
+    'legacy null status remains included only through the explicit settled-payment compatibility rule',
+  );
+});
