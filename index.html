@@ -1951,9 +1951,10 @@ function fin(m,fundId){
   const parts=fundIds.map(id=>finForFund(m,id)),pays=parts.flatMap(x=>x.pays);
   const owedByFund=parts.filter(x=>x.owedAmt>0).map(x=>({fundId:x.fundId,fundName:x.fundName,years:x.owed,details:x.owedDetails,entryOwed:x.entryOwed,amount:x.owedAmt}));
   const owed=parts.flatMap(x=>x.owed.map(y=>x.fundName+' · '+y));
+  const owedDetails=parts.flatMap(x=>x.owedDetails.map(d=>({...d,fundId:x.fundId,fundName:x.fundName})));
   const last=pays.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
   const unassignedPays=allPays.filter(p=>!p.voided&&!p.fundId);
-  return{pays,entry:sum(parts,x=>x.entry),entryOwed:sum(parts,x=>x.entryOwed),owed,owedByFund,owedAmt:sum(parts,x=>x.owedAmt),last,total:sum(pays,p=>p.amount),levyOwed:sum(parts,x=>x.levyOwed),dues:sum(parts,x=>x.dues),unassignedPays,unassignedAmount:sum(unassignedPays,p=>p.amount)}
+  return{pays,entry:sum(parts,x=>x.entry),entryOwed:sum(parts,x=>x.entryOwed),owed,owedByFund,owedDetails,owedAmt:sum(parts,x=>x.owedAmt),last,total:sum(pays,p=>p.amount),levyOwed:sum(parts,x=>x.levyOwed),dues:sum(parts,x=>x.dues),unassignedPays,unassignedAmount:sum(unassignedPays,p=>p.amount)}
 }
 function fstat(f){const i=sum((IDX.pf.get(f.id)||[]).filter(p=>!p.voided),p=>p.amount),o=sum((IDX.ef.get(f.id)||[]).filter(x=>!x.voided),x=>x.amount);return{inc:i,out:o,bal:f.opening+i-o}}
 const balance=()=>sum(S.funds.filter(f=>f.active),f=>fstat(f).bal);
