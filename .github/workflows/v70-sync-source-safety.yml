@@ -14,6 +14,8 @@ on:
     paths:
       - "supabase/functions/v70-sync/**"
       - "tests/v70-sync-source-baseline.test.mjs"
+      - "tests/v70-sync-expense-transition.test.mjs"
+      - "tests/v70-sync-expense-authorization.test.mjs"
       - ".github/workflows/v70-sync-source-safety.yml"
 
 permissions:
