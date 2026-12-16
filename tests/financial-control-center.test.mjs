@@ -7,10 +7,14 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const wrangler = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
 const assetIgnore = await readFile(new URL('../.assetsignore', import.meta.url), 'utf8');
 const start = html.indexOf('function financialControlSnapshot(state){');
-const end = html.indexOf('\nV.finControl=function()', start);
+const end = html.indexOf('\nfunction financialControlSourceStatus(state){', start);
+const sourceStart = end;
+const sourceEnd = html.indexOf('\nV.finControl=function()', sourceStart);
 assert.notEqual(start, -1, 'financial snapshot helper must exist');
-assert.notEqual(end, -1, 'financial snapshot helper must end before its view');
+assert.notEqual(end, -1, 'financial snapshot helper must end before source status helper');
+assert.notEqual(sourceEnd, -1, 'financial source status helper must end before its view');
 const snapshot = vm.runInNewContext('(' + html.slice(start, end).replace(/^function financialControlSnapshot/, 'function') + ')', {});
+const sourceStatus = vm.runInNewContext('(' + html.slice(sourceStart, sourceEnd).replace(/^function financialControlSourceStatus/, 'function') + ')', {});
 
 test('financial totals are isolated by fund and include opening balances', () => {
   const result = snapshot({
@@ -78,8 +82,23 @@ test('snapshot is read-only and tolerates missing collections', () => {
   assert.equal(snapshot(null).rows.length,0);
 });
 
+test('financial reports fail closed unless a fresh, read-only Supabase source is verified', () => {
+  const required = ['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_levy_items','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'];
+  const counts = Object.fromEntries(required.map(key => [key, 0]));
+  const localOnly = sourceStatus({funds:[{id:'F1',opening:500}],_v70Counts:counts});
+  assert.equal(localOnly.verified, false);
+  const freshSupabase = sourceStatus({_v70Counts:counts,_source:{provider:'supabase',connection:'connected',readOnly:true,environment:'staging',lastSuccessfulReadAt:new Date().toISOString()}});
+  assert.equal(freshSupabase.verified, true);
+  assert.equal(freshSupabase.environment, 'staging');
+  const missingCoverage = {...counts}; delete missingCoverage.v67_payments;
+  assert.equal(sourceStatus({_v70Counts:missingCoverage,_source:{provider:'supabase',connection:'connected',readOnly:true,environment:'production',lastSuccessfulReadAt:new Date().toISOString()}}).verified, false);
+  const stale = new Date(Date.now() - 6 * 60 * 1000).toISOString();
+  assert.equal(sourceStatus({_v70Counts:counts,_source:{provider:'supabase',connection:'connected',readOnly:true,environment:'production',lastSuccessfulReadAt:stale}}).verified, false);
+});
 test('financial page enforces finance permission and Wrangler preview config is explicit', () => {
   assert.ok(html.includes("if(!can('fin.view'))"));
+  assert.ok(html.includes('if(!status.verified||previewGuard)'));
+  assert.ok(html.includes('window.__V100_NETWORK_GUARD__'));
   assert.ok(html.includes("perm:'fin.view'"));
   assert.equal(wrangler.name, 'chapanakit90000');
   assert.deepEqual(JSON.parse(JSON.stringify(wrangler.previews)), {});
