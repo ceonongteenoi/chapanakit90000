@@ -10,7 +10,7 @@ const appSource = readFileSync(
   new URL("../index.html", import.meta.url),
   "utf8",
 );
-const syncTransportReferences = [...appSource.matchAll(/v70SyncRequest\\s*\\(/g)];
+const syncTransportReferences = [...appSource.matchAll(/v70SyncRequest\s*\(/g)];
 assert.equal(
   syncTransportReferences.length,
   1,
