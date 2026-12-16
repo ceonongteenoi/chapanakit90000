@@ -20,7 +20,7 @@ const state = {
     { id: 'P2', no: '0001', memberId: 'M2', fundId: 'F1', amount: 50, type: 'due', voided: false },
     { id: 'P3', no: '0001', memberId: 'M2', fundId: 'F2', amount: 50, type: 'due', voided: false },
     { id: 'P4', no: '0002', memberId: 'M404', fundId: null, amount: 0, type: 'due', voided: false, _fundMapping: { status: 'missing' } },
-    { id: 'D1', no: '0001', memberId: null, fundId: 'F2', amount: 25, type: 'donation', voided: false }
+    { id: 'D1', no: '0003', memberId: null, fundId: 'F2', amount: 25, type: 'donation', voided: false }
   ],
   claims: [{ id: 'C1', memberId: 'M404', fundId: 'F1', status: 'submitted' }],
   exps: [{ id: 'E1', claimId: 'C404', fundId: 'F1', amount: -10, voided: false }],
