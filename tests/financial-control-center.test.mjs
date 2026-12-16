@@ -89,7 +89,7 @@ test('financial totals include only settled receipts, donations, and paid expens
 });
 
 const settlementStart = html.indexOf('function isSettledPayment(p){');
-const settlementEnd = html.indexOf('\\nfunction finForFund', settlementStart);
+const settlementEnd = html.indexOf('\nfunction finForFund', settlementStart);
 assert.notEqual(settlementStart, -1, 'settlement predicates must exist');
 assert.notEqual(settlementEnd, -1, 'settlement predicates must precede per-fund finance calculation');
 const settlement = vm.runInNewContext('(function(){'+html.slice(settlementStart, settlementEnd)+';return {isSettledPayment,isSettledExpense}})()', {});
