@@ -17,17 +17,22 @@ assert.match(
   "Business writes must use the caller JWT, not service-role bypass.",
 );
 assert.match(source, /void_reason/, "Payment void reason must remain supported.");
-assert.match(
-  source,
-  /if \(!writePayload\.payment_status\) writePayload\.payment_status = "paid"/,
-  "Baseline captures the current implicit paid default for payment.",
-);
-assert.match(
-  source,
+
+const implicitPaidDefaults = source.match(
   /if \(!writePayload\.payment_status\) writePayload\.payment_status = "paid"/g,
-  "Baseline captures the current implicit paid default for donation.",
+) ?? [];
+assert.equal(
+  implicitPaidDefaults.length,
+  2,
+  "Production v7 currently has implicit paid defaults for both payment and donation.",
 );
-assert.match(source, /deleteAllowed: true/, "Baseline records currently enabled relationship deletes.");
+
+const permanentDeleteFlags = source.match(/deleteAllowed: true/g) ?? [];
+assert.equal(
+  permanentDeleteFlags.length,
+  2,
+  "Production v7 currently enables permanent delete for member_fund and beneficiary.",
+);
 assert.match(source, /v70_sync_operations/, "Idempotency ledger integration must remain present.");
 assert.doesNotMatch(source, /service_role\.[A-Za-z0-9_-]{20,}/i, "No literal service-role secret may be committed.");
 
