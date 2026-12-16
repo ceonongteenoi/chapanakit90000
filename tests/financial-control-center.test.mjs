@@ -105,6 +105,7 @@ test('financial page enforces finance permission and Wrangler preview config is 
   assert.ok(html.includes("financialControlReadTable('v67_payments','id,fund_id,amount,payment_status,paid_at,created_at')"));
   assert.ok(html.includes("financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')"));
   assert.ok(html.includes("A.finControlRefresh=financialControlRefresh"));
+  assert.ok(html.includes('แสดงเฉพาะรายการที่บัญชีนี้มีสิทธิ์อ่านตาม RLS'), 'report must disclose RLS-scoped totals');
   assert.ok(!html.includes("financialControlReadTable('v67_members'"));
   assert.ok(html.includes("perm:'fin.view'"));
   assert.equal(wrangler.name, 'chapanakit90000');
