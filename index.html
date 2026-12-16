@@ -6327,7 +6327,8 @@ const ADMIN_INTEL={busy:false,data:null,error:'',lastReadAt:''};
 async function adminIntelReadCount(table){
   if(!ADMIN_INTEL_TABLES.some(x=>x[1]===table))throw new Error('ตารางนี้ไม่อยู่ในรายการอนุญาต');
   const c=SB.cfg;
-  const url=c.url+'/rest/v1/'+table+'?select=id';
+  const keyColumn=table==='v67_app_settings'?'setting_key':'id';
+  const url=c.url+'/rest/v1/'+table+'?select='+keyColumn;
   const response=await fetch(url,{method:'HEAD',headers:{apikey:c.key,Authorization:'Bearer '+c.sess.at,Prefer:'count=exact',Range:'0-0','Range-Unit':'items'}});
   if(!response.ok)throw new Error('อ่านจำนวน '+table+' ไม่สำเร็จ ('+response.status+')');
   const contentRange=response.headers.get('Content-Range')||response.headers.get('content-range')||'';
