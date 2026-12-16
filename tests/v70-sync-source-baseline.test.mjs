@@ -23,8 +23,16 @@ const implicitPaidDefaults = source.match(
 ) ?? [];
 assert.equal(
   implicitPaidDefaults.length,
+  0,
+  "Missing payment or donation status must never default to paid.",
+);
+const pendingDefaults = source.match(
+  /if \(!writePayload\.payment_status\) writePayload\.payment_status = "pending"/g,
+) ?? [];
+assert.equal(
+  pendingDefaults.length,
   2,
-  "Production v7 currently has implicit paid defaults for both payment and donation.",
+  "Both payment and donation inserts must default to pending until confirmed.",
 );
 
 const permanentDeleteFlags = source.match(/deleteAllowed: true/g) ?? [];
