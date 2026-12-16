@@ -8,7 +8,7 @@ const wrangler = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.m
 const assetIgnore = await readFile(new URL('../.assetsignore', import.meta.url), 'utf8');
 const start = html.indexOf('function financialControlSnapshot(state){');
 const end = html.indexOf('\nfunction financialControlSourceStatus(state){', start);
-const sourceStart = end;
+const sourceStart = html.indexOf('function financialControlSourceStatus(state){');
 const sourceEnd = html.indexOf('\nV.finControl=function()', sourceStart);
 assert.notEqual(start, -1, 'financial snapshot helper must exist');
 assert.notEqual(end, -1, 'financial snapshot helper must end before source status helper');
