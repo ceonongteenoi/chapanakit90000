@@ -1,0 +1,10 @@
+# Only the application entry point and its stylesheet are public assets.
+.git/
+.wrangler/
+.cursor/
+.github/
+docs/
+neon/
+tests/
+wrangler.jsonc
+.assetsignore

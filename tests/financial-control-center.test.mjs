@@ -1,0 +1,124 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const wrangler = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+const assetIgnore = await readFile(new URL('../.assetsignore', import.meta.url), 'utf8');
+const start = html.indexOf('function financialControlSnapshot(state){');
+const end = html.indexOf('\nconst FIN_CONTROL=', start);
+const sourceStart = html.indexOf('function financialControlSourceStatus(state){');
+const sourceEnd = html.indexOf('\nV.finControl=function()', sourceStart);
+assert.notEqual(start, -1, 'financial snapshot helper must exist');
+assert.notEqual(end, -1, 'financial snapshot helper must end before adapter declarations');
+assert.notEqual(sourceEnd, -1, 'financial source status helper must end before its view');
+const snapshot = vm.runInNewContext('(' + html.slice(start, end).replace(/^function financialControlSnapshot/, 'function') + ')', {});
+const sourceStatus = vm.runInNewContext('(' + html.slice(sourceStart, sourceEnd).replace(/^function financialControlSourceStatus/, 'function') + ')', {});
+
+test('financial totals are isolated by fund and include opening balances', () => {
+  const result = snapshot({
+    funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000},{id:'F2',name:'กองทุนสอง',opening:200}],
+    pays: [{id:'P1',fundId:'F1',amount:100,voided:false}],
+    exps: [{id:'E1',fundId:'F1',amount:40,voided:false}]
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(result.rows)), [
+    {fundId:'F1',fundName:'กองทุนหนึ่ง',opening:1000,received:100,spent:40,balance:1060,paymentCount:1,expenseCount:1},
+    {fundId:'F2',fundName:'กองทุนสอง',opening:200,received:0,spent:0,balance:200,paymentCount:0,expenseCount:0}
+  ]);
+  assert.equal(result.totals.balance,1260);
+});
+
+test('voided and invalid amounts never inflate fund totals and are reported separately', () => {
+  const result = snapshot({
+    funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000}],
+    pays: [
+      {id:'P1',fundId:'F1',amount:100,voided:false},
+      {id:'P2',fundId:'F1',amount:500,voided:true},
+      {id:'P3',fundId:'F1',amount:-50,voided:false},
+      {id:'P4',fundId:'F1',amount:0,voided:false}
+    ],
+    exps: [
+      {id:'E1',fundId:'F1',amount:40,voided:false},
+      {id:'E2',fundId:'F1',amount:80,voided:true},
+      {id:'E3',fundId:'F1',amount:-10,voided:false}
+    ]
+  });
+  assert.equal(result.rows[0].received,100);
+  assert.equal(result.rows[0].spent,40);
+  assert.equal(result.rows[0].balance,1060);
+  assert.equal(result.exceptions.invalidPaymentCount,2);
+  assert.equal(result.exceptions.invalidPaymentAmount,-50);
+  assert.equal(result.exceptions.invalidExpenseCount,1);
+  assert.equal(result.exceptions.invalidExpenseAmount,-10);
+});
+
+test('unassigned and unknown-fund transactions are excluded from fund totals', () => {
+  const result = snapshot({
+    funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:0}],
+    pays: [
+      {id:'P1',fundId:null,amount:25,voided:false},
+      {id:'P2',fundId:'F404',amount:30,voided:false}
+    ],
+    exps: [
+      {id:'E1',fundId:'',amount:5,voided:false},
+      {id:'E2',fundId:'F404',amount:7,voided:false}
+    ]
+  });
+  assert.equal(result.totals.received,0);
+  assert.equal(result.totals.spent,0);
+  assert.equal(result.exceptions.unassignedPaymentAmount,25);
+  assert.equal(result.exceptions.unknownPaymentAmount,30);
+  assert.equal(result.exceptions.unassignedExpenseAmount,5);
+  assert.equal(result.exceptions.unknownExpenseAmount,7);
+});
+
+test('snapshot is read-only and tolerates missing collections', () => {
+  const input = {funds:[{id:'F1',opening:10}],pays:[{fundId:'F1',amount:2}],exps:[]};
+  const before = JSON.stringify(input);
+  const result = snapshot(input);
+  assert.equal(JSON.stringify(input),before);
+  assert.equal(result.readOnly,true);
+  assert.equal(snapshot(null).rows.length,0);
+});
+
+test('financial reports fail closed unless a fresh, read-only Supabase source is verified', () => {
+  const required = ['v67_funds','v67_payments','v67_expenses'];
+  const counts = Object.fromEntries(required.map(key => [key, 0]));
+  const localOnly = sourceStatus({funds:[{id:'F1',opening:500}],_v70Counts:counts});
+  assert.equal(localOnly.verified, false);
+  const freshSupabase = sourceStatus({_v70Counts:counts,_source:{provider:'supabase',connection:'connected',readOnly:true,environment:'production',lastSuccessfulReadAt:new Date().toISOString()}});
+  assert.equal(freshSupabase.verified, true);
+  assert.equal(freshSupabase.environment, 'production');
+  const missingCoverage = {...counts}; delete missingCoverage.v67_payments;
+  assert.equal(sourceStatus({_v70Counts:missingCoverage,_source:{provider:'supabase',connection:'connected',readOnly:true,environment:'production',lastSuccessfulReadAt:new Date().toISOString()}}).verified, false);
+  const stale = new Date(Date.now() - 6 * 60 * 1000).toISOString();
+  assert.equal(sourceStatus({_v70Counts:counts,_source:{provider:'supabase',connection:'connected',readOnly:true,environment:'production',lastSuccessfulReadAt:stale}}).verified, false);
+});
+test('financial page enforces finance permission and Wrangler preview config is explicit', () => {
+  assert.ok(html.includes("if(!can('fin.view'))"));
+  assert.ok(html.includes('if(!status.verified||previewGuard)'));
+  assert.ok(html.includes('window.__V100_NETWORK_GUARD__'));
+  assert.ok(html.includes("location.hostname!=='chapanakit90000.vercel.app'"));
+  assert.ok(html.includes("financialControlReadTable('v67_funds','id,name,opening_balance')"));
+  assert.ok(html.includes("encodeURIComponent(projection)+'&order=id.asc'"), 'paged financial reads must use deterministic ordering');
+  assert.ok(html.includes("financialControlReadTable('v67_payments','id,fund_id,amount,payment_status,paid_at,created_at')"));
+  assert.ok(html.includes("financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')"));
+  assert.ok(html.includes("A.finControlRefresh=financialControlRefresh"));
+  assert.ok(html.includes('แสดงเฉพาะรายการที่บัญชีนี้มีสิทธิ์อ่านตาม RLS'), 'report must disclose RLS-scoped totals');
+  assert.ok(html.includes("if(!sess||sess.role!=='admin')"), 'Admin Intelligence must be admin-only');
+  assert.ok(html.includes("method:'HEAD'"), 'Admin Intelligence must count rows without downloading records');
+  assert.ok(html.includes("table==='v67_app_settings'?'setting_key':'id'"), 'settings count must use its actual primary key column');
+  assert.ok(html.includes("Prefer:'count=exact'"), 'Admin Intelligence must use exact counts');
+  assert.ok(html.includes("if(!NAV.some(n=>n.p==='adminIntel'))"), 'Admin Intelligence must be a separate navigation page');
+  assert.ok(html.includes("Rule-based"), 'operational signals must be identified as rule-based, not AI output');
+
+  assert.ok(!html.includes("financialControlReadTable('v67_members'"));
+  assert.ok(html.includes("perm:'fin.view'"));
+  assert.equal(wrangler.name, 'chapanakit90000');
+  assert.deepEqual(JSON.parse(JSON.stringify(wrangler.previews)), {});
+  assert.equal(wrangler.assets.directory, '.');
+  for (const path of ['.git/','.wrangler/','.cursor/','.github/','docs/','neon/','tests/','wrangler.jsonc','.assetsignore']) {
+    assert.ok(assetIgnore.split(/\r?\n/).includes(path), `asset ignore must exclude ${path}`);
+  }
+});

@@ -1927,22 +1927,47 @@ function audit(action,target,detail){const prev=S.audit.length?S.audit[S.audit.l
 function undoPush(label){undoStack.push({label,d:clone({members:S.members,apps:S.apps,pays:S.pays,exps:S.exps,claims:S.claims,levies:S.levies,funds:S.funds,users:S.users,settings:S.settings,notes:S.notes,views:S.views})});if(undoStack.length>5)undoStack.shift()}
 function undo(){const u=undoStack.pop();if(!u){toast('ไม่มีรายการให้เลิกทำ','warn');return}Object.assign(S,u.d);reindex();audit('undo','ระบบ','เลิกทำ: '+u.label);save();render();toast('เลิกทำแล้ว: '+u.label,'ok')}
 function note(to,text,page){S.notes.unshift({id:uid('n'),to,text,at:isoNow(),read:false,page});if(S.notes.length>150)S.notes.pop()}
-function fin(m){
-  const pays=(IDX.pm.get(m.id)||[]).filter(p=>!p.voided),entry=sum(pays.filter(p=>p.type==='entry'),p=>p.amount),dues=pays.filter(p=>p.type==='due'),yrs=new Set(dues.map(p=>p.period));
-  const st=new Date(m.coverageStart||m.appliedAt).getFullYear();let ey=Y;if(m.deathDate)ey=new Date(m.deathDate).getFullYear();if(m.archivedAt)ey=Math.min(ey,new Date(m.archivedAt).getFullYear());
-  const owed=[];for(let y=st;y<=ey;y++)if(!yrs.has(String(y)))owed.push(y);
-  const eo=m.status==='เก็บถาวร'?0:Math.max(0,S.settings.entry-entry),last=pays.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
-  const lo=S.levies.filter(l=>l.status==='open'&&!pays.some(p=>p.type==='levy'&&p.period===l.id)).length*S.settings.levy;
-  return{pays,entry,entryOwed:eo,owed,owedAmt:owed.length*S.settings.due+eo,last,total:sum(pays,p=>p.amount),levyOwed:lo,dues:sum(dues,p=>p.amount)}}
+function finForFund(m,fundId){
+  const pays=(IDX.pm.get(m.id)||[]).filter(p=>!p.voided&&p.fundId===fundId),fund=IDX.f.get(fundId)||{},membership=(m.fundMemberships||[]).find(x=>x.fundId===fundId),membershipStatus=membership?String(membership.status||'unknown'):'active',reviewRequired=membershipStatus!=='active';
+  const entry=sum(pays.filter(p=>p.type==='entry'),p=>p.amount),dues=pays.filter(p=>p.type==='due');
+  const entryFee=typeof fundEntryFee==='function'?fundEntryFee(fundId):(Number(fund.entryFee)||Number(S.settings.entry)||0);
+  const annualDue=Number(fund.annualFee)>0?Number(fund.annualFee):Number(S.settings.due)||0;
+  const paidByYear=new Map();dues.forEach(p=>{const key=String(p.period);paidByYear.set(key,(paidByYear.get(key)||0)+(Number(p.amount)||0))});
+  const st=new Date((membership&&membership.joinedAt)||m.coverageStart||m.appliedAt).getFullYear();let ey=Y;if(m.deathDate)ey=new Date(m.deathDate).getFullYear();if(m.archivedAt)ey=Math.min(ey,new Date(m.archivedAt).getFullYear());
+  const owedDetails=[];for(let y=st;!reviewRequired&&y<=ey;y++){const paid=paidByYear.get(String(y))||0,remaining=Math.max(0,annualDue-paid);if(remaining>0.009)owedDetails.push({year:y,due:annualDue,paid,remaining})}
+  const owed=owedDetails.map(x=>x.year),annualArrears=sum(owedDetails,x=>x.remaining);
+  const entryOwed=m.status==='เก็บถาวร'?0:Math.max(0,entryFee-entry);
+  const last=pays.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+  const primaryFund=(m.funds||[])[0]||'F1';
+  const levies=S.levies.filter(l=>l.status==='open'&&(l.fundId?l.fundId===fundId:fundId===primaryFund)&&!pays.some(p=>p.type==='levy'&&p.period===l.id));
+  const levyOwed=sum(levies,l=>Number(l.per)||Number(fund.perDeathFee)||Number(S.settings.levy)||0);
+  const fundName=fund.name||fundId;
+  return{fundId,fundName,pays,entry,entryOwed,owed,owedDetails,owedAmt:annualArrears+entryOwed,last,total:sum(pays,p=>p.amount),levyOwed,dues:sum(dues,p=>p.amount),annualDue,membershipStatus,joinedAt:membership&&membership.joinedAt||'',reviewRequired};
+}
+function fin(m,fundId){
+  const allPays=IDX.pm.get(m.id)||[];
+  const fundIds=fundId?[fundId]:[...new Set([...(Array.isArray(m.funds)?m.funds:[]),...allPays.map(p=>p.fundId).filter(Boolean)])];
+  if(!fundIds.length)fundIds.push('F1');
+  const parts=fundIds.map(id=>finForFund(m,id)),pays=parts.flatMap(x=>x.pays);
+  const owedByFund=parts.filter(x=>x.owedAmt>0).map(x=>({fundId:x.fundId,fundName:x.fundName,years:x.owed,details:x.owedDetails,entryOwed:x.entryOwed,amount:x.owedAmt,membershipStatus:x.membershipStatus}));
+  const fundMembershipReview=parts.filter(x=>x.reviewRequired).map(x=>({fundId:x.fundId,fundName:x.fundName,status:x.membershipStatus,joinedAt:x.joinedAt}));
+  const owed=parts.length===1?parts[0].owed:parts.flatMap(x=>x.owed.map(y=>x.fundName+' · '+y));
+  const owedDetails=parts.flatMap(x=>x.owedDetails.map(d=>({...d,fundId:x.fundId,fundName:x.fundName})));
+  const last=pays.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+  const unassignedPays=allPays.filter(p=>!p.voided&&!p.fundId);
+  return{pays,entry:sum(parts,x=>x.entry),entryOwed:sum(parts,x=>x.entryOwed),owed,owedByFund,owedDetails,fundMembershipReview,owedAmt:sum(parts,x=>x.owedAmt),last,total:sum(pays,p=>p.amount),levyOwed:sum(parts,x=>x.levyOwed),dues:sum(parts,x=>x.dues),unassignedPays,unassignedAmount:sum(unassignedPays,p=>p.amount)}
+}
 function fstat(f){const i=sum((IDX.pf.get(f.id)||[]).filter(p=>!p.voided),p=>p.amount),o=sum((IDX.ef.get(f.id)||[]).filter(x=>!x.voided),x=>x.amount);return{inc:i,out:o,bal:f.opening+i-o}}
 const balance=()=>sum(S.funds.filter(f=>f.active),f=>fstat(f).bal);
 const locked=d=>!!S.settings.closed&&String(d).slice(0,7)<=S.settings.closed;
 function series(n=12){const out=[];for(let i=n-1;i>=0;i--){const d=new Date(Y,MO-i,1);out.push({key:d.getFullYear()+'-'+pad(d.getMonth()+1,2),label:THM[d.getMonth()],inc:0,exp:0})}
   const map=new Map(out.map(o=>[o.key,o]));S.pays.forEach(p=>{if(p.voided)return;const o=map.get(String(p.date).slice(0,7));if(o)o.inc+=p.amount});S.exps.forEach(x=>{if(x.voided)return;const o=map.get(String(x.date).slice(0,7));if(o)o.exp+=x.amount});return out}
-function evaluate(m,dd,ck){
-  const st=S.settings,rule=st.causes[ck]||st.causes.general,mo=m?months(m.coverageStart,dd):0,f=m?fin(m):{owedAmt:0,owed:[],entry:0,dues:0};
+function evaluate(m,dd,ck,fundId){
+  const st=S.settings,rule=st.causes[ck]||st.causes.general,mo=m?months(m.coverageStart,dd):0,f=m?fin(m,fundId):{owedAmt:0,owed:[],entry:0,dues:0};
   const lines=[];let verdict='covered',amt=st.payout,refund=0,note='';
   const alive=['ปกติ','เสียชีวิต'].includes(m&&m.status);lines.push({ok:alive,label:'สถานะสมาชิกในทะเบียน',value:m?m.status:'—'});if(!alive)verdict='rejected';
+  const membershipRows=Array.isArray(m&&m.fundMemberships)?m.fundMemberships:null,membership=fundId&&membershipRows?membershipRows.find(x=>x.fundId===fundId):null,fundActive=!fundId||!membershipRows||(membership&&membership.status==='active');
+  if(fundId){lines.push({ok:!!fundActive,label:'สถานะสมาชิกในกองทุน',value:membership?membership.status:'ไม่พบข้อมูลสมาชิกกองทุน'});if(!fundActive)verdict='rejected'}
   const dok=m&&dd>=m.coverageStart&&dd<=iso(NOW);lines.push({ok:!!dok,label:'วันเสียชีวิตอยู่ในช่วงคุ้มครอง',value:thD(dd)});if(!dok)verdict='rejected';
   const wok=!rule.waiting||mo>=st.wait;lines.push({ok:wok,label:rule.waiting?('พ้นระยะรอคอย '+st.wait+' เดือน'):'อุบัติเหตุ — ไม่ต้องรอระยะรอคอย',value:'เป็นสมาชิก '+mo+' เดือน'});
   lines.push({ok:!rule.excluded,label:'สาเหตุไม่อยู่ในข้อยกเว้น',value:rule.name});
@@ -2326,6 +2351,7 @@ function fundEntry(id){return IDX.f&&IDX.f.get(id)||S.funds.find(x=>x.id===id)}
 function fundEntryFee(id){const f=fundEntry(id);return Number(f&&f.entryFee!=null?f.entryFee:S.settings.entry)||0}
 function selectedEntryTotal(ids){let legacy=false,total=0;(ids||[]).forEach(id=>{const f=fundEntry(id);if(f&&f.entryFee!=null)total+=Number(f.entryFee)||0;else if(!legacy){total+=Number(S.settings.entry)||0;legacy=true}});return total}
 function fundEntryLabel(id){const f=fundEntry(id);return f&&f.entryFee!=null?'ค่าสมัคร '+money0(Number(f.entryFee)||0)+' บาท':'ค่าสมัครกองทุนเดิม '+money0(S.settings.entry)+' บาท (คิดครั้งเดียวเมื่อเลือกหลายกองทุนเดิม)'}
+function memberActiveFundIds(m){if(Array.isArray(m&&m.fundMemberships))return m.fundMemberships.filter(x=>x.status==='active').map(x=>x.fundId);return Array.isArray(m&&m.funds)?m.funds:[]}
 function fundRuleSummary(f){if(f.id!=='F5')return '<div class="xs fa">เกณฑ์และค่าธรรมเนียมตามข้อกำหนดของกองทุน</div>';return '<div class="bn info" style="margin-top:7px"><div><b>เงื่อนไขกองทุนลาดบัวขาว</b><br>อายุ 15–60 ปี · ค่าสมัคร 200 บาท · เรียกเก็บรายศพ 50 บาท · บำรุงรายปี 50 บาท (ทุกเดือนธันวาคม)<br>ผู้สมัครอายุครบ 60 ปี ต้องระบุผู้รับผลประโยชน์อย่างน้อย 1 คนเป็นผู้สมัครคู่ อายุไม่เกิน 45 ปี<br>รับสมัคร 1 ส.ค. 2569 – 31 มี.ค. 2570<br><b>เอกสาร:</b> สำเนาบัตรประชาชนและทะเบียนบ้านของผู้สมัคร 1 ชุด และผู้รับผลประโยชน์ 1 ชุด พร้อมรับรองสำเนาถูกต้อง<br><b>เริ่มคุ้มครอง:</b> วันที่ 1 ของเดือนถัดจากเดือนสมัคร เวลา 00.01 น. เมื่อผ่านหลักเกณฑ์<br><b>เงินฌาปนกิจตามใบสมัคร:</b><ul style="margin:4px 0 0;padding-left:18px"><li>สมาชิก 6 เดือน: โควิด 19 จำนวน 40,000 บาท</li><li>สมาชิก 6 เดือน: โรคทั่วไป 60,000 บาท</li><li>สมาชิก 12 เดือน: โรคทั่วไป 100,000 บาท</li><li>สมาชิก 30 เดือน: โรคมะเร็ง โรคหัวใจ โรคไต โรคเอดส์ โรคตับแข็ง เบาหวาน และโควิด 19 จำนวน 100,000 บาท</li><li>สมาชิก 5 ปี: ตามระเบียบและเงื่อนไขการเสียชีวิต จำนวน 110,000 บาท</li></ul><span class="xs fa">หมายเหตุ: แสดงเงื่อนไขตามใบสมัคร ยังไม่ใช้คำนวณสิทธิการจ่ายอัตโนมัติ</span><br><b>ข้อควรทราบ:</b> ไม่รับสมาชิกซ้ำซ้อน; หากไม่ชำระเงินบำรุงรายปีตามกำหนด อาจไม่ได้รับเงินสงเคราะห์; การลาออก/ยกเลิกไม่มีการคืนเงิน ตามข้อกำหนดกองทุน</div></div>'}
 /* ===== V76: source-faithful Lad Bua Khao application ===== */
 function appVal(v){return v&&String(v).trim()?'<span class="lb-entered">'+esc(String(v).trim())+'</span>':'&nbsp;'}
@@ -2675,10 +2701,10 @@ function mFilter(){
   if(f.hideArch&&!f.status)a=a.filter(m=>m.status!=='เก็บถาวร');
   if(q)a=a.filter(m=>searchKey([m.fullname,m.code,m.idc,m.phone,m.tambon,m.moo].join(' ')).includes(q));
   if(f.tambon)a=a.filter(m=>m.tambon===f.tambon);if(f.status)a=a.filter(m=>m.status===f.status);if(f.fund)a=a.filter(m=>(Array.isArray(m.funds)?m.funds:[]).includes(f.fund));
-  if(f.pay==='owed')a=a.filter(m=>fin(m).owedAmt>0);if(f.pay==='clear')a=a.filter(m=>fin(m).owedAmt===0);
+  if(f.pay==='owed')a=a.filter(m=>fin(m,f.fund||undefined).owedAmt>0);if(f.pay==='clear')a=a.filter(m=>fin(m,f.fund||undefined).owedAmt===0);
   if(f.recent)a=a.filter(m=>{const d=dateKey(m.appliedAt),now=dateKey(iso(NOW));if(!d)return false;const ageDays=days(d,now);return ageDays>=0&&ageDays<=Number(f.recent)});
   if(f.ageMin)a=a.filter(m=>ageOf(m.dob)>=Number(f.ageMin));
-  a.sort((x,y)=>{let p,q;switch(f.sort){case 'name':p=x.fullname;q=y.fullname;break;case 'age':p=ageOf(x.dob);q=ageOf(y.dob);break;case 'tambon':p=x.tambon;q=y.tambon;break;case 'status':p=x.status;q=y.status;break;case 'applied':p=dateKey(x.appliedAt);q=dateKey(y.appliedAt);break;case 'owed':p=fin(x).owedAmt;q=fin(y).owedAmt;break;default:p=x.code;q=y.code}
+  a.sort((x,y)=>{let p,q;switch(f.sort){case 'name':p=x.fullname;q=y.fullname;break;case 'age':p=ageOf(x.dob);q=ageOf(y.dob);break;case 'tambon':p=x.tambon;q=y.tambon;break;case 'status':p=x.status;q=y.status;break;case 'applied':p=dateKey(x.appliedAt);q=dateKey(y.appliedAt);break;case 'owed':p=fin(x,f.fund||undefined).owedAmt;q=fin(y,f.fund||undefined).owedAmt;break;default:p=x.code;q=y.code}
     const c=typeof p==='number'?p-q:String(p??'').localeCompare(String(q??''),'th',{numeric:true,sensitivity:'base'});return c*f.dir||String(x.id).localeCompare(String(y.id))});return a}
 const viewFilters=()=>{const o={};['tambon','status','fund','pay','recent','ageMin'].forEach(k=>{if(ui.m[k])o[k]=ui.m[k]});return o};
 V.members=function(){const f=ui.m;
@@ -2694,7 +2720,7 @@ function mTable(){
   const rows=arr.slice((f.page-1)*f.size,f.page*f.size),all=rows.length&&rows.every(m=>f.sel.has(m.id));
   const th=(k,l)=>'<th class="so" data-act="mSort" data-k="'+k+'">'+l+(f.sort===k?(f.dir>0?' ▲':' ▼'):'')+'</th>';
   $('#mTable').innerHTML='<div class="tw"><table class="t"><thead><tr><th style="width:34px"><input type="checkbox" data-act="mSelAll"'+(all?' checked':'')+'></th>'+th('code','รหัส')+th('name','ชื่อ-สกุล')+'<th>เลขบัตร (PDPA)</th>'+th('tambon','ตำบล/หมู่')+th('age','อายุ')+th('status','สถานะ')+'<th>กองทุน</th>'+th('owed','ค้างชำระ')+th('applied','เริ่มคุ้มครอง')+'<th></th></tr></thead><tbody>'+
-   (rows.length?rows.map(m=>{const fi=fin(m);return '<tr class="'+(f.sel.has(m.id)?'sel':'')+'" data-act="memberView" data-id="'+m.id+'"><td><input type="checkbox" data-act="mSel" data-id="'+m.id+'"'+(f.sel.has(m.id)?' checked':'')+'></td><td class="mono sm">'+esc(m.code)+'</td>'+
+   (rows.length?rows.map(m=>{const fi=fin(m,f.fund||undefined);return '<tr class="'+(f.sel.has(m.id)?'sel':'')+'" data-act="memberView" data-id="'+m.id+'"><td><input type="checkbox" data-act="mSel" data-id="'+m.id+'"'+(f.sel.has(m.id)?' checked':'')+'></td><td class="mono sm">'+esc(m.code)+'</td>'+
     '<td><b>'+esc(m.fullname)+'</b>'+(m.couple?' <span class="pill p-vio">สมัครคู่</span>':'')+'<div class="xs fa">'+esc(m.phone)+'</div></td><td class="mono sm fa">'+mask(m.idc)+'</td>'+
     '<td class="sm"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+TCOL[m.tambon]+';margin-right:6px"></i>'+esc(m.tambon)+' <span class="fa">ม.'+m.moo+'</span></td><td class="num">'+ageOf(m.dob)+'</td>'+
     '<td><span class="pill '+MPILL[m.status]+'">'+m.status+'</span></td><td class="xs fa">'+m.funds.map(x=>esc((IDX.f.get(x)||{name:x}).name.replace('กองทุน','').trim())).join(', ')+'</td>'+
@@ -2933,7 +2959,7 @@ function claimBoard(){
   return '<div class="row wrap" style="margin-bottom:11px">'+[['submitted','p-info','ยื่น'],['verified','p-vio','ตรวจเอกสาร'],['approved','p-warn','อนุมัติ'],['paid','p-ok','จ่ายแล้ว'],['rejected','p-bad','ปฏิเสธ']].map(x=>'<span class="pill '+x[1]+'">'+x[2]+' '+list.filter(c=>c.status===x[0]).length+'</span>').join('')+'</div>'+
   '<div class="kb">'+CCOL.map(col=>{const items=list.filter(c=>c.status===col[0]).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
     return '<div class="kc" data-drop="col:'+col[0]+'"><h4><i style="width:9px;height:9px;border-radius:3px;background:'+col[2]+';display:inline-block"></i>'+col[1]+'<span class="n">'+items.length+'</span></h4>'+
-     (items.length?items.map(c=>{const m=IDX.m.get(c.memberId),ev=evaluate(m,c.deathDate,c.cause),nx={submitted:'verified',verified:'approved',approved:'paid'}[c.status];
+     (items.length?items.map(c=>{const m=IDX.m.get(c.memberId),ev=evaluate(m,c.deathDate,c.cause,c.fundId),nx={submitted:'verified',verified:'approved',approved:'paid'}[c.status];
        return '<div class="kd" draggable="true" data-drag="claim" data-id="'+c.id+'" style="--kc2:'+col[2]+'" data-act="claimView" data-id="'+c.id+'"><div class="tt">'+esc(m?m.fullname:'—')+'</div><div class="mm mono">'+c.no+' · '+thD(c.deathDate)+'</div><div class="mm">'+esc(S.settings.causes[c.cause].name.split(' (')[0])+'</div>'+
        '<div class="ff"><span class="pill '+(ev.verdict==='covered'?'p-ok':'p-bad')+'">'+money0(c.approved!=null?c.approved:ev.amt)+'</span><span class="pill p-mute">'+Object.values(c.docs).filter(Boolean).length+'/5</span>'+
        (nx&&can(nx==='verified'?'claim.verify':nx==='approved'?'claim.approve':'claim.pay')?'<button class="btn t" style="margin-left:auto" data-act="claimAdvance" data-id="'+c.id+'" data-to="'+nx+'">▸</button>':'')+'</div></div>'}).join(''):'<div class="empty xs" style="padding:20px">ว่าง</div>')+'</div>'}).join('')+'</div>'}
@@ -2942,7 +2968,7 @@ V.claims=function(){return head('เรื่องเคลมฌาปนก�
   '<div class="tb"><input class="input search" placeholder="ค้นหา เลขที่เคลม / ชื่อผู้เสียชีวิต" value="'+esc(ui.c.q)+'" data-oninput="cSearch"></div><div id="cBoard">'+claimBoard()+'</div>'};
 function claimDrawer(id){
   const c=IDX.c.get(id);if(!c)return;const m=IDX.m.get(c.memberId);ui.dw={t:'c',id};
-  const ev=evaluate(m,c.deathDate,c.cause),dn=Object.values(c.docs).filter(Boolean).length;
+  const ev=evaluate(m,c.deathDate,c.cause,c.fundId),dn=Object.values(c.docs).filter(Boolean).length;
   const body='<div class="sect"><h4>'+ic('users')+' ผู้เสียชีวิต</h4><dl class="kv"><dt>ชื่อ</dt><dd>'+esc(m?m.fullname:'—')+' <span class="pill p-mute mono">'+(m?m.code:'')+'</span></dd><dt>เลขที่เคลม</dt><dd class="mono">'+c.no+'</dd><dt>วันเสียชีวิต</dt><dd>'+thD(c.deathDate)+'</dd><dt>สาเหตุ</dt><dd>'+esc(S.settings.causes[c.cause].name)+'</dd><dt>ใบมรณบัตร</dt><dd class="mono">'+esc(c.certNo||'—')+'</dd><dt>อายุสมาชิก</dt><dd>'+ev.mo+' เดือน</dd></dl></div>'+
    '<div class="sect"><h4>'+ic('shield')+' ผลคำนวณสิทธิ</h4>'+ev.lines.map(l=>'<div class="row sm" style="padding:4px 0"><span style="color:'+(l.ok?'var(--ok)':'var(--bad)')+'">'+(l.ok?ic('check'):ic('x'))+'</span><span class="grow">'+esc(l.label)+'</span><span class="mono">'+esc(l.value)+'</span></div>').join('')+
    '<div class="bn '+(ev.verdict==='covered'?'ok':'bad')+'" style="margin-top:10px">'+ic('wallet')+'<div><b>'+money0(ev.amt)+'</b> '+(ev.refund?'· คืนเงินสมทบ '+money0(ev.refund):'')+(ev.note?'<div class="xs">'+esc(ev.note)+'</div>':'')+'</div></div>'+
@@ -2964,12 +2990,14 @@ function claimForm(mid){
    '<div class="fg c2"><div class="field"><label>วันเสียชีวิต <b>*</b></label><input class="input" type="date" name="deathDate" value="'+iso(NOW)+'" max="'+iso(NOW)+'" data-onchange="claimCalc"></div>'+
    '<div class="field"><label>สาเหตุ <b>*</b></label><select class="input" name="cause" data-onchange="claimCalc">'+Object.entries(S.settings.causes).map(([k,v])=>'<option value="'+k+'">'+esc(v.name)+'</option>').join('')+'</select></div>'+
    '<div class="field"><label>เลขที่ใบมรณบัตร</label><input class="input mono" name="certNo" placeholder="มร.12345"></div>'+
-   '<div class="field"><label>กองทุนที่จ่าย</label><select class="input" name="fundId">'+S.funds.filter(f=>f.active).map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join('')+'</select></div>'+
+   '<div class="field"><label>กองทุนที่จ่าย</label><select class="input" name="fundId">'+S.funds.filter(f=>f.active&&memberActiveFundIds(m).includes(f.id)).map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join('')+'</select></div>'+
    '<div class="field"><label>ผู้รับผลประโยชน์</label><select class="input" name="beneIndex" data-onchange="claimCalc">'+((m&&m.beneficiaries)||[]).map((b,i)=>'<option value="'+i+'">ลำดับ '+(i+1)+' · '+esc(b.name)+'</option>').join('')+'</select></div>'+
    '<div class="field"><label>เลขบัญชีผู้รับ</label><input class="input mono" name="account"></div><div class="field s2"><label>ธนาคาร</label><input class="input" name="bank" value="ธนาคารเพื่อการเกษตรและสหกรณ์การเกษตร"></div></div><div id="claimCalcBox" style="margin-top:12px"></div></form>';
   openModal('ยื่นเรื่องเคลมฌาปนกิจ',body,'<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="submitForm" data-f="cForm">'+ic('check')+' ยื่นเรื่อง</button>');claimCalc();focusModal()}
 function claimCalc(){const f=$('#cForm');if(!f)return;const m=IDX.m.get(f.memberId.value),box=$('#claimCalcBox');if(!m||!box)return;
-  const ev=evaluate(m,f.deathDate.value,f.cause.value);
+  const eligibleFunds=S.funds.filter(x=>x.active&&memberActiveFundIds(m).includes(x.id)),selectedFund=f.fundId.value;f.fundId.innerHTML=eligibleFunds.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')||'<option value="">ไม่พบกองทุนที่มีสถานะใช้งาน</option>';f.fundId.value=eligibleFunds.some(x=>x.id===selectedFund)?selectedFund:(eligibleFunds[0]&&eligibleFunds[0].id||'');
+  if(!eligibleFunds.length){box.innerHTML='<div class="bn warn"><div>สมาชิกนี้ไม่มีกองทุนที่มีสถานะใช้งาน จึงยังยื่นเคลมในกองทุนไม่ได้</div></div>';return}
+  const ev=evaluate(m,f.deathDate.value,f.cause.value,f.fundId.value);
   box.innerHTML='<div class="bn '+(ev.verdict==='covered'?'ok':'bad')+'">'+ic('shield')+'<div><b>ผลคำนวณอัตโนมัติ: '+money0(ev.amt)+'</b>'+(ev.refund?' · คืนเงินสมทบ '+money0(ev.refund):'')+'<div class="xs">'+esc(ev.note||'เข้าเกณฑ์คุ้มครองครบถ้วน')+'</div></div></div>'+
    '<div class="sect">'+ev.lines.map(l=>'<div class="row sm" style="padding:3px 0"><span style="color:'+(l.ok?'var(--ok)':'var(--bad)')+'">'+(l.ok?ic('check'):ic('x'))+'</span><span class="grow">'+esc(l.label)+'</span><span class="mono">'+esc(l.value)+'</span></div>').join('')+'</div>';
   const bi=f.beneIndex;if(bi&&m.beneficiaries.length)bi.innerHTML=m.beneficiaries.map((b,i)=>'<option value="'+i+'">ลำดับ '+(i+1)+' · '+esc(v100BeneficiaryDisplayName(b))+' ('+esc(b.rel)+')</option>').join('')}
@@ -2978,18 +3006,21 @@ const REP={monthly:'รายงานรับ–จ่ายรายเดื
 function report(t){
   const mo=ui.r.month;
   if(t==='monthly'){const r=ledgerAll().filter(x=>String(x.date).slice(0,7)===mo).sort((a,b)=>a.date.localeCompare(b.date));
-    return{title:REP.monthly+' · '+mo,cols:['วันที่','เลขที่','ประเภท','รายการ','กองทุน','รับ','จ่าย'],rows:r.map(x=>[thD(x.date),x.no,x.label,x.who,(IDX.f.get(x.fundId)||{}).name,x.kind==='in'&&!x.voided?x.amount:'',x.kind==='out'&&!x.voided?x.amount:'']),totals:['','','','','รวม',sum(r.filter(x=>x.kind==='in'&&!x.voided),x=>x.amount),sum(r.filter(x=>x.kind==='out'&&!x.voided),x=>x.amount)]}}
+    return{title:REP.monthly+' · '+mo,cols:['วันที่','เลขที่','ประเภท','รายการ','กองทุน','รับ','จ่าย'],rows:r.map(x=>[thD(x.date),x.no,x.label,x.who,(x.fundId?(IDX.f.get(x.fundId)||{}).name:('ไม่ระบุกองทุน · '+((x.obj&&x.obj._fundMapping&&x.obj._fundMapping.status)||'ไม่ทราบสถานะ'))),x.kind==='in'&&!x.voided?x.amount:'',x.kind==='out'&&!x.voided?x.amount:'']),totals:['','','','','รวม',sum(r.filter(x=>x.kind==='in'&&!x.voided),x=>x.amount),sum(r.filter(x=>x.kind==='out'&&!x.voided),x=>x.amount)]}}
   if(t==='roster'){const r=S.members.filter(m=>m.status!=='เก็บถาวร').sort((a,b)=>a.tambon.localeCompare(b.tambon,'th')||a.code.localeCompare(b.code));
     return{title:REP.roster,cols:['รหัส','ชื่อ-สกุล','ตำบล','หมู่','อายุ','สถานะ','เริ่มคุ้มครอง','ค้างชำระ'],rows:r.map(m=>[m.code,m.fullname,m.tambon,m.moo,ageOf(m.dob),m.status,thD(m.coverageStart),fin(m).owedAmt]),totals:['','','','','','','รวมค้าง',sum(r,m=>fin(m).owedAmt)]}}
   if(t==='arrears'){const r=S.members.map(m=>({m,f:fin(m)})).filter(x=>x.f.owedAmt>0);
-    return{title:REP.arrears,cols:['รหัส','ชื่อ-สกุล','ตำบล','เบอร์โทร','ปีที่ค้าง','ค้างรวม','ชำระล่าสุด'],rows:r.map(x=>[x.m.code,x.m.fullname,x.m.tambon,x.m.phone,x.f.owed.join('/'),x.f.owedAmt,x.f.last?thD(x.f.last.date):'—']),totals:['','','','','รวม',sum(r,x=>x.f.owedAmt),'']}}
-  if(t==='claims')return{title:REP.claims,cols:['เลขที่','ผู้เสียชีวิต','วันเสียชีวิต','สาเหตุ','สถานะ','อนุมัติ','วันจ่าย'],rows:S.claims.map(c=>[c.no,mName(c.memberId),thD(c.deathDate),S.settings.causes[c.cause].name,c.status,c.approved!=null?c.approved:evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause).amt,c.payout?thD(c.payout.date):'—']),totals:['','','','','รวมจ่าย',sum(S.exps.filter(x=>x.type==='claim'&&!x.voided),x=>x.amount),'']};
+    return{title:REP.arrears,cols:['รหัส','ชื่อ-สกุล','ตำบล','เบอร์โทร','กองทุน / ปีที่ค้าง','ค้างรวม','ชำระล่าสุด'],rows:r.map(x=>[x.m.code,x.m.fullname,x.m.tambon,x.m.phone,x.f.owedByFund.map(v=>v.fundName+': '+v.years.join('/')).join(' · '),x.f.owedAmt,x.f.last?thD(x.f.last.date):'—']),totals:['','','','','รวม',sum(r,x=>x.f.owedAmt),'']}}
+  if(t==='claims')return{title:REP.claims,cols:['เลขที่','ผู้เสียชีวิต','วันเสียชีวิต','สาเหตุ','สถานะ','อนุมัติ','วันจ่าย'],rows:S.claims.map(c=>[c.no,mName(c.memberId),thD(c.deathDate),S.settings.causes[c.cause].name,c.status,c.approved!=null?c.approved:evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause,c.fundId).amt,c.payout?thD(c.payout.date):'—']),totals:['','','','','รวมจ่าย',sum(S.exps.filter(x=>x.type==='claim'&&!x.voided),x=>x.amount),'']};
   if(t==='levy'){const r=S.levies.map(l=>{const p=S.pays.filter(x=>x.type==='levy'&&x.period===l.id&&!x.voided);return[l.no,l.claimId?(IDX.c.get(l.claimId)||{}).no:'',thD(l.date),l.members,l.per,p.length,sum(p,x=>x.amount),l.status]});
     return{title:REP.levy,cols:['เลขที่เรียกเก็บ','จากเคลม','วันที่','สมาชิก','ต่อราย','เก็บได้(คน)','เก็บได้(บาท)','สถานะ'],rows:r,totals:['','','','','','รวม',sum(r,x=>x[6]),'']}}
   if(t==='apps'){const r=S.apps.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
     return{title:REP.apps,cols:['เลขที่ใบสมัคร','ผู้สมัคร','ตำบล','ช่องทาง','สถานะ','ยื่นเมื่อ','ผู้พิจารณา','รหัสสมาชิก'],rows:r.map(a=>[a.no,who(a),a.data.tambon,CH[a.channel],AST[a.status][1],thD(a.createdAt),a.decision?a.decision.by:'—',a.decision&&a.decision.memberId?(IDX.m.get(a.decision.memberId)||{code:'—'}).code:'—']),totals:['รวม '+r.length+' ใบ','','','','อนุมัติ '+r.filter(a=>a.status==='approved').length,'','','']}}
   const r=S.funds.map(f=>{const s=fstat(f);return[f.name,f.tambon,f.active?'เปิด':'ปิด',f.opening,s.inc,s.out,s.bal]});
-  return{title:REP.funds,cols:['กองทุน','ตำบล','สถานะ','ยอดยกมา','รายรับ','รายจ่าย','คงเหลือ'],rows:r,totals:['','','รวม',sum(r,x=>x[3]),sum(r,x=>x[4]),sum(r,x=>x[5]),sum(r,x=>x[6])]}}
+  const unmappedIn=sum(S.pays.filter(p=>p.fundId==null&&!p.voided),p=>p.amount),unmappedOut=sum(S.exps.filter(x=>x.fundId==null&&!x.voided),x=>x.amount);
+  const md=S._fundMappingDiagnostics||{},mdCount=Object.values(md).reduce((n,x)=>n+(x.missing||0)+(x.unknown||0)+(x.invalid||0),0);
+  if(mdCount||unmappedIn||unmappedOut){const label=Object.entries(md).map(([k,v])=>k+': '+(v.missing||0)+' missing/'+(v.unknown||0)+' unknown/'+(v.invalid||0)+' invalid').join(' · ');r.push(['รายการยังไม่ระบุกองทุน',label||'ต้องตรวจสอบรหัสกองทุน','ตรวจสอบ',0,unmappedIn,unmappedOut,unmappedIn-unmappedOut])}
+  return{title:REP.funds,cols:['กองทุน','ตำบล / รายละเอียด','สถานะ','ยอดยกมา','รายรับ','รายจ่าย','คงเหลือ'],rows:r,totals:['','','รวม',sum(r,x=>x[3]),sum(r,x=>x[4]),sum(r,x=>x[5]),sum(r,x=>x[6])]}}
 V.reports=function(){const r=report(ui.r.type);
   return head('รายงานและเอกสาร','ส่งออก CSV (UTF-8 BOM เปิดใน Excel ได้) หรือพิมพ์เป็นเอกสารราชการ','<button class="btn s" data-act="reportExport">'+ic('down')+' CSV</button><button class="btn primary s" data-act="reportPrint">'+ic('print')+' พิมพ์</button>')+
   '<div class="tb">'+sel('rType','',Object.entries(REP),ui.r.type)+'<input class="input" type="month" value="'+ui.r.month+'" data-onchange="rMonth"><span class="sm fa">เดือนสำหรับรายงานรับ–จ่าย</span></div>'+
@@ -3078,7 +3109,10 @@ V.portal=function(){
      '<div class="kv sm"><dt>สถานะทะเบียน</dt><dd><span class="pill '+MPILL[m.status]+'">'+m.status+'</span></dd><dt>เป็นสมาชิก</dt><dd>'+mo+' เดือน</dd><dt>สิทธิ ณ วันนี้</dt><dd class="mono">'+money0(ev.amt)+'</dd></div></div></div>'+
      (cl.length?'<div class="card an"><div class="ch">'+ic('claim')+'<h3>เรื่องเคลมที่เกี่ยวข้อง</h3></div>'+cl.map(c=>'<div class="row" style="padding:8px 0;border-bottom:1px dashed var(--ln)"><span class="mono sm">'+c.no+'</span>'+cPill(c.status)+'<span class="grow sm">'+esc(c.timeline[c.timeline.length-1].act)+'</span><span class="xs fa">'+thD(c.createdAt)+'</span></div>').join('')+'</div>':'');
   } else if(ui.pt==='pay'){
-    body='<div class="grid g3" style="margin-bottom:11px">'+kpi('ชำระแล้วรวม',fi.total,'money0','ทุกรายการ','var(--c3)')+kpi('ค้างชำระ',fi.owedAmt,'money0',fi.owed.length+' งวด','var(--c8)')+kpi('ค่าบำรุงต่อปี',S.settings.due,'money0','ตามข้อบังคับ','var(--c1)')+'</div>'+
+    body='<div class="grid g3" style="margin-bottom:11px">'+kpi('ชำระแล้วรวม',fi.total,'money0','ทุกรายการที่ระบุกองทุน','var(--c3)')+kpi('ค้างชำระ',fi.owedAmt,'money0',fi.owed.length+' งวด / กองทุน','var(--c8)')+kpi('กองทุนที่เกี่ยวข้อง',(m.funds||[]).length,'int','แยกยอดตามกองทุน','var(--c1)')+'</div>'+
+     (fi.owedByFund.length?'<div class="card an" style="margin-bottom:11px"><div class="ch"><h3>ยอดค้างชำระแยกกองทุน</h3></div><div class="tw"><table class="t"><thead><tr><th>กองทุน</th><th>ปีที่ค้าง</th><th class="num">ค่าสมัครค้าง</th><th class="num">ยอดค้างรวม</th></tr></thead><tbody>'+fi.owedByFund.map(v=>'<tr><td>'+esc(v.fundName)+'</td><td>'+v.years.join('/')+'</td><td class="num">'+money(v.entryOwed)+'</td><td class="num">'+money(v.amount)+'</td></tr>').join('')+'</tbody></table></div></div>':'')+
+     (fi.unassignedAmount?'<div class="bn warn" style="margin-bottom:11px"><div><b>มีรายการชำระที่ยังไม่ระบุกองทุน '+money(fi.unassignedAmount)+'</b><br>ระบบยังไม่นำยอดนี้ไปหักค้างชำระของกองทุนใด เพื่อป้องกันการลงบัญชีผิดกองทุน</div></div>':'')+
+     (fi.fundMembershipReview.length?'<div class="bn warn" style="margin-bottom:11px"><div><b>มีสถานะสมาชิกกองทุนที่ต้องตรวจสอบ</b><br>'+fi.fundMembershipReview.map(x=>esc(x.fundName)+' · '+esc(x.status)).join(' / ')+'<br>ระบบจะไม่คำนวณยอดค้างรายปีอัตโนมัติให้กองทุนเหล่านี้จนกว่าจะยืนยันสถานะ</div></div>':'')+
      '<div class="tw"><table class="t"><thead><tr><th>ใบเสร็จ</th><th>ประเภท</th><th>วันที่</th><th class="num">จำนวน</th></tr></thead><tbody>'+fi.pays.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(p=>'<tr><td class="mono sm">'+p.no+'</td><td class="sm">'+PT[p.type]+(p.period&&p.type==='due'?' '+p.period:'')+'</td><td class="sm">'+thD(p.date)+'</td><td class="num">'+money(p.amount)+'</td></tr>').join('')+'</tbody></table></div>';
   } else if(ui.pt==='bene'){
     body=m.beneficiaries.map((b,i)=>'<div class="sect"><h4>ลำดับ '+(i+1)+'</h4><dl class="kv"><dt>ชื่อ</dt><dd>'+esc(((b.prefix||'')+' '+(b.name||'')).trim())+'</dd><dt>ความสัมพันธ์</dt><dd>'+esc(b.rel)+'</dd><dt>เลขบัตร</dt><dd class="mono fa">'+mask(b.idc)+'</dd><dt>เบอร์โทร</dt><dd class="mono">'+esc(b.phone||'—')+'</dd></dl></div>').join('')+'<p class="sm fa">หากต้องการเปลี่ยนผู้รับผลประโยชน์ โปรดติดต่อเจ้าหน้าที่ทะเบียนพร้อมเอกสารยืนยันตัวตน</p>';
@@ -3497,24 +3531,24 @@ A.claimAdvance=d=>{const c=IDX.c.get(d.id);if(!c)return;
   if(!canMove(c,d.to)){toast('เลื่อนขั้นไม่ได้ (สิทธิ์หรือลำดับขั้นไม่ถูกต้อง)','bad');beep('err');return}
   if(d.to==='paid'){A.claimPay({id:c.id});return}
   if(d.to==='verified'&&c.status==='submitted'&&Object.values(c.docs).filter(Boolean).length<5){toast('เอกสารยังไม่ครบ 5 รายการ','warn');claimDrawer(c.id);return}
-  const ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause);
+  const ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause,c.fundId);
   if(d.to==='approved'){openModal('อนุมัติจ่ายฌาปนกิจ '+c.no,'<div class="bn '+(ev.verdict==='covered'?'ok':'warn')+'">'+ic('shield')+'<div>ยอดตามกติกา <b>'+money0(ev.amt)+'</b>'+(ev.note?'<div class="xs">'+esc(ev.note)+'</div>':'')+'</div></div>'+
     '<div class="field"><label>ยอดที่อนุมัติ</label><input class="input mono" id="apAmt" type="number" value="'+ev.amt+'"></div><div class="field"><label>เหตุผล/มติ (จำเป็นถ้าเปลี่ยนยอด)</label><textarea class="input" id="apReason"></textarea></div>',
     '<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn primary" data-act="claimApproveOk" data-id="'+c.id+'">อนุมัติ</button>','sm');return}
   undoPush('เลื่อนขั้น '+c.no);c.status=d.to;c.timeline.push({at:isoNow(),by:sess.name,act:{verified:'ตรวจเอกสารครบถ้วน',submitted:'ส่งกลับให้ตรวจใหม่'}[d.to]||d.to,note:'โดย '+sess.name});
   audit('claim.'+d.to,c.no,'เลื่อนสถานะเป็น '+d.to);note('m:'+c.memberId,'เคลม '+c.no+' เปลี่ยนสถานะ','portal');reindex();save();render();toast('อัปเดตสถานะ '+c.no+' แล้ว','ok',true)};
-A.claimApproveOk=d=>{const c=IDX.c.get(d.id),ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause),amt=Number($('#apAmt').value)||0,rs=$('#apReason').value.trim();
+A.claimApproveOk=d=>{const c=IDX.c.get(d.id),ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause,c.fundId),amt=Number($('#apAmt').value)||0,rs=$('#apReason').value.trim();
   if(amt!==ev.amt&&!rs){toast('ต้องระบุเหตุผลเมื่อเปลี่ยนยอด','warn');return}
   undoPush('อนุมัติ '+c.no);c.status='approved';c.approved=amt;c.override=amt!==ev.amt?rs:'';
   c.timeline.push({at:isoNow(),by:sess.name,act:'อนุมัติจ่าย',note:money0(amt)+(rs?' · '+rs:'')});audit('claim.approved',c.no,'อนุมัติ '+money0(amt));
   note('m:'+c.memberId,'เคลม '+c.no+' อนุมัติยอด '+money0(amt),'portal');save();closeModal();render();toast('อนุมัติแล้ว','ok',true)};
 A.claimReject=d=>{if(!need('claim.approve'))return;const c=IDX.c.get(d.id);
   confirmBox({title:'ปฏิเสธการจ่าย '+c.no,text:'ระบุเหตุผลตามข้อบังคับ ระบบจะตั้งคืนเงินสมทบให้อัตโนมัติถ้าเข้าเงื่อนไข',danger:true,ok:'ปฏิเสธ',reason:true,ok2:r=>{
-    const ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause);undoPush('ปฏิเสธ '+c.no);c.status='rejected';c.rejectReason=r;c.approved=0;
+    const ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause,c.fundId);undoPush('ปฏิเสธ '+c.no);c.status='rejected';c.rejectReason=r;c.approved=0;
     c.timeline.push({at:isoNow(),by:sess.name,act:'ปฏิเสธการจ่าย',note:r});
     if(ev.refund>0){S.counters.expense++;S.exps.push({id:uid('e'),no:'EX'+(Y+543)+'-'+pad(S.counters.expense,5),fundId:c.fundId,type:'refund',amount:ev.refund,date:iso(NOW),payee:c.beneName,claimId:c.id,note:'คืนเงินสมทบ',voided:false,by:sess.username,at:isoNow()})}
     audit('claim.rejected',c.no,'ปฏิเสธ: '+r);reindex();save();render();toast('บันทึกการปฏิเสธแล้ว','warn',true)}})};
-A.claimPay=d=>{if(!need('claim.pay'))return;const c=IDX.c.get(d.id),ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause),amt=c.approved!=null?c.approved:ev.amt;
+A.claimPay=d=>{if(!need('claim.pay'))return;const c=IDX.c.get(d.id),ev=evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause,c.fundId),amt=c.approved!=null?c.approved:ev.amt;
   openModal('สั่งจ่ายเงินฌาปนกิจ '+c.no,'<form id="poForm" data-form="payout" data-id="'+c.id+'"><div class="bn ok">'+ic('wallet')+'<div>จ่ายให้ <b>'+esc(c.beneName)+'</b> ยอด <b>'+money0(amt)+'</b></div></div>'+
    '<div class="fg c2">'+fld('จำนวนเงิน <b>*</b>','amount',amt,'number')+
    '<div class="field" style="margin:0"><label>กองทุน</label><select class="input" name="fundId">'+S.funds.filter(f=>f.active).map(f=>'<option value="'+f.id+'"'+(f.id===c.fundId?' selected':'')+'>'+esc(f.name)+' ('+money0(fstat(f).bal)+')</option>').join('')+'</select></div>'+
@@ -3523,7 +3557,7 @@ A.claimPay=d=>{if(!need('claim.pay'))return;const c=IDX.c.get(d.id),ev=evaluate(
    '<div class="field s2" style="margin:0"><label>เลขอ้างอิง</label><input class="input mono" name="ref"></div></div>'+
    '<label class="chk on" style="margin-top:12px"><input type="checkbox" name="makeLevy" checked data-onchange="chkStyle"> สร้างการเรียกเก็บสมาชิกคนละ '+money0(S.settings.levy)+'</label></form>',
    '<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn ok" data-act="submitForm" data-f="poForm">'+ic('check')+' ยืนยันสั่งจ่าย</button>')};
-A.claimPrint=d=>{const c=IDX.c.get(d.id),m=IDX.m.get(c.memberId),ev=evaluate(m,c.deathDate,c.cause);
+A.claimPrint=d=>{const c=IDX.c.get(d.id),m=IDX.m.get(c.memberId),ev=evaluate(m,c.deathDate,c.cause,c.fundId);
   printDoc('<div class="pd"><div class="hd"><div><h2>'+esc(S.settings.org)+'</h2></div><div style="text-align:right"><h2>บันทึกการพิจารณาจ่ายฌาปนกิจ</h2><div>'+c.no+'</div><div>'+thD(iso(NOW))+'</div></div></div>'+
    '<table><tr><th style="width:150px">ผู้เสียชีวิต</th><td>'+esc(m?m.fullname:'')+'</td></tr><tr><th>วันเสียชีวิต</th><td>'+thD(c.deathDate)+' · '+esc(S.settings.causes[c.cause].name)+'</td></tr><tr><th>อายุสมาชิก</th><td>'+ev.mo+' เดือน</td></tr>'+
    '<tr><th>ผู้รับผลประโยชน์</th><td>'+esc(c.beneName)+' ('+esc(c.beneRel)+')</td></tr><tr><th>เอกสาร</th><td>'+CDOC.map(x=>(c.docs[x[0]]?'☑ ':'☐ ')+x[1]).join(' · ')+'</td></tr>'+
@@ -3687,6 +3721,7 @@ F.exp=f=>{const amt=Number(f.amount.value)||0;if(amt<=0||!f.payee.value.trim()){
   const x={id:uid('e'),no:'EX'+(Y+543)+'-'+pad(S.counters.expense,5),fundId:f.fundId.value,type:f.type.value,amount:amt,date:f.date.value,payee:f.payee.value.trim(),claimId:null,note:f.note.value,voided:false,by:sess.username,at:isoNow()};
   S.exps.push(x);reindex();audit('fin.expense',x.no,'รายจ่าย '+money(amt));save();closeModal();render();toast('บันทึก '+x.no+' แล้ว','ok',true);beep('cash')};
 F.claim=f=>{const m=IDX.m.get(f.memberId.value);if(!m){toast('เลือกสมาชิก','bad');return}
+  if(!f.fundId.value||!memberActiveFundIds(m).includes(f.fundId.value)){toast('เลือกกองทุนที่สมาชิกมีสถานะใช้งาน','bad');return}
   const dd=f.deathDate.value;if(!dd||dd>iso(NOW)||dd<m.coverageStart){toast('วันเสียชีวิตไม่ถูกต้อง','bad');return}
   const bi=Number(f.beneIndex.value)||0,b=m.beneficiaries[bi];if(!b){toast('สมาชิกนี้ไม่มีผู้รับผลประโยชน์','bad');return}
   undoPush('ยื่นเคลม');S.counters.claim++;
@@ -4475,7 +4510,7 @@ const V67Adapter = (() => {
       v67_tambons:'id,code,name,active',
       v67_funds:'id,legacy_id,fund_code,name,tambon_id,opening_balance,is_active,notes,monthly_contribution',
       v67_members:'id,legacy_id,member_code,prefix,first_name,last_name,full_name,id_card_last4,date_of_birth,phone,address,tambon_id,member_status,applied_at,coverage_start,deceased_at,consent_at,notes,created_at,updated_at',
-      v67_member_funds:'id,member_id,fund_id',
+      v67_member_funds:'id,member_id,fund_id,status,joined_at',
       v67_member_beneficiaries:'id,member_id,full_name,relationship,phone,age,id_card_last4,created_at',
       v67_applications:'id,legacy_id,application_no,applicant_member_id,applicant_data,tambon_id,status,submitted_at,decided_at,decision_note,created_at,updated_at',
       v67_payments:'id,legacy_id,receipt_no,member_id,fund_id,payment_type,amount,paid_at,created_at,payment_period,payment_method,collector_id,notes,payment_status',
@@ -4497,29 +4532,42 @@ const V67Adapter = (() => {
     }));
     const d=Object.fromEntries(names.map((n,i)=>[n,data[i]]));
     const tbName=new Map(d.v67_tambons.map(x=>[x.id,x.name]));
-    const fundById=new Map(d.v67_funds.map(x=>[x.id,x]));
-    const fundLegacy=new Map(d.v67_funds.map(x=>[x.id,x.legacy_id||x.fund_code||x.id]));
+    const fundById=new Map(d.v67_funds.map(x=>[String(x.id).toLowerCase(),x]));
+    const fundLegacy=new Map(d.v67_funds.map(x=>[String(x.id).toLowerCase(),x.legacy_id||x.fund_code||x.id]));
+    const fundMappingDiagnostics=Object.create(null);
+    const resolveFund=(rawFundId,sourceTable,amount=0)=>{
+      let status='mapped',fundId=null;
+      if(rawFundId==null||String(rawFundId).trim()==='')status='missing';
+      else{const id=String(rawFundId).trim().toLowerCase();
+        if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id))status='invalid';
+        else if(!fundById.has(id))status='unknown';
+        else fundId=fundLegacy.get(id)||null;
+      }
+      const stat=fundMappingDiagnostics[sourceTable]||(fundMappingDiagnostics[sourceTable]={mapped:0,missing:0,unknown:0,invalid:0,unassignedAmount:0});
+      stat[status]++;if(status!=='mapped')stat.unassignedAmount+=Number(amount)||0;
+      return{fundId:status==='mapped'?fundId:null,status};
+    };
     const memberById=new Map(d.v67_members.map(x=>[x.id,x]));
     const memberLegacy=new Map(d.v67_members.map(x=>[x.id,x.legacy_id||x.member_code||x.id]));
     const profileName=new Map(d.v67_profiles.map(x=>[x.user_id,x.display_name||x.user_id]));
-    const fundsByMember=new Map(), beneByMember=new Map(), beneByClaim=new Map();
-    d.v67_member_funds.forEach(x=>{if(!fundsByMember.has(x.member_id))fundsByMember.set(x.member_id,[]);fundsByMember.get(x.member_id).push(fundLegacy.get(x.fund_id)||x.fund_id)});
+    const fundsByMember=new Map(), fundMembershipsByMember=new Map(), beneByMember=new Map(), beneByClaim=new Map();
+    d.v67_member_funds.forEach(x=>{const fm=resolveFund(x.fund_id,'member_funds');if(fm.status!=='mapped')return;if(!fundsByMember.has(x.member_id))fundsByMember.set(x.member_id,[]);fundsByMember.get(x.member_id).push(fm.fundId);if(!fundMembershipsByMember.has(x.member_id))fundMembershipsByMember.set(x.member_id,[]);fundMembershipsByMember.get(x.member_id).push({fundId:fm.fundId,status:String(x.status||'unknown'),joinedAt:x.joined_at||''})});
     d.v67_member_beneficiaries.forEach(x=>{if(!beneByMember.has(x.member_id))beneByMember.set(x.member_id,[]);const full=String(x.full_name||'').trim(),pm=full.match(/^(เด็กชาย|เด็กหญิง|นางสาว|นาย|นาง|ด\.ช\.|ด\.ญ\.)\s*/);beneByMember.get(x.member_id).push({prefix:pm?pm[1]:'',name:pm?full.slice(pm[0].length).trim():full,rel:x.relationship||'',phone:x.phone||'',idc:'',idcLast4:x.id_card_last4||'',age:x.age??''})});
     d.v67_claim_beneficiaries.forEach(x=>{if(!beneByClaim.has(x.claim_id))beneByClaim.set(x.claim_id,[]);beneByClaim.get(x.claim_id).push(x)});
     const funds=d.v67_funds.map(f=>{const lm=f.legacy_meta||{};return{id:f.legacy_id||f.fund_code||f.id,name:f.name,tambon:f.tambon_id?tbName.get(f.tambon_id)||'':(lm.tambon||'รวม 4 ตำบล'),opening:Number(f.opening_balance)||0,active:!!f.is_active,note:f.notes||'',monthly:Number(f.monthly_contribution)||0,entryFee:Number(lm.entry_fee)||0,annualFee:Number(lm.annual_fee)||0,perDeathFee:Number(lm.per_death_fee)||0,intakeStart:lm.intake_start||'',intakeEnd:lm.intake_end||'',ageMin:lm.age_min,ageMax:lm.age_max,seniorPairAge:lm.senior_pair_age,seniorPartnerMaxAge:lm.senior_partner_max_age,requireSeniorPair:!!lm.require_senior_pair,legacyMeta:lm}});
-    const members=d.v67_members.map(m=>({id:m.legacy_id||m.member_code||m.id,code:m.member_code||m.legacy_id||'',idc:'',idcLast4:m.id_card_last4||'',prefix:m.prefix||'',first:m.first_name||'',last:m.last_name||'',fullname:m.full_name||`${m.prefix||''}${m.first_name||''} ${m.last_name||''}`.trim(),dob:m.date_of_birth||'',phone:m.phone||'',tambon:tbName.get(m.tambon_id)||'',moo:(m.address||{}).moo||'',agent:(m.legacy_meta||{}).agent||'',appliedAt:m.applied_at||'',coverageStart:m.coverage_start||'',status:mapStatus(m.member_status,{active:'ปกติ',suspended:'ตัดสิทธิ์',deceased:'เสียชีวิต',archived:'เก็บถาวร'},'รอตรวจสอบ'),funds:fundsByMember.get(m.id)||[],health:{},consent:!!m.consent_at,couple:!!(m.legacy_meta||{}).couple,notes:m.notes||'',createdAt:m.created_at||'',archivedAt:m.member_status==='archived'?m.updated_at:null,deathDate:m.deceased_at||null,appId:null,beneficiaries:beneByMember.get(m.id)||[],legacyMeta:m.legacy_meta||{}}));
+    const members=d.v67_members.map(m=>({id:m.legacy_id||m.member_code||m.id,code:m.member_code||m.legacy_id||'',idc:'',idcLast4:m.id_card_last4||'',prefix:m.prefix||'',first:m.first_name||'',last:m.last_name||'',fullname:m.full_name||`${m.prefix||''}${m.first_name||''} ${m.last_name||''}`.trim(),dob:m.date_of_birth||'',phone:m.phone||'',tambon:tbName.get(m.tambon_id)||'',moo:(m.address||{}).moo||'',agent:(m.legacy_meta||{}).agent||'',appliedAt:m.applied_at||'',coverageStart:m.coverage_start||'',status:mapStatus(m.member_status,{active:'ปกติ',suspended:'ตัดสิทธิ์',deceased:'เสียชีวิต',archived:'เก็บถาวร'},'รอตรวจสอบ'),funds:fundsByMember.get(m.id)||[],fundMemberships:fundMembershipsByMember.get(m.id)||[],health:{},consent:!!m.consent_at,couple:!!(m.legacy_meta||{}).couple,notes:m.notes||'',createdAt:m.created_at||'',archivedAt:m.member_status==='archived'?m.updated_at:null,deathDate:m.deceased_at||null,appId:null,beneficiaries:beneByMember.get(m.id)||[],legacyMeta:m.legacy_meta||{}}));
     const memberLegacyById=new Map(d.v67_members.map(m=>[m.id,m.legacy_id||m.member_code||m.id]));
     const apps=d.v67_applications.map(a=>({id:a.legacy_id||a.id,remoteId:a.id,syncState:'synced',no:a.application_no||'',createdAt:a.created_at,updatedAt:a.updated_at,channel:(a.applicant_data||{}).channel||'paper',status:mapStatus(a.status,{under_review:'returned',submitted:'pending',cancelled:'withdrawn'},a.status),data:a.applicant_data||{},card:null,docs:[],sig:{applicant:null,officer:null,at:null},screen:null,versions:[],prevId:null,officer:'',timeline:[],decision:a.decision_note?{reason:a.decision_note,at:a.decided_at||null}:null,memberId:a.applicant_member_id?memberLegacyById.get(a.applicant_member_id):null}));
-    const pays=d.v67_payments.map(p=>({id:p.legacy_id||p.id,no:p.receipt_no||'',memberId:p.member_id?memberLegacyById.get(p.member_id):null,fundId:p.fund_id?fundLegacy.get(p.fund_id):'F1',type:mapStatus(p.payment_type,{annual_due:'due',other:'other'},p.payment_type),amount:Number(p.amount)||0,date:(p.paid_at||p.created_at||'').slice(0,10),period:p.payment_period||'',method:p.payment_method||'',collector:p.collector_id?profileName.get(p.collector_id)||'': '',note:p.notes||'',voided:p.payment_status==='voided',by:p.collector_id||'',at:p.created_at,legacyMeta:p.legacy_meta||{}})).concat(d.v70_donations.map(p=>({id:p.legacy_id||p.id,no:p.receipt_no||'',memberId:null,fundId:fundLegacy.get(p.fund_id)||p.fund_id,type:'donation',amount:Number(p.amount)||0,date:p.donation_date||'',period:'',method:p.payment_method||'',collector:p.collector_name||'',note:p.notes||'',voided:p.payment_status==='voided',by:'',at:p.created_at,legacyMeta:{source:'legacy-kv'}})));
-    const claims=d.v67_claims.map(c=>{const b=(beneByClaim.get(c.id)||[])[0]||{};return{id:c.legacy_id||c.id,no:c.claim_no||'',memberId:memberLegacyById.get(c.member_id)||c.member_id,fundId:c.fund_id?fundLegacy.get(c.fund_id):'F1',deathDate:c.death_date,cause:c.cause_code||'unknown',beneIndex:0,beneName:b.full_name||'',beneRel:b.relationship||'',beneIdc:'',bank:'',account:'',certNo:'',docs:{},status:mapStatus(c.claim_status,{under_review:'verified'},c.claim_status),approved:c.approved_amount==null?null:Number(c.approved_amount),override:'',createdAt:c.created_at,by:c.created_by||'',timeline:[],payout:null,levyId:null,requestedAmount:Number(c.requested_amount)||0,notes:c.notes||''}});
-    const exps=d.v67_expenses.map(e=>({id:e.legacy_id||e.id,no:e.expense_no||'',fundId:e.fund_id?fundLegacy.get(e.fund_id):'F1',type:e.expense_type||'admin',amount:Number(e.amount)||0,date:e.expense_date,payee:e.payee||'',claimId:e.claim_id?((d.v67_claims.find(c=>c.id===e.claim_id)||{}).legacy_id||e.claim_id):null,note:e.notes||'',voided:e.status==='voided',by:e.created_by||'',at:e.created_at,legacyMeta:{}}));
+    const pays=d.v67_payments.map(p=>{const fm=resolveFund(p.fund_id,'payments',p.amount);return{id:p.legacy_id||p.id,no:p.receipt_no||'',memberId:p.member_id?memberLegacyById.get(p.member_id):null,fundId:fm.fundId,_fundMapping:{status:fm.status,sourceTable:'v67_payments',sourceId:p.id},type:mapStatus(p.payment_type,{annual_due:'due',other:'other'},p.payment_type),amount:Number(p.amount)||0,date:(p.paid_at||p.created_at||'').slice(0,10),period:p.payment_period||'',method:p.payment_method||'',collector:p.collector_id?profileName.get(p.collector_id)||'': '',note:p.notes||'',voided:p.payment_status==='voided',by:p.collector_id||'',at:p.created_at,legacyMeta:p.legacy_meta||{}}}).concat(d.v70_donations.map(p=>{const fm=resolveFund(p.fund_id,'donations',p.amount);return{id:p.legacy_id||p.id,no:p.receipt_no||'',memberId:null,fundId:fm.fundId,_fundMapping:{status:fm.status,sourceTable:'v70_donations',sourceId:p.id},type:'donation',amount:Number(p.amount)||0,date:p.donation_date||'',period:'',method:p.payment_method||'',collector:p.collector_name||'',note:p.notes||'',voided:p.payment_status==='voided',by:'',at:p.created_at,legacyMeta:{source:'legacy-kv'}}}));
+    const claims=d.v67_claims.map(c=>{const b=(beneByClaim.get(c.id)||[])[0]||{},fm=resolveFund(c.fund_id,'claims',c.approved_amount??c.requested_amount);return{id:c.legacy_id||c.id,no:c.claim_no||'',memberId:memberLegacyById.get(c.member_id)||c.member_id,fundId:fm.fundId,_fundMapping:{status:fm.status,sourceTable:'v67_claims',sourceId:c.id},deathDate:c.death_date,cause:c.cause_code||'unknown',beneIndex:0,beneName:b.full_name||'',beneRel:b.relationship||'',beneIdc:'',bank:'',account:'',certNo:'',docs:{},status:mapStatus(c.claim_status,{under_review:'verified'},c.claim_status),approved:c.approved_amount==null?null:Number(c.approved_amount),override:'',createdAt:c.created_at,by:c.created_by||'',timeline:[],payout:null,levyId:null,requestedAmount:Number(c.requested_amount)||0,notes:c.notes||''}});
+    const exps=d.v67_expenses.map(e=>{const fm=resolveFund(e.fund_id,'expenses',e.amount);return{id:e.legacy_id||e.id,no:e.expense_no||'',fundId:fm.fundId,_fundMapping:{status:fm.status,sourceTable:'v67_expenses',sourceId:e.id},type:e.expense_type||'admin',amount:Number(e.amount)||0,date:e.expense_date,payee:e.payee||'',claimId:e.claim_id?((d.v67_claims.find(c=>c.id===e.claim_id)||{}).legacy_id||e.claim_id):null,note:e.notes||'',voided:e.status==='voided',by:e.created_by||'',at:e.created_at,legacyMeta:{}}});
     const levies=d.v67_levy_rounds.map(l=>({id:l.legacy_id||l.id,no:l.round_no||'',claimId:l.claim_id?((d.v67_claims.find(c=>c.id===l.claim_id)||{}).legacy_id||l.claim_id):null,per:Number(l.amount_per_member)||0,members:Number(l.eligible_member_count)||0,date:(l.issued_at||l.created_at||'').slice(0,10),status:mapStatus(l.status,{issued:'open'},l.status),note:l.notes||'',legacyMeta:l.legacy_meta||{}}));
     const setting=d.v67_app_settings.find(x=>x.setting_key==='main');
     const notifications=d.v67_notification_outbox.map(n=>({id:n.id,to:n.recipient_user_id?profileName.get(n.recipient_user_id):n.recipient_member_id,text:n.title||'การแจ้งเตือน',at:n.created_at,read:n.status==='read',page:'dashboard'}));
     const audit=d.v67_audit_events.map(a=>({id:String(a.id),at:a.event_at,actor:a.actor_id?profileName.get(a.actor_id)||a.actor_id:'system',role:a.actor_role||'',action:a.action,target:a.entity_type+(a.entity_id?' '+a.entity_id:''),detail:(a.changed_fields||[]).join(', '),prev:a.prev_hash||'',hash:a.event_hash}));
     const settings=setting&&setting.setting_value?setting.setting_value:defaultSettings();
     const maxSeq=(arr,prefix)=>arr.reduce((n,x)=>{const m=String(x.no||'').match(/(\d+)$/);return m?Math.max(n,Number(m[1])):n},0);
-    return {version:67,createdAt:new Date().toISOString(),settings,funds,users:[],members,apps,pays,exps,claims,levies,audit,notes:notifications,views:[],counters:{member:members.length,receipt:maxSeq(pays),expense:maxSeq(exps),claim:maxSeq(claims),levy:levies.length,app:apps.length},_v70Counts:Object.fromEntries(names.map((n,i)=>[n,data[i].length]))};
+    return {version:67,createdAt:new Date().toISOString(),settings,funds,users:[],members,apps,pays,exps,claims,levies,audit,notes:notifications,views:[],counters:{member:members.length,receipt:maxSeq(pays),expense:maxSeq(exps),claim:maxSeq(claims),levy:levies.length,app:apps.length},_v70Counts:Object.fromEntries(names.map((n,i)=>[n,data[i].length])),_fundMappingDiagnostics:fundMappingDiagnostics};
   }
   return {load,counts};
 })();
@@ -6062,6 +6110,284 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   window.__V100_QA__=checks;
   window.__V100_RELEASE__={version:'V100 Preview',basedOn:'V99 Round 4',releaseMode:'Preview / Development Only',productionApproved:false,sqlExecuted:false,remoteWritesEnabled:false,createdAt:'2026-12-12'};
 })();
+</script>
+
+
+<script id="data-integrity-guardian-v1">
+/* Read-only Data Integrity Guardian. It inspects the currently loaded snapshot only. */
+function dataIntegrityScan(state){
+  const rows=[];
+  const arr=(v)=>Array.isArray(v)?v:[];
+  const members=arr(state&&state.members),funds=arr(state&&state.funds),payments=arr(state&&state.pays),
+    expenses=arr(state&&state.exps),claims=arr(state&&state.claims);
+  const memberById=new Map(members.map(m=>[String(m.id),m]));
+  const fundById=new Map(funds.map(f=>[String(f.id),f]));
+  const add=(severity,code,title,detail,recordId)=>rows.push({severity,code,title,detail,recordId:String(recordId||'—')});
+  const labelFund=id=>fundById.get(String(id))?.name||String(id||'ไม่ระบุ');
+  const labelMember=id=>memberById.get(String(id))?.fullname||String(id||'ไม่ระบุ');
+  if(!state||!state._v70Counts){
+    add('info','DATA_SOURCE','ยังยืนยันแหล่งข้อมูลสดไม่ได้','ไม่พบจำนวนแถวจาก Supabase adapter ผลตรวจนี้อ้างอิงเฉพาะข้อมูลที่โหลดอยู่ในหน้าจอ ไม่ถือเป็นการรับรองข้อมูลทั้งฐานข้อมูล','—');
+  }
+  members.forEach(m=>{
+    const links=arr(m.fundMemberships),seen=new Set();
+    links.forEach(link=>{
+      const fid=String(link.fundId||'');
+      if(!fid)return;
+      if(seen.has(fid))add('critical','DUP_MEMBER_FUND','ความสัมพันธ์สมาชิก–กองทุนซ้ำ',labelMember(m.id)+' มีความสัมพันธ์กับ '+labelFund(fid)+' มากกว่าหนึ่งรายการ',m.id);
+      seen.add(fid);
+      if(!fundById.has(fid))add('critical','ORPHAN_MEMBER_FUND','พบความสัมพันธ์ไปยังกองทุนที่ไม่มีในชุดข้อมูล',labelMember(m.id)+' อ้างถึงกองทุน '+fid,m.id);
+    });
+    arr(m.funds).forEach(fid=>{if(!fundById.has(String(fid)))add('warning','UNKNOWN_MEMBER_FUND','สมาชิกอ้างถึงรหัสกองทุนที่ไม่พบ',labelMember(m.id)+' · '+String(fid),m.id)});
+  });
+  const receiptKeys=new Map();
+  payments.forEach(p=>{
+    const id=p.id||p.no||'ไม่ทราบรหัส';
+    if(p._fundMapping&&p._fundMapping.status&&p._fundMapping.status!=='mapped')
+      add('critical','UNMAPPED_PAYMENT','รายการรับเงินระบุกองทุนไม่ได้','สถานะ '+p._fundMapping.status+' · ยอด '+(Number(p.amount)||0).toLocaleString('th-TH')+' บาท',id);
+    if(p.fundId&&!fundById.has(String(p.fundId)))add('critical','ORPHAN_PAYMENT_FUND','รายการรับเงินอ้างถึงกองทุนที่ไม่พบ',labelFund(p.fundId),id);
+    if(p.type!=='donation'&&p.memberId&&!memberById.has(String(p.memberId)))add('critical','ORPHAN_PAYMENT_MEMBER','รายการรับเงินอ้างถึงสมาชิกที่ไม่พบ',String(p.memberId),id);
+    if(!p.voided&&(!Number.isFinite(Number(p.amount))||Number(p.amount)<=0))add('warning','INVALID_PAYMENT_AMOUNT','ยอดรับเงินไม่ถูกต้อง','ยอดเงินต้องมากกว่า 0 · ปัจจุบัน '+String(p.amount),id);
+    if(!p.voided&&p.no&&p.fundId){
+      const key=String(p.fundId)+'|'+String(p.no).trim();
+      if(receiptKeys.has(key))add('critical','DUP_RECEIPT','เลขที่ใบเสร็จซ้ำภายในกองทุนเดียวกัน','เลข '+p.no+' · กองทุน '+labelFund(p.fundId)+' · รายการแรก '+receiptKeys.get(key),id);
+      else receiptKeys.set(key,id);
+    }
+  });
+  claims.forEach(c=>{
+    const id=c.id||c.no||'ไม่ทราบรหัส';
+    if(c._fundMapping&&c._fundMapping.status&&c._fundMapping.status!=='mapped')
+      add('critical','UNMAPPED_CLAIM','คำขอเคลมระบุกองทุนไม่ได้','สถานะ '+c._fundMapping.status,c.id||c.no);
+    if(c.memberId&&!memberById.has(String(c.memberId)))add('critical','ORPHAN_CLAIM_MEMBER','คำขอเคลมอ้างถึงสมาชิกที่ไม่พบ',String(c.memberId),id);
+    if(c.fundId&&!fundById.has(String(c.fundId)))add('critical','ORPHAN_CLAIM_FUND','คำขอเคลมอ้างถึงกองทุนที่ไม่พบ',String(c.fundId),id);
+    if(c.status==='approved'&&(!Number.isFinite(Number(c.approved))||Number(c.approved)<=0))add('warning','CLAIM_AMOUNT_REVIEW','เคลมอนุมัติแล้วแต่ยอดอนุมัติไม่ถูกต้อง','ตรวจสอบยอดอนุมัติของคำขอเคลม',id);
+  });
+  expenses.forEach(e=>{
+    const id=e.id||e.no||'ไม่ทราบรหัส';
+    if(e._fundMapping&&e._fundMapping.status&&e._fundMapping.status!=='mapped')
+      add('critical','UNMAPPED_EXPENSE','รายการจ่ายระบุกองทุนไม่ได้','สถานะ '+e._fundMapping.status+' · ยอด '+(Number(e.amount)||0).toLocaleString('th-TH')+' บาท',id);
+    if(e.fundId&&!fundById.has(String(e.fundId)))add('critical','ORPHAN_EXPENSE_FUND','รายการจ่ายอ้างถึงกองทุนที่ไม่พบ',String(e.fundId),id);
+    if(e.claimId&&!claims.some(c=>String(c.id)===String(e.claimId)))add('warning','ORPHAN_EXPENSE_CLAIM','รายการจ่ายอ้างถึงคำขอเคลมที่ไม่พบ',String(e.claimId),id);
+    if(!e.voided&&(!Number.isFinite(Number(e.amount))||Number(e.amount)<=0))add('warning','INVALID_EXPENSE_AMOUNT','ยอดจ่ายไม่ถูกต้อง','ยอดเงินต้องมากกว่า 0 · ปัจจุบัน '+String(e.amount),id);
+  });
+  const mapping=state&&state._fundMappingDiagnostics||{};
+  const mf=mapping.member_funds||{};
+  const unresolved=(mf.missing||0)+(mf.unknown||0)+(mf.invalid||0);
+  if(unresolved)add('critical','UNMAPPED_MEMBER_FUND','ความสัมพันธ์สมาชิก–กองทุนบางรายการถูกตัดออกจากข้อมูลที่แสดง','พบ missing '+(mf.missing||0)+' · unknown '+(mf.unknown||0)+' · invalid '+(mf.invalid||0)+' รายการ', 'v67_member_funds');
+  const counts=state&&state._v70Counts||{};
+  const requiredCoverage=['v67_tambons','v67_funds','v67_members','v67_member_funds','v67_member_beneficiaries','v67_applications','v67_payments','v67_claims','v67_claim_beneficiaries','v67_expenses','v67_levy_rounds','v67_levy_items','v67_profiles','v67_notification_outbox','v67_audit_events','v67_app_settings','v70_donations'];
+  const sourceVerified=requiredCoverage.every(k=>Object.prototype.hasOwnProperty.call(counts,k)&&Number.isInteger(Number(counts[k]))&&Number(counts[k])>=0);
+  return {rows,summary:{critical:rows.filter(x=>x.severity==='critical').length,warning:rows.filter(x=>x.severity==='warning').length,info:rows.filter(x=>x.severity==='info').length,total:rows.length},coverage:counts,sourceVerified,checked:{members:members.length,funds:funds.length,payments:payments.length,expenses:expenses.length,claims:claims.length}};
+}
+V.integrity=function(){
+  const result=dataIntegrityScan(S),sev={critical:'ต้องตรวจสอบ',warning:'ควรตรวจสอบ',info:'ข้อมูลไม่ครบ'};
+  const coverage=[['ตำบล','v67_tambons'],['กองทุน','v67_funds'],['ทะเบียนสมาชิก','v67_members'],['ความสัมพันธ์สมาชิก–กองทุน','v67_member_funds'],['ผู้รับผลประโยชน์สมาชิก','v67_member_beneficiaries'],['ใบสมัคร','v67_applications'],['รับเงิน','v67_payments'],['คำขอเคลม','v67_claims'],['ผู้รับผลประโยชน์เคลม','v67_claim_beneficiaries'],['จ่ายเงิน','v67_expenses'],['รอบเรียกเก็บ','v67_levy_rounds'],['รายการเรียกเก็บ','v67_levy_items'],['โปรไฟล์เจ้าหน้าที่','v67_profiles'],['คิวแจ้งเตือน','v67_notification_outbox'],['Audit','v67_audit_events'],['การตั้งค่าระบบ','v67_app_settings'],['เงินบริจาค','v70_donations']];
+  const countText=k=>Object.prototype.hasOwnProperty.call(result.coverage,k)?Number(result.coverage[k]).toLocaleString('th-TH')+' แถว':'ไม่มีข้อมูลยืนยัน';
+  const cards=[['ต้องตรวจสอบ',result.summary.critical,'var(--bad)'],['ควรตรวจสอบ',result.summary.warning,'var(--warn)'],['ข้อมูลไม่ครบ',result.summary.info,'var(--info)'],['รายการที่ตรวจ',result.checked.members+result.checked.payments+result.checked.claims+result.checked.expenses,'var(--gold)']];
+  const cardHtml=cards.map(c=>'<div class="kpi" style="--acc:'+c[2]+'"><div class="lb">'+c[0]+'</div><div class="vl">'+c[1].toLocaleString('th-TH')+'</div><div class="dt">ผลจากข้อมูลที่โหลดอยู่</div></div>').join('');
+  const rows=result.rows.map(x=>'<tr><td><span class="pill '+(x.severity==='critical'?'p-bad':x.severity==='warning'?'p-warn':'p-info')+'">'+sev[x.severity]+'</span></td><td class="mono">'+esc(x.code)+'</td><td><b>'+esc(x.title)+'</b><div class="sm fa">'+esc(x.detail)+'</div></td><td class="mono">'+esc(x.recordId)+'</td></tr>').join('');
+  return head('Data Integrity Guardian','ตรวจสอบความสอดคล้องของสมาชิก กองทุน และธุรกรรม · โหมดอ่านอย่างเดียว')+
+    '<div class="bn '+(result.sourceVerified?'ok':'warn')+'" style="margin-bottom:13px"><div><b>'+(result.sourceVerified?'พบข้อมูลจำนวนแถวจาก Supabase adapter':'ยังไม่ยืนยันชุดข้อมูลจาก Supabase adapter')+'</b><br>'+(result.sourceVerified?'จำนวนแถวต้นทางแสดงไว้เพื่อบอกขอบเขตข้อมูลที่อ่านได้ ไม่ใช่การรับรองว่าข้อมูลถูกต้องทั้งหมด':'ผลตรวจด้านล่างอ้างอิงเฉพาะชุดข้อมูลที่มีในหน้าจอ และอาจไม่ครอบคลุมฐานข้อมูลกลาง')+'<br><span class="sm">ไม่มีการแก้ไข เพิ่ม หรือลบข้อมูลใด ๆ</span></div></div>'+
+    '<div class="grid g4" style="margin-bottom:13px">'+cardHtml+'</div>'+
+    '<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>ขอบเขตข้อมูลต้นทาง</h3><span class="sub">จำนวนแถวที่ Adapter อ่านได้</span></div><div class="tw"><table class="t"><thead><tr><th>ชุดข้อมูล</th><th>ตารางต้นทาง</th><th>จำนวนแถว</th></tr></thead><tbody>'+coverage.map(x=>'<tr><td>'+x[0]+'</td><td class="mono">'+x[1]+'</td><td class="num">'+countText(x[1])+'</td></tr>').join('')+'</tbody></table></div></div>'+
+    '<div class="card an"><div class="ch"><h3>ผลการตรวจพบ</h3><span class="sub">'+result.summary.total+' ประเด็น</span></div><div class="tw"><table class="t"><thead><tr><th>ระดับ</th><th>รหัส</th><th>รายละเอียด</th><th>รหัสรายการ</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4"><div class="empty">ไม่พบประเด็นจากกฎตรวจสอบชุดนี้ในข้อมูลที่โหลดอยู่</div></td></tr>')+'</tbody></table></div><p class="sm fa" style="margin:10px 0 0">ระบบนี้เป็นตัวช่วยคัดกรอง ไม่แก้ไขข้อมูลอัตโนมัติ และผล “ไม่พบประเด็น” ไม่ได้หมายความว่าฐานข้อมูลทั้งหมดผ่านการตรวจสอบทุกด้าน</p></div>';
+};
+if(!NAV.some(n=>n.p==='integrity')){
+  const auditIndex=NAV.findIndex(n=>n.p==='audit');
+  NAV.splice(auditIndex<0?NAV.length:auditIndex,0,{p:'integrity',i:'shield',t:'Data Integrity Guardian',perm:'audit.view'});
+}
+if(typeof A!=='undefined')A.integrityRefresh=()=>render();
+window.__DATA_INTEGRITY_SCAN__=dataIntegrityScan;
+</script>
+
+
+<script id="financial-control-center-v1">
+/* Read-only Financial Control Center. Uses the currently loaded snapshot; never writes data. */
+function financialControlSnapshot(state){
+  const funds=Array.isArray(state&&state.funds)?state.funds:[];
+  const pays=Array.isArray(state&&state.pays)?state.pays:[];
+  const exps=Array.isArray(state&&state.exps)?state.exps:[];
+  const amountOf=x=>Number(x&&x.amount);
+  const validAmount=x=>Number.isFinite(amountOf(x))&&amountOf(x)>0;
+  const sum=(xs,fn)=>xs.reduce((n,x)=>n+(Number(fn(x))||0),0);
+  const activeRows=xs=>xs.filter(x=>!x.voided);
+  const rows=funds.map(f=>{
+    const income=activeRows(pays).filter(p=>validAmount(p)&&String(p.fundId||'')===String(f.id));
+    const expense=activeRows(exps).filter(e=>validAmount(e)&&String(e.fundId||'')===String(f.id));
+    const opening=Number(f.opening)||0,received=sum(income,p=>p.amount),spent=sum(expense,e=>e.amount);
+    return {fundId:String(f.id),fundName:String(f.name||f.id),opening,received,spent,balance:opening+received-spent,
+      paymentCount:income.length,expenseCount:expense.length};
+  });
+  const knownFund=id=>!!id&&funds.some(f=>String(f.id)===String(id));
+  const mappedExceptions=(xs)=>activeRows(xs).filter(x=>validAmount(x)&&!knownFund(x.fundId));
+  const unassignedPays=mappedExceptions(pays).filter(p=>!p.fundId);
+  const unknownPays=mappedExceptions(pays).filter(p=>!!p.fundId);
+  const unassignedExps=mappedExceptions(exps).filter(e=>!e.fundId);
+  const unknownExps=mappedExceptions(exps).filter(e=>!!e.fundId);
+  const invalidPays=activeRows(pays).filter(p=>!validAmount(p));
+  const invalidExps=activeRows(exps).filter(e=>!validAmount(e));
+  return {rows,totals:{opening:sum(rows,x=>x.opening),received:sum(rows,x=>x.received),spent:sum(rows,x=>x.spent),balance:sum(rows,x=>x.balance)},
+    exceptions:{unassignedPaymentCount:unassignedPays.length,unassignedPaymentAmount:sum(unassignedPays,p=>p.amount),
+      unknownPaymentCount:unknownPays.length,unknownPaymentAmount:sum(unknownPays,p=>p.amount),
+      unassignedExpenseCount:unassignedExps.length,unassignedExpenseAmount:sum(unassignedExps,e=>e.amount),
+      unknownExpenseCount:unknownExps.length,unknownExpenseAmount:sum(unknownExps,e=>e.amount),
+      invalidPaymentCount:invalidPays.length,invalidPaymentAmount:sum(invalidPays,p=>p.amount),
+      invalidExpenseCount:invalidExps.length,invalidExpenseAmount:sum(invalidExps,e=>e.amount)},
+    source:{funds:funds.length,payments:pays.length,expenses:exps.length},readOnly:true};
+}
+const FIN_CONTROL={data:null,_source:null,_v70Counts:null,busy:false,error:''};
+async function financialControlReadTable(table,projection){
+  const rows=[];let start=0;const page=500;
+  for(;;){
+    const batch=await sbf('/rest/v1/'+table+'?select='+encodeURIComponent(projection)+'&order=id.asc',{h:{Range:start+'-'+(start+page-1),'Range-Unit':'items'}});
+    if(!Array.isArray(batch))throw new Error('อ่าน '+table+' ไม่สำเร็จ');
+    rows.push(...batch);if(batch.length<page)break;start+=page;
+    if(start>20000)throw new Error('ข้อมูล '+table+' เกินขอบเขตที่กำหนด');
+  }
+  return rows;
+}
+async function financialControlRefresh(){
+  if(!can('fin.view'))return toast('ไม่มีสิทธิ์ดูรายงานการเงิน','bad');
+  if(location.hostname!=='chapanakit90000.vercel.app')return toast('การอ่านข้อมูลจริงเปิดได้เฉพาะโดเมน Production ที่กำหนดเท่านั้น','warn');
+  if(!SB.cfg.sess)return toast('กรุณาเข้าสู่ระบบ Supabase ก่อนโหลดรายงาน','warn');
+  if(FIN_CONTROL.busy)return;
+  FIN_CONTROL.busy=true;FIN_CONTROL.error='';render();
+  try{
+    await sbAuth();
+    const [fundRows,paymentRows,expenseRows]=await Promise.all([
+      financialControlReadTable('v67_funds','id,name,opening_balance'),
+      financialControlReadTable('v67_payments','id,fund_id,amount,payment_status,paid_at,created_at'),
+      financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')
+    ]);
+    const data={
+      funds:fundRows.map(f=>({id:String(f.id),name:String(f.name||f.id),opening:Number(f.opening_balance)||0})),
+      pays:paymentRows.map(p=>({id:p.id,fundId:p.fund_id?String(p.fund_id):null,amount:Number(p.amount),voided:p.payment_status==='voided'})),
+      exps:expenseRows.map(e=>({id:e.id,fundId:e.fund_id?String(e.fund_id):null,amount:Number(e.amount),voided:e.status==='voided'})),
+      _v70Counts:{v67_funds:fundRows.length,v67_payments:paymentRows.length,v67_expenses:expenseRows.length},
+      _source:{provider:'supabase',connection:'connected',readOnly:true,environment:'production',lastSuccessfulReadAt:new Date().toISOString()}
+    };
+    FIN_CONTROL.data=data;FIN_CONTROL._source=data._source;FIN_CONTROL._v70Counts=data._v70Counts;
+    FIN_CONTROL.error='';toast('โหลดรายงานจาก Supabase สำเร็จ · อ่านอย่างเดียว','ok');
+  }catch(e){FIN_CONTROL.data=null;FIN_CONTROL._source=null;FIN_CONTROL._v70Counts=null;FIN_CONTROL.error=String(e&&e.message||e).slice(0,220);toast('โหลดรายงานไม่สำเร็จ: '+FIN_CONTROL.error,'bad')}
+  finally{FIN_CONTROL.busy=false;render()}
+}
+function financialControlSourceStatus(state){
+  const required=['v67_funds','v67_payments','v67_expenses'];
+  const source=state&&state._source||{},counts=state&&state._v70Counts||{};
+  const missingTables=required.filter(k=>!Object.prototype.hasOwnProperty.call(counts,k)||!Number.isInteger(Number(counts[k]))||Number(counts[k])<0);
+  const readAt=Date.parse(source.lastSuccessfulReadAt||''),age=Date.now()-readAt;
+  const fresh=Number.isFinite(readAt)&&age>=-60000&&age<=300000;
+  const validEnvironment=source.environment==='production';
+  const verified=source.provider==='supabase'&&source.connection==='connected'&&source.readOnly===true&&validEnvironment&&fresh&&missingTables.length===0;
+  return {verified,missingTables,fresh,environment:validEnvironment?'production':'unknown',provider:source.provider||'unknown'};
+}
+V.finControl=function(){
+  if(!can('fin.view')){need('fin.view');return '<div class="bn bad"><div><b>ไม่มีสิทธิ์เข้าถึงรายงานการเงิน</b><br>กรุณาติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์ที่เหมาะสม</div></div>';}
+  const status=financialControlSourceStatus(FIN_CONTROL);
+  const previewGuard=typeof window!=='undefined'&&!!window.__V100_NETWORK_GUARD__;
+  if(!status.verified||previewGuard){
+    const missing=status.missingTables.length?'<br>ตารางที่ยังไม่มีข้อมูลอ่านสำเร็จ: '+status.missingTables.map(esc).join(', '):'';
+    const error=FIN_CONTROL.error?'<br>รายละเอียด: '+esc(FIN_CONTROL.error):'';
+    return head('Financial Control Center','รายงานการเงิน · อ่านจากฐานข้อมูลกลางโดยตรง')+
+      '<div class="bn '+(FIN_CONTROL.error?'bad':'warn')+'" style="margin-bottom:13px"><div><b>ยังไม่แสดงยอดการเงินจนกว่าจะอ่าน Supabase สำเร็จ</b><br>ระบบจะอ่านเฉพาะตารางกองทุน รายการรับเงิน และรายการจ่ายเงิน ผ่านเซสชันที่เข้าสู่ระบบและ RLS ของ Supabase โดยไม่ใช้ข้อมูล localStorage และไม่เขียนข้อมูลกลับ'+missing+error+'<br><span class="sm">จำกัดการอ่านไว้ที่โดเมน Production · ข้อมูลจะอยู่ในหน่วยความจำของหน้านี้เท่านั้น</span></div></div>'+
+      '<div class="card"><div class="ch"><h3>สถานะแหล่งข้อมูล</h3><span class="pill p-warn">รอโหลดข้อมูลจริง</span></div><div class="tw"><table class="t"><tbody><tr><td>ผู้ให้บริการ</td><td class="mono">'+esc(status.provider)+'</td></tr><tr><td>สภาพแวดล้อม</td><td>'+esc(status.environment)+'</td></tr><tr><td>เวลาอ่านล่าสุด</td><td>'+(status.fresh?'ภายใน 5 นาที':'ยังไม่มีข้อมูล')+'</td></tr><tr><td>การเขียนข้อมูล</td><td>ปิด · Read-only</td></tr></tbody></table></div><div style="padding:12px"><button class="btn primary" data-act="finControlRefresh" '+(FIN_CONTROL.busy?'disabled':'')+'>'+(FIN_CONTROL.busy?'กำลังอ่าน Supabase…':'โหลดรายงานจาก Supabase')+'</button></div></div>';
+  }
+  const r=financialControlSnapshot(FIN_CONTROL.data);
+  const cards=[['ยอดยกมา',r.totals.opening],['รายรับที่ระบุกองทุน',r.totals.received],['รายจ่ายที่ระบุกองทุน',r.totals.spent],['ยอดคงเหลือตามรายการ',r.totals.balance]];
+  const cardHtml=cards.map(x=>'<div class="kpi"><div class="lb">'+x[0]+'</div><div class="vl mono">'+money(x[1])+'</div><div class="dt">บาท · Supabase Production · อ่านอย่างเดียว</div></div>').join('');
+  const rows=r.rows.map(x=>'<tr><td><b>'+esc(x.fundName)+'</b><div class="sm fa mono">'+esc(x.fundId)+'</div></td><td class="num mono">'+money(x.opening)+'</td><td class="num mono">'+money(x.received)+'</td><td class="num mono">'+money(x.spent)+'</td><td class="num mono"><b>'+money(x.balance)+'</b></td><td class="num">'+x.paymentCount+' / '+x.expenseCount+'</td></tr>').join('');
+  const e=r.exceptions;
+  const exceptionRows=[['รับเงินไม่ระบุกองทุน',e.unassignedPaymentCount,e.unassignedPaymentAmount],['รับเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownPaymentCount,e.unknownPaymentAmount],['จ่ายเงินไม่ระบุกองทุน',e.unassignedExpenseCount,e.unassignedExpenseAmount],['จ่ายเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownExpenseCount,e.unknownExpenseAmount],['รับเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidPaymentCount,e.invalidPaymentAmount],['จ่ายเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidExpenseCount,e.invalidExpenseAmount]];
+  return head('Financial Control Center','ภาพรวมยอดรับ–จ่ายแยกกองทุน · โหมดอ่านอย่างเดียว')+
+    '<div class="bn warn" style="margin-bottom:13px"><div><b>รายงานจาก Supabase Production · อ่านอย่างเดียว</b><br>อ่านข้อมูลสำเร็จภายใน 5 นาทีล่าสุด และแสดงเฉพาะรายการที่บัญชีนี้มีสิทธิ์อ่านตาม RLS หากบัญชีเป็นเหรัญญิกหรือมีขอบเขตตำบล รายงานอาจไม่ใช่ภาพรวมทุกตำบล ยอดนี้ไม่ใช่การกระทบยอดกับบัญชีธนาคาร และไม่รวมรายการที่ยกเลิกแล้ว</div></div>'+
+    '<div class="grid g4" style="margin-bottom:13px">'+cardHtml+'</div>'+
+    '<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>สรุปแยกตามกองทุน</h3><span class="sub">'+r.rows.length+' กองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>กองทุน</th><th class="num">ยอดยกมา</th><th class="num">รายรับ</th><th class="num">รายจ่าย</th><th class="num">คงเหลือ</th><th class="num">รับ/จ่าย (รายการ)</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6"><div class="empty">ไม่มีข้อมูลกองทุนที่โหลดอยู่</div></td></tr>')+'</tbody></table></div></div>'+
+    '<div class="card an"><div class="ch"><h3>รายการที่ต้องตรวจสอบ</h3><span class="sub">ไม่รวมยอดเหล่านี้ในตารางกองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>ประเภท</th><th class="num">จำนวนรายการ</th><th class="num">ยอดเงิน</th></tr></thead><tbody>'+exceptionRows.map(x=>'<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num mono">'+money(x[2])+'</td></tr>').join('')+'</tbody></table></div><p class="sm fa" style="margin-top:10px">จำนวนข้อมูลที่โหลด: '+r.source.funds+' กองทุน · '+r.source.payments+' รายการรับ · '+r.source.expenses+' รายการจ่าย · <button class="btn s" data-act="finControlRefresh" '+(FIN_CONTROL.busy?'disabled':'')+'>รีเฟรช</button></p></div>';
+};
+A.finControlRefresh=financialControlRefresh;
+const ADMIN_INTEL_TABLES=[
+  ['ตำบล','v67_tambons','ภูมิศาสตร์'],
+  ['กองทุน','v67_funds','การเงิน'],
+  ['สมาชิก','v67_members','สมาชิก'],
+  ['สมาชิกต่อกองทุน','v67_member_funds','สมาชิก'],
+  ['ผู้รับผลประโยชน์สมาชิก','v67_member_beneficiaries','สมาชิก'],
+  ['ใบสมัคร','v67_applications','งานทะเบียน'],
+  ['รายการรับเงิน','v67_payments','การเงิน'],
+  ['เคลม','v67_claims','สวัสดิการ'],
+  ['ผู้รับผลประโยชน์เคลม','v67_claim_beneficiaries','สวัสดิการ'],
+  ['รายจ่าย','v67_expenses','การเงิน'],
+  ['รอบเรียกเก็บ','v67_levy_rounds','การเงิน'],
+  ['รายการเรียกเก็บ','v67_levy_items','การเงิน'],
+  ['บัญชีผู้ใช้','v67_profiles','กำกับดูแล'],
+  ['คิวแจ้งเตือน','v67_notification_outbox','ระบบ'],
+  ['Audit Events','v67_audit_events','กำกับดูแล'],
+  ['ตั้งค่าระบบ','v67_app_settings','ระบบ'],
+  ['เงินบริจาค','v70_donations','การเงิน']
+];
+const ADMIN_INTEL={busy:false,data:null,error:'',lastReadAt:''};
+async function adminIntelReadCount(table){
+  if(!ADMIN_INTEL_TABLES.some(x=>x[1]===table))throw new Error('ตารางนี้ไม่อยู่ในรายการอนุญาต');
+  const c=SB.cfg;
+  const keyColumn=table==='v67_app_settings'?'setting_key':'id';
+  const url=c.url+'/rest/v1/'+table+'?select='+keyColumn;
+  const response=await fetch(url,{method:'HEAD',headers:{apikey:c.key,Authorization:'Bearer '+c.sess.at,Prefer:'count=exact',Range:'0-0','Range-Unit':'items'}});
+  if(!response.ok)throw new Error('อ่านจำนวน '+table+' ไม่สำเร็จ ('+response.status+')');
+  const contentRange=response.headers.get('Content-Range')||response.headers.get('content-range')||'';
+  const match=contentRange.match(/\/(\d+)$/);
+  if(!match)throw new Error('Supabase ไม่ส่งจำนวนข้อมูลแบบ exact ของ '+table);
+  return Number(match[1]);
+}
+async function adminIntelRefresh(){
+  if(!sess||sess.role!=='admin')return toast('Admin Intelligence Center เปิดได้เฉพาะผู้ดูแลระบบสูงสุด','bad');
+  if(location.hostname!=='chapanakit90000.vercel.app')return toast('หน้านี้อ่านข้อมูลจริงได้เฉพาะ Production','warn');
+  if(!SB.cfg.sess)return toast('กรุณาเข้าสู่ระบบ Supabase ก่อน','warn');
+  if(ADMIN_INTEL.busy)return;
+  ADMIN_INTEL.busy=true;ADMIN_INTEL.error='';render();
+  try{
+    await sbAuth();
+    const entries=await Promise.all(ADMIN_INTEL_TABLES.map(async x=>[x[1],await adminIntelReadCount(x[1])]));
+    ADMIN_INTEL.data=Object.fromEntries(entries);
+    ADMIN_INTEL.lastReadAt=new Date().toISOString();
+    toast('อ่านสถานะฐานข้อมูลจริงสำเร็จ · ไม่ดึงข้อมูลรายบุคคล','ok');
+  }catch(e){ADMIN_INTEL.data=null;ADMIN_INTEL.lastReadAt='';ADMIN_INTEL.error=String(e&&e.message||e).slice(0,220);toast('อ่าน Admin Intelligence ไม่สำเร็จ: '+ADMIN_INTEL.error,'bad')}
+  finally{ADMIN_INTEL.busy=false;render()}
+}
+V.adminIntel=function(){
+  if(!sess||sess.role!=='admin')return head('Admin Intelligence Center','จำกัดสิทธิ์เฉพาะ Admin')+'<div class="bn bad"><b>ไม่มีสิทธิ์เข้าถึง</b><br>หน้านี้ใช้ข้อมูลภาพรวมระดับระบบและ Audit metadata สำหรับผู้ดูแลระบบสูงสุดเท่านั้น</div>';
+  const fresh=!!ADMIN_INTEL.lastReadAt&&(Date.now()-Date.parse(ADMIN_INTEL.lastReadAt)<=300000);
+  if(!ADMIN_INTEL.data||!fresh){
+    return head('Admin Intelligence Center','ศูนย์วิเคราะห์ผู้ดูแลระบบ · ข้อมูลจริงเท่านั้น')+
+      '<div class="bn warn" style="margin-bottom:13px"><b>ยังไม่มีชุดข้อมูลจริงที่ยืนยันได้</b><br>ระบบจะอ่านเฉพาะจำนวนแถวแบบ exact จาก Supabase ผ่าน HEAD request และ RLS ไม่ดึงชื่อสมาชิก เลขบัตร รายละเอียดใบสมัคร หรือเนื้อหา Audit Log'+(ADMIN_INTEL.error?'<br>รายละเอียด: '+esc(ADMIN_INTEL.error):'')+'</div>'+
+      '<div class="card"><div class="ch"><h3>แหล่งข้อมูล</h3><span class="pill p-warn">รอเชื่อมต่อ</span></div><p class="sm fa">Supabase Production · Admin only · Read-only · 17 ตาราง</p><button class="btn primary" data-act="adminIntelRefresh" '+(ADMIN_INTEL.busy?'disabled':'')+'>'+(ADMIN_INTEL.busy?'กำลังตรวจสอบ…':'ตรวจสอบข้อมูลจริง')+'</button></div>';
+  }
+  const d=ADMIN_INTEL.data;
+  const metric=(label,key,desc)=>'<div class="kpi"><div class="lb">'+label+'</div><div class="vl mono">'+Number(d[key]||0).toLocaleString('th-TH')+'</div><div class="dt">'+desc+'</div></div>';
+  const groups=[
+    ['ภาพรวมพื้นที่และสมาชิก',[['ตำบล','v67_tambons'],['กองทุน','v67_funds'],['สมาชิก','v67_members'],['สมาชิกต่อกองทุน','v67_member_funds'],['ผู้รับผลประโยชน์สมาชิก','v67_member_beneficiaries']]],
+    ['งานทะเบียนและสวัสดิการ',[['ใบสมัคร','v67_applications'],['เคลม','v67_claims'],['ผู้รับผลประโยชน์เคลม','v67_claim_beneficiaries']]],
+    ['การเงิน',[['รายการรับเงิน','v67_payments'],['รายจ่าย','v67_expenses'],['รอบเรียกเก็บ','v67_levy_rounds'],['รายการเรียกเก็บ','v67_levy_items'],['เงินบริจาค','v70_donations']]],
+    ['การกำกับดูแลและระบบ',[['บัญชีผู้ใช้','v67_profiles'],['Audit Events','v67_audit_events'],['คิวแจ้งเตือน','v67_notification_outbox'],['ตั้งค่าระบบ','v67_app_settings']]]
+  ];
+  const insight=[];
+  if(d.v67_members===0)insight.push('ทะเบียนสมาชิกใน Supabase ยังไม่มีรายการ จึงยังไม่ควรสรุปอัตราสมาชิกหรือภาระค้างชำระ');
+  if(d.v67_payments===0&&d.v67_expenses>0)insight.push('พบรายการรายจ่าย แต่ยังไม่มีรายการรับเงินในตารางกลาง ห้ามตีความยอดคงเหลือเป็นภาพรวมบัญชีที่สมบูรณ์');
+  if(d.v67_member_funds===0)insight.push('ยังไม่มีความสัมพันธ์สมาชิกต่อกองทุนในฐานข้อมูลกลาง จึงยังวิเคราะห์สมาชิกแยกกองทุนไม่ได้');
+  if(d.v67_notification_outbox===0)insight.push('คิวแจ้งเตือนยังไม่มีรายการในฐานข้อมูลกลาง');
+  if(!insight.length)insight.push('ไม่มีเงื่อนไขเตือนพื้นฐานจากจำนวนข้อมูลที่อ่านได้ ทั้งนี้ไม่ใช่การรับรองความถูกต้องของข้อมูลทุกแถว');
+  return head('Admin Intelligence Center','ภาพรวมเชิงปฏิบัติการ · อ่านอย่างเดียว · ข้อมูลจริงจาก Supabase')+
+    '<div class="bn warn" style="margin-bottom:13px"><b>ขอบเขตข้อมูล</b><br>จำนวนแถวแบบ exact ตาม RLS ของบัญชี Admin · อ่านล่าสุด '+esc(thT(ADMIN_INTEL.lastReadAt))+' · ไม่ดึงข้อมูลส่วนบุคคลหรือเนื้อหา Audit Log · ไม่แก้ไขข้อมูล</div>'+
+    groups.map(g=>'<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>'+g[0]+'</h3><span class="sub">'+g[1].length+' ตัวชี้วัด</span></div><div class="grid g4">'+g[1].map(x=>metric(x[0],x[1],'จำนวนแถวจริง')).join('')+'</div></div>').join('')+
+    '<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>Operational Signals</h3><span class="pill p-warn">Rule-based</span></div><ul class="sm">'+insight.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="sm fa">สัญญาณนี้สร้างจากจำนวนข้อมูลจริง ไม่ใช่คำตอบจาก AI และไม่ใช่การตรวจสอบบัญชีหรือการรับรองความถูกต้องของฐานข้อมูล</p></div>'+
+    '<div class="row" style="justify-content:space-between;align-items:center"><span class="sm fa">Supabase Production · Admin only · Read-only · หมดอายุใน 5 นาที</span><button class="btn s" data-act="adminIntelRefresh" '+(ADMIN_INTEL.busy?'disabled':'')+'>รีเฟรชข้อมูล</button></div>';
+};
+A.adminIntelRefresh=adminIntelRefresh;
+if(!NAV.some(n=>n.p==='adminIntel'))NAV.splice(Math.max(0,NAV.findIndex(n=>n.p==='audit')),{p:'adminIntel',i:'brain-circuit',t:'Admin Intelligence Center',perm:'admin.intelligence'});
+setInterval(()=>{if(ADMIN_INTEL.lastReadAt&&Date.now()-Date.parse(ADMIN_INTEL.lastReadAt)>300000){ADMIN_INTEL.data=null;ADMIN_INTEL.lastReadAt='';if(ui.page==='adminIntel')render()}},30000);
+
+setInterval(()=>{if(FIN_CONTROL._source){const age=Date.now()-Date.parse(FIN_CONTROL._source.lastSuccessfulReadAt||'');if(!Number.isFinite(age)||age>300000){FIN_CONTROL.data=null;FIN_CONTROL._source=null;FIN_CONTROL._v70Counts=null;if(ui.page==='finControl')render()}}},30000);
+if(!NAV.some(n=>n.p==='finControl')){
+  const idx=NAV.findIndex(n=>n.p==='integrity');
+  NAV.splice(idx<0?NAV.length:idx+1,0,{p:'finControl',i:'wallet',t:'Financial Control Center',perm:'fin.view'});
+}
 </script>
 
 </body>
