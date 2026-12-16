@@ -8,7 +8,8 @@ const allowedTransitions = {
   active: ['withdrawn']
 };
 function transition(record, next, evidence='verified_test_fixture') {
-  if (!allowedTransitions[record.status]?.includes(next)) return {...record, changed:false};
+  const reconfirm = record.status === 'active' && next === 'active' && evidence === 'verified_reconfirmation';
+  if (!reconfirm && !allowedTransitions[record.status]?.includes(next)) return {...record, changed:false};
   return {...record,status:next,version:record.version+1,source:evidence,changed:true};
 }
 const base={status:'unknown',version:0,source:'none'};
