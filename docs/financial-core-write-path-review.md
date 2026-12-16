@@ -220,3 +220,19 @@ Further Production metadata inspection established the following constraints for
 - The member-fund and beneficiary tables also have their own DELETE policies. Those policies must be reviewed together with parent deletion and the sync function; changing only one access path would leave another destructive path open.
 
 Implementation consequence: the atomic transaction must keep business-row writes, their audit trigger events, receipt counter changes, and idempotency completion in the same commit/rollback boundary. Before implementation, add donation audit coverage and design a non-destructive member/relationship lifecycle. This inspection was read-only; no Production rows, schema, policies, grants, or functions were changed.
+
+
+### Idempotency replay contract — 2026-12-16
+
+Added an isolated pure helper at `supabase/functions/v70-sync/idempotency-contract.mjs` and regression tests at `tests/v70-sync-idempotency-contract.test.mjs`. The helper codifies the current safe replay decisions without performing database writes:
+
+- No existing ledger row: caller may proceed to the reservation stage.
+- Same user, operation key, payload hash, entity type, and operation type with `completed`: return the stored original response.
+- Same key with a different hash/entity/operation: conflict.
+- Matching `pending`: report in-progress; do not create a second business operation or tell the client to retry with a new key.
+- Matching `failed`: reject using the stored error code; do not silently reuse the key.
+- Unknown status or ownership mismatch: reject.
+
+The test explicitly models an `expires_at` timestamp in the past and verifies that a completed key still replays its original result. This matches the inspected Production schema: `UNIQUE(user_id, operation_key)` has no time-based partial condition, and the default 30-day `expires_at` does not itself release the key.
+
+This is a unit-tested decision contract only. It does **not** implement the atomic transaction, resolve the current pending-operation recovery gap, reserve receipt numbers, or alter the deployed Edge Function. A database-level transaction and concurrency/RLS integration tests remain required before enabling writes.
