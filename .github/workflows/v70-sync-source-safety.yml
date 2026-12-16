@@ -27,3 +27,5 @@ jobs:
           node-version: 22
       - name: Verify reviewed source snapshot
         run: node tests/v70-sync-source-baseline.test.mjs
+      - name: Test proposed expense transition guard
+        run: node --test tests/v70-sync-expense-transition.test.mjs
