@@ -49,6 +49,27 @@ test("admin override requires admin identity and a reason, and is auditable", ()
   );
 });
 
+test("admin override cannot bypass separation of duties for expense payment", () => {
+  const overridePayment = {
+    currentStatus: "approved",
+    requestedStatus: "paid",
+    actorId: "approver-2",
+    approvedBy: "approver-2",
+    hasPaymentPermission: false,
+    isAdmin: true,
+    adminOverride: true,
+    overrideReason: "Urgent payment correction",
+  };
+  assert.equal(
+    evaluateExpenseAction(overridePayment).code,
+    "APPROVER_CANNOT_PAY_SAME_EXPENSE",
+  );
+  assert.deepEqual(
+    evaluateExpenseAction({ ...overridePayment, requireSeparationOfDuties: false }),
+    { allowed: true, code: "ADMIN_OVERRIDE_ALLOWED", requiresAuditEvent: true },
+  );
+});
+
 test("invalid transitions and missing actor are denied", () => {
   assert.equal(evaluateExpenseAction({ ...baseApproval, requestedStatus: "paid" }).allowed, false);
   assert.equal(evaluateExpenseAction({ ...baseApproval, actorId: "" }).code, "ACTOR_REQUIRED");
