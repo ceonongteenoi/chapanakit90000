@@ -368,10 +368,12 @@ export function createMemberPortalHandler(deps: {
     const accessToken=bearer(req);
     if(!accessToken) return reply(401,{error:"กรุณาเข้าสู่ระบบเจ้าหน้าที่"});
     const {data:auth,error:authError}=await db.auth.getUser(accessToken);
-    if(authError||!auth?.user) return reply(401,{error:"เซสชันเจ้าหน้าที่ไม่ถูกต้อง"});
+    if(authError) throw authError;
+    if(!auth?.user) return reply(401,{error:"เซสชันเจ้าหน้าที่ไม่ถูกต้อง"});
     const {data:profile,error:profileError}=await db.from("v67_profiles")
       .select("user_id,app_role,tambon_id,is_active").eq("user_id",auth.user.id).maybeSingle();
-    if(profileError||!profile||profile.is_active!==true||!["admin","registrar"].includes(profile.app_role))
+    if(profileError) throw profileError;
+    if(!profile||profile.is_active!==true||!["admin","registrar"].includes(profile.app_role))
       return reply(403,{error:"เฉพาะผู้ดูแลระบบหรือเจ้าหน้าที่ทะเบียนที่เปิดใช้งานเท่านั้น"});
 
     if(action==="search_members") {
