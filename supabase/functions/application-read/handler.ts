@@ -82,4 +82,3 @@ export function createApplicationReadHandler(deps: {
     }
   };
 }
-\n
