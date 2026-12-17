@@ -112,6 +112,32 @@ test("rejects an Origin value that is not an exact serialized origin", async () 
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
 });
 
+test("uses the publishable key when the anon key is not configured", async () => {
+  const fake = fakeClient();
+  const publishableEnv = (name) => ({
+    SUPABASE_URL: "https://db.example",
+    SUPABASE_PUBLISHABLE_KEY: "publishable-key",
+    APPLICATION_READ_ALLOWED_ORIGINS: "https://chapanakit90000.vercel.app",
+  }[name]);
+  const handler = createApplicationReadHandler({ createClient: fake.factory, env: publishableEnv });
+  const response = await handler(request());
+  assert.equal(response.status, 200);
+  assert.equal(fake.calls.key, "publishable-key");
+});
+
+test("rejects unsupported methods after validating server origin configuration", async () => {
+  const handler = createApplicationReadHandler({ createClient: () => { throw new Error("must not create"); }, env });
+  const response = await handler(new Request("https://edge.example/application-read", { method: "GET" }));
+  assert.equal(response.status, 405);
+});
+
+test("requires a valid origin allowlist even for requests without an Origin header", async () => {
+  const missingAllowlist = (name) => name === "SUPABASE_URL" ? "https://db.example" : undefined;
+  const handler = createApplicationReadHandler({ createClient: () => { throw new Error("must not create"); }, env: missingAllowlist });
+  const response = await handler(request());
+  assert.equal(response.status, 503);
+});
+
 test("rejects invalid JWT and does not query profile or applications", async () => {
   const fake = fakeClient({ user: null, authError: new Error("invalid") });
   const handler = createApplicationReadHandler({ createClient: fake.factory, env });
