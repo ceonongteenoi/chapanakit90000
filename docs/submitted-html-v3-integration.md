@@ -98,3 +98,26 @@ Project ref: `yskgbuytmmwhpdgdvgzz`
 - Supabase issue checks ที่สำเร็จพบคำเตือนเดียว: leaked password protection ปิดอยู่
 
 ข้อสรุป: ยังระบุ migration ใดเป็นต้นเหตุของสถานะ `MIGRATIONS_FAILED` ไม่ได้จากข้อมูลที่เข้าถึงได้ และไม่ควร reset/rebase/merge branch หรือรัน migration ซ้ำโดยเดา
+
+
+## Mapping เชิงโครงสร้าง: HTML v3 → Supabase normalized schema
+
+การ map นี้เป็นแบบจำลองสำหรับพัฒนา adapter เท่านั้น ไม่ใช่คำสั่ง import และยังไม่อนุญาตให้เขียนข้อมูลจริง
+
+| HTML v3 state | Supabase destination | ข้อกำหนด |
+|---|---|---|
+| `members[]` | `v67_members` | บุคคลกลาง; เก็บเลขบัตรฉบับเต็มในรูปเข้ารหัส/hash ตามระบบเดิม ไม่ส่งค่าเต็มไป browser |
+| สมาชิกในกองทุน | `v67_member_funds` | แยกสถานะ/วันเข้าร่วมตาม fund_id; ห้ามใช้ `member_status` แทนสมาชิกภาพรายกองทุน |
+| `members[].heir` | `v67_member_beneficiaries` | แยกผู้รับผลประโยชน์จากข้อมูลบุคคล; เก็บข้อมูลอ่อนไหวแบบเข้ารหัส |
+| `payments[]` | `v67_payments` | ต้องกำหนด fund_id, mapping ประเภทเงิน, status, collector และเลขใบเสร็จ; uniqueness ปัจจุบันเป็น global ที่ receipt_no จึงยังไม่รองรับ series ซ้ำข้ามกองทุน |
+| `rounds[]` | `v67_levy_rounds` | ต้องผูก fund_id และ claim_id; snapshot ที่ปิดงวดแล้วต้องเก็บ immutable |
+| สมาชิกที่ถูกเรียกเก็บในแต่ละรอบ | `v67_levy_items` | หนึ่งแถวต่อสมาชิก/รอบ; ผูก payment_id เมื่อรับชำระ |
+| `claims[]` | `v67_claims` | map status และยอดขอ/อนุมัติ/จ่าย; ผู้รับผลประโยชน์ของเคลมใช้ตาราง claim beneficiaries แยก |
+| ผู้รับเงินเคลม | `v67_claim_beneficiaries` | แยกจากผู้รับผลประโยชน์ทั่วไป; เก็บข้อมูลบัญชีธนาคารแบบเข้ารหัส |
+| `applications[]` | `v67_applications` | applicant_member_id อาจยังไม่มีในช่วงยื่นใบสมัคร; applicant_data ต้องเป็น allowlist และอ่านผ่าน endpoint ที่มี scope เท่านั้น |
+| เอกสารในสมาชิก/ใบสมัคร/เคลม | `v67_documents` + Supabase Storage | เก็บเฉพาะ metadata/path ในตาราง; ห้ามเก็บไฟล์ base64 หรือรูปบัตรใน localStorage |
+| `fundOpening` | `v67_funds.opening_balance` | แยกยอดตั้งต้นตามกองทุน ไม่ใช่ยอดรวมทุกกลุ่ม |
+| `tasks[]` | ยังไม่มี normalized table ที่ตรงกัน | ต้องออกแบบตารางงานติดตามใหม่ หรือเก็บเป็น task เฉพาะผู้ใช้; ห้ามฝังใน member/fund ledger |
+| `activity[]` | `v67_audit_events` เฉพาะเหตุการณ์ธุรกิจที่ตรวจสอบได้ | ห้ามนำข้อความ activity จาก browser มาเขียนเป็น audit event ที่เชื่อถือได้; audit ต้องเกิดฝั่ง server |
+| `savedViews[]` | preference ต่อผู้ใช้ (อาจ local-only) | ไม่ใช่ข้อมูลธุรกิจ; ต้องแยก namespace ผู้ใช้ |
+| `settings` | `v67_app_settings` | เฉพาะค่ากำหนดที่ผ่านการอนุมัติและมี audit; ไม่ย้ายค่าตัวอย่างจาก seed |
