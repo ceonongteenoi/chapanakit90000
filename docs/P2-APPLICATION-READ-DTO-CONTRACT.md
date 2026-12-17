@@ -60,6 +60,7 @@ The summary endpoint now fails closed unless `APPLICATION_READ_ALLOWED_ORIGINS` 
 - Entries containing paths, credentials, malformed URLs, empty list items, or non-local HTTP origins invalidate the entire setting and return 503.
 - Incoming browser `Origin` must exactly match an allowlisted value; it is never reflected from an untrusted request.
 - Requests without an `Origin` may proceed only after the server-side allowlist itself has passed validation; JWT and database authorization remain mandatory.
+- Unsupported methods return 405. The public Supabase key may be supplied as either `SUPABASE_ANON_KEY` or `SUPABASE_PUBLISHABLE_KEY`; the endpoint never accepts or requires a service-role key.
 - Configure only the exact origins actually used by the approved environment. Do not add temporary Preview domains by default.
 - The endpoint accepts only POST and OPTIONS; malformed JSON returns 400 instead of being silently treated as an empty request.
 - CORS is not authentication or authorization. The caller JWT, active profile check, and database RLS remain required.
