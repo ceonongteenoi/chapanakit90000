@@ -1,0 +1,29 @@
+name: Application Read DTO Contract
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/_shared/application-read-dto.ts"
+      - "tests/application-read-dto.test.ts"
+      - ".github/workflows/application-read-dto.yml"
+  push:
+    branches:
+      - audit/browser-pii-persistence-inventory
+    paths:
+      - "supabase/functions/_shared/application-read-dto.ts"
+      - "tests/application-read-dto.test.ts"
+      - ".github/workflows/application-read-dto.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dto-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run application read DTO contract tests
+        run: deno test tests/application-read-dto.test.ts
