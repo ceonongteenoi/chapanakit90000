@@ -1,0 +1,1 @@
+REVOKE INSERT ON TABLE public.v67_audit_events FROM authenticated;
