@@ -8,7 +8,7 @@ export function normalizeClientIp(value) {
   if (!input || input.length > 64 || input.includes(",")) return null;
 
   const ipv4 = input.split(".");
-  if (ipv4.length === 4 && ipv4.every(part => /^\\d{1,3}$/.test(part) && Number(part) <= 255)) {
+  if (ipv4.length === 4 && ipv4.every(part => /^\d{1,3}$/.test(part) && Number(part) <= 255)) {
     return ipv4.map(Number).join(".");
   }
 
