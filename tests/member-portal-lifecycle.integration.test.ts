@@ -186,6 +186,24 @@ Deno.test("member session fails closed when session activity update errors",asyn
   assert.equal(result.status,500);
 });
 
+Deno.test("member profile lookup failures are not converted into missing-data responses",async()=>{
+  const {db,idCard,pin,request}=await fixture();
+  const activation=await request("member_activate",{id_card:idCard,pin,username:"member_01",password:"start123"});
+  assert.equal(activation.status,200);
+  db.tables.v67_members[0].tambon_id="tambon-test";
+  db.failures.set("v67_tambons:select",{message:"simulated tambon lookup failure"});
+  const result=await request("member_me",{},activation.body.session_token);
+  assert.equal(result.status,500);
+});
+
+Deno.test("staff PIN issuance does not report a missing member when the database lookup fails",async()=>{
+  const {db,memberId,request}=await fixture();
+  db.tables.v67_profiles=[{user_id:"staff-test",app_role:"admin",tambon_id:null,is_active:true}];
+  db.failures.set("v67_members:select",{message:"simulated member lookup failure"});
+  const result=await request("set_pin",{member_id:memberId});
+  assert.equal(result.status,500);
+});
+
 Deno.test("failed passwords increment atomic lockout; correct password is rejected during lockout",async()=>{
   const {db,idCard,pin,request}=await fixture();
   const activation=await request("member_activate",{id_card:idCard,pin,username:"member_01",password:"start123"});
