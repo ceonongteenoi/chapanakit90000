@@ -171,7 +171,7 @@ Deno.test("PIN reset does not replace credentials when session revocation fails"
   credential.activated_at=new Date().toISOString();
   db.tables.v67_profiles=[{user_id:"staff-test",app_role:"admin",tambon_id:null,is_active:true}];
   db.failures.set("v67_member_portal_sessions:update",{message:"simulated session revocation failure"});
-  const result=await request("set_pin",{member_id:memberId});
+  const result=await request("set_pin",{member_id:memberId},"staff-test-token");
   assert.equal(result.status,500);
   assert.equal(db.tables.v67_member_portal_credentials[0].username,"member_01");
   assert.ok(db.tables.v67_member_portal_credentials[0].activated_at);
