@@ -27,3 +27,5 @@ jobs:
           node-version: 22
       - name: Run application read DTO contract tests
         run: node --experimental-strip-types --test tests/application-read-dto.test.ts
+      - name: Run browser PII inventory regression tests
+        run: node --test tests/v10095-browser-pii-persistence-inventory.test.mjs
