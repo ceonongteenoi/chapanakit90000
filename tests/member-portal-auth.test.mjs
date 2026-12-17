@@ -57,3 +57,17 @@ test("atomic lockout migration serializes concurrent attempts and restricts RPC 
   assert.match(sql,/grant execute on function public\.v67_member_portal_record_failed_attempt\(uuid\) to service_role/i);
   assert.match(sql,/grant execute on function public\.v67_member_portal_record_success\(uuid\) to service_role/i);
 });
+
+test("unknown and locked credentials use a dummy PBKDF2 workload and generic responses",async()=>{
+  const source=await readFile(new URL("../supabase/functions/member-portal/index.ts",import.meta.url),"utf8");
+  assert.match(source,/const DUMMY_SALT = new Uint8Array\(16\)/);
+  assert.match(source,/if\(!member\) \{ await derive\(pin,DUMMY_SALT,ITERATIONS\); return reply\(401,\{error:GENERIC\}\); \}/);
+  assert.match(source,/if\(!cred\|\|!memberCredentialIsActivated\(cred\)\) \{\s*await derive\(password,DUMMY_SALT,ITERATIONS\)/);
+  assert.doesNotMatch(source,/reply\(429,\{error:/);
+});
+test("expired lockouts are reset only by serialized database RPCs",async()=>{
+  const source=await readFile(new URL("../supabase/functions/member-portal/index.ts",import.meta.url),"utf8");
+  assert.doesNotMatch(source,/update\(\{failed_attempts:0,locked_until:null\}\)/);
+  assert.match(source,/v67_member_portal_record_success/);
+  assert.match(source,/locked_until\.is\.null,locked_until\.lte\./);
+});
