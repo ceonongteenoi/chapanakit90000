@@ -94,7 +94,7 @@ export function toApplicationReview(
   if (!isAdmin && !isScopedRegistrar) return null;
 
   const data = row.applicant_data ?? {};
-  const rawId = text(data.idc)?.replace(/\\D/g, "") ?? null;
+  const rawId = text(data.idc)?.replace(/\D/g, "") ?? null;
   const moo = typeof data.moo === "number" ? String(data.moo) : text(data.moo);
   const beneficiaries = Array.isArray(data.beneficiaries)
     ? data.beneficiaries.slice(0, 10).flatMap((item) => {
