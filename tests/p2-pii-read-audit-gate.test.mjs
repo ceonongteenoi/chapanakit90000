@@ -29,3 +29,17 @@ test("release boundary prohibits Production mutation and frontend exposure", () 
   assert.match(doc, /not deployed or wired to the frontend/);
   assert.match(doc, /No Production schema, policy, grant, function, audit row, Auth record, Edge Function, or business data was changed/);
 });
+
+test("permission override semantics are documented from Production definitions", () => {
+  assert.match(doc, /matching `permission_overrides` key takes precedence over the role default/);
+  assert.match(doc, /Exact JSON text `"true"` grants; `"false"` denies; any other value fails closed/);
+  assert.match(doc, /Admin is an explicit unconditional grant/);
+  assert.match(doc, /inactive\/missing profiles yield NULL/);
+});
+
+test("application SELECT role bypass is distinguished from effective permission checks", () => {
+  assert.match(doc, /Admin, Executive, and Auditor are granted row visibility without consulting `applications\.read`/);
+  assert.match(doc, /override of `applications\.read=false` does not remove application-row visibility/);
+  assert.match(doc, /Executive\/Auditor remain summary-only in the PII review contract/);
+  assert.match(doc, /Admin; or Registrar with active profile, effective `applications\.read=true`, and same-tambon scope/);
+});
