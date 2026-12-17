@@ -170,6 +170,10 @@ test('financial page enforces finance permission and Wrangler preview config is 
   assert.ok(html.includes("financialControlReadTable('v67_payments','id,fund_id,amount,payment_status,paid_at,created_at')"));
   assert.ok(html.includes("financialControlReadTable('v70_donations','id,fund_id,amount,payment_status,donation_date,created_at')"));
   assert.ok(html.includes("financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')"));
+  assert.ok(html.includes('ฐานข้อมูลปัจจุบันยังไม่มีตารางคืนเงินที่เชื่อมโยงกับรายการรับเดิม'), 'report must disclose that linked refunds are not yet reconciled');
+  assert.ok(html.includes('คงเหลือตามรายการ · ยังไม่หักคืนเงิน'), 'balance label must disclose the missing refund deduction');
+  assert.ok(html.includes('ยอดรับสถานะ paid'), 'income label must describe the actual included payment status');
+  assert.ok(!html.includes("financialControlReadTable('v70_refunds'"), 'report must not assume an unverified refund table exists');
   assert.ok(html.includes("A.finControlRefresh=financialControlRefresh"));
   assert.ok(html.includes('แสดงเฉพาะรายการที่บัญชีนี้มีสิทธิ์อ่านตาม RLS'), 'report must disclose RLS-scoped totals');
   assert.ok(html.includes("if(!sess||sess.role!=='admin')"), 'Admin Intelligence must be admin-only');
