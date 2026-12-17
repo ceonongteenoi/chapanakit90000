@@ -37,6 +37,8 @@ Do not publish the frontend before both the migration and Edge Function are depl
 ## Lockout hardening added in the development branch
 - Failed attempts are serialized by PostgreSQL row locks through two narrowly granted RPCs. Concurrent failures cannot overwrite one another's counter.
 - The fifth failed attempt locks the credential for fifteen minutes. Expired lock reset and successful authentication are serialized by the same credential row.
+- Credential lifecycle events (activation, login, PIN issue, username/password changes, logout) must be recorded; an audit-write error fails the request rather than being silently ignored.
+- Username or Password changes revoke the member's other active sessions; the current session remains active after the change.
 - Login and activation use the same generic authentication failure response to avoid revealing whether a username/member exists.
 - Unknown, inactive, and currently locked credentials execute a dummy PBKDF2 workload to reduce timing-based account enumeration.
 - Activation checks that the credential is still unlocked at the moment it retires the one-time PIN.
