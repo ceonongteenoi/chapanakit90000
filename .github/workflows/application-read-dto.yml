@@ -7,7 +7,9 @@ on:
       - "tests/application-read-dto.test.ts"
       - "supabase/functions/application-read/**"
       - "docs/P2-APPLICATION-READ-DTO-CONTRACT.md"
+      - "docs/P2-PII-READ-AUDIT-GATE.md"
       - "tests/application-read-handler.test.ts"
+      - "tests/p2-pii-read-audit-gate.test.mjs"
       - ".github/workflows/application-read-dto.yml"
   push:
     branches:
@@ -15,7 +17,9 @@ on:
     paths:
       - "supabase/functions/application-read/**"
       - "docs/P2-APPLICATION-READ-DTO-CONTRACT.md"
+      - "docs/P2-PII-READ-AUDIT-GATE.md"
       - "tests/application-read-handler.test.ts"
+      - "tests/p2-pii-read-audit-gate.test.mjs"
       - "supabase/functions/_shared/application-read-dto.ts"
       - "tests/application-read-dto.test.ts"
       - ".github/workflows/application-read-dto.yml"
@@ -37,3 +41,5 @@ jobs:
         run: node --experimental-strip-types --test tests/application-read-handler.test.ts
       - name: Run browser PII inventory regression tests
         run: node --test tests/v10095-browser-pii-persistence-inventory.test.mjs
+      - name: Run PII read audit gate tests
+        run: node --test tests/p2-pii-read-audit-gate.test.mjs
