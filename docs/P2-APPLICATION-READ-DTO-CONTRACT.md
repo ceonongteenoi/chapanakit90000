@@ -1,7 +1,7 @@
 # P2 — Application Read DTO Contract
 
 สถานะ: summary-only Edge Function handler + pure DTO mapper + contract tests; ยังไม่เชื่อม browser และยังไม่ deploy  
-Branch: `audit/browser-pii-persistence-inventory`  
+Branch: `fix/application-review-minimize-sensitive-fields`  
 Production: read-only metadata inspection only; no schema, RLS, Auth, Edge Function or data changes.
 
 ## สิ่งที่ตรวจจาก Production metadata
@@ -34,7 +34,7 @@ Production: read-only metadata inspection only; no schema, RLS, Auth, Edge Funct
 - Executive/Auditor: summary only in this contract
 - Other roles: no review DTO
 
-Review DTO mapper currently allowlists prefix/name, DOB, phone, tambon, address components, fund labels, health flags, beneficiary name/relationship/phone and ID-card last four. It omits full ID, attachment data URLs, OCR raw, arbitrary JSON fields and the full `applicant_data` object. Health flags remain excluded from any future first-release review response unless separately justified. This mapper is not an authorization boundary and does not authorize runtime exposure.\n\nRuntime PII review must use a dedicated transaction-safe RPC. The proposed SECURITY DEFINER design must explicitly enforce Admin-or-Registrar authorization, active profile, Registrar effective permission and same-tambon scope because SECURITY DEFINER may bypass ordinary RLS. Executive/Auditor remain summary-only for PII even though the current SELECT policy grants them broad row visibility.
+Review DTO mapper allowlists applicant prefix, first/last name, DOB, phone, tambon, address components, nationality, spouse, ID-card expiry and ID-card last four; fund labels; and beneficiary name, relationship, address, age, phone, ID-card last four and pair-applicant flag. Health answers are deliberately excluded from the DTO (including their keys and values), alongside full ID, attachment data URLs, signatures, OCR raw, arbitrary JSON fields and the full `applicant_data` object. This mapper is not an authorization boundary and does not authorize runtime exposure.\n\nRuntime PII review must use a dedicated transaction-safe RPC. The proposed SECURITY DEFINER design must explicitly enforce Admin-or-Registrar authorization, active profile, Registrar effective permission and same-tambon scope because SECURITY DEFINER may bypass ordinary RLS. Executive/Auditor remain summary-only for PII even though the current SELECT policy grants them broad row visibility.
 
 ## Summary-only Edge Function (source only)
 

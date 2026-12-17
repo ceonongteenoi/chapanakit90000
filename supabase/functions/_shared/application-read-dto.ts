@@ -1,9 +1,8 @@
 /**
  * P2 application read DTO boundary.
  *
- * This module is deliberately not wired to the browser or an Edge Function yet.
- * It is a pure, fail-closed mapper for the next server endpoint implementation.
- * Database RLS remains the authoritative row-scope control.
+ * Pure allowlisted mapper. It is not an authorization boundary; the caller
+ * must authorize and audit the read before returning this DTO.
  */
 export type ApplicationActor = {
   role: string;
@@ -44,14 +43,20 @@ export type ApplicationReviewDto = ApplicationSummaryDto & {
     phone: string | null;
     tambon: string | null;
     addressLine: string | null;
+    nationality: string | null;
+    spouse: string | null;
+    idCardExpiry: string | null;
     idCardLast4: string | null;
   };
   funds: string[];
-  healthFlags: string[];
   beneficiaries: Array<{
     fullName: string;
     relationship: string | null;
+    address: string | null;
+    age: string | null;
+    idCardLast4: string | null;
     phone: string | null;
+    pairApplicant: boolean;
   }>;
 };
 
@@ -62,6 +67,11 @@ const stringArray = (value: unknown): string[] =>
   Array.isArray(value)
     ? value.filter((item): item is string => typeof item === "string").slice(0, 20)
     : [];
+
+const last4 = (value: unknown): string | null => {
+  const digits = text(value)?.replace(/\D/g, "") ?? "";
+  return digits.length >= 4 ? digits.slice(-4) : null;
+};
 
 export function toApplicationSummary(row: ApplicationRow): ApplicationSummaryDto {
   return {
@@ -77,9 +87,8 @@ export function toApplicationSummary(row: ApplicationRow): ApplicationSummaryDto
 
 /**
  * Only Admin or a same-tambon Registrar with applications.read may receive
- * the limited review DTO. Executive/Auditor retain summary access only.
- * Full ID card, card images, document blobs, OCR payloads and raw applicant_data
- * are never returned by this DTO.
+ * this limited review DTO. Health answers, full ID cards, attachment blobs,
+ * signatures, OCR payloads, arbitrary JSON and raw applicant_data are omitted.
  */
 export function toApplicationReview(
   row: ApplicationRow,
@@ -95,18 +104,21 @@ export function toApplicationReview(
   if (!isAdmin && !isScopedRegistrar) return null;
 
   const data = row.applicant_data ?? {};
-  const rawId = text(data.idc)?.replace(/\D/g, "") ?? null;
   const moo = typeof data.moo === "number" ? String(data.moo) : text(data.moo);
   const beneficiaries = Array.isArray(data.beneficiaries)
     ? data.beneficiaries.slice(0, 10).flatMap((item) => {
         if (!item || typeof item !== "object") return [];
         const b = item as Record<string, unknown>;
-        const fullName = [text(b.prefix), text(b.name)].filter(Boolean).join(" ") || null;
+        const fullName = [text(b.prefix), text(b.name)].filter(Boolean).join(" ");
         if (!fullName) return [];
         return [{
           fullName,
           relationship: text(b.rel),
+          address: text(b.addr),
+          age: b.age === null || b.age === undefined ? null : String(b.age),
+          idCardLast4: last4(b.idc),
           phone: text(b.phone),
+          pairApplicant: b.pairApplicant === true,
         }];
       })
     : [];
@@ -120,15 +132,21 @@ export function toApplicationReview(
       birthDate: text(data.dob),
       phone: text(data.phone),
       tambon: text(data.tambon),
-      addressLine: [text(data.houseNo), moo ? `หมู่ ${moo}` : null, text(data.soi), text(data.road), text(data.addr), text(data.district), text(data.province)].filter(Boolean).join(" ") || null,
-      idCardLast4: rawId && rawId.length >= 4 ? rawId.slice(-4) : null,
+      addressLine: [
+        text(data.houseNo),
+        moo ? `หมู่ ${moo}` : null,
+        text(data.soi),
+        text(data.road),
+        text(data.addr),
+        text(data.district),
+        text(data.province),
+      ].filter(Boolean).join(" ") || null,
+      nationality: text(data.nationality),
+      spouse: text(data.spouse),
+      idCardExpiry: text(data.idExpiry),
+      idCardLast4: last4(data.idc),
     },
     funds: stringArray(data.funds),
-    healthFlags: data.health && typeof data.health === "object"
-      ? Object.keys(data.health as Record<string, unknown>)
-          .filter((key) => (data.health as Record<string, unknown>)[key] === true)
-          .slice(0, 20)
-      : [],
     beneficiaries,
   };
 }
