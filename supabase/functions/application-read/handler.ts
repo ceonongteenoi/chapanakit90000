@@ -1,4 +1,3 @@
-import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { toApplicationSummary, type ApplicationRow } from "../_shared/application-read-dto.ts";
 
 const cors = {
@@ -19,7 +18,7 @@ export function createApplicationReadHandler(deps: {
   createClient?: (...args: any[]) => any;
   env?: (name: string) => string | undefined;
 } = {}) {
-  const clientFactory = deps.createClient || createClient;
+  const clientFactory = deps.createClient;
   const readEnv = deps.env || ((name: string) => Deno.env.get(name));
 
   return async (req: Request): Promise<Response> => {
@@ -38,6 +37,7 @@ export function createApplicationReadHandler(deps: {
 
       // Use the caller's JWT for every query. Never use service_role here:
       // Postgres RLS remains the row-scope authority.
+      if (!clientFactory) return reply(503, { error: "ระบบอ่านข้อมูลยังไม่พร้อมใช้งาน" });
       const db = clientFactory(url, publicKey, {
         auth: { persistSession: false, autoRefreshToken: false },
         global: { headers: { Authorization: `Bearer ${token}` } },
