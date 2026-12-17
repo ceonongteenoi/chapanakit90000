@@ -1,0 +1,69 @@
+{
+  "version": "100.92",
+  "scope": "read-only-source-and-metadata-inventory",
+  "productionChanged": false,
+  "supabaseMutations": false,
+  "secretsChanged": false,
+  "memberRowsRead": false,
+  "paymentRowsRead": false,
+  "readers": {
+    "memberPortal": {
+      "version": 8,
+      "legacyHash": "SHA-256",
+      "reads": ["v67_members.id_card_hash"],
+      "checksPinAfterLookup": true
+    },
+    "frontend": {
+      "postsIdCardAndPinToMemberPortal": true,
+      "computesHashInBrowser": false,
+      "memberSyncSelects": ["id_card_last4"],
+      "selectsHash": false,
+      "selectsCiphertext": false
+    },
+    "otherEdgeFunctions": {
+      "admin-users": false,
+      "v67-user-admin": false,
+      "staff-admin": false
+    }
+  },
+  "writers": {
+    "v70Sync": {
+      "memberInsertAllowlist": [
+        "member_code", "prefix", "first_name", "last_name", "full_name",
+        "id_card_last4", "date_of_birth", "phone", "address", "tambon_id",
+        "applied_at", "coverage_start", "deceased_at", "consent_at", "notes"
+      ],
+      "memberUpdateAllowlist": [
+        "prefix", "first_name", "last_name", "full_name", "id_card_last4",
+        "date_of_birth", "phone", "address", "tambon_id", "member_status",
+        "applied_at", "coverage_start", "deceased_at", "consent_at", "notes"
+      ],
+      "rejectsFieldsOutsideAllowlist": true,
+      "writesHash": false,
+      "writesCiphertext": false
+    },
+    "database": {
+      "hashSpecificFunctionFound": false,
+      "memberTriggers": ["v67_members_audit", "v67_members_touch_updated_at"],
+      "auditStoresChangedFieldNames": true,
+      "auditStoresHashValue": false,
+      "viewReferencesHash": false,
+      "rlsPolicyReferencesHash": false
+    }
+  },
+  "migrationReadiness": {
+    "safeToBackfillNow": false,
+    "enrollmentWriterExistsInInspectedPaths": false,
+    "ciphertextKeyVerified": false,
+    "needsExternalWriterConfirmation": true,
+    "needsServerSideEnrollmentDesign": true
+  },
+  "requiredGates": [
+    "confirm external SQL/import writers",
+    "verify identity enrollment source",
+    "verify ciphertext key handling",
+    "design server-side enrollment and authorization",
+    "test with synthetic data",
+    "explicit approval for live secret/schema/function changes"
+  ]
+}
