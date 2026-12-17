@@ -15,16 +15,18 @@ const application = {
 };
 
 function fakeClient({ user = { id: "staff-1" }, authError = null, currentProfile = profile, profileError = null, rows = [application], applicationsError = null } = {}) {
-  const calls = { key: null, options: null, selected: null };
+  const calls = { key: null, options: null, selected: null, authToken: null, profileUserId: null };
   const client = {
-    auth: { getUser: async () => ({ data: { user }, error: authError }) },
+    auth: { getUser: async (token) => { calls.authToken = token; return { data: { user }, error: authError }; } },
     from(table) {
       if (table === "v67_profiles") {
         return {
           select(columns) {
             calls.profileSelect = columns;
             return {
-              eq(_column, _value) {
+              eq(column, value) {
+                calls.profileColumn = column;
+                calls.profileUserId = value;
                 return { maybeSingle: async () => ({ data: currentProfile, error: profileError }) };
               },
             };
@@ -127,4 +129,47 @@ test("returns a generic error when the RLS-protected application query fails", a
   const body = await response.json();
   assert.equal(response.status, 500);
   assert.equal(JSON.stringify(body).includes("sensitive database detail"), false);
+});
+
+test("passes the bearer token to Supabase verification and scopes profile lookup to that user", async () => {
+  const fake = fakeClient();
+  const handler = createApplicationReadHandler({ createClient: fake.factory, env });
+  const response = await handler(request());
+  assert.equal(response.status, 200);
+  assert.equal(fake.calls.authToken, "valid-jwt");
+  assert.equal(fake.calls.profileColumn, "user_id");
+  assert.equal(fake.calls.profileUserId, "staff-1");
+});
+
+test("rejects a profile role outside the explicit role allowlist", async () => {
+  const fake = fakeClient({ currentProfile: { ...profile, app_role: "member" } });
+  const handler = createApplicationReadHandler({ createClient: fake.factory, env });
+  const response = await handler(request());
+  assert.equal(response.status, 403);
+  assert.equal(fake.calls.selected, null);
+});
+
+test("fails closed when Supabase public configuration is missing", async () => {
+  const noConfig = (name) => name === "APPLICATION_READ_ALLOWED_ORIGINS" ? "https://chapanakit90000.vercel.app" : undefined;
+  const handler = createApplicationReadHandler({ createClient: () => { throw new Error("must not create"); }, env: noConfig });
+  const response = await handler(request());
+  assert.equal(response.status, 503);
+});
+
+test("does not return application rows when the active profile lookup fails", async () => {
+  const fake = fakeClient({ profileError: new Error("profile query failed") });
+  const handler = createApplicationReadHandler({ createClient: fake.factory, env });
+  const response = await handler(request());
+  assert.equal(response.status, 500);
+  assert.equal(fake.calls.selected, null);
+});
+
+test("preflight succeeds only for an allowlisted origin and does not require a JWT", async () => {
+  const handler = createApplicationReadHandler({ createClient: () => { throw new Error("must not create"); }, env });
+  const response = await handler(new Request("https://edge.example/application-read", {
+    method: "OPTIONS",
+    headers: { Origin: "https://chapanakit90000.vercel.app" },
+  }));
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://chapanakit90000.vercel.app");
 });
