@@ -32,7 +32,7 @@ test("login UI uses username/password and provides first-time activation",async(
 });
 
 test("migration adds case-insensitive unique usernames and PBKDF2 credential constraints without changing RLS",async()=>{
-  const sql=await readFile(new URL("../supabase/migrations/20261217084500_member_portal_username_password.sql",import.meta.url),"utf8");
+  const sql=await readFile(new URL("../supabase/source-only-migrations/20261217084500_member_portal_username_password.sql",import.meta.url),"utf8");
   assert.match(sql,/create unique index if not exists v67_member_portal_credentials_username_uq[\s\S]*lower\(username\)/i);
   assert.match(sql,/password_iterations is not null and password_iterations between 100000 and 500000/i);
   assert.match(sql,/username ~ '\^\[a-z0-9_\]\{4,20\}\$'/i);
@@ -50,7 +50,7 @@ test("password verifier rejects iteration counts outside the approved range",()=
   assert.equal(memberCredentialIsActivated({username:"valid_01",password_hash:"h",password_salt:"s",password_iterations:500001}),false);
 });
 test("atomic lockout migration serializes concurrent attempts and restricts RPC execution",async()=>{
-  const sql=await readFile(new URL("../supabase/migrations/20261217100000_member_portal_atomic_lockout.sql",import.meta.url),"utf8");
+  const sql=await readFile(new URL("../supabase/source-only-migrations/20261217100000_member_portal_atomic_lockout.sql",import.meta.url),"utf8");
   assert.match(sql,/for update/i);
   assert.match(sql,/v_attempts\s*:=\s*least/i);
   assert.match(sql,/interval '15 minutes'/i);
@@ -110,7 +110,7 @@ test("member portal applies IP rate limits before password hashing and fails clo
 });
 
 test("IP rate-limit migration uses atomic upsert, RLS and service-role-only RPC access",async()=>{
-  const sql=await readFile(new URL("../supabase/migrations/20261217120000_member_portal_ip_rate_limit.sql",import.meta.url),"utf8");
+  const sql=await readFile(new URL("../supabase/source-only-migrations/20261217120000_member_portal_ip_rate_limit.sql",import.meta.url),"utf8");
   assert.match(sql,/on conflict \(key_hash\) do update/i);
   assert.match(sql,/enable row level security/i);
   assert.match(sql,/revoke all on table public\.v67_member_portal_ip_rate_limits from public, anon, authenticated, service_role/i);
