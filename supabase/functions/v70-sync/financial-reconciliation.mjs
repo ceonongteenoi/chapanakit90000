@@ -12,7 +12,8 @@ const money = (value) => {
 };
 const keyOf = (type, id) => type + ":" + String(id ?? "");
 
-export function reconcileFundCollections(input = {}) {\n  const { funds = [], payments = [], donations = [], refunds = [] } = input ?? {};
+export function reconcileFundCollections(input = {}) {
+  const { funds = [], payments = [], donations = [], refunds = [] } = input ?? {};
   const rows = new Map();
   for (const fund of funds) {
     if (fund?.id == null || rows.has(String(fund.id))) continue;
