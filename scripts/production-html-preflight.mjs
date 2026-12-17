@@ -21,6 +21,12 @@ const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
 const js = scripts.join('\n;\n');
 const actions = [...new Set([...html.matchAll(/data-action\s*=\s*["']([^"']+)["']/g)].map(m => m[1]))].sort();
 const inputs = [...new Set([...html.matchAll(/data-input\s*=\s*["']([^"']+)["']/g)].map(m => m[1]))].sort();
+const clickBlock = js.match(/document\.addEventListener\(['"]click['"],async e=>\{([\s\S]*?)\/\* ---------- inputs ---------- \*\//);
+const inputBlock = js.match(/\/\* ---------- inputs ---------- \*\/([\s\S]*?)document\.addEventListener\(['"]change['"]/);
+const actionHandlers = clickBlock ? [...new Set([...clickBlock[1].matchAll(/case\s+['"]([^'"]+)['"]/g)].map(m => m[1]))].sort() : [];
+const inputHandlers = inputBlock ? [...new Set([...inputBlock[1].matchAll(/case\s+['"]([^'"]+)['"]/g)].map(m => m[1]))].sort() : [];
+const unhandledActions = actions.filter(name => !actionHandlers.includes(name));
+const unhandledInputs = inputs.filter(name => !inputHandlers.includes(name));
 const failures = [];
 const warnings = [];
 
@@ -33,6 +39,10 @@ if (/90\s*,?\s*000\s*บาท/.test(html)) failures.push('พบการอ้
 if (!/fetch\s*\(|createClient\s*\(/.test(js)) warnings.push('ไม่พบ network/backend adapter ที่ตรวจจับได้จาก fetch() หรือ createClient()');
 if (!/AbortController|signal\s*:/.test(js)) warnings.push('ไม่พบ request cancellation pattern (ตรวจด้วยมือหากไม่จำเป็น)');
 if (!/data-action/.test(html)) warnings.push('ไม่พบ data-action; ตรวจสอบ event wiring ด้วยมือ');
+if (!clickBlock) warnings.push('ไม่พบรูปแบบ delegated click handler ที่ตรวจจับได้; ตรวจสอบ action wiring ด้วยมือ');
+else if (unhandledActions.length) failures.push('มี data-action ที่ไม่มี case handler: ' + unhandledActions.join(', '));
+if (!inputBlock) warnings.push('ไม่พบรูปแบบ delegated input handler ที่ตรวจจับได้; ตรวจสอบ input wiring ด้วยมือ');
+else if (unhandledInputs.length) failures.push('มี data-input ที่ไม่มี case handler: ' + unhandledInputs.join(', '));
 
 let syntax = 'not checked';
 if (scripts.length) {
@@ -58,6 +68,10 @@ console.log(JSON.stringify({
   actions,
   uniqueInputs: inputs.length,
   inputs,
+  actionHandlers: actionHandlers.length,
+  unhandledActions,
+  inputHandlers: inputHandlers.length,
+  unhandledInputs,
   failures,
   warnings,
   result: failures.length ? 'BLOCKED' : 'PASS_WITH_MANUAL_REVIEW'
