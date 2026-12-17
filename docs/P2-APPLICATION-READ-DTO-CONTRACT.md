@@ -11,10 +11,10 @@ Production: read-only metadata inspection only; no schema, RLS, Auth, Edge Funct
 - `v67_applications` มี `applicant_data jsonb` เป็น payload รวม และมี `tambon_id`, `status`, `application_no`, timestamps, decision fields
 - `v67_members` เก็บเลขบัตรใน `id_card_ciphertext`, `id_card_hash`, `id_card_last4`
 - `v67_member_beneficiaries` เก็บเลขบัตรผู้รับผลประโยชน์แบบ ciphertext/hash/last4 แยกคอลัมน์
-- RLS ปัจจุบันให้ Admin, Executive, Auditor อ่าน application ได้ทั่วระบบ; ผู้มี `applications.read` อ่านได้ใน tambon ของตน
+- RLS ปัจจุบันให้ Admin, Executive, Auditor อ่าน application ได้ทั่วระบบโดยไม่ตรวจ `applications.read`; บทบาทอื่นต้องมี effective `applications.read` และอยู่ใน tambon ของตน. ดังนั้น override `applications.read=false` ของ Executive/Auditor ไม่ได้ปิด row visibility ตาม policy ปัจจุบัน
 - RLS ปัจจุบันยังคุม row access ไม่ได้ทำ field-level masking ให้ `applicant_data`
 
-## DTO ที่เพิ่ม
+## Permission override ที่ตรวจพบ\n\n`private.v67_has_permission(text)` ใช้ active profile ของ `auth.uid()`. สำหรับ non-admin, key ที่มีใน `permission_overrides` override ค่า role default: string `true` ให้สิทธิ์, `false` ปฏิเสธ, ค่าอื่น fail-closed; ถ้าไม่มี key จึงใช้ role defaults. Admin ได้สิทธิ์เสมอตาม helper. อย่างไรก็ดี SELECT policy ของ applications มี role bypass สำหรับ Admin/Executive/Auditor จึงทำให้ override false ของ Executive/Auditor ไม่จำกัด row SELECT ในปัจจุบัน. Review DTO ยังคงจำกัด Admin หรือ Registrar ที่มีสิทธิ์และอยู่ตำบลเดียวกัน.\n\n## DTO ที่เพิ่ม
 
 ไฟล์ `supabase/functions/_shared/application-read-dto.ts` เป็น pure mapper สำหรับ allowlist DTO; Edge Function summary-only เรียกใช้ mapper นี้แล้ว
 
