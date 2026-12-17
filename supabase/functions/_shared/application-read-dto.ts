@@ -69,7 +69,7 @@ const stringArray = (value: unknown): string[] =>
     : [];
 
 const last4 = (value: unknown): string | null => {
-  const digits = text(value)?.replace(/\\D/g, "") ?? "";
+  const digits = text(value)?.replace(/\D/g, "") ?? "";
   return digits.length >= 4 ? digits.slice(-4) : null;
 };
 
