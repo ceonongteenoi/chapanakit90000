@@ -55,3 +55,9 @@ A gateway-level/IP-based rate limit for the public Edge Function still needs to 
 - The test double uses real Web Crypto PBKDF2/HMAC/SHA-256 operations but does not connect to Supabase or read/write any real member/payment data. Its RPC behavior is a deterministic simulation; it does not prove PostgreSQL locking, RLS, gateway header provenance, or deployed Edge Function behavior.
 - GitHub Actions runs this isolated Deno suite separately. A later non-production Supabase smoke test is still required to validate actual migrations, RPC grants, schema compatibility, gateway headers and real PostgREST behavior before any Production rollout.
 - Activation no longer resets failed-attempt counters a second time after the atomic success RPC. Session revocation write errors now fail the request rather than being silently ignored.
+
+## Production schema readiness check (read-only, 2026-12-17)
+
+A read-only metadata query against the linked Production Supabase project confirmed that the base credential, session and event tables exist, but the credential table still has only the original PIN columns. The Username/Password columns are not present. The IP rate-limit counter table is not present, and none of the three required RPCs (`record_failed_attempt`, `record_success`, `check_ip_rate_limit`) currently exists there.
+
+This is expected because the rollout migrations have not been applied. No rows were read from member/financial tables and no Production DDL, grants, Auth settings, Edge Functions or data were changed. Production must remain on the existing deployed behavior until a separately approved non-production validation and release sequence is completed.
