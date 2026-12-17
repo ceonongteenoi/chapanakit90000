@@ -31,7 +31,7 @@ function unb64(s:string) {
 }
 async function derive(pin:string, salt:Uint8Array, iterations:number) {
   const key = await crypto.subtle.importKey("raw", encoder.encode(pin), "PBKDF2", false, ["deriveBits"]);
-  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations},key,256));
+  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:salt.slice().buffer,iterations},key,256));
 }
 function equal(a:Uint8Array,b:Uint8Array) {
   if(a.length!==b.length) return false;
