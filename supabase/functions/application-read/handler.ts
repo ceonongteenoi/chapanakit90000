@@ -14,6 +14,31 @@ const reply = (status: number, body: Record<string, unknown>, headers: HeadersIn
 const ALLOWED_ROLES = new Set(["admin", "executive", "auditor", "registrar"]);
 const SUMMARY_COLUMNS = "id,application_no,status,submitted_at,decided_at,created_at,updated_at";
 
+function parseAllowedOrigins(raw: string | undefined): Set<string> | null {
+  if (!raw?.trim()) return null;
+  const values = raw.split(",").map((value) => value.trim());
+  if (values.some((value) => !value)) return null;
+
+  const origins = new Set<string>();
+  for (const value of values) {
+    try {
+      const parsed = new URL(value);
+      const localHttp = parsed.protocol === "http:" &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+      if (
+        parsed.origin !== value ||
+        (parsed.protocol !== "https:" && !localHttp) ||
+        parsed.username ||
+        parsed.password
+      ) return null;
+      origins.add(parsed.origin);
+    } catch {
+      return null;
+    }
+  }
+  return origins.size ? origins : null;
+}
+
 export function createApplicationReadHandler(deps: {
   createClient?: (...args: any[]) => any;
   env?: (name: string) => string | undefined;
@@ -23,12 +48,12 @@ export function createApplicationReadHandler(deps: {
 
   return async (req: Request): Promise<Response> => {
     const origin = req.headers.get("Origin");
-    const configuredOrigins = (readEnv("APPLICATION_READ_ALLOWED_ORIGINS") || "")
-      .split(",")
-      .map((value) => value.trim())
-      .filter(Boolean);
-    const originAllowed = !origin || configuredOrigins.includes(origin);
+    const allowedOrigins = parseAllowedOrigins(readEnv("APPLICATION_READ_ALLOWED_ORIGINS"));
     const headers = new Headers(baseHeaders);
+    if (!allowedOrigins) {
+      return reply(503, { error: "ระบบอ่านข้อมูลยังไม่พร้อมใช้งาน" }, headers);
+    }
+    const originAllowed = !origin || allowedOrigins.has(origin);
     if (origin && originAllowed) headers.set("Access-Control-Allow-Origin", origin);
 
     // CORS is only a browser boundary; JWT validation and database authorization
@@ -73,7 +98,12 @@ export function createApplicationReadHandler(deps: {
         return reply(403, { error: "บทบาทนี้ไม่มีสิทธิ์อ่านข้อมูลใบสมัคร" }, headers);
       }
 
-      const body = await req.json().catch(() => ({}));
+      let body: any;
+      try {
+        body = await req.json();
+      } catch {
+        return reply(400, { error: "รูปแบบคำขอไม่ถูกต้อง" }, headers);
+      }
       const requestedLimit = Number(body?.limit);
       const limit = Number.isInteger(requestedLimit) && requestedLimit > 0
         ? Math.min(requestedLimit, 100)
