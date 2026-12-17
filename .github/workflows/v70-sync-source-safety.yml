@@ -6,7 +6,9 @@ on:
     paths:
       - "supabase/functions/v70-sync/**"
       - "tests/v70-sync-payment-refund.test.mjs"
+      - "tests/financial-reconciliation.test.mjs"
       - "docs/financial-refund-contract.md"
+      - "docs/financial-reconciliation-contract.md"
       - "index.html"
       - "tests/fund-mapping-regression.mjs"
       - "tests/v91-regression.mjs"
@@ -24,6 +26,7 @@ on:
       - "tests/v70-sync-expense-transition.test.mjs"
       - "tests/v70-sync-expense-authorization.test.mjs"
       - "tests/v70-sync-idempotency-contract.test.mjs"
+      - "tests/financial-reconciliation.test.mjs"
       - ".github/workflows/v70-sync-source-safety.yml"
 
 permissions:
@@ -49,6 +52,8 @@ jobs:
         run: node --test tests/v70-sync-expense-reversal.test.mjs
       - name: Test linked payment and donation refund policy
         run: node --test tests/v70-sync-payment-refund.test.mjs
+      - name: Test net collection reconciliation
+        run: node --test tests/financial-reconciliation.test.mjs
       - name: Test fund mapping and per-fund arrears regression
         run: node tests/fund-mapping-regression.mjs
       - name: Test inline scripts and V91 regression checks
