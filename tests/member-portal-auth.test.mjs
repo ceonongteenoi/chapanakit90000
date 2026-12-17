@@ -71,3 +71,12 @@ test("expired lockouts are reset only by serialized database RPCs",async()=>{
   assert.match(source,/v67_member_portal_record_success/);
   assert.match(source,/locked_until\.is\.null,locked_until\.lte\./);
 });
+
+test("credential lifecycle actions require audit event insertion and revoke other sessions",async()=>{
+  const source=await readFile(new URL("../supabase/functions/member-portal/index.ts",import.meta.url),"utf8");
+  assert.match(source,/async function recordPortalEvent\(db:any,event:Record<string,unknown>\)/);
+  assert.match(source,/if\(error\) throw error;\s*\}/);
+  assert.equal((source.match(/await recordPortalEvent\(db,/g)||[]).length,6);
+  assert.match(source,/action:"username_change"[\s\S]{0,500}\.neq\("id",session\.id\)/);
+  assert.match(source,/password_updated_at:new Date\(\)\.toISOString\(\)\s*\}\)\.eq\("member_id",member\.id\)/);
+});
