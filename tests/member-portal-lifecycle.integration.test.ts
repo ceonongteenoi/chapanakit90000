@@ -200,7 +200,7 @@ Deno.test("staff PIN issuance does not report a missing member when the database
   const {db,memberId,request}=await fixture();
   db.tables.v67_profiles=[{user_id:"staff-test",app_role:"admin",tambon_id:null,is_active:true}];
   db.failures.set("v67_members:select",{message:"simulated member lookup failure"});
-  const result=await request("set_pin",{member_id:memberId});
+  const result=await request("set_pin",{member_id:memberId},"staff-test-token");
   assert.equal(result.status,500);
 });
 
