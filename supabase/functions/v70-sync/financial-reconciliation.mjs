@@ -5,7 +5,11 @@
  * accepts already-authorized, normalized rows and fails closed on ambiguous
  * refund links so a refund can never reduce collections twice.
  */
-const money = (value) => Number.isFinite(value) && value > 0 ? Math.round(value * 100) : null;
+const money = (value) => {
+  if (!Number.isFinite(value) || value <= 0) return null;
+  const cents = Math.round(value * 100);
+  return Number.isSafeInteger(cents) && Math.abs(value * 100 - cents) < 1e-7 ? cents : null;
+};
 const keyOf = (type, id) => type + ":" + String(id ?? "");
 
 export function reconcileFundCollections(input = {}) {\n  const { funds = [], payments = [], donations = [], refunds = [] } = input ?? {};
