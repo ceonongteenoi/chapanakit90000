@@ -1,9 +1,9 @@
 /**
  * P2 application read DTO boundary.
  *
- * This module is deliberately not wired to the browser or an Edge Function yet.
- * It is a pure, fail-closed mapper for the next server endpoint implementation.
- * Database RLS remains the authoritative row-scope control.
+ * This module is a pure, fail-closed mapper. Runtime exposure must additionally
+ * enforce authorization and audit requirements in the server/database boundary.
+ * Database RLS remains authoritative for row scope where the caller JWT is used.
  */
 export type ApplicationActor = {
   role: string;
@@ -47,7 +47,6 @@ export type ApplicationReviewDto = ApplicationSummaryDto & {
     idCardLast4: string | null;
   };
   funds: string[];
-  healthFlags: string[];
   beneficiaries: Array<{
     fullName: string;
     relationship: string | null;
@@ -78,8 +77,8 @@ export function toApplicationSummary(row: ApplicationRow): ApplicationSummaryDto
 /**
  * Only Admin or a same-tambon Registrar with applications.read may receive
  * the limited review DTO. Executive/Auditor retain summary access only.
- * Full ID card, card images, document blobs, OCR payloads and raw applicant_data
- * are never returned by this DTO.
+ * Health information, full ID card, card images, document blobs, OCR payloads
+ * and raw applicant_data are intentionally excluded.
  */
 export function toApplicationReview(
   row: ApplicationRow,
@@ -95,7 +94,7 @@ export function toApplicationReview(
   if (!isAdmin && !isScopedRegistrar) return null;
 
   const data = row.applicant_data ?? {};
-  const rawId = text(data.idc)?.replace(/\D/g, "") ?? null;
+  const rawId = text(data.idc)?.replace(/\\D/g, "") ?? null;
   const moo = typeof data.moo === "number" ? String(data.moo) : text(data.moo);
   const beneficiaries = Array.isArray(data.beneficiaries)
     ? data.beneficiaries.slice(0, 10).flatMap((item) => {
@@ -124,11 +123,6 @@ export function toApplicationReview(
       idCardLast4: rawId && rawId.length >= 4 ? rawId.slice(-4) : null,
     },
     funds: stringArray(data.funds),
-    healthFlags: data.health && typeof data.health === "object"
-      ? Object.keys(data.health as Record<string, unknown>)
-          .filter((key) => (data.health as Record<string, unknown>)[key] === true)
-          .slice(0, 20)
-      : [],
     beneficiaries,
   };
 }
