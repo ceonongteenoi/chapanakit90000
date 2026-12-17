@@ -114,13 +114,14 @@ async function verifyPin(db:any,memberId:string,pin:string) {
   }
   const computed=await derive(pin,unb64(cred.pin_salt),cred.iterations||ITERATIONS);
   if(!equal(computed,unb64(cred.pin_hash))) {
-    const fails=(cred.failed_attempts||0)+1;
-    await db.from("v67_member_portal_credentials").update({
-      failed_attempts:Math.min(fails,5),
-      locked_until:fails>=5?new Date(Date.now()+15*60*1000).toISOString():null
-    }).eq("member_id",memberId);
-    return {ok:false,locked:fails>=5};
+    const {data,error:rateError}=await db.rpc("v67_member_portal_record_failed_attempt",{p_member_id:memberId});
+    if(rateError) throw rateError;
+    const result=Array.isArray(data)?data[0]:data;
+    return {ok:false,locked:!!result?.is_locked};
   }
+  const {data:allowed,error:successError}=await db.rpc("v67_member_portal_record_success",{p_member_id:memberId});
+  if(successError) throw successError;
+  if(allowed!==true) return {ok:false,locked:true};
   return {ok:true,cred};
 }
 
@@ -136,13 +137,14 @@ async function verifyPassword(db:any, username:string, password:string) {
   }
   const computed=await derive(password,unb64(cred.password_salt),cred.password_iterations||ITERATIONS);
   if(!equal(computed,unb64(cred.password_hash))) {
-    const fails=(cred.failed_attempts||0)+1;
-    await db.from("v67_member_portal_credentials").update({
-      failed_attempts:Math.min(fails,5),
-      locked_until:fails>=5?new Date(Date.now()+15*60*1000).toISOString():null
-    }).eq("member_id",cred.member_id);
-    return {ok:false,locked:fails>=5};
+    const {data,error:rateError}=await db.rpc("v67_member_portal_record_failed_attempt",{p_member_id:cred.member_id});
+    if(rateError) throw rateError;
+    const result=Array.isArray(data)?data[0]:data;
+    return {ok:false,locked:!!result?.is_locked};
   }
+  const {data:allowed,error:successError}=await db.rpc("v67_member_portal_record_success",{p_member_id:cred.member_id});
+  if(successError) throw successError;
+  if(allowed!==true) return {ok:false,locked:true};
   return {ok:true,cred};
 }
 
@@ -173,7 +175,6 @@ Deno.serve(async(req:Request)=>{
       if(memberErr||!member) return reply(401,{error:GENERIC});
       const verified=await verifyPin(db,member.id,pin);
       if(!verified.ok) {
-        if(verified.locked) return reply(429,{error:"รหัสยืนยันถูกระงับชั่วคราว กรุณาติดต่อเจ้าหน้าที่"});
         return reply(401,{error:GENERIC});
       }
       const salt=crypto.getRandomValues(new Uint8Array(16));
@@ -213,7 +214,6 @@ Deno.serve(async(req:Request)=>{
       if(!username||!validateMemberPassword(password)) return reply(401,{error:GENERIC});
       const verified=await verifyPassword(db,username,password);
       if(!verified.ok) {
-        if(verified.locked) return reply(429,{error:"บัญชีถูกระงับชั่วคราวจากการเข้าสู่ระบบไม่สำเร็จหลายครั้ง กรุณาลองใหม่ภายหลัง"});
         return reply(401,{error:GENERIC});
       }
       const {data:member,error:memberErr}=await db.from("v67_members")
