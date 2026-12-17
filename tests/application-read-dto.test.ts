@@ -43,13 +43,15 @@ test("summary DTO never includes applicant_data or personal fields", () => {
   assert.equal("idc" in dto, false);
 });
 
-test("Admin review DTO is allowlisted and masks the ID card", () => {
+test("Admin review DTO is allowlisted, masks ID card, and excludes health data", () => {
   const dto = toApplicationReview(row, { role: "admin", permissions: [], tambonId: null });
   assert.ok(dto);
   assert.equal(dto.applicant.idCardLast4, "1568");
   assert.equal("idc" in dto.applicant, false);
   assert.deepEqual(dto.funds, ["fund-a"]);
   assert.equal(dto.beneficiaries.length, 1);
+  assert.equal("healthFlags" in dto, false);
+  assert.equal(JSON.stringify(dto).includes("allergy"), false);
   assert.equal(JSON.stringify(dto).includes("SECRET"), false);
   assert.equal(JSON.stringify(dto).includes("arbitrarySecret"), false);
   assert.equal(JSON.stringify(dto).includes("ocrRaw"), false);
