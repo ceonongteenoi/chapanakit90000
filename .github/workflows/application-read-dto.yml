@@ -22,8 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: denoland/setup-deno@v2
+      - uses: actions/setup-node@v4
         with:
-          deno-version: v2.x
+          node-version: 22
       - name: Run application read DTO contract tests
-        run: deno test tests/application-read-dto.test.ts
+        run: node --experimental-strip-types --test tests/application-read-dto.test.ts
