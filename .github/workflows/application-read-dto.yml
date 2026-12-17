@@ -13,6 +13,9 @@ on:
     branches:
       - audit/browser-pii-persistence-inventory
     paths:
+      - "supabase/functions/application-read/**"
+      - "docs/P2-APPLICATION-READ-DTO-CONTRACT.md"
+      - "tests/application-read-handler.test.ts"
       - "supabase/functions/_shared/application-read-dto.ts"
       - "tests/application-read-dto.test.ts"
       - ".github/workflows/application-read-dto.yml"
