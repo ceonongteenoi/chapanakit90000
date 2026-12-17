@@ -7,6 +7,7 @@ on:
       - "supabase/functions/v70-sync/**"
       - "tests/v70-sync-payment-refund.test.mjs"
       - "tests/financial-reconciliation.test.mjs"
+      - "tests/financial-control-center.test.mjs"
       - "docs/financial-refund-contract.md"
       - "docs/financial-reconciliation-contract.md"
       - "index.html"
@@ -22,6 +23,8 @@ on:
     branches: [fix/admin-intelligence-content-range-semantics]
     paths:
       - "supabase/functions/v70-sync/**"
+      - "index.html"
+      - "tests/financial-control-center.test.mjs"
       - "tests/v70-sync-source-baseline.test.mjs"
       - "tests/v70-sync-expense-transition.test.mjs"
       - "tests/v70-sync-expense-authorization.test.mjs"
@@ -54,6 +57,8 @@ jobs:
         run: node --test tests/v70-sync-payment-refund.test.mjs
       - name: Test net collection reconciliation
         run: node --test tests/financial-reconciliation.test.mjs
+      - name: Test financial control center report safeguards
+        run: node --test tests/financial-control-center.test.mjs
       - name: Test fund mapping and per-fund arrears regression
         run: node tests/fund-mapping-regression.mjs
       - name: Test inline scripts and V91 regression checks
