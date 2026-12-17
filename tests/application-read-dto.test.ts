@@ -91,3 +91,33 @@ test("malformed applicant_data fails closed to empty allowlisted fields", () => 
   assert.deepEqual(dto.funds, []);
   assert.deepEqual(dto.beneficiaries, []);
 });
+
+test("formatted ID card is normalized before exposing only last four digits", () => {
+  const dto = toApplicationReview(
+    { ...row, applicant_data: { ...row.applicant_data, idc: "3-7005-01101-56-8" } },
+    { role: "admin", permissions: [], tambonId: null },
+  );
+  assert.ok(dto);
+  assert.equal(dto.applicant.idCardLast4, "1568");
+  assert.equal(JSON.stringify(dto).includes("3700501101568"), false);
+});
+
+test("review DTO maps original application address and beneficiary fields", () => {
+  const dto = toApplicationReview(
+    { ...row, applicant_data: {
+      ...row.applicant_data,
+      houseNo: "12/3", moo: 4, soi: "สุขใจ", road: "เพชรเกษม",
+      addr: "", district: "เมือง", province: "ราชบุรี",
+      beneficiaries: [{ prefix: "นาง", name: "วิไล สุวรรณ", rel: "บุตร", phone: "0812345678", idc: "9999999999999" }],
+    } },
+    { role: "admin", permissions: [], tambonId: null },
+  );
+  assert.ok(dto);
+  assert.equal(dto.applicant.addressLine, "12/3 หมู่ 4 สุขใจ เพชรเกษม เมือง ราชบุรี");
+  assert.deepEqual(dto.beneficiaries, [{
+    fullName: "นาง วิไล สุวรรณ",
+    relationship: "บุตร",
+    phone: "0812345678",
+  }]);
+  assert.equal(JSON.stringify(dto).includes("9999999999999"), false);
+});
