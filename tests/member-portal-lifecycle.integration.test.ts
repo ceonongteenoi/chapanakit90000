@@ -171,7 +171,7 @@ Deno.test("PIN reset does not replace credentials when session revocation fails"
   credential.activated_at=new Date().toISOString();
   db.tables.v67_profiles=[{user_id:"staff-test",app_role:"admin",tambon_id:null,is_active:true}];
   db.failures.set("v67_member_portal_sessions:update",{message:"simulated session revocation failure"});
-  const result=await request("set_pin",{member_id:memberId});
+  const result=await request("set_pin",{member_id:memberId},"staff-test-token");
   assert.equal(result.status,500);
   assert.equal(db.tables.v67_member_portal_credentials[0].username,"member_01");
   assert.ok(db.tables.v67_member_portal_credentials[0].activated_at);
@@ -183,6 +183,37 @@ Deno.test("member session fails closed when session activity update errors",asyn
   assert.equal(activation.status,200);
   db.failures.set("v67_member_portal_sessions:update",{message:"simulated session write failure"});
   const result=await request("member_me",{},activation.body.session_token);
+  assert.equal(result.status,500);
+});
+
+Deno.test("member profile lookup failures are not converted into missing-data responses",async()=>{
+  const {db,idCard,pin,request}=await fixture();
+  const activation=await request("member_activate",{id_card:idCard,pin,username:"member_01",password:"start123"});
+  assert.equal(activation.status,200);
+  db.tables.v67_members[0].tambon_id="tambon-test";
+  db.failures.set("v67_tambons:select",{message:"simulated tambon lookup failure"});
+  const result=await request("member_me",{},activation.body.session_token);
+  assert.equal(result.status,500);
+});
+
+Deno.test("staff auth and profile lookup infrastructure failures return server errors",async()=>{
+  const authCase=await fixture();
+  authCase.db.auth.getUser=async()=>({data:{user:null},error:{message:"simulated auth service failure"}} as any);
+  const authResult=await authCase.request("set_pin",{member_id:authCase.memberId},"staff-test-token");
+  assert.equal(authResult.status,500);
+
+  const profileCase=await fixture();
+  profileCase.db.tables.v67_profiles=[{user_id:"staff-test",app_role:"admin",tambon_id:null,is_active:true}];
+  profileCase.db.failures.set("v67_profiles:select",{message:"simulated profile lookup failure"});
+  const profileResult=await profileCase.request("set_pin",{member_id:profileCase.memberId},"staff-test-token");
+  assert.equal(profileResult.status,500);
+});
+
+Deno.test("staff PIN issuance does not report a missing member when the database lookup fails",async()=>{
+  const {db,memberId,request}=await fixture();
+  db.tables.v67_profiles=[{user_id:"staff-test",app_role:"admin",tambon_id:null,is_active:true}];
+  db.failures.set("v67_members:select",{message:"simulated member lookup failure"});
+  const result=await request("set_pin",{member_id:memberId},"staff-test-token");
   assert.equal(result.status,500);
 });
 
