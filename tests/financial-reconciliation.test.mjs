@@ -104,3 +104,43 @@ test("amounts with fractions smaller than one satang are rejected rather than ro
   assert.equal(result.exceptions.invalidCollectionCount, 1);
   assert.equal(result.exceptions.unmatchedRefundCount, 1);
 });
+
+
+test("duplicate refund IDs are rejected even when attached to different source rows", () => {
+  const result = reconcileFundCollections({
+    funds: [funds[0]],
+    payments: [
+      { id: "p1", fundId: "A", amount: 100, paymentStatus: "paid" },
+      { id: "p2", fundId: "A", amount: 40, paymentStatus: "paid" },
+    ],
+    refunds: [
+      { id: "same-refund", sourceType: "payment", sourceId: "p1", fundId: "A", amount: 100, status: "completed" },
+      { id: "same-refund", sourceType: "payment", sourceId: "p2", fundId: "A", amount: 40, status: "completed" },
+    ],
+  });
+  assert.equal(result.totals.refunds, 0);
+  assert.equal(result.totals.netCollections, 140);
+  assert.equal(result.exceptions.duplicateRefundIdCount, 2);
+});
+
+test("duplicate or invalid fund identities are excluded and legacy refunded rows are surfaced", () => {
+  const result = reconcileFundCollections({
+    funds: [
+      { id: "A", name: "Fund A" },
+      { id: "A", name: "Duplicate Fund A" },
+      { id: null, name: "Invalid Fund" },
+      { id: "B", name: "Fund B" },
+    ],
+    payments: [
+      { id: "p1", fundId: "A", amount: 100, paymentStatus: "paid" },
+      { id: "p2", fundId: "B", amount: 25, paymentStatus: "paid" },
+      { id: "p3", fundId: "B", amount: 10, paymentStatus: "refunded" },
+    ],
+  });
+  assert.deepEqual(result.rows.map((row) => row.fundId), ["B"]);
+  assert.equal(result.totals.netCollections, 25);
+  assert.equal(result.exceptions.invalidFundCount, 1);
+  assert.equal(result.exceptions.duplicateFundIdCount, 2);
+  assert.equal(result.exceptions.unknownFundCollectionCount, 1);
+  assert.equal(result.exceptions.legacyRefundedCollectionCount, 1);
+});
