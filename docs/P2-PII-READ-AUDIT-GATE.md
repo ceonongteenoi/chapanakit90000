@@ -44,6 +44,33 @@ Preferred transaction boundary: a single, narrowly scoped Postgres RPC transacti
 
 If a single-transaction implementation cannot be proven safe, keep the PII review endpoint disabled rather than accept a best-effort or unverified audit trail.
 
+
+## Verified hash-chain implementation details
+
+The existing `private.v67_audit_row()` implementation was inspected from its catalog definition:
+
+- It takes `pg_advisory_xact_lock(hashtext('v67_audit_chain'))` before reading the previous event.
+- The previous hash is the latest `event_hash` ordered by `id DESC`, falling back to `GENESIS`.
+- Hash version 2 computes SHA-256 over the UTF-8 concatenation:
+  `prev_hash|event_at|actor_id-or-SYSTEM|actor_role|action|table_name|entity_id|sorted_changed_fields|metadata_json_text`.
+- It writes `event_at, actor_id, actor_role, action, entity_type, entity_id, tambon_id, changed_fields, prev_hash, event_hash, metadata`.
+- The current event table has no observed unique chain-position constraint beyond its primary key; the advisory transaction lock is therefore a critical serialization mechanism shared by every writer.
+
+A PII read event must use the same advisory lock, previous-event ordering, hash version and canonical field serialization. Do not create an independent PII hash chain or a second lock namespace. Do not write applicant data or sensitive values into `changed_fields` or `metadata`.
+
+## Concrete RPC architecture proposal (not implemented)
+
+A future endpoint should be one narrowly scoped Postgres RPC invoked with the user's JWT:
+
+1. The RPC resolves `auth.uid()`, loads the matching active `v67_profiles` row, and derives role, permission overrides and tambon server-side.
+2. It authorizes only Admin, or Registrar with effective `applications.read=true` and application/profile tambon equality. Executive/Auditor are deliberately not eligible for PII Review, regardless of their broader current row-level SELECT policy.
+3. Because a `SECURITY DEFINER` function owned by a privileged role can bypass ordinary RLS, it must not claim to be RLS-enforced. It must manually enforce every predicate above and select exactly one application by UUID. The function must have an empty `search_path`, fully qualified relations/functions, fixed output columns, no dynamic SQL, and no client-supplied actor/role/tambon.
+4. Within the same transaction, it takes the existing chain advisory lock, reads the latest event hash, constructs a fixed `PII_READ` event with no PII values, computes the existing version-2 hash format, and inserts the audit row.
+5. It returns only the allowlisted Review DTO after the audit insert succeeds. Any authorization, row lookup, hash, or audit insert error aborts the transaction and returns no PII.
+6. EXECUTE is revoked from PUBLIC and granted only to `authenticated`; anon and service-role browser access are not part of this feature. Function owner and grants must be verified before release.
+
+This is a design proposal only. Do not write the migration or deploy the RPC until a disposable Supabase integration test proves SECURITY DEFINER behavior, auth.uid preservation, permission overrides, row scope, hash-chain serialization and fail-closed transaction semantics. The function must not accept arbitrary audit action, metadata, changed_fields or actor attribution from the caller.
+
 ## Event contract (no PII values)
 
 Proposed event attributes:
