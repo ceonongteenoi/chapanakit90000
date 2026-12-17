@@ -29,7 +29,7 @@ begin
       check (
         (password_hash is null and password_salt is null and password_iterations is null and activated_at is null)
         or
-        (password_hash is not null and password_salt is not null and password_iterations between 100000 and 500000 and activated_at is not null)
+        (password_hash is not null and password_salt is not null and password_iterations is not null and password_iterations between 100000 and 500000 and activated_at is not null)
       );
   end if;
 end $$;
