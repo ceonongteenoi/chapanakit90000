@@ -1,0 +1,45 @@
+name: Application Read DTO Contract
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/_shared/application-read-dto.ts"
+      - "tests/application-read-dto.test.ts"
+      - "supabase/functions/application-read/**"
+      - "docs/P2-APPLICATION-READ-DTO-CONTRACT.md"
+      - "docs/P2-PII-READ-AUDIT-GATE.md"
+      - "tests/application-read-handler.test.ts"
+      - "tests/p2-pii-read-audit-gate.test.mjs"
+      - ".github/workflows/application-read-dto.yml"
+  push:
+    branches:
+      - audit/browser-pii-persistence-inventory
+    paths:
+      - "supabase/functions/application-read/**"
+      - "docs/P2-APPLICATION-READ-DTO-CONTRACT.md"
+      - "docs/P2-PII-READ-AUDIT-GATE.md"
+      - "tests/application-read-handler.test.ts"
+      - "tests/p2-pii-read-audit-gate.test.mjs"
+      - "supabase/functions/_shared/application-read-dto.ts"
+      - "tests/application-read-dto.test.ts"
+      - ".github/workflows/application-read-dto.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dto-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run application read DTO contract tests
+        run: node --experimental-strip-types --test tests/application-read-dto.test.ts
+      - name: Run application read handler security tests
+        run: node --experimental-strip-types --test tests/application-read-handler.test.ts
+      - name: Run browser PII inventory regression tests
+        run: node --test tests/v10095-browser-pii-persistence-inventory.test.mjs
+      - name: Run PII read audit gate tests
+        run: node --test tests/p2-pii-read-audit-gate.test.mjs
