@@ -1,4 +1,3 @@
-import test from "node:test";
 import assert from "node:assert/strict";
 import {
   toApplicationReview,
@@ -18,16 +17,16 @@ const row = {
   updated_at: "2026-12-17T00:00:00Z",
   applicant_data: {
     prefix: "นาย",
-    firstName: "สมชาย",
-    lastName: "ใจดี",
-    birthDate: "2520-01-15",
+    first: "สมชาย",
+    last: "ใจดี",
+    dob: "2520-01-15",
     phone: "0800000000",
     tambon: "ตัวอย่าง",
-    addressLine: "99/9",
+    houseNo: "99/9",
     idc: "3700501101568",
     funds: ["fund-a"],
     health: { allergy: true, other: false },
-    beneficiaries: [{ fullName: "ผู้รับผลประโยชน์", relationship: "บุตร", phone: "0811111111" }],
+    beneficiaries: [{ prefix: "นาง", name: "ผู้รับผลประโยชน์", rel: "บุตร", phone: "0811111111" }],
     card: { dataUrl: "data:image/png;base64,SECRET" },
     docs: [{ dataUrl: "data:application/pdf;base64,SECRET" }],
     ocrRaw: "SENSITIVE OCR PAYLOAD",
