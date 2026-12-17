@@ -104,7 +104,7 @@ export function toApplicationReview(
         if (!fullName) return [];
         return [{
           fullName,
-          relationship: text(b.relationship),
+          relationship: text(b.rel),
           phone: text(b.phone),
         }];
       })
