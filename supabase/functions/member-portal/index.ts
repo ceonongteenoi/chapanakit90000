@@ -80,8 +80,10 @@ async function getMemberSession(req:Request,db:any) {
     .select("id,member_code,prefix,first_name,last_name,full_name,phone,member_status,applied_at,coverage_start,tambon_id")
     .eq("id",session.member_id).maybeSingle();
   if(memberError||!member) return {error:"ไม่พบข้อมูลสมาชิก"};
+  const {data:credential}=await db.from("v67_member_portal_credentials")
+    .select("username").eq("member_id",session.member_id).maybeSingle();
   await db.from("v67_member_portal_sessions").update({last_seen_at:new Date().toISOString()}).eq("id",session.id);
-  return {session,member};
+  return {session,member,username:credential?.username||null};
 }
 async function getTambon(db:any,tambonId:string|null) {
   if(!tambonId) return null;
@@ -202,7 +204,7 @@ Deno.serve(async(req:Request)=>{
         metadata:{channel:"member_portal",credential_type:"username_password"}
       });
       return reply(200,{session_token:issued.token,expires_at:issued.expiresAt,
-        member:memberShape(member,tambon),payments:paymentsResult.data||[],payments_total:paymentsResult.count||0});
+        member:{...memberShape(member,tambon),username},payments:paymentsResult.data||[],payments_total:paymentsResult.count||0});
     }
 
     if(action==="member_login") {
@@ -233,7 +235,7 @@ Deno.serve(async(req:Request)=>{
         metadata:{channel:"member_portal",credential_type:"username_password"}
       });
       return reply(200,{session_token:issued.token,expires_at:issued.expiresAt,
-        member:memberShape(member,tambon),payments:paymentsResult.data||[],payments_total:paymentsResult.count||0});
+        member:{...memberShape(member,tambon),username:verified.cred.username},payments:paymentsResult.data||[],payments_total:paymentsResult.count||0});
     }
 
     if(["member_me","member_payments","member_change_password","member_change_username","member_logout"].includes(action)) {
@@ -242,7 +244,7 @@ Deno.serve(async(req:Request)=>{
       const {session,member}=auth as any;
 
       if(action==="member_me") {
-        return reply(200,{member:memberShape(member,await getTambon(db,member.tambon_id)),expires_at:session.expires_at});
+        return reply(200,{member:{...memberShape(member,await getTambon(db,member.tambon_id)),username:auth.username},expires_at:session.expires_at});
       }
       if(action==="member_payments") {
         const offset=Math.max(0,Math.min(5000,Number.isInteger(body.offset)?body.offset:0));
