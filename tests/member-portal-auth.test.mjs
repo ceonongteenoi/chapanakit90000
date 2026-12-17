@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { normalizeMemberUsername, validateMemberPassword, memberCredentialIsActivated } from "../supabase/functions/member-portal/member-credentials.mjs";
+import { getTrustedClientIp, normalizeClientIp, MEMBER_PORTAL_RATE_LIMITS } from "../supabase/functions/member-portal/member-portal-rate-limit.mjs";
 
 test("normalizes member usernames and enforces allowed characters and length",()=>{
   assert.equal(normalizeMemberUsername("  Member_01 "), "member_01");
@@ -81,4 +82,46 @@ test("credential lifecycle actions require audit event insertion and revoke othe
   assert.match(usernameSection,/action:"username_change"/);
   assert.match(usernameSection,/\.neq\("id",session\.id\)/);
   assert.match(source,/password_updated_at:new Date\(\)\.toISOString\(\)\s*\}\)\.eq\("member_id",member\.id\)/);
+});
+
+
+test("member portal rate limits accept only the gateway client-IP header and reject spoofable forwarding lists",()=>{
+  assert.equal(getTrustedClientIp(new Headers({"cf-connecting-ip":"203.0.113.7","x-forwarded-for":"198.51.100.99"})),"203.0.113.7");
+  assert.equal(getTrustedClientIp(new Headers({"x-forwarded-for":"198.51.100.99"})),null);
+  assert.equal(getTrustedClientIp(new Headers({"cf-connecting-ip":"203.0.113.7, 198.51.100.99"})),null);
+  assert.equal(normalizeClientIp("999.1.1.1"),null);
+  assert.equal(normalizeClientIp("2001:db8::1"),"2001:db8::1");
+});
+
+test("public member login and activation have separate conservative fixed-window policies",()=>{
+  assert.deepEqual(MEMBER_PORTAL_RATE_LIMITS.member_login,{limit:60,windowSeconds:600});
+  assert.deepEqual(MEMBER_PORTAL_RATE_LIMITS.member_activate,{limit:20,windowSeconds:600});
+});
+
+test("member portal applies IP rate limits before password hashing and fails closed without trusted IP",async()=>{
+  const source=await readFile(new URL("../supabase/functions/member-portal/index.ts",import.meta.url),"utf8");
+  assert.match(source,/getTrustedClientIp\(req\.headers\)/);
+  assert.match(source,/v67_member_portal_check_ip_rate_limit/);
+  assert.match(source,/HMAC/);
+  assert.match(source,/if\(!clientIp\) return \{blocked:true,status:503/);
+  assert.match(source,/status:429,retryAfter/);
+  assert.ok(source.indexOf("enforcePublicRateLimit(req,db,action,serviceKey)") < source.indexOf('if(action==="member_activate")'));
+  assert.doesNotMatch(source,/headers\.get\(["']x-forwarded-for["']\)/i);
+});
+
+test("IP rate-limit migration uses atomic upsert, RLS and service-role-only RPC access",async()=>{
+  const sql=await readFile(new URL("../supabase/migrations/20261217120000_member_portal_ip_rate_limit.sql",import.meta.url),"utf8");
+  assert.match(sql,/on conflict \(key_hash\) do update/i);
+  assert.match(sql,/enable row level security/i);
+  assert.match(sql,/revoke all on table public\.v67_member_portal_ip_rate_limits from public, anon, authenticated, service_role/i);
+  assert.match(sql,/revoke all on function public\.v67_member_portal_check_ip_rate_limit\(text, integer, integer\)\s+from public, anon, authenticated/i);
+  assert.match(sql,/grant execute on function public\.v67_member_portal_check_ip_rate_limit\(text, integer, integer\)\s+to service_role/i);
+  assert.doesNotMatch(sql,/inet\s+not null|client_ip\s+inet/i);
+});
+
+test("successful member login relies on the atomic success RPC and has no second counter reset write",async()=>{
+  const source=await readFile(new URL("../supabase/functions/member-portal/index.ts",import.meta.url),"utf8");
+  const section=source.slice(source.indexOf('if(action==="member_login")'),source.indexOf('if(["member_me"'));
+  assert.match(section,/verifyPassword\(db,username,password\)/);
+  assert.doesNotMatch(section,/failed_attempts:0|locked_until:null/);
 });
