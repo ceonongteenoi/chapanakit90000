@@ -80,6 +80,20 @@ This is migration-history drift in both directions. It is not evidence that the 
 | 20261217100000_member_portal_atomic_lockout.sql | 20261217100000 |
 | 20261217120000_member_portal_ip_rate_limit.sql | 20261217120000 |
 
+
+## Repository history cross-check
+
+The GitHub commit history query for `supabase/migrations` returned only these four commits:
+
+| Commit | Message |
+|---|---|
+| `7ae223e1f8c76ca40951685acc527e7e0ca3fe7f` | Add atomic member portal IP rate limit RPC |
+| `b1f4e012e8f904bf44ac8c878cf3ce3c652920ff` | Add atomic member portal lockout RPCs |
+| `e078c118b65674fc71b7e6ad8080f15f38f82a5b` | Tighten member credential migration integrity check |
+| `4ecb8cb4ed0a8aa89fc139c26ced6fadb65fbcf2` | Add member username and password schema migration |
+
+No original SQL files for the 45 remote-applied versions were found in the tracked `supabase/migrations` path history. Therefore, do not assume they can be recovered from the current Git history. Check verified release archives, database backups, or the original migration authoring workspace before attempting reconstruction.
+
 ## Why this must not be auto-repaired
 
 - Do not run `supabase db push`, `migration repair`, `db reset`, or apply any migration to Production as a quick fix.
