@@ -33,6 +33,9 @@ class Query {
   maybeSingle(){this.one="maybe";return this.execute();}
   single(){this.one="single";return this.execute();}
   async execute():Promise<any>{
+    const failureKey=this.table+":"+this.op;
+    const injected=this.db.failures.get(failureKey);
+    if(injected){this.db.failures.delete(failureKey);return {data:null,error:injected,count:null};}
     const rows=this.db.tables[this.table] ||= [];
     let selected:any[]=[];
     if(this.op==="insert"){
@@ -70,6 +73,7 @@ class Query {
 
 class FakeDb {
   tables:Record<string,any[]>={};
+  failures=new Map<string,any>();
   counters=new Map<string,{started:number,count:number}>();
   from(table:string){return new Query(this,table);}
   auth={getUser:async(_token:string)=>({data:{user:{id:"staff-test"}},error:null})};
@@ -155,6 +159,15 @@ Deno.test("member lifecycle: activate, login, change username/password, retain c
 
   const actions=db.tables.v67_member_portal_events.map(e=>e.action);
   for(const action of ["member_activate","member_login","username_change","password_change","member_logout"])assert.ok(actions.includes(action));
+});
+
+Deno.test("member session fails closed when session activity update errors",async()=>{
+  const {db,idCard,pin,request}=await fixture();
+  const activation=await request("member_activate",{id_card:idCard,pin,username:"member_01",password:"start123"});
+  assert.equal(activation.status,200);
+  db.failures.set("v67_member_portal_sessions:update",{message:"simulated session write failure"});
+  const result=await request("member_me",{},activation.body.session_token);
+  assert.equal(result.status,500);
 });
 
 Deno.test("failed passwords increment atomic lockout; correct password is rejected during lockout",async()=>{
