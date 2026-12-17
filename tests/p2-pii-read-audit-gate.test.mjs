@@ -43,3 +43,18 @@ test("application SELECT role bypass is distinguished from effective permission 
   assert.match(doc, /Executive\/Auditor remain summary-only in the PII review contract/);
   assert.match(doc, /Admin; or Registrar with active profile, effective `applications\.read=true`, and same-tambon scope/);
 });
+
+test("hash-chain append design preserves the existing serialization and hash format", () => {
+  assert.match(doc, /pg_advisory_xact_lock\(hashtext\('v67_audit_chain'\)\)/);
+  assert.match(doc, /latest `event_hash` ordered by `id DESC`/);
+  assert.match(doc, /Hash version 2 computes SHA-256/);
+  assert.match(doc, /same advisory lock, previous-event ordering, hash version and canonical field serialization/);
+});
+
+test("proposed PII RPC explicitly handles SECURITY DEFINER RLS bypass", () => {
+  assert.match(doc, /must not claim to be RLS-enforced/);
+  assert.match(doc, /must manually enforce every predicate above/);
+  assert.match(doc, /empty `search_path`, fully qualified relations\/functions, fixed output columns, no dynamic SQL/);
+  assert.match(doc, /Any authorization, row lookup, hash, or audit insert error aborts the transaction and returns no PII/);
+  assert.match(doc, /EXECUTE is revoked from PUBLIC and granted only to `authenticated`/);
+});
