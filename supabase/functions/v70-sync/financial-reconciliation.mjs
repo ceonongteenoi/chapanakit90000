@@ -102,6 +102,14 @@ export function reconcileFundCollections(input = {}) {
   addCollections(payments, "payment");
   addCollections(donations, "donation");
 
+  const refundIdCounts = new Map();
+  for (const refund of refunds ?? []) {
+    if (validId(refund?.id)) {
+      const id = String(refund.id);
+      refundIdCounts.set(id, (refundIdCounts.get(id) ?? 0) + 1);
+    }
+  }
+
   const completed = [];
   for (const refund of refunds ?? []) {
     if (refund?.status !== "completed") continue;
@@ -111,29 +119,21 @@ export function reconcileFundCollections(input = {}) {
       exceptions.invalidRefundCount++;
       continue;
     }
+    const id = String(refund.id);
+    if (refundIdCounts.get(id) !== 1) {
+      exceptions.duplicateRefundIdCount++;
+      continue;
+    }
     completed.push({
       ...refund,
-      id: String(refund.id),
+      id,
       amountCents: amount,
       sourceKey: keyOf(refund.sourceType, refund.sourceId),
     });
   }
 
-  const refundIdCounts = new Map();
-  for (const refund of completed) {
-    refundIdCounts.set(refund.id, (refundIdCounts.get(refund.id) ?? 0) + 1);
-  }
-  const uniqueRefunds = [];
-  for (const refund of completed) {
-    if (refundIdCounts.get(refund.id) !== 1) {
-      exceptions.duplicateRefundIdCount++;
-      continue;
-    }
-    uniqueRefunds.push(refund);
-  }
-
   const bySource = new Map();
-  for (const refund of uniqueRefunds) {
+  for (const refund of completed) {
     const group = bySource.get(refund.sourceKey) ?? [];
     group.push(refund);
     bySource.set(refund.sourceKey, group);
