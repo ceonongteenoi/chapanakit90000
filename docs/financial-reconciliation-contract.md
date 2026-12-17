@@ -10,7 +10,7 @@
 - A refund reduces collections only when its status is exactly `completed`.
 - Each refund must identify its source type and source ID, match the original collection, remain in the same fund, and equal the full original amount.
 - Fund IDs must be valid and unique; ambiguous duplicate fund IDs are excluded from the calculation and reported.
-- Every completed refund must have its own valid unique refund ID. Duplicate refund IDs are all excluded, even when they point to different source collections.
+- Every completed refund must have its own valid unique refund ID across the full refund dataset, including pending/failed rows. A completed row sharing an ID with any other refund row is excluded, even when they point to different source collections.
 - More than one completed refund linked to the same source is ambiguous: subtract none and raise an exception.
 - Unmatched, cross-fund, and amount-mismatched refunds are excluded and counted for reconciliation.
 - Pending or failed refunds do not reduce income.
