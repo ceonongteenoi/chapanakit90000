@@ -11,7 +11,8 @@ const baseHeaders = {
 const reply = (status: number, body: Record<string, unknown>, headers: HeadersInit) =>
   new Response(JSON.stringify(body), { status, headers });
 
-const ALLOWED_ROLES = new Set(["admin", "executive", "auditor", "registrar"]);
+const DETAIL_READ_ROLES = new Set(["admin", "registrar"]);
+const SUMMARY_ONLY_ROLES = new Set(["executive", "auditor"]);
 const SUMMARY_COLUMNS = "id,application_no,status,submitted_at,decided_at,created_at,updated_at";
 
 function parseAllowedOrigins(raw: string | undefined): Set<string> | null {
@@ -94,7 +95,13 @@ export function createApplicationReadHandler(deps: {
       if (!profile || profile.is_active !== true || profile.user_id !== authData.user.id) {
         return reply(403, { error: "บัญชีนี้ไม่มีสิทธิ์ใช้งานข้อมูลใบสมัคร" }, headers);
       }
-      if (!ALLOWED_ROLES.has(profile.app_role)) {
+      // Executive and Auditor must use a separate summary-only endpoint.
+      // The current caller-JWT RLS policy intentionally denies their direct SELECT;
+      // do not turn that denial into a misleading successful empty result.
+      if (SUMMARY_ONLY_ROLES.has(profile.app_role)) {
+        return reply(503, { error: "บริการสรุปข้อมูลสำหรับบทบาทนี้ยังไม่พร้อมใช้งาน" }, headers);
+      }
+      if (!DETAIL_READ_ROLES.has(profile.app_role)) {
         return reply(403, { error: "บทบาทนี้ไม่มีสิทธิ์อ่านข้อมูลใบสมัคร" }, headers);
       }
 
