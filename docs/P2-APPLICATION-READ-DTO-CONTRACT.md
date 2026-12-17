@@ -51,6 +51,21 @@ Review DTO mapper currently allowlists prefix/name, DOB, phone, tambon, address 
 
 ข้อจำกัด: endpoint นี้ยังไม่ถูก deploy และยังไม่ถูกเรียกจาก frontend; การเห็นรายการจริงขึ้นกับ RLS ของ caller token. Review DTO ที่มีข้อมูลส่วนบุคคลยังไม่ถูกเปิดเป็น endpoint.
 
+## CORS and request validation gate
+
+The summary endpoint now fails closed unless `APPLICATION_READ_ALLOWED_ORIGINS` is configured as a non-empty comma-separated list of exact serialized origins.
+
+- Production origins must use HTTPS.
+- Plain HTTP is accepted only for local development hosts: `localhost`, `127.0.0.1`, or `[::1]`.
+- Entries containing paths, credentials, malformed URLs, empty list items, or non-local HTTP origins invalidate the entire setting and return 503.
+- Incoming browser `Origin` must exactly match an allowlisted value; it is never reflected from an untrusted request.
+- Requests without an `Origin` may proceed only after the server-side allowlist itself has passed validation; JWT and database authorization remain mandatory.
+- Configure only the exact origins actually used by the approved environment. Do not add temporary Preview domains by default.
+- The endpoint accepts only POST and OPTIONS; malformed JSON returns 400 instead of being silently treated as an empty request.
+- CORS is not authentication or authorization. The caller JWT, active profile check, and database RLS remain required.
+
+Before any future deployment, verify `SUPABASE_URL`, one public key variable (`SUPABASE_ANON_KEY` or `SUPABASE_PUBLISHABLE_KEY`), and `APPLICATION_READ_ALLOWED_ORIGINS` in that environment. Never configure a service-role key for this endpoint. Environment values must be set independently per environment and must not be copied into browser code.
+
 ## PII read audit gate
 
 ตรวจ Production catalog เพิ่มเมื่อ 2026-12-17:
@@ -75,10 +90,10 @@ Review DTO mapper currently allowlists prefix/name, DOB, phone, tambon, address 
 ## Tests and CI
 
 - `tests/application-read-dto.test.ts`: summary allowlist, Admin/Registrar review gates, same-tambon, ID-card last-four masking, omission of attachment/OCR/arbitrary fields, malformed input.
-- `tests/application-read-handler.test.ts`: JWT/profile checks, caller JWT/public key, fixed projection, result cap, no PII leakage, generic DB errors.
+- `tests/application-read-handler.test.ts`: JWT/profile checks, caller JWT/public key, fixed projection, result cap, no PII leakage, generic DB errors, missing/malformed origin allowlist, exact Origin matching, and malformed JSON rejection.
 - `tests/v10095-browser-pii-persistence-inventory.test.mjs`: browser PII persistence inventory regression checks.
 - `tests/p2-pii-read-audit-gate.test.mjs`: preserves the PII audit design and release-safety requirements.
 
-GitHub Actions on commit `181ec942e9771303b2983660dce0537a91a59b17` completed successfully for both push run #25 and pull_request run #26. All three existing test steps passed in both runs. The new PII audit gate tests are being added to the workflow in the next commit and require their own CI confirmation.
+Earlier CI runs on commit `181ec942e9771303b2983660dce0537a91a59b17` are historical only. The latest source and test changes must pass their own GitHub Actions run before this endpoint can be considered source-verified.
 
 No frontend wiring, migration, Production Edge Function deployment, Preview, Merge or Production Deploy has occurred.
