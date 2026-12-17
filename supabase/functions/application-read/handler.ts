@@ -36,7 +36,7 @@ export function createApplicationReadHandler(deps: {
     if (!originAllowed) {
       return reply(403, { error: "Origin นี้ไม่ได้รับอนุญาต" }, headers);
     }
-    if (req.method === "OPTIONS") return new Response("ok", { status: 204, headers });
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (req.method !== "POST") return reply(405, { error: "Method not allowed" }, headers);
 
     try {
