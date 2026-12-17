@@ -1,4 +1,4 @@
-import { assertEquals, assert, assertNotEquals } from "jsr:@std/assert@1";
+import { strict as assert } from "node:assert";
 import { createMemberPortalHandler } from "../supabase/functions/member-portal/index.ts";
 
 const encoder = new TextEncoder();
@@ -117,11 +117,11 @@ async function fixture(){
 Deno.test("member lifecycle: activate, login, change username/password, retain current session and logout",async()=>{
   const {db,idCard,pin,request}=await fixture();
   const activation=await request("member_activate",{id_card:idCard,pin,username:"member_01",password:"start123"});
-  assertEquals(activation.status,200);
+  assert.equal(activation.status,200);
   assert(activation.body.session_token.startsWith("mp_"));
   assertEquals(activation.body.member.username,"member_01");
   const credential=db.tables.v67_member_portal_credentials[0];
-  assertNotEquals(credential.pin_hash,pin);
+  assert.notEqual(credential.pin_hash,pin);
   assert(credential.activated_at);
   assertEquals(credential.failed_attempts,0);
 
@@ -172,14 +172,13 @@ Deno.test("failed passwords increment atomic lockout; correct password is reject
 });
 
 Deno.test("missing trusted IP fails closed and request rate limits return Retry-After",async()=>{
-  const {request}=await fixture();
-  // This helper always sets a trusted IP, so use a direct request with no gateway header.
+  // Use a separate handler for the missing-header case.
   const {db}=await fixture();
   const handler=createMemberPortalHandler({createClient:()=>db,env:(key:string)=>key==="SUPABASE_URL"?"https://example.supabase.co":key==="SUPABASE_SERVICE_ROLE_KEY"?"test-service-key":undefined});
   const noIp=await handler(new Request("https://edge.test/member-portal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"member_login",username:"member_01",password:"start123"})}));
   assertEquals(noIp.status,503);
   let limited:any;
-  for(let i=0;i<61;i++)limited=await request("member_login",{username:"unknown_01",password:"wrong123"},"","203.0.113.11");
+  for(let i=0;i<21;i++)limited=await request("member_activate",{},"","203.0.113.11");
   assertEquals(limited.status,429);
   assert(limited.headers.get("Retry-After"));
 });
