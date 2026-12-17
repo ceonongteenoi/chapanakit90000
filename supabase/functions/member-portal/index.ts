@@ -183,16 +183,22 @@ async function verifyPassword(db:any, username:string, password:string) {
   return {ok:true,cred};
 }
 
-Deno.serve(async(req:Request)=>{
+export function createMemberPortalHandler(deps: {
+  createClient?: typeof createClient;
+  env?: (name:string)=>string|undefined;
+} = {}) {
+  const clientFactory = deps.createClient || createClient;
+  const readEnv = deps.env || ((name:string)=>Deno.env.get(name));
+  return async(req:Request)=>{
   if(req.method==="OPTIONS") return new Response("ok",{headers:cors});
   if(req.method!=="POST") return reply(405,{error:"Method not allowed"});
   try {
-    const url=Deno.env.get("SUPABASE_URL")||"";
-    const secretMapRaw=Deno.env.get("SUPABASE_SECRET_KEYS");
+    const url=readEnv("SUPABASE_URL")||"";
+    const secretMapRaw=readEnv("SUPABASE_SECRET_KEYS");
     const secretMap=secretMapRaw?JSON.parse(secretMapRaw):{};
-    const serviceKey=secretMap.default||Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||Deno.env.get("SUPABASE_SECRET_KEY")||"";
+    const serviceKey=secretMap.default||readEnv("SUPABASE_SERVICE_ROLE_KEY")||readEnv("SUPABASE_SECRET_KEY")||"";
     if(!url||!serviceKey) return reply(500,{error:"Server configuration missing"});
-    const db=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+    const db=clientFactory(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const body=await req.json().catch(()=>({}));
     const action=String(body.action||"");
     if(action==="member_login"||action==="member_activate") {
@@ -402,4 +408,7 @@ Deno.serve(async(req:Request)=>{
     console.error(error);
     return reply(500,{error:"ระบบขัดข้องชั่วคราว กรุณาลองใหม่"});
   }
-});
+  };
+}
+
+if (import.meta.main) Deno.serve(createMemberPortalHandler());
