@@ -82,5 +82,4 @@ export function createApplicationReadHandler(deps: {
     }
   };
 }
-
-Deno.serve(createApplicationReadHandler());
+\n
