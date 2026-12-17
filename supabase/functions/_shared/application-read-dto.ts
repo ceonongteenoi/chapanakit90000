@@ -28,12 +28,9 @@ export type ApplicationRow = {
 export type ApplicationSummaryDto = {
   id: string;
   applicationNo: string | null;
-  applicantMemberId: string | null;
-  tambonId: string | null;
   status: string;
   submittedAt: string | null;
   decidedAt: string | null;
-  decisionNote: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -70,12 +67,9 @@ export function toApplicationSummary(row: ApplicationRow): ApplicationSummaryDto
   return {
     id: row.id,
     applicationNo: row.application_no,
-    applicantMemberId: row.applicant_member_id,
-    tambonId: row.tambon_id,
     status: row.status,
     submittedAt: row.submitted_at,
     decidedAt: row.decided_at,
-    decisionNote: row.decision_note,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -106,7 +100,7 @@ export function toApplicationReview(
     ? data.beneficiaries.slice(0, 10).flatMap((item) => {
         if (!item || typeof item !== "object") return [];
         const b = item as Record<string, unknown>;
-        const fullName = text(b.fullName) ?? text(b.name);
+        const fullName = [text(b.prefix), text(b.name)].filter(Boolean).join(" ") || null;
         if (!fullName) return [];
         return [{
           fullName,
@@ -120,12 +114,12 @@ export function toApplicationReview(
     ...toApplicationSummary(row),
     applicant: {
       prefix: text(data.prefix),
-      firstName: text(data.firstName) ?? text(data.fname),
-      lastName: text(data.lastName) ?? text(data.lname),
-      birthDate: text(data.birthDate) ?? text(data.dob),
+      firstName: text(data.first),
+      lastName: text(data.last),
+      birthDate: text(data.dob),
       phone: text(data.phone),
       tambon: text(data.tambon),
-      addressLine: text(data.addressLine) ?? text(data.address),
+      addressLine: [text(data.houseNo), text(data.moo) ? `หมู่ ${text(data.moo)}` : null, text(data.soi), text(data.road), text(data.addr), text(data.district), text(data.province)].filter(Boolean).join(" ") || null,
       idCardLast4: rawId && rawId.length >= 4 ? rawId.slice(-4) : null,
     },
     funds: stringArray(data.funds),
