@@ -1,0 +1,24 @@
+name: V100.92 ID Card Hash Writer Inventory
+
+on:
+  pull_request:
+    paths:
+      - 'docs/V100.92-ID-CARD-HASH-WRITER-INVENTORY.md'
+      - 'tests/fixtures/v10092-id-card-hash-writer-inventory.json'
+      - 'tests/v10092-id-card-hash-writer-inventory.test.mjs'
+      - '.github/workflows/v10092-id-card-hash-writer-inventory.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  id-card-hash-writer-inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V100.92 inventory contract tests
+        run: node --test tests/v10092-id-card-hash-writer-inventory.test.mjs
