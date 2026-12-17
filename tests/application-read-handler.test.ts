@@ -89,6 +89,29 @@ test("reflects only an explicitly allowlisted browser origin", async () => {
   assert.equal(response.headers.get("Vary"), "Origin");
 });
 
+test("fails closed when the browser origin allowlist is missing or malformed", async () => {
+  for (const value of [undefined, "", "https://example.com/path", "http://example.com", "not-a-url"]) {
+    const invalidEnv = (name) => ({
+      SUPABASE_URL: "https://db.example",
+      SUPABASE_ANON_KEY: "public-key",
+      APPLICATION_READ_ALLOWED_ORIGINS: value,
+    }[name]);
+    const handler = createApplicationReadHandler({
+      createClient: () => { throw new Error("must not create"); },
+      env: invalidEnv,
+    });
+    const response = await handler(request({}, "Bearer valid-jwt", "https://chapanakit90000.vercel.app"));
+    assert.equal(response.status, 503);
+  }
+});
+
+test("rejects an Origin value that is not an exact serialized origin", async () => {
+  const handler = createApplicationReadHandler({ createClient: () => { throw new Error("must not create"); }, env });
+  const response = await handler(request({}, "Bearer valid-jwt", "https://chapanakit90000.vercel.app/path"));
+  assert.equal(response.status, 403);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+});
+
 test("rejects invalid JWT and does not query profile or applications", async () => {
   const fake = fakeClient({ user: null, authError: new Error("invalid") });
   const handler = createApplicationReadHandler({ createClient: fake.factory, env });
@@ -154,6 +177,18 @@ test("fails closed when Supabase public configuration is missing", async () => {
   const handler = createApplicationReadHandler({ createClient: () => { throw new Error("must not create"); }, env: noConfig });
   const response = await handler(request());
   assert.equal(response.status, 503);
+});
+
+test("returns 400 for malformed JSON instead of treating it as an empty request", async () => {
+  const fake = fakeClient();
+  const handler = createApplicationReadHandler({ createClient: fake.factory, env });
+  const response = await handler(new Request("https://edge.example/application-read", {
+    method: "POST",
+    headers: { Authorization: "Bearer valid-jwt", "Content-Type": "application/json" },
+    body: "{invalid-json",
+  }));
+  assert.equal(response.status, 400);
+  assert.equal(fake.calls.selected, null);
 });
 
 test("does not return application rows when the active profile lookup fails", async () => {
