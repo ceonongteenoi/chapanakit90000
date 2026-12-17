@@ -1,0 +1,43 @@
+{
+  "version": "100.94",
+  "scope": "security-design-contract-only",
+  "productionChanged": false,
+  "supabaseMutations": false,
+  "secretsChanged": false,
+  "memberRowsRead": false,
+  "paymentRowsRead": false,
+  "observedRisks": {
+    "applicationSavePersistsFullState": true,
+    "applicationDataIncludesFullIdCardField": true,
+    "localStorageStoresWholeState": true,
+    "applicationProjectionReadsApplicantDataJsonb": true,
+    "applicationAdapterMapsApplicantDataIntoBrowser": true,
+    "memberStateMayContainFullIdCard": true
+  },
+  "prohibitedQuickFixes": [
+    "strip idc from save without redesigning workflows",
+    "put HMAC secret or service-role key in browser",
+    "allow browser to write whole applicant_data JSONB",
+    "backfill HMAC before enrollment writer and key lifecycle are verified"
+  ],
+  "targetControls": {
+    "browserPersistsFullIdCard": false,
+    "browserPersistsCiphertextOrHmac": false,
+    "applicationReadUsesRoleBasedDto": true,
+    "defaultApplicationReadMasksIdCard": true,
+    "privilegedFullDataReadIsAudited": true,
+    "enrollmentHmacComputedServerSide": true,
+    "duplicateSameFundIsAtomic": true,
+    "crossFundDuplicateRemainsWarning": true,
+    "draftWithPiiIsServerPersistedOrMemoryOnly": true,
+    "logsAndAnalyticsExcludePii": true
+  },
+  "requiredGates": [
+    "inventory browser persistence, undo, exports, imports and backups",
+    "implement role-based application read DTO",
+    "implement server-side enrollment and HMAC",
+    "test with synthetic data in isolated staging",
+    "review legacy retention and rollback",
+    "explicit approval for live secrets, schema, Edge Function or Production changes"
+  ]
+}

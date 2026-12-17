@@ -1,0 +1,24 @@
+name: V100.94 Browser PII Protection Design
+
+on:
+  pull_request:
+    paths:
+      - 'docs/V100.94-BROWSER-PII-PROTECTION-DESIGN.md'
+      - 'tests/fixtures/v10094-browser-pii-protection.json'
+      - 'tests/v10094-browser-pii-protection.test.mjs'
+      - '.github/workflows/v10094-browser-pii-protection.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-pii-protection:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run V100.94 browser PII contracts
+        run: node --test tests/v10094-browser-pii-protection.test.mjs
