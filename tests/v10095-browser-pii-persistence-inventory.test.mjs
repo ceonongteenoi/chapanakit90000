@@ -44,7 +44,7 @@ test("V100.95 inventory: persistent remember-login and session storage paths are
   assert.match(source, /sessionStorage\.setItem\('ck57sbauth',JSON\.stringify/);
 });
 
-test("V100.95 is an inventory, not a security pass or release approval", () => {
+test("V100.95 is an inventory, not a security pass or release approval", async () => {
   const doc = await readFile(
     new URL("../docs/V100.95-BROWSER-PII-PERSISTENCE-INVENTORY.md", import.meta.url),
     "utf8",
