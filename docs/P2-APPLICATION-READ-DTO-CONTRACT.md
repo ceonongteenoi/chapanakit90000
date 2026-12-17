@@ -20,8 +20,9 @@ Production: read-only metadata inspection only; no schema, RLS, Auth, Edge Funct
 
 ### Summary DTO
 ส่งเฉพาะ metadata ของใบสมัคร:
-- id, applicationNo, applicantMemberId, tambonId, status
-- submittedAt, decidedAt, decisionNote, createdAt, updatedAt
+- id, applicationNo, status
+- submittedAt, decidedAt, createdAt, updatedAt
+- deliberately omits applicantMemberId, tambonId and decisionNote from the low-privilege summary
 
 ไม่ส่ง `applicant_data`, เลขบัตร, ที่อยู่, โทรศัพท์, OCR หรือไฟล์แนบ
 
@@ -31,7 +32,7 @@ Production: read-only metadata inspection only; no schema, RLS, Auth, Edge Funct
 - Executive/Auditor: ได้เพียง summary DTO ใน contract นี้
 - บทบาทอื่น: ไม่ได้ review DTO
 
-Review DTO ส่งเฉพาะฟิลด์ที่ระบุใน allowlist: ชื่อ/คำนำหน้า, วันเกิด, โทรศัพท์, tambon, ที่อยู่บรรทัดเดียว, กองทุน, health flags, ชื่อ/ความสัมพันธ์/โทรศัพท์ผู้รับผลประโยชน์ และเลขบัตร 4 หลักท้าย
+Review DTO ส่งเฉพาะฟิลด์ที่ระบุใน allowlist: ชื่อ/คำนำหน้า, วันเกิด, โทรศัพท์, tambon, ที่อยู่ประกอบจาก houseNo/moo/soi/road/addr/district/province, กองทุน, health flags, ชื่อ/ความสัมพันธ์/โทรศัพท์ผู้รับผลประโยชน์ (อ่านจาก name/rel/phone) และเลขบัตร 4 หลักท้าย
 ไม่ส่งเลขบัตรเต็ม, `card.dataUrl`, `docs[].dataUrl`, OCR raw, arbitrary JSON fields หรือ applicant_data ทั้งก้อน
 
 ## ข้อจำกัดที่ต้องปิดก่อนต่อ runtime
