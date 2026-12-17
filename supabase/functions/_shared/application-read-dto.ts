@@ -96,6 +96,7 @@ export function toApplicationReview(
 
   const data = row.applicant_data ?? {};
   const rawId = text(data.idc)?.replace(/\D/g, "") ?? null;
+  const moo = typeof data.moo === "number" ? String(data.moo) : text(data.moo);
   const beneficiaries = Array.isArray(data.beneficiaries)
     ? data.beneficiaries.slice(0, 10).flatMap((item) => {
         if (!item || typeof item !== "object") return [];
@@ -119,7 +120,7 @@ export function toApplicationReview(
       birthDate: text(data.dob),
       phone: text(data.phone),
       tambon: text(data.tambon),
-      addressLine: [text(data.houseNo), text(data.moo) ? `หมู่ ${text(data.moo)}` : null, text(data.soi), text(data.road), text(data.addr), text(data.district), text(data.province)].filter(Boolean).join(" ") || null,
+      addressLine: [text(data.houseNo), moo ? `หมู่ ${moo}` : null, text(data.soi), text(data.road), text(data.addr), text(data.district), text(data.province)].filter(Boolean).join(" ") || null,
       idCardLast4: rawId && rawId.length >= 4 ? rawId.slice(-4) : null,
     },
     funds: stringArray(data.funds),
