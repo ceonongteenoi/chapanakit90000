@@ -11,6 +11,8 @@
 - JavaScript inline ผ่าน `node --check`
 - พบ `localStorage` 4 จุด และ UI ระบุว่าเป็นข้อมูลเดโม/รีเซ็ตข้อมูลตัวอย่าง
 - ไม่พบการเชื่อมต่อ Supabase หรือ `fetch()` ในไฟล์ต้นฉบับ
+- พบ data-action 79 ชนิด (121 จุดใน markup) และ data-input 9 ชนิด (17 จุด) ซึ่งต้องทำ action/validation mapping ก่อนย้าย backend
+- มี Offline banner และข้อความซิงก์อัตโนมัติ แต่ไม่มี transport/sync implementation จริงในไฟล์ต้นฉบับ
 - มีข้อความและ workflow ที่ระบุสิทธิ 90,000 บาทและยอด/วิธีชำระเงิน ต้องตรวจเทียบข้อบังคับและข้อมูลที่ได้รับอนุมัติก่อนเปิดใช้จริง
 
 ## ข้อมูล Production ที่ต้องรักษา
