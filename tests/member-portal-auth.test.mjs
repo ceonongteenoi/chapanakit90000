@@ -77,6 +77,8 @@ test("credential lifecycle actions require audit event insertion and revoke othe
   assert.match(source,/async function recordPortalEvent\(db:any,event:Record<string,unknown>\)/);
   assert.match(source,/if\(error\) throw error;\s*\}/);
   assert.equal((source.match(/await recordPortalEvent\(db,/g)||[]).length,6);
-  assert.match(source,/action:"username_change"[\s\S]{0,500}\.neq\("id",session\.id\)/);
+  const usernameSection=source.slice(source.indexOf('if(action==="member_change_username")'),source.indexOf('if(action==="member_logout")'));
+  assert.match(usernameSection,/action:"username_change"/);
+  assert.match(usernameSection,/\.neq\("id",session\.id\)/);
   assert.match(source,/password_updated_at:new Date\(\)\.toISOString\(\)\s*\}\)\.eq\("member_id",member\.id\)/);
 });
