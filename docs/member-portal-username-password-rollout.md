@@ -46,3 +46,12 @@ Do not publish the frontend before both the migration and Edge Function are depl
 
 ## Remaining security check
 A gateway-level/IP-based rate limit for the public Edge Function still needs to be configured and verified before broad rollout. Application-level account lockout does not replace request-rate limiting against distributed or unknown-username traffic. This source change does not claim that such a gateway limit is active.
+
+
+## Isolated lifecycle integration coverage (source branch)
+
+- The Edge Function now exports an injectable request handler; production still starts it only when the module is the entry point. This permits exercising the same request handler without starting a server or using Production credentials.
+- `tests/member-portal-lifecycle.integration.test.ts` runs against an in-memory Supabase-compatible test double. It covers first activation (ID-card hash + one-time PIN), username/password login, case normalization, changing username, changing password, current-session continuity, revocation of other sessions, logout, failed-password lockout and IP request limits.
+- The test double uses real Web Crypto PBKDF2/HMAC/SHA-256 operations but does not connect to Supabase or read/write any real member/payment data. Its RPC behavior is a deterministic simulation; it does not prove PostgreSQL locking, RLS, gateway header provenance, or deployed Edge Function behavior.
+- GitHub Actions runs this isolated Deno suite separately. A later non-production Supabase smoke test is still required to validate actual migrations, RPC grants, schema compatibility, gateway headers and real PostgREST behavior before any Production rollout.
+- Activation no longer resets failed-attempt counters a second time after the atomic success RPC. Session revocation write errors now fail the request rather than being silently ignored.
