@@ -54,7 +54,7 @@ A gateway-level/IP-based rate limit for the public Edge Function still needs to 
 - `tests/member-portal-lifecycle.integration.test.ts` runs against an in-memory Supabase-compatible test double. It covers first activation (ID-card hash + one-time PIN), username/password login, case normalization, changing username, changing password, current-session continuity, revocation of other sessions, logout, failed-password lockout and IP request limits.
 - The test double uses real Web Crypto PBKDF2/HMAC/SHA-256 operations but does not connect to Supabase or read/write any real member/payment data. Its RPC behavior is a deterministic simulation; it does not prove PostgreSQL locking, RLS, gateway header provenance, or deployed Edge Function behavior.
 - GitHub Actions runs this isolated Deno suite separately. A later non-production Supabase smoke test is still required to validate actual migrations, RPC grants, schema compatibility, gateway headers and real PostgREST behavior before any Production rollout.
-- Activation no longer resets failed-attempt counters a second time after the atomic success RPC. Session revocation write errors now fail the request rather than being silently ignored.
+- Activation no longer resets failed-attempt counters a second time after the atomic success RPC. Session lookup, activity refresh, expiry/idle revocation and staff PIN-reset revocation errors now fail closed. A staff PIN reset revokes existing sessions before replacing the credential, so a failed revocation cannot silently leave an old member session active while changing the credential. Username/password changes also check credential-read and session-revocation errors.
 
 ## Production schema readiness check (read-only, 2026-12-17)
 
