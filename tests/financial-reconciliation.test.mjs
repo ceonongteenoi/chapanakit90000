@@ -159,3 +159,24 @@ test("refund ID collision with a pending row blocks the completed row", () => {
   assert.equal(result.rows[0].netCollections, 100);
   assert.equal(result.exceptions.duplicateRefundIdCount, 1);
 });
+
+
+test("aggregate totals stay at exact satang precision across funds", () => {
+  const result = reconcileFundCollections({
+    funds: [{ id: "A" }, { id: "B" }],
+    payments: [
+      { id: "p1", fundId: "A", amount: 0.1, paymentStatus: "paid" },
+      { id: "p2", fundId: "B", amount: 0.2, paymentStatus: "paid" },
+    ],
+    donations: [
+      { id: "d1", fundId: "A", amount: 0.1, paymentStatus: "paid" },
+      { id: "d2", fundId: "B", amount: 0.2, paymentStatus: "paid" },
+    ],
+    refunds: [],
+  });
+  assert.equal(result.rows[0].netCollections, 0.2);
+  assert.equal(result.rows[1].netCollections, 0.4);
+  assert.equal(result.totals.grossPayments, 0.3);
+  assert.equal(result.totals.grossDonations, 0.3);
+  assert.equal(result.totals.netCollections, 0.6);
+});
