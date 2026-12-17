@@ -198,7 +198,7 @@ Deno.test("member profile lookup failures are not converted into missing-data re
 
 Deno.test("staff auth and profile lookup infrastructure failures return server errors",async()=>{
   const authCase=await fixture();
-  authCase.db.auth.getUser=async()=>({data:{user:null},error:{message:"simulated auth service failure"}});
+  authCase.db.auth.getUser=async()=>({data:{user:null},error:{message:"simulated auth service failure"}} as any);
   const authResult=await authCase.request("set_pin",{member_id:authCase.memberId},"staff-test-token");
   assert.equal(authResult.status,500);
 
