@@ -1,0 +1,16 @@
+begin;
+create schema if not exists maintenance_backup;
+revoke all on schema maintenance_backup from public, anon, authenticated;
+create table maintenance_backup.v67_members_20261208 as table public.v67_members;
+create table maintenance_backup.v67_payments_20261208 as table public.v67_payments;
+create table maintenance_backup.v67_claims_20261208 as table public.v67_claims;
+create table maintenance_backup.v67_applications_20261208 as table public.v67_applications;
+create table maintenance_backup.v67_levy_rounds_20261208 as table public.v67_levy_rounds;
+create table maintenance_backup.v67_expenses_20261208 as table public.v67_expenses;
+update public.v67_expenses set claim_id = null where claim_id is not null;
+delete from public.v67_payments;
+delete from public.v67_levy_rounds;
+delete from public.v67_claims;
+delete from public.v67_applications;
+delete from public.v67_members;
+commit;
