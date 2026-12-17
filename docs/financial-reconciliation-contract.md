@@ -16,6 +16,7 @@
 - Pending or failed refunds do not reduce income.
 - Legacy collection rows marked `refunded` are not counted as paid income and are surfaced in a dedicated exception count for migration/reconciliation review.
 - Net collections = gross payments + gross donations - accepted completed refunds.
+- Normalize each fund and aggregate monetary total to exactly two decimal places so binary floating-point addition cannot expose fractional satang.
 - Refunds are contra-income, never operating expenses.
 
 ## Important boundary
