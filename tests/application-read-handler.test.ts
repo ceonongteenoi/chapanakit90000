@@ -190,6 +190,18 @@ test("passes the bearer token to Supabase verification and scopes profile lookup
   assert.equal(fake.calls.profileUserId, "staff-1");
 });
 
+test("does not report a successful empty list for Executive or Auditor while summary-only API is unavailable", async () => {
+  for (const role of ["executive", "auditor"]) {
+    const fake = fakeClient({ currentProfile: { ...profile, app_role: role } });
+    const handler = createApplicationReadHandler({ createClient: fake.factory, env });
+    const response = await handler(request());
+    const body = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(fake.calls.selected, null);
+    assert.match(body.error, /สรุปข้อมูล/);
+  }
+});
+
 test("rejects a profile role outside the explicit role allowlist", async () => {
   const fake = fakeClient({ currentProfile: { ...profile, app_role: "member" } });
   const handler = createApplicationReadHandler({ createClient: fake.factory, env });
