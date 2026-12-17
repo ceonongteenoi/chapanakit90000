@@ -8,5 +8,5 @@ export function validateMemberPassword(value) {
 }
 export function memberCredentialIsActivated(row) {
   return !!row && typeof row.username === "string" && !!row.password_hash &&
-    !!row.password_salt && Number.isInteger(row.password_iterations) && row.password_iterations >= 100000;
+    !!row.password_salt && Number.isInteger(row.password_iterations) && row.password_iterations >= 100000 && row.password_iterations <= 500000;
 }
