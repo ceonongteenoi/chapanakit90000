@@ -41,7 +41,7 @@ export function createApplicationReadHandler(deps: {
 
     try {
       const authorization = req.headers.get("Authorization") || "";
-      const match = authorization.match(/^Bearer\\s+(\\S+)$/i);
+      const match = authorization.match(/^Bearer\s+(\S+)$/i);
       if (!match) return reply(401, { error: "กรุณาเข้าสู่ระบบใหม่" }, headers);
       const token = match[1];
 
