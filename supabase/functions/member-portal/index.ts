@@ -91,6 +91,10 @@ async function getTambon(db:any,tambonId:string|null) {
   const {data}=await db.from("v67_tambons").select("name").eq("id",tambonId).maybeSingle();
   return data?.name||null;
 }
+async function recordPortalEvent(db:any,event:Record<string,unknown>) {
+  const {error}=await db.from("v67_member_portal_events").insert(event);
+  if(error) throw error;
+}
 function memberShape(m:any,tambon:string|null) {
   return {
     member_code:m.member_code,
@@ -207,7 +211,7 @@ Deno.serve(async(req:Request)=>{
       ]);
       if(paymentsResult.error) throw paymentsResult.error;
       const issued=await issueSession(db,member.id);
-      await db.from("v67_member_portal_events").insert({
+      await recordPortalEvent(db,{
         action:"member_activate",member_id:member.id,member_code:member.member_code,
         metadata:{channel:"member_portal",credential_type:"username_password"}
       });
@@ -237,7 +241,7 @@ Deno.serve(async(req:Request)=>{
       ]);
       if(paymentsResult.error) throw paymentsResult.error;
       const issued=await issueSession(db,member.id);
-      await db.from("v67_member_portal_events").insert({
+      await recordPortalEvent(db,{
         action:"member_login",member_id:member.id,member_code:member.member_code,
         metadata:{channel:"member_portal",credential_type:"username_password"}
       });
@@ -274,14 +278,14 @@ Deno.serve(async(req:Request)=>{
         const hash=await derive(newPassword,salt,ITERATIONS);
         const {error:saveError}=await db.from("v67_member_portal_credentials").update({
           password_salt:b64(salt),password_hash:b64(hash),password_iterations:ITERATIONS,
-          password_updated_at:new Date().toISOString(),failed_attempts:0,locked_until:null
+          password_updated_at:new Date().toISOString()
         }).eq("member_id",member.id);
         if(saveError) throw saveError;
         await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
           .eq("member_id",member.id).neq("id",session.id).is("revoked_at",null);
-        await db.from("v67_member_portal_events").insert({
+        await recordPortalEvent(db,{
           action:"password_change",member_id:member.id,member_code:member.member_code,metadata:{channel:"member_portal"}
-        });
+      });
         return reply(200,{ok:true});
       }
       if(action==="member_change_username") {
@@ -296,18 +300,20 @@ Deno.serve(async(req:Request)=>{
           if(saveError.code==="23505") return reply(409,{error:"Username นี้ถูกใช้แล้ว กรุณาเลือกชื่ออื่น"});
           throw saveError;
         }
-        await db.from("v67_member_portal_events").insert({
+        await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
+          .eq("member_id",member.id).neq("id",session.id).is("revoked_at",null);
+        await recordPortalEvent(db,{
           action:"username_change",member_id:member.id,member_code:member.member_code,metadata:{channel:"member_portal"}
-        });
+      });
         return reply(200,{ok:true,username});
       }
       if(action==="member_logout") {
         await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
           .eq("id",session.id);
-        await db.from("v67_member_portal_events").insert({
+        await recordPortalEvent(db,{
           action:"member_logout",member_id:member.id,member_code:member.member_code,
           metadata:{channel:"member_portal"}
-        });
+      });
         return reply(200,{ok:true});
       }
     }
@@ -358,7 +364,7 @@ Deno.serve(async(req:Request)=>{
       // A staff-issued replacement PIN invalidates every previously issued member session.
       await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
         .eq("member_id",member.id).is("revoked_at",null);
-      await db.from("v67_member_portal_events").insert({
+      await recordPortalEvent(db,{
         action:"pin_issue",member_id:member.id,member_code:member.member_code,
         actor_id:auth.user.id,metadata:{actor_role:profile.app_role}
       });
