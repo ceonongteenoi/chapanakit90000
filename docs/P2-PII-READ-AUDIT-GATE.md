@@ -11,7 +11,7 @@ Related endpoint: `supabase/functions/application-read`
 Catalog-only inspection was used; no application, member, financial or audit-event rows were read.
 
 - `public.v67_audit_events` exists and has the existing hash-chain columns: `prev_hash`, `event_hash`, `actor_id`, `actor_role`, `action`, `entity_type`, `entity_id`, `tambon_id`, `changed_fields`, `request_id`, and `metadata`.
-- RLS is enabled on `v67_audit_events`.
+- RLS is enabled on `public.v67_audit_events`.
 - The only observed RLS policy for this table is SELECT for `authenticated`; no INSERT policy was found.
 - `authenticated` has SELECT only. `service_role` has broad table privileges. Do not give the browser direct INSERT/UPDATE/DELETE privileges.
 - A BEFORE UPDATE OR DELETE trigger invokes `private.v67_prevent_audit_mutation()`; audit rows are immutable through those operations.
