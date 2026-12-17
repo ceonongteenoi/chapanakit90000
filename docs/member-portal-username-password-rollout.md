@@ -34,5 +34,13 @@
 
 Do not publish the frontend before both the migration and Edge Function are deployed. The old Production function cannot process the new Username + Password actions.
 
+## Lockout hardening added in the development branch
+- Failed attempts are serialized by PostgreSQL row locks through two narrowly granted RPCs. Concurrent failures cannot overwrite one another's counter.
+- The fifth failed attempt locks the credential for fifteen minutes. Expired lock reset and successful authentication are serialized by the same credential row.
+- Login and activation use the same generic authentication failure response to avoid revealing whether a username/member exists.
+- Unknown, inactive, and currently locked credentials execute a dummy PBKDF2 workload to reduce timing-based account enumeration.
+- Activation checks that the credential is still unlocked at the moment it retires the one-time PIN.
+- The RPCs are executable only by `service_role`; no direct grants are given to `anon` or `authenticated`.
+
 ## Remaining security check
-The current lockout counter is per existing member credential. A separate edge/IP-level rate limit for requests using unknown usernames should be verified before broad public rollout. No such rate limiter is claimed by this source change.
+A gateway-level/IP-based rate limit for the public Edge Function still needs to be configured and verified before broad rollout. Application-level account lockout does not replace request-rate limiting against distributed or unknown-username traffic. This source change does not claim that such a gateway limit is active.
