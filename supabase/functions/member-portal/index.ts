@@ -16,6 +16,7 @@ const ITERATIONS = 310000;
 const SESSION_HOURS = 12;
 const IDLE_MINUTES = 30;
 const GENERIC = "ข้อมูลยืนยันตัวตนไม่ถูกต้อง หรือยังไม่ได้เปิดใช้งานรหัสสมาชิก";
+const DUMMY_SALT = new Uint8Array(16);
 
 function b64(bytes:Uint8Array) {
   let s = "";
@@ -105,12 +106,14 @@ async function verifyPin(db:any,memberId:string,pin:string) {
   const {data:cred,error}=await db.from("v67_member_portal_credentials")
     .select("member_id,pin_salt,pin_hash,iterations,failed_attempts,locked_until")
     .eq("member_id",memberId).maybeSingle();
-  if(error||!cred) return {ok:false,missing:true};
-  if(cred.locked_until && new Date(cred.locked_until).getTime()>Date.now())
+  if(error) throw error;
+  if(!cred) {
+    await derive(pin,DUMMY_SALT,ITERATIONS);
+    return {ok:false,missing:true};
+  }
+  if(cred.locked_until && new Date(cred.locked_until).getTime()>Date.now()) {
+    await derive(pin,DUMMY_SALT,ITERATIONS);
     return {ok:false,locked:true};
-  if(cred.locked_until && new Date(cred.locked_until).getTime()<=Date.now()) {
-    await db.from("v67_member_portal_credentials").update({failed_attempts:0,locked_until:null}).eq("member_id",memberId);
-    cred.failed_attempts=0;
   }
   const computed=await derive(pin,unb64(cred.pin_salt),cred.iterations||ITERATIONS);
   if(!equal(computed,unb64(cred.pin_hash))) {
@@ -129,11 +132,14 @@ async function verifyPassword(db:any, username:string, password:string) {
   const {data:cred,error}=await db.from("v67_member_portal_credentials")
     .select("member_id,username,password_salt,password_hash,password_iterations,failed_attempts,locked_until")
     .eq("username",username).maybeSingle();
-  if(error||!cred||!memberCredentialIsActivated(cred)) return {ok:false,missing:true};
-  if(cred.locked_until && new Date(cred.locked_until).getTime()>Date.now()) return {ok:false,locked:true};
-  if(cred.locked_until && new Date(cred.locked_until).getTime()<=Date.now()) {
-    await db.from("v67_member_portal_credentials").update({failed_attempts:0,locked_until:null}).eq("member_id",cred.member_id);
-    cred.failed_attempts=0;
+  if(error) throw error;
+  if(!cred||!memberCredentialIsActivated(cred)) {
+    await derive(password,DUMMY_SALT,ITERATIONS);
+    return {ok:false,missing:true};
+  }
+  if(cred.locked_until && new Date(cred.locked_until).getTime()>Date.now()) {
+    await derive(password,DUMMY_SALT,ITERATIONS);
+    return {ok:false,locked:true};
   }
   const computed=await derive(password,unb64(cred.password_salt),cred.password_iterations||ITERATIONS);
   if(!equal(computed,unb64(cred.password_hash))) {
@@ -172,7 +178,8 @@ Deno.serve(async(req:Request)=>{
       const {data:member,error:memberErr}=await db.from("v67_members")
         .select("id,member_code,prefix,first_name,last_name,full_name,phone,member_status,applied_at,coverage_start,tambon_id")
         .eq("id_card_hash",idCardHash).maybeSingle();
-      if(memberErr||!member) return reply(401,{error:GENERIC});
+      if(memberErr) throw memberErr;
+      if(!member) { await derive(pin,DUMMY_SALT,ITERATIONS); return reply(401,{error:GENERIC}); }
       const verified=await verifyPin(db,member.id,pin);
       if(!verified.ok) {
         return reply(401,{error:GENERIC});
@@ -187,7 +194,7 @@ Deno.serve(async(req:Request)=>{
         activated_at:new Date().toISOString(),password_updated_at:new Date().toISOString(),
         pin_salt:b64(retiredSalt),pin_hash:b64(retiredHash),iterations:ITERATIONS,
         failed_attempts:0,locked_until:null,last_login_at:new Date().toISOString()
-      }).eq("member_id",member.id).is("username",null).select("member_id").maybeSingle();
+      }).eq("member_id",member.id).is("username",null).or("locked_until.is.null,locked_until.lte."+new Date().toISOString()).select("member_id").maybeSingle();
       if(saveError) {
         if(saveError.code==="23505") return reply(409,{error:"Username นี้ถูกใช้แล้ว กรุณาเลือกชื่ออื่น"});
         throw saveError;
