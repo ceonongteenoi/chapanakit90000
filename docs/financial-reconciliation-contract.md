@@ -9,9 +9,12 @@
 - Keep payment and donation gross totals separate.
 - A refund reduces collections only when its status is exactly `completed`.
 - Each refund must identify its source type and source ID, match the original collection, remain in the same fund, and equal the full original amount.
+- Fund IDs must be valid and unique; ambiguous duplicate fund IDs are excluded from the calculation and reported.
+- Every completed refund must have its own valid unique refund ID. Duplicate refund IDs are all excluded, even when they point to different source collections.
 - More than one completed refund linked to the same source is ambiguous: subtract none and raise an exception.
 - Unmatched, cross-fund, and amount-mismatched refunds are excluded and counted for reconciliation.
 - Pending or failed refunds do not reduce income.
+- Legacy collection rows marked `refunded` are not counted as paid income and are surfaced in a dedicated exception count for migration/reconciliation review.
 - Net collections = gross payments + gross donations - accepted completed refunds.
 - Refunds are contra-income, never operating expenses.
 
