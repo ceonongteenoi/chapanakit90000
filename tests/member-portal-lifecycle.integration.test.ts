@@ -118,11 +118,11 @@ Deno.test("member lifecycle: activate, login, change username/password, retain c
   const {db,idCard,pin,request}=await fixture();
   const activation=await request("member_activate",{id_card:idCard,pin,username:"member_01",password:"start123"});
   assert.equal(activation.status,200);
-  assert(activation.body.session_token.startsWith("mp_"));
+  assert.ok(activation.body.session_token.startsWith("mp_"));
   assertEquals(activation.body.member.username,"member_01");
   const credential=db.tables.v67_member_portal_credentials[0];
   assert.notEqual(credential.pin_hash,pin);
-  assert(credential.activated_at);
+  assert.ok(credential.activated_at);
   assertEquals(credential.failed_attempts,0);
 
   const login=await request("member_login",{username:"MEMBER_01",password:"start123"});
@@ -154,7 +154,7 @@ Deno.test("member lifecycle: activate, login, change username/password, retain c
   assertEquals(afterLogout.status,401);
 
   const actions=db.tables.v67_member_portal_events.map(e=>e.action);
-  for(const action of ["member_activate","member_login","username_change","password_change","member_logout"])assert(actions.includes(action));
+  for(const action of ["member_activate","member_login","username_change","password_change","member_logout"])assert.ok(actions.includes(action));
 });
 
 Deno.test("failed passwords increment atomic lockout; correct password is rejected during lockout",async()=>{
@@ -166,7 +166,7 @@ Deno.test("failed passwords increment atomic lockout; correct password is reject
     assertEquals(failed.status,401);
   }
   assertEquals(db.tables.v67_member_portal_credentials[0].failed_attempts,5);
-  assert(db.tables.v67_member_portal_credentials[0].locked_until);
+  assert.ok(db.tables.v67_member_portal_credentials[0].locked_until);
   const correct=await request("member_login",{username:"member_01",password:"start123"});
   assertEquals(correct.status,401);
 });
@@ -180,5 +180,5 @@ Deno.test("missing trusted IP fails closed and request rate limits return Retry-
   let limited:any;
   for(let i=0;i<21;i++)limited=await request("member_activate",{},"","203.0.113.11");
   assertEquals(limited.status,429);
-  assert(limited.headers.get("Retry-After"));
+  assert.ok(limited.headers.get("Retry-After"));
 });
