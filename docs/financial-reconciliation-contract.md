@@ -5,6 +5,7 @@
 ## Calculation rules
 
 - Count only positive, valid collections whose payment status is exactly `paid`.
+- Monetary inputs must be finite and represent exact two-decimal currency amounts; values with fractions smaller than one satang are rejected, never rounded into a different amount.
 - Keep payment and donation gross totals separate.
 - A refund reduces collections only when its status is exactly `completed`.
 - Each refund must identify its source type and source ID, match the original collection, remain in the same fund, and equal the full original amount.
