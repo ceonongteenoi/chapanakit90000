@@ -196,6 +196,19 @@ Deno.test("member profile lookup failures are not converted into missing-data re
   assert.equal(result.status,500);
 });
 
+Deno.test("staff auth and profile lookup infrastructure failures return server errors",async()=>{
+  const authCase=await fixture();
+  authCase.db.auth.getUser=async()=>({data:{user:null},error:{message:"simulated auth service failure"}});
+  const authResult=await authCase.request("set_pin",{member_id:authCase.memberId},"staff-test-token");
+  assert.equal(authResult.status,500);
+
+  const profileCase=await fixture();
+  profileCase.db.tables.v67_profiles=[{user_id:"staff-test",app_role:"admin",tambon_id:null,is_active:true}];
+  profileCase.db.failures.set("v67_profiles:select",{message:"simulated profile lookup failure"});
+  const profileResult=await profileCase.request("set_pin",{member_id:profileCase.memberId},"staff-test-token");
+  assert.equal(profileResult.status,500);
+});
+
 Deno.test("staff PIN issuance does not report a missing member when the database lookup fails",async()=>{
   const {db,memberId,request}=await fixture();
   db.tables.v67_profiles=[{user_id:"staff-test",app_role:"admin",tambon_id:null,is_active:true}];
