@@ -1,0 +1,36 @@
+name: Application boundary source tests
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "supabase/functions/v70-sync/**"
+      - "docs/V100.95-BROWSER-PII-PERSISTENCE-INVENTORY.md"
+      - "docs/V100.96-APPLICATION-READ-BOUNDARY.md"
+      - "tests/v10095-browser-pii-persistence-inventory.test.mjs"
+      - "tests/v10096-application-read-boundary.test.mjs"
+      - ".github/workflows/application-boundary-tests.yml"
+  push:
+    branches:
+      - "audit/v10096-application-read-boundary"
+
+permissions:
+  contents: read
+
+jobs:
+  source-boundary-tests:
+    name: Source boundary regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run application boundary tests
+        run: >-
+          node --test
+          tests/v10095-browser-pii-persistence-inventory.test.mjs
+          tests/v10096-application-read-boundary.test.mjs
