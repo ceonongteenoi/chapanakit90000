@@ -3,7 +3,7 @@
  *
  * This helper is deliberately not wired to Production reads or writes. It
  * accepts already-authorized, normalized rows and fails closed on ambiguous
- * refund links so a refund can never reduce collections twice.
+ * fund and refund identities so a refund cannot reduce collections twice.
  */
 const money = (value) => {
   if (!Number.isFinite(value) || value <= 0) return null;
@@ -11,14 +11,41 @@ const money = (value) => {
   return Number.isSafeInteger(cents) && Math.abs(value * 100 - cents) < 1e-7 ? cents : null;
 };
 const keyOf = (type, id) => type + ":" + String(id ?? "");
+const validId = (id) => id != null && String(id).trim() !== "";
 
 export function reconcileFundCollections(input = {}) {
   const { funds = [], payments = [], donations = [], refunds = [] } = input ?? {};
   const rows = new Map();
-  for (const fund of funds) {
-    if (fund?.id == null || rows.has(String(fund.id))) continue;
-    rows.set(String(fund.id), {
-      fundId: String(fund.id),
+  const fundIdCounts = new Map();
+  const exceptions = {
+    invalidFundCount: 0,
+    duplicateFundIdCount: 0,
+    invalidCollectionCount: 0,
+    unassignedCollectionCount: 0,
+    unknownFundCollectionCount: 0,
+    legacyRefundedCollectionCount: 0,
+    invalidRefundCount: 0,
+    duplicateRefundIdCount: 0,
+    duplicateRefundSourceCount: 0,
+    unmatchedRefundCount: 0,
+    crossFundRefundCount: 0,
+    amountMismatchRefundCount: 0,
+  };
+
+  for (const fund of funds ?? []) {
+    if (!validId(fund?.id)) {
+      exceptions.invalidFundCount++;
+      continue;
+    }
+    const id = String(fund.id);
+    fundIdCounts.set(id, (fundIdCounts.get(id) ?? 0) + 1);
+  }
+  for (const fund of funds ?? []) {
+    if (!validId(fund?.id)) continue;
+    const id = String(fund.id);
+    if (fundIdCounts.get(id) !== 1 || rows.has(id)) continue;
+    rows.set(id, {
+      fundId: id,
       fundName: String(fund.name ?? fund.id),
       grossPayments: 0,
       grossDonations: 0,
@@ -29,27 +56,24 @@ export function reconcileFundCollections(input = {}) {
       refundCount: 0,
     });
   }
+  for (const count of fundIdCounts.values()) {
+    if (count > 1) exceptions.duplicateFundIdCount += count;
+  }
 
   const sourceIndex = new Map();
-  const exceptions = {
-    invalidCollectionCount: 0,
-    unassignedCollectionCount: 0,
-    unknownFundCollectionCount: 0,
-    invalidRefundCount: 0,
-    duplicateRefundSourceCount: 0,
-    unmatchedRefundCount: 0,
-    crossFundRefundCount: 0,
-    amountMismatchRefundCount: 0,
-  };
-
   const addCollections = (items, type) => {
     for (const item of items ?? []) {
-      const amount = money(item?.amount);
-      if (amount == null || item?.id == null || item?.paymentStatus !== "paid") {
-        if (item?.paymentStatus === "paid") exceptions.invalidCollectionCount++;
+      if (item?.paymentStatus === "refunded") {
+        exceptions.legacyRefundedCollectionCount++;
         continue;
       }
-      if (item?.fundId == null || item.fundId === "") {
+      if (item?.paymentStatus !== "paid") continue;
+      const amount = money(item?.amount);
+      if (amount == null || !validId(item?.id)) {
+        exceptions.invalidCollectionCount++;
+        continue;
+      }
+      if (!validId(item?.fundId)) {
         exceptions.unassignedCollectionCount++;
         continue;
       }
@@ -82,15 +106,34 @@ export function reconcileFundCollections(input = {}) {
   for (const refund of refunds ?? []) {
     if (refund?.status !== "completed") continue;
     const amount = money(refund?.amount);
-    if (amount == null || !["payment", "donation"].includes(refund?.sourceType) || refund?.sourceId == null) {
+    if (amount == null || !["payment", "donation"].includes(refund?.sourceType) ||
+        !validId(refund?.sourceId) || !validId(refund?.id)) {
       exceptions.invalidRefundCount++;
       continue;
     }
-    completed.push({ ...refund, amountCents: amount, sourceKey: keyOf(refund.sourceType, refund.sourceId) });
+    completed.push({
+      ...refund,
+      id: String(refund.id),
+      amountCents: amount,
+      sourceKey: keyOf(refund.sourceType, refund.sourceId),
+    });
+  }
+
+  const refundIdCounts = new Map();
+  for (const refund of completed) {
+    refundIdCounts.set(refund.id, (refundIdCounts.get(refund.id) ?? 0) + 1);
+  }
+  const uniqueRefunds = [];
+  for (const refund of completed) {
+    if (refundIdCounts.get(refund.id) !== 1) {
+      exceptions.duplicateRefundIdCount++;
+      continue;
+    }
+    uniqueRefunds.push(refund);
   }
 
   const bySource = new Map();
-  for (const refund of completed) {
+  for (const refund of uniqueRefunds) {
     const group = bySource.get(refund.sourceKey) ?? [];
     group.push(refund);
     bySource.set(refund.sourceKey, group);
@@ -107,7 +150,7 @@ export function reconcileFundCollections(input = {}) {
       exceptions.unmatchedRefundCount++;
       continue;
     }
-    if (refund.fundId == null || String(refund.fundId) !== original.fundId) {
+    if (!validId(refund.fundId) || String(refund.fundId) !== original.fundId) {
       exceptions.crossFundRefundCount++;
       continue;
     }
