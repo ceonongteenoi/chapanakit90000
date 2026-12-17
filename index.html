@@ -1640,17 +1640,22 @@ table.t{font-size:13.4px}.t th{padding:11px 12px}.t td{padding:9px 12px}
       <p class="xs fa" style="margin-top:10px">ใช้บัญชีส่วนตัวที่ผู้ดูแลระบบสร้างให้ · ไม่ใช้บัญชีร่วมกัน · ระบบไม่บันทึกรหัสผ่าน</p><div id="lmsg"></div><button class="btn primary block" style="margin-top:15px" type="submit">เข้าสู่ระบบ</button>
     </form>
     <form id="memberForm" data-form="memberLogin" hidden>
-      <div class="center" style="padding:8px 0 12px">
-        <div style="width:54px;height:54px;margin:0 auto 8px;border-radius:16px;display:grid;place-items:center;background:#EAF2FA;color:#245B91;border:1px solid #C9D9E9">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5.5 16c.7-1.7 4.3-1.7 5 0M13 10h5M13 14h5"/></svg>
-        </div>
-        <b style="font-size:17px">เข้าสู่ระบบสมาชิก</b>
-        <div class="xs fa">ตรวจสอบข้อมูลส่วนบุคคลและประวัติการชำระเงิน</div>
-      </div>
-      <div class="field"><label>เลขบัตรประชาชน 13 หลัก <b>*</b></label><input class="input mono" name="idCard" type="text" inputmode="numeric" pattern="[0-9]{13}" maxlength="13" autocomplete="off" placeholder="กรอกเลขบัตรประชาชน 13 หลัก" required></div>
-      <div class="field"><label>รหัสยืนยันสมาชิก 6 หลัก <b>*</b></label><input class="input mono" type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="current-password" placeholder="รหัสยืนยัน 6 หลัก" required></div>
-      <p class="xs fa" style="margin-top:8px">ใช้เลขบัตรประชาชนและรหัสยืนยันที่เจ้าหน้าที่ทะเบียนออกให้ · ข้อมูลจะแสดงหลังยืนยันตัวตนสำเร็จเท่านั้น</p>
+      <div class="center" style="padding:8px 0 12px"><b style="font-size:17px">เข้าสู่ระบบสมาชิก</b><div class="xs fa">เข้าสู่ระบบด้วย Username และ Password ของท่าน</div></div>
+      <div class="field"><label>Username <b>*</b></label><input class="input" name="username" minlength="4" maxlength="20" autocomplete="username" placeholder="ชื่อผู้ใช้ของท่าน" required></div>
+      <div class="field"><label>Password <b>*</b></label><input class="input" type="password" name="password" minlength="6" maxlength="128" autocomplete="current-password" placeholder="รหัสผ่านอย่างน้อย 6 ตัวอักษร" required></div>
+      <p class="xs fa" style="margin-top:8px">หากยังไม่เคยตั้งบัญชี ให้เลือก “เปิดใช้งานครั้งแรก” และใช้ข้อมูลยืนยันที่เจ้าหน้าที่ทะเบียนออกให้</p>
       <div id="lmsg2"></div><button class="btn primary block" style="margin-top:13px" type="submit">เข้าสู่ระบบสมาชิก</button>
+      <button class="btn ghost block" style="margin-top:8px" type="button" data-act="memberActivateToggle">เปิดใช้งานบัญชีครั้งแรก</button>
+    </form>
+    <form id="memberActivateForm" data-form="memberActivate" hidden>
+      <div class="center" style="padding:8px 0 12px"><b style="font-size:17px">เปิดใช้งานบัญชีสมาชิก</b><div class="xs fa">ยืนยันตัวตนด้วยข้อมูลที่เจ้าหน้าที่ทะเบียนออกให้ แล้วตั้ง Username และ Password ของท่านเอง</div></div>
+      <div class="field"><label>เลขบัตรประชาชน 13 หลัก <b>*</b></label><input class="input mono" name="idCard" inputmode="numeric" pattern="[0-9]{13}" maxlength="13" autocomplete="off" required></div>
+      <div class="field"><label>รหัสเปิดใช้งาน 6 หลัก <b>*</b></label><input class="input mono" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div>
+      <div class="field"><label>ตั้ง Username <b>*</b></label><input class="input" name="username" minlength="4" maxlength="20" pattern="[A-Za-z0-9_]{4,20}" autocomplete="username" placeholder="อังกฤษ ตัวเลข หรือ _ (4–20 ตัว)" required></div>
+      <div class="field"><label>ตั้ง Password <b>*</b></label><input class="input" name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" required></div>
+      <div class="field"><label>ยืนยัน Password <b>*</b></label><input class="input" name="confirmPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" required></div>
+      <div id="lmsgActivate"></div><button class="btn primary block" style="margin-top:13px" type="submit">ยืนยันและเปิดบัญชี</button>
+      <button class="btn ghost block" style="margin-top:8px" type="button" data-act="memberActivateToggle">กลับไปเข้าสู่ระบบ</button>
     </form>
     <form id="trackForm" data-form="trackApp" hidden>
       <div class="field"><label>เลขที่ใบสมัคร <b>*</b></label><input class="input mono" name="appNo" placeholder="APP-2569-0011" required></div>
@@ -2021,7 +2026,7 @@ const mpStatus={active:'เป็นสมาชิก / ใช้งานป�
 function mpGetToken(){return MP.token||sessionStorage.getItem('mp_session')||''}
 function mpClear(){MP.token=null;MP.expiresAt=null;MP.member=null;MP.payments=[];MP.offset=0;MP.total=0;sessionStorage.removeItem('mp_session');}
 async function mpRequest(action,payload={}){
-  if(action==='member_change_pin')throw new Error('V100 Preview ปิดการเปลี่ยนรหัสยืนยันบนระบบจริง');
+  if(action==='member_change_pin')throw new Error('ระบบเปลี่ยนรหัสแบบเดิมถูกยกเลิกแล้ว');
   const token=mpGetToken();
   if(!token)throw new Error('เซสชันสมาชิกหมดอายุ กรุณาเข้าสู่ระบบใหม่');
   const r=await fetch(SB.cfg.url+'/functions/v1/member-portal',{
@@ -2075,14 +2080,20 @@ function mpRenderPayments(){
   );
 }
 function mpRenderSecurity(note=''){
+  const username=String(MP.member?.username||'');
   return mpShell('security',
     (note?'<div class="bn ok">'+esc(note)+'</div>':'')+
-    '<div class="card mp-section"><div class="ch"><h3>เปลี่ยนรหัสยืนยันสมาชิก</h3></div><p class="xs fa">กำหนดรหัสใหม่ 6 หลัก โดยต้องยืนยันรหัสเดิมก่อน ระบบจะยกเลิกเซสชันอื่นของบัญชีนี้เพื่อความปลอดภัย</p>'+
-    '<form data-form="memberChangePin" id="mpPinForm"><div class="field"><label>รหัสเดิม 6 หลัก</label><input class="input mono" name="currentPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required></div>'+
-    '<div class="field"><label>รหัสใหม่ 6 หลัก</label><input class="input mono" name="newPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required></div>'+
-    '<div class="field"><label>ยืนยันรหัสใหม่</label><input class="input mono" name="confirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required></div>'+
-    '<div id="mpPinMsg"></div><button class="btn primary block" type="submit">บันทึกรหัสใหม่</button></form></div>'+
-    '<div class="bn warn">'+ic('alert')+'<div>อย่าใช้วันเกิด เลขเรียง หรือรหัสเดียวกับบริการอื่น และห้ามบอกรหัสให้บุคคลอื่น</div></div>'
+    '<div class="card mp-section"><div class="ch"><h3>เปลี่ยน Username</h3></div><p class="xs fa">ใช้รหัสผ่านปัจจุบันยืนยันก่อนเปลี่ยน Username ใหม่ (4–20 ตัว)</p>'+
+    '<form data-form="memberChangeUsername" id="mpUsernameForm"><div class="field"><label>Username ปัจจุบัน</label><input class="input" value="'+esc(username)+'" readonly></div>'+
+    '<div class="field"><label>Username ใหม่</label><input class="input" name="username" minlength="4" maxlength="20" pattern="[A-Za-z0-9_]{4,20}" required></div>'+
+    '<div class="field"><label>Password ปัจจุบัน</label><input class="input" name="currentPassword" type="password" autocomplete="current-password" required></div>'+
+    '<div id="mpUsernameMsg"></div><button class="btn primary block" type="submit">บันทึก Username</button></form></div>'+
+    '<div class="card mp-section"><div class="ch"><h3>เปลี่ยน Password</h3></div><p class="xs fa">Password ใหม่อย่างน้อย 6 ตัวอักษร ระบบจะยกเลิกเซสชันอื่นของบัญชีนี้</p>'+
+    '<form data-form="memberChangePassword" id="mpPasswordForm"><div class="field"><label>Password ปัจจุบัน</label><input class="input" name="currentPassword" type="password" autocomplete="current-password" required></div>'+
+    '<div class="field"><label>Password ใหม่</label><input class="input" name="newPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" required></div>'+
+    '<div class="field"><label>ยืนยัน Password ใหม่</label><input class="input" name="confirmPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" required></div>'+
+    '<div id="mpPasswordMsg"></div><button class="btn primary block" type="submit">บันทึก Password</button></form></div>'+
+    '<div class="bn warn">'+ic('alert')+'<div>ไม่ใช้รหัสผ่านเดียวกับบริการอื่น และไม่เปิดเผยข้อมูลเข้าสู่ระบบแก่ผู้อื่น</div></div>'
   );
 }
 function mpOpen(active='overview'){
@@ -2094,30 +2105,52 @@ async function mpLoadPayments(offset=0){
   MP.payments=Array.isArray(j.payments)?j.payments:[];
   MP.offset=Number(j.offset)||0;MP.total=Number(j.total)||MP.payments.length;
 }
-async function memberLogin(idCard,pin){
+async function memberLogin(username,password){
   const msg=$('#lmsg2'),btn=$('#memberForm button[type="submit"]');
-  idCard=String(idCard||'').replace(/\D/g,'');pin=String(pin||'').trim();
-  if(!idOK(idCard)||!/^\d{6}$/.test(pin)){
-    msg.innerHTML='<div class="bn bad" style="margin-top:12px">กรุณาตรวจสอบเลขบัตรประชาชน 13 หลักและรหัสยืนยัน 6 หลัก</div>';beep('err');return;
+  username=String(username||'').trim().toLowerCase();password=String(password||'');
+  if(!/^[a-z0-9_]{4,20}$/.test(username)||password.length<6||password.length>128){
+    msg.innerHTML='<div class="bn bad" style="margin-top:12px">กรุณาตรวจสอบ Username และ Password</div>';beep('err');return;
   }
   btn.disabled=true;btn.textContent='กำลังตรวจสอบ…';
   msg.innerHTML='<div class="bn info" style="margin-top:12px">กำลังตรวจสอบข้อมูลอย่างปลอดภัย</div>';
   try{
     const r=await fetch(SB.cfg.url+'/functions/v1/member-portal',{
       method:'POST',headers:{apikey:SB.cfg.key,'Content-Type':'application/json'},
-      body:JSON.stringify({action:'member_login',id_card:idCard,pin})
+      body:JSON.stringify({action:'member_login',username,password})
     });
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'ไม่สามารถตรวจสอบข้อมูลได้');
-    if(!j.session_token)throw new Error('ระบบยืนยันตัวตนรุ่นใหม่ยังไม่พร้อมใช้งาน กรุณาอัปเดต Edge Function member-portal เป็น v69 ก่อน');
+    if(!j.session_token)throw new Error('ระบบสมาชิกยังไม่พร้อมใช้งาน กรุณาติดต่อเจ้าหน้าที่');
     MP.token=j.session_token;MP.expiresAt=j.expires_at||null;MP.member=j.member||{};
     sessionStorage.setItem('mp_session',MP.token);
     MP.payments=Array.isArray(j.payments)?j.payments:[];MP.offset=0;MP.total=Number(j.payments_total)||MP.payments.length;
-    MP.lastActivity=Date.now();
-    msg.innerHTML='';$('#memberForm').reset();
-    mpOpen('overview');beep('ok');
+    MP.lastActivity=Date.now();msg.innerHTML='';$('#memberForm').reset();mpOpen('overview');beep('ok');
   }catch(e){msg.innerHTML='<div class="bn bad" style="margin-top:12px">'+esc(e.message||'ตรวจสอบไม่สำเร็จ')+'</div>';beep('err')}
   finally{btn.disabled=false;btn.textContent='เข้าสู่ระบบสมาชิก'}
+}
+async function memberActivate(f){
+  const idCard=String(f.idCard.value||'').replace(/\D/g,''),pin=String(f.pin.value||'').trim();
+  const username=String(f.username.value||'').trim().toLowerCase(),password=String(f.password.value||''),confirmPassword=String(f.confirmPassword.value||'');
+  const msg=$('#lmsgActivate'),btn=f.querySelector('button[type="submit"]');
+  if(!idOK(idCard)||!/^\d{6}$/.test(pin)){msg.innerHTML='<div class="bn bad">กรุณาตรวจสอบเลขบัตรประชาชนและรหัสเปิดใช้งาน</div>';return}
+  if(!/^[a-z0-9_]{4,20}$/.test(username)){msg.innerHTML='<div class="bn bad">Username ต้องมี 4–20 ตัว ใช้ภาษาอังกฤษ ตัวเลข หรือ _ เท่านั้น</div>';return}
+  if(password.length<6||password.length>128){msg.innerHTML='<div class="bn bad">Password ต้องมีอย่างน้อย 6 ตัวอักษร</div>';return}
+  if(password!==confirmPassword){msg.innerHTML='<div class="bn bad">Password และการยืนยันไม่ตรงกัน</div>';return}
+  btn.disabled=true;btn.textContent='กำลังเปิดบัญชี…';
+  try{
+    const r=await fetch(SB.cfg.url+'/functions/v1/member-portal',{
+      method:'POST',headers:{apikey:SB.cfg.key,'Content-Type':'application/json'},
+      body:JSON.stringify({action:'member_activate',id_card:idCard,pin,username,password})
+    });
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'ไม่สามารถเปิดใช้งานบัญชีได้');
+    if(!j.session_token)throw new Error('เปิดบัญชีสำเร็จแต่ยังเริ่มเซสชันไม่ได้ กรุณาเข้าสู่ระบบอีกครั้ง');
+    MP.token=j.session_token;MP.expiresAt=j.expires_at||null;MP.member=j.member||{};
+    sessionStorage.setItem('mp_session',MP.token);MP.payments=Array.isArray(j.payments)?j.payments:[];
+    MP.offset=0;MP.total=Number(j.payments_total)||MP.payments.length;MP.lastActivity=Date.now();
+    f.reset();msg.innerHTML='';mpOpen('overview');beep('ok');
+  }catch(e){msg.innerHTML='<div class="bn bad">'+esc(e.message||'เปิดบัญชีไม่สำเร็จ')+'</div>';beep('err')}
+  finally{btn.disabled=false;btn.textContent='ยืนยันและเปิดบัญชี'}
 }
 async function mpMemberPortalTab(d){
   const tab=['overview','profile','payments','security'].includes(d.tab)?d.tab:'overview';
@@ -2134,15 +2167,23 @@ async function mpMemberPortalLogout(){
   try{await mpRequest('member_logout')}catch(e){}
   mpClear();closeModal();toast('ออกจากระบบสมาชิกเรียบร้อย','info');
 }
-async function memberChangePin(f){
-  const current_pin=f.currentPin.value.trim(),new_pin=f.newPin.value.trim(),confirm_pin=f.confirmPin.value.trim(),msg=$('#mpPinMsg');
-  if(!/^\d{6}$/.test(current_pin)||!/^\d{6}$/.test(new_pin)){msg.innerHTML='<div class="bn bad">กรุณากรอกรหัสให้ครบ 6 หลัก</div>';return}
-  if(new_pin!==confirm_pin){msg.innerHTML='<div class="bn bad">รหัสใหม่และการยืนยันไม่ตรงกัน</div>';return}
-  if(current_pin===new_pin){msg.innerHTML='<div class="bn warn">รหัสใหม่ต้องแตกต่างจากรหัสเดิม</div>';return}
+async function memberChangePassword(f){
+  const current_password=f.currentPassword.value,new_password=f.newPassword.value,confirm=f.confirmPassword.value,msg=$('#mpPasswordMsg');
+  if(current_password.length<6||new_password.length<6||new_password.length>128){msg.innerHTML='<div class="bn bad">Password ต้องมีอย่างน้อย 6 ตัวอักษร</div>';return}
+  if(new_password!==confirm){msg.innerHTML='<div class="bn bad">Password ใหม่และการยืนยันไม่ตรงกัน</div>';return}
+  if(current_password===new_password){msg.innerHTML='<div class="bn warn">Password ใหม่ต้องแตกต่างจากรหัสเดิม</div>';return}
   const btn=f.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='กำลังบันทึก…';
-  try{await mpRequest('member_change_pin',{current_pin,new_pin});f.reset();mpOpen('security');$('#md .mb').insertAdjacentHTML('afterbegin','<div class="bn ok">เปลี่ยนรหัสยืนยันเรียบร้อยแล้ว</div>');}
-  catch(e){msg.innerHTML='<div class="bn bad">'+esc(e.message||'เปลี่ยนรหัสไม่สำเร็จ')+'</div>'}
-  finally{btn.disabled=false;btn.textContent='บันทึกรหัสใหม่'}
+  try{await mpRequest('member_change_password',{current_password,new_password});f.reset();mpOpen('security');$('#md .mb').insertAdjacentHTML('afterbegin','<div class="bn ok">เปลี่ยน Password เรียบร้อยแล้ว</div>')}
+  catch(e){msg.innerHTML='<div class="bn bad">'+esc(e.message||'เปลี่ยน Password ไม่สำเร็จ')+'</div>'}
+  finally{btn.disabled=false;btn.textContent='บันทึก Password'}
+}
+async function memberChangeUsername(f){
+  const current_password=f.currentPassword.value,username=f.username.value.trim().toLowerCase(),msg=$('#mpUsernameMsg');
+  if(!/^[a-z0-9_]{4,20}$/.test(username)){msg.innerHTML='<div class="bn bad">Username ต้องมี 4–20 ตัว ใช้ภาษาอังกฤษ ตัวเลข หรือ _ เท่านั้น</div>';return}
+  const btn=f.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='กำลังบันทึก…';
+  try{const j=await mpRequest('member_change_username',{current_password,username});MP.member.username=j.username||username;mpOpen('security');$('#md .mb').insertAdjacentHTML('afterbegin','<div class="bn ok">เปลี่ยน Username เรียบร้อยแล้ว</div>')}
+  catch(e){msg.innerHTML='<div class="bn bad">'+esc(e.message||'เปลี่ยน Username ไม่สำเร็จ')+'</div>'}
+  finally{btn.disabled=false;btn.textContent='บันทึก Username'}
 }
 async function restoreMemberPortal(){
   const token=sessionStorage.getItem('mp_session');if(!token)return;
@@ -3173,7 +3214,7 @@ A.sidebar=()=>{const s=$('#side');s.classList.toggle('open');$('#scrim').classLi
 A.scrimClose=()=>{closeDrawer();$('#side').classList.remove('open');$('#scrim').classList.remove('on')};
 A.theme=()=>{S.settings.theme=S.settings.theme==='night'?'paper':'night';document.documentElement.dataset.theme=S.settings.theme;audit('ui.theme',S.settings.theme,'สลับธีม');save();renderTop();toast('สลับเป็นธีม'+(S.settings.theme==='night'?'ค่ำคืนวัด':'กระดาษ'),'info')};
 A.sound=()=>{sound=!sound;S.settings.sound=sound;save();renderTop();if(sound)beep('ok');toast('เสียงตอบกลับ: '+(sound?'เปิด':'ปิด'),'info')};
-A.loginTab=d=>{$$('#ltabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===d.t));$('#staffForm').hidden=d.t!=='staff';$('#memberForm').hidden=d.t!=='member';$('#trackForm').hidden=d.t!=='track'};
+A.loginTab=d=>{$('#ltabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===d.t));$('#staffForm').hidden=d.t!=='staff';$('#memberForm').hidden=d.t!=='member';$('#memberActivateForm').hidden=true;$('#trackForm').hidden=true};
 A.fill=d=>{A.loginTab({t:'staff'});$('#staffForm').u.value=d.u;$('#staffForm').p.value=d.p;toast('กรอกบัญชีทดสอบแล้ว กดเข้าสู่ระบบ','info')};
 A.fillMember=()=>{};
 A.fillTrack=(d,el)=>{A.loginTab({t:'track'});$('#trackForm').appNo.value=el.dataset.no||'';$('#trackForm').last4.value=el.dataset.l4||''};
@@ -3677,9 +3718,11 @@ function palResults(q){
 A.palRun=d=>{const r=(window.__pal||[])[Number(d.i)];$('#pw').classList.remove('on');if(r)r.run()};
 /* ===== forms ===== */
 const F={};
-F.memberChangePin=memberChangePin;
+F.memberChangePassword=memberChangePassword;
+F.memberChangeUsername=memberChangeUsername;
+F.memberActivate=memberActivate;
 F.staffLogin=f=>login(f.u.value,f.p.value);
-F.memberLogin=f=>memberLogin(f.idCard.value.trim(),f.pin.value.trim());
+F.memberLogin=f=>memberLogin(f.username.value.trim(),f.password.value);
 F.trackApp=f=>{const no=f.appNo.value.trim().toUpperCase(),l4=f.last4.value.trim(),a=S.apps.find(x=>x.no.toUpperCase()===no&&x.data.idc.slice(-4)===l4),msg=$('#lmsg3');
   if(!a){msg.innerHTML='<div class="bn bad" style="margin-top:12px">ไม่พบใบสมัครที่ตรงกับเลขที่และเลขบัตร 4 ตัวท้าย</div>';beep('err');return}
   msg.innerHTML='';audit('app.track',a.no,'ผู้สมัครติดตามสถานะใบสมัครสาธารณะ');save();
@@ -4929,12 +4972,14 @@ setTimeout(()=>restoreMemberPortal(),700);
 A.loginTab=d=>{
  const t=d&&d.t==='member'?'member':'staff';
  v63LockPublicLogin();
- const staff=$('#staffForm'),member=$('#memberForm');
+ const staff=$('#staffForm'),member=$('#memberForm'),activate=$('#memberActivateForm');
  if(staff)staff.hidden=t!=='staff';
  if(member)member.hidden=t!=='member';
- $$('#ltabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ if(activate)activate.hidden=true;
+ $('#ltabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
 };
-A.fillMember=A.fillTrack=()=>toast('กรุณาใช้เลขบัตรประชาชนและรหัสยืนยันที่เจ้าหน้าที่ออกให้','info');
+A.memberActivateToggle=()=>{const m=$('#memberForm'),a=$('#memberActivateForm');if(m&&a){m.hidden=!m.hidden;a.hidden=!a.hidden;$('#lmsg2').innerHTML='';$('#lmsgActivate').innerHTML=''}};
+A.fillMember=A.fillTrack=()=>toast('กรุณาเปิดใช้งานบัญชีสมาชิกด้วยข้อมูลยืนยันที่เจ้าหน้าที่ออกให้','info');
 {const gotoV62=A.goto;A.goto=d=>{if(d&&((d.p==='portal')||d.do==='track')){toast('พอร์ทัลสมาชิกและติดตามใบสมัครจะเปิดหลังพัฒนาการยืนยันตัวตนฝั่งสมาชิก','info');return}return gotoV62(d)}}
 /* An empty cloud may be initialized from a clean install. Existing local records require an explicit local-only import choice and confirmation. */
 {
