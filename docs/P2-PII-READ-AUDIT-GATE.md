@@ -18,6 +18,20 @@ Catalog-only inspection was used; no application, member, financial or audit-eve
 - Existing `private.v67_audit_row()` is a SECURITY DEFINER trigger function with an empty search_path. It creates INSERT/UPDATE/DELETE row-change events, serializes the hash chain with a transaction-scoped advisory lock, and inserts the event from a business-table trigger. It is not a callable read-audit API and must not be invoked as if it were one.
 - Existing audit row trigger behavior is tied to row mutations. A SELECT of applicant data does not fire it.
 
+## Verified application authorization semantics
+
+The Production catalog definitions were inspected directly (definitions only; no user or application rows were read):
+
+- `private.v67_has_permission(text)` is `STABLE SECURITY DEFINER`, owned by `postgres`, with an empty `search_path`. It looks up the caller from `auth.uid()` and requires `v67_profiles.is_active = true`.
+- `private.v67_user_has_permission(uuid,text)` has the same role/override decision logic but accepts a user UUID argument. Do not use a client-supplied UUID as an actor identity or as a substitute for `auth.uid()`.
+- For non-admin roles, a matching `permission_overrides` key takes precedence over the role default. Exact JSON text `"true"` grants; `"false"` denies; any other value fails closed. If the key is absent, the role default list applies.
+- Admin is an explicit unconditional grant in both helper functions; a permission override does not deny an Admin. This matches the standing requirement that Admin can do everything.
+- `private.v67_profile_role()` and `private.v67_profile_tambon()` both derive values from the active profile for `auth.uid()`; inactive/missing profiles yield NULL.
+- The current `v67_applications` SELECT policy is broader than the helper: Admin, Executive, and Auditor are granted row visibility without consulting `applications.read`; other roles require `private.v67_has_permission('applications.read')` and matching `tambon_id`.
+- Consequence: an Executive/Auditor override of `applications.read=false` does not remove application-row visibility under the current SELECT policy. The same override does make `v67_has_permission('applications.read')` false, but the policy's first role branch bypasses that check. This is a verified policy behavior, not an assumption.
+
+The summary endpoint therefore must be described as summary metadata subject to the existing RLS policy, not as a permission-override-aware restriction for Executive/Auditor. A future PII review RPC must apply its own explicit allowlist: Admin; or Registrar with active profile, effective `applications.read=true`, and same-tambon scope. Executive/Auditor remain summary-only in the PII review contract even though their current row-level policy is broader. Never treat the RLS SELECT policy alone as field-level PII authorization.
+
 ## Decision
 
 Do not reuse the existing row-mutation trigger as a PII read logger. Do not insert audit rows directly from browser code. Do not use the service-role key in the browser or to bypass application RLS.
