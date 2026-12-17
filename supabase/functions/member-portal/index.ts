@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { normalizeMemberUsername, validateMemberPassword, memberCredentialIsActivated } from "./member-credentials.mjs";
+import { getTrustedClientIp, MEMBER_PORTAL_RATE_LIMITS } from "./member-portal-rate-limit.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -9,8 +10,8 @@ const cors = {
   "Content-Type": "application/json",
   "Cache-Control": "no-store",
 };
-const reply = (status:number, body:Record<string,unknown>) =>
-  new Response(JSON.stringify(body), {status, headers:cors});
+const reply = (status:number, body:Record<string,unknown>, extraHeaders:Record<string,string> = {}) =>
+  new Response(JSON.stringify(body), {status, headers:{...cors,...extraHeaders}});
 const encoder = new TextEncoder();
 const ITERATIONS = 310000;
 const SESSION_HOURS = 12;
@@ -50,6 +51,30 @@ function randomSessionToken() {
 function bearer(req:Request) {
   return (req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"").trim();
 }
+async function enforcePublicRateLimit(req:Request, db:any, action:string, serviceKey:string) {
+  const policy = MEMBER_PORTAL_RATE_LIMITS[action as keyof typeof MEMBER_PORTAL_RATE_LIMITS];
+  if (!policy) return {blocked:false};
+  const clientIp = getTrustedClientIp(req.headers);
+  // Fail closed until the hosted Supabase gateway supplies its trusted client-IP header.
+  if (!clientIp) return {blocked:true,status:503,message:"ระบบตรวจสอบความปลอดภัยยังไม่พร้อม กรุณาลองใหม่ภายหลัง"};
+  const hmacKey = await crypto.subtle.importKey(
+    "raw", encoder.encode(serviceKey), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]
+  );
+  const digest = new Uint8Array(await crypto.subtle.sign(
+    "HMAC", hmacKey, encoder.encode(action + ":" + clientIp)
+  ));
+  const keyHash = Array.from(digest, b => b.toString(16).padStart(2,"0")).join("");
+  const {data,error} = await db.rpc("v67_member_portal_check_ip_rate_limit", {
+    p_key_hash:keyHash, p_limit:policy.limit, p_window_seconds:policy.windowSeconds
+  });
+  if (error) throw error;
+  const result = Array.isArray(data) ? data[0] : data;
+  if (!result || typeof result.allowed !== "boolean") throw new Error("Invalid member portal rate limit response");
+  return result.allowed
+    ? {blocked:false}
+    : {blocked:true,status:429,retryAfter:Math.max(1,Number(result.retry_after_seconds)||1),message:"มีคำขอเข้าสู่ระบบมากเกินไป กรุณารอสักครู่แล้วลองใหม่"};
+}
+
 async function issueSession(db:any, memberId:string) {
   const raw=randomSessionToken();
   const expiresAt=new Date(Date.now()+SESSION_HOURS*60*60*1000).toISOString();
@@ -170,6 +195,10 @@ Deno.serve(async(req:Request)=>{
     const db=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const body=await req.json().catch(()=>({}));
     const action=String(body.action||"");
+    if(action==="member_login"||action==="member_activate") {
+      const limited=await enforcePublicRateLimit(req,db,action,serviceKey);
+      if(limited.blocked) return reply(limited.status||503,{error:limited.message||"ระบบไม่พร้อมใช้งาน"},limited.retryAfter?{"Retry-After":String(limited.retryAfter)}:{});
+    }
 
     if(action==="member_activate") {
       const idCard=String(body.id_card||"").replace(/\D/g,"");
@@ -231,9 +260,6 @@ Deno.serve(async(req:Request)=>{
         .select("id,member_code,prefix,first_name,last_name,full_name,phone,member_status,applied_at,coverage_start,tambon_id")
         .eq("id",verified.cred.member_id).maybeSingle();
       if(memberErr||!member) return reply(401,{error:GENERIC});
-      await db.from("v67_member_portal_credentials").update({
-        failed_attempts:0,locked_until:null,last_login_at:new Date().toISOString()
-      }).eq("member_id",member.id);
       const [paymentsResult,tambon]=await Promise.all([
         db.from("v67_payments").select("id,receipt_no,payment_type,payment_period,amount,payment_method,payment_status,paid_at",{count:"exact"})
           .eq("member_id",member.id).eq("payment_status","paid").order("paid_at",{ascending:false}).range(0,49),
