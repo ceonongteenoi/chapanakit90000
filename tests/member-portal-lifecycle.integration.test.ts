@@ -9,7 +9,7 @@ async function hashText(value:string) {
 }
 async function derive(value:string,salt:Uint8Array,iterations:number) {
   const key=await crypto.subtle.importKey("raw",encoder.encode(value),"PBKDF2",false,["deriveBits"]);
-  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations},key,256));
+  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:salt.slice().buffer,iterations},key,256));
 }
 
 class Query {
@@ -119,39 +119,39 @@ Deno.test("member lifecycle: activate, login, change username/password, retain c
   const activation=await request("member_activate",{id_card:idCard,pin,username:"member_01",password:"start123"});
   assert.equal(activation.status,200);
   assert.ok(activation.body.session_token.startsWith("mp_"));
-  assertEquals(activation.body.member.username,"member_01");
+  assert.equal(activation.body.member.username,"member_01");
   const credential=db.tables.v67_member_portal_credentials[0];
   assert.notEqual(credential.pin_hash,pin);
   assert.ok(credential.activated_at);
-  assertEquals(credential.failed_attempts,0);
+  assert.equal(credential.failed_attempts,0);
 
   const login=await request("member_login",{username:"MEMBER_01",password:"start123"});
-  assertEquals(login.status,200);
+  assert.equal(login.status,200);
   const session=login.body.session_token;
   const me=await request("member_me",{},session);
-  assertEquals(me.status,200);
-  assertEquals(me.body.member.username,"member_01");
+  assert.equal(me.status,200);
+  assert.equal(me.body.member.username,"member_01");
 
   const usernameChange=await request("member_change_username",{current_password:"start123",username:"member_02"},session);
-  assertEquals(usernameChange.status,200);
-  assertEquals(usernameChange.body.username,"member_02");
+  assert.equal(usernameChange.status,200);
+  assert.equal(usernameChange.body.username,"member_02");
   const afterUsernameChange=await request("member_me",{},session);
-  assertEquals(afterUsernameChange.status,200);
+  assert.equal(afterUsernameChange.status,200);
   const oldLogin=await request("member_login",{username:"member_01",password:"start123"});
-  assertEquals(oldLogin.status,401);
+  assert.equal(oldLogin.status,401);
   const newLogin=await request("member_login",{username:"member_02",password:"start123"});
-  assertEquals(newLogin.status,200);
+  assert.equal(newLogin.status,200);
 
   const passwordChange=await request("member_change_password",{current_password:"start123",new_password:"changed123"},session);
-  assertEquals(passwordChange.status,200);
+  assert.equal(passwordChange.status,200);
   const newPasswordLogin=await request("member_login",{username:"member_02",password:"changed123"});
-  assertEquals(newPasswordLogin.status,200);
+  assert.equal(newPasswordLogin.status,200);
   const oldPasswordLogin=await request("member_login",{username:"member_02",password:"start123"});
-  assertEquals(oldPasswordLogin.status,401);
+  assert.equal(oldPasswordLogin.status,401);
   const logout=await request("member_logout",{},session);
-  assertEquals(logout.status,200);
+  assert.equal(logout.status,200);
   const afterLogout=await request("member_me",{},session);
-  assertEquals(afterLogout.status,401);
+  assert.equal(afterLogout.status,401);
 
   const actions=db.tables.v67_member_portal_events.map(e=>e.action);
   for(const action of ["member_activate","member_login","username_change","password_change","member_logout"])assert.ok(actions.includes(action));
@@ -160,25 +160,25 @@ Deno.test("member lifecycle: activate, login, change username/password, retain c
 Deno.test("failed passwords increment atomic lockout; correct password is rejected during lockout",async()=>{
   const {db,idCard,pin,request}=await fixture();
   const activation=await request("member_activate",{id_card:idCard,pin,username:"member_01",password:"start123"});
-  assertEquals(activation.status,200);
+  assert.equal(activation.status,200);
   for(let i=0;i<5;i++){
     const failed=await request("member_login",{username:"member_01",password:"wrong123"});
-    assertEquals(failed.status,401);
+    assert.equal(failed.status,401);
   }
-  assertEquals(db.tables.v67_member_portal_credentials[0].failed_attempts,5);
+  assert.equal(db.tables.v67_member_portal_credentials[0].failed_attempts,5);
   assert.ok(db.tables.v67_member_portal_credentials[0].locked_until);
   const correct=await request("member_login",{username:"member_01",password:"start123"});
-  assertEquals(correct.status,401);
+  assert.equal(correct.status,401);
 });
 
 Deno.test("missing trusted IP fails closed and request rate limits return Retry-After",async()=>{
   // Use a separate handler for the missing-header case.
-  const {db}=await fixture();
+  const {db,request}=await fixture();
   const handler=createMemberPortalHandler({createClient:()=>db,env:(key:string)=>key==="SUPABASE_URL"?"https://example.supabase.co":key==="SUPABASE_SERVICE_ROLE_KEY"?"test-service-key":undefined});
   const noIp=await handler(new Request("https://edge.test/member-portal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"member_login",username:"member_01",password:"start123"})}));
-  assertEquals(noIp.status,503);
+  assert.equal(noIp.status,503);
   let limited:any;
   for(let i=0;i<21;i++)limited=await request("member_activate",{},"","203.0.113.11");
-  assertEquals(limited.status,429);
+  assert.equal(limited.status,429);
   assert.ok(limited.headers.get("Retry-After"));
 });
