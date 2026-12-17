@@ -400,16 +400,17 @@ export function createMemberPortalHandler(deps: {
       const pin=randomPin();
       const salt=crypto.getRandomValues(new Uint8Array(16));
       const hash=await derive(pin,salt,ITERATIONS);
+      // Revoke existing sessions first. If revocation fails, do not replace the credential.
+      // If the subsequent upsert fails, the member must sign in again, which is the safer failure mode.
+      const {error:revokeError}=await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
+        .eq("member_id",member.id).is("revoked_at",null);
+      if(revokeError) throw revokeError;
       const {error:saveError}=await db.from("v67_member_portal_credentials").upsert({
         member_id:member.id,pin_salt:b64(salt),pin_hash:b64(hash),iterations:ITERATIONS,
         username:null,password_salt:null,password_hash:null,password_iterations:null,activated_at:null,password_updated_at:null,
         failed_attempts:0,locked_until:null,pin_updated_at:new Date().toISOString(),created_by:auth.user.id
       },{onConflict:"member_id"});
       if(saveError) throw saveError;
-      // A staff-issued replacement PIN invalidates every previously issued member session.
-      const {error:revokeError}=await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
-        .eq("member_id",member.id).is("revoked_at",null);
-      if(revokeError) throw revokeError;
       await recordPortalEvent(db,{
         action:"pin_issue",member_id:member.id,member_code:member.member_code,
         actor_id:auth.user.id,metadata:{actor_role:profile.app_role}
