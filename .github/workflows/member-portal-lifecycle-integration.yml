@@ -1,0 +1,31 @@
+name: Member Portal Lifecycle Integration
+
+on:
+  push:
+    branches:
+      - fix/admin-intelligence-content-range-semantics
+    paths:
+      - "supabase/functions/member-portal/**"
+      - "tests/member-portal-lifecycle.integration.test.ts"
+      - ".github/workflows/member-portal-lifecycle-integration.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/member-portal/**"
+      - "tests/member-portal-lifecycle.integration.test.ts"
+      - ".github/workflows/member-portal-lifecycle-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lifecycle-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run isolated member portal lifecycle integration tests
+        run: deno test --allow-net tests/member-portal-lifecycle.integration.test.ts

@@ -31,7 +31,7 @@ function unb64(s:string) {
 }
 async function derive(pin:string, salt:Uint8Array, iterations:number) {
   const key = await crypto.subtle.importKey("raw", encoder.encode(pin), "PBKDF2", false, ["deriveBits"]);
-  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations},key,256));
+  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:salt.slice().buffer,iterations},key,256));
 }
 function equal(a:Uint8Array,b:Uint8Array) {
   if(a.length!==b.length) return false;
@@ -92,23 +92,29 @@ async function getMemberSession(req:Request,db:any) {
   const {data:session,error}=await db.from("v67_member_portal_sessions")
     .select("id,member_id,expires_at,last_seen_at,revoked_at")
     .eq("token_hash",hash).maybeSingle();
-  if(error||!session||session.revoked_at) return {error:"เซสชันสมาชิกไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่"};
+  if(error) throw error;
+  if(!session||session.revoked_at) return {error:"เซสชันสมาชิกไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่"};
   const now=Date.now();
   if(new Date(session.expires_at).getTime()<=now) {
-    await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()}).eq("id",session.id);
+    const {error:revokeError}=await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()}).eq("id",session.id);
+    if(revokeError) throw revokeError;
     return {error:"เซสชันสมาชิกหมดอายุ กรุณาเข้าสู่ระบบใหม่"};
   }
   if(session.last_seen_at && now-new Date(session.last_seen_at).getTime()>IDLE_MINUTES*60*1000) {
-    await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()}).eq("id",session.id);
+    const {error:revokeError}=await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()}).eq("id",session.id);
+    if(revokeError) throw revokeError;
     return {error:"ไม่มีการใช้งานเกิน 30 นาที กรุณาเข้าสู่ระบบใหม่"};
   }
   const {data:member,error:memberError}=await db.from("v67_members")
     .select("id,member_code,prefix,first_name,last_name,full_name,phone,member_status,applied_at,coverage_start,tambon_id")
     .eq("id",session.member_id).maybeSingle();
-  if(memberError||!member) return {error:"ไม่พบข้อมูลสมาชิก"};
-  const {data:credential}=await db.from("v67_member_portal_credentials")
+  if(memberError) throw memberError;
+  if(!member) return {error:"ไม่พบข้อมูลสมาชิก"};
+  const {data:credential,error:credentialError}=await db.from("v67_member_portal_credentials")
     .select("username").eq("member_id",session.member_id).maybeSingle();
-  await db.from("v67_member_portal_sessions").update({last_seen_at:new Date().toISOString()}).eq("id",session.id);
+  if(credentialError) throw credentialError;
+  const {error:touchError}=await db.from("v67_member_portal_sessions").update({last_seen_at:new Date().toISOString()}).eq("id",session.id);
+  if(touchError) throw touchError;
   return {session,member,username:credential?.username||null};
 }
 async function getTambon(db:any,tambonId:string|null) {
@@ -183,16 +189,22 @@ async function verifyPassword(db:any, username:string, password:string) {
   return {ok:true,cred};
 }
 
-Deno.serve(async(req:Request)=>{
+export function createMemberPortalHandler(deps: {
+  createClient?: (...args:any[])=>any;
+  env?: (name:string)=>string|undefined;
+} = {}) {
+  const clientFactory = deps.createClient || createClient;
+  const readEnv = deps.env || ((name:string)=>Deno.env.get(name));
+  return async(req:Request)=>{
   if(req.method==="OPTIONS") return new Response("ok",{headers:cors});
   if(req.method!=="POST") return reply(405,{error:"Method not allowed"});
   try {
-    const url=Deno.env.get("SUPABASE_URL")||"";
-    const secretMapRaw=Deno.env.get("SUPABASE_SECRET_KEYS");
+    const url=readEnv("SUPABASE_URL")||"";
+    const secretMapRaw=readEnv("SUPABASE_SECRET_KEYS");
     const secretMap=secretMapRaw?JSON.parse(secretMapRaw):{};
-    const serviceKey=secretMap.default||Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||Deno.env.get("SUPABASE_SECRET_KEY")||"";
+    const serviceKey=secretMap.default||readEnv("SUPABASE_SERVICE_ROLE_KEY")||readEnv("SUPABASE_SECRET_KEY")||"";
     if(!url||!serviceKey) return reply(500,{error:"Server configuration missing"});
-    const db=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+    const db=clientFactory(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const body=await req.json().catch(()=>({}));
     const action=String(body.action||"");
     if(action==="member_login"||action==="member_activate") {
@@ -226,7 +238,7 @@ Deno.serve(async(req:Request)=>{
         username,password_salt:b64(salt),password_hash:b64(hash),password_iterations:ITERATIONS,
         activated_at:new Date().toISOString(),password_updated_at:new Date().toISOString(),
         pin_salt:b64(retiredSalt),pin_hash:b64(retiredHash),iterations:ITERATIONS,
-        failed_attempts:0,locked_until:null,last_login_at:new Date().toISOString()
+        last_login_at:new Date().toISOString()
       }).eq("member_id",member.id).is("username",null).or("locked_until.is.null,locked_until.lte."+new Date().toISOString()).select("member_id").maybeSingle();
       if(saveError) {
         if(saveError.code==="23505") return reply(409,{error:"Username นี้ถูกใช้แล้ว กรุณาเลือกชื่ออื่น"});
@@ -298,7 +310,10 @@ Deno.serve(async(req:Request)=>{
         const newPassword=String(body.new_password||"");
         if(!validateMemberPassword(currentPassword)||!validateMemberPassword(newPassword)||currentPassword===newPassword)
           return reply(400,{error:"กรุณาตรวจสอบรหัสผ่านเดิมและรหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)"});
-        const verified=await verifyPassword(db,String((await db.from("v67_member_portal_credentials").select("username").eq("member_id",member.id).maybeSingle()).data?.username||""),currentPassword);
+        const {data:currentCredential,error:credentialError}=await db.from("v67_member_portal_credentials")
+          .select("username").eq("member_id",member.id).maybeSingle();
+        if(credentialError) throw credentialError;
+        const verified=await verifyPassword(db,String(currentCredential?.username||""),currentPassword);
         if(!verified.ok) return reply(401,{error:GENERIC});
         const salt=crypto.getRandomValues(new Uint8Array(16));
         const hash=await derive(newPassword,salt,ITERATIONS);
@@ -307,8 +322,9 @@ Deno.serve(async(req:Request)=>{
           password_updated_at:new Date().toISOString()
         }).eq("member_id",member.id);
         if(saveError) throw saveError;
-        await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
+        const {error:revokeError}=await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
           .eq("member_id",member.id).neq("id",session.id).is("revoked_at",null);
+        if(revokeError) throw revokeError;
         await recordPortalEvent(db,{
           action:"password_change",member_id:member.id,member_code:member.member_code,metadata:{channel:"member_portal"}
       });
@@ -318,7 +334,8 @@ Deno.serve(async(req:Request)=>{
         const currentPassword=String(body.current_password||"");
         const username=normalizeMemberUsername(body.username);
         if(!validateMemberPassword(currentPassword)||!username) return reply(400,{error:"กรุณาตรวจสอบ Username และรหัสผ่านปัจจุบัน"});
-        const {data:current}=await db.from("v67_member_portal_credentials").select("username").eq("member_id",member.id).maybeSingle();
+        const {data:current,error:credentialError}=await db.from("v67_member_portal_credentials").select("username").eq("member_id",member.id).maybeSingle();
+        if(credentialError) throw credentialError;
         const verified=await verifyPassword(db,String(current?.username||""),currentPassword);
         if(!verified.ok) return reply(401,{error:GENERIC});
         const {error:saveError}=await db.from("v67_member_portal_credentials").update({username}).eq("member_id",member.id);
@@ -326,16 +343,18 @@ Deno.serve(async(req:Request)=>{
           if(saveError.code==="23505") return reply(409,{error:"Username นี้ถูกใช้แล้ว กรุณาเลือกชื่ออื่น"});
           throw saveError;
         }
-        await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
+        const {error:revokeError}=await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
           .eq("member_id",member.id).neq("id",session.id).is("revoked_at",null);
+        if(revokeError) throw revokeError;
         await recordPortalEvent(db,{
           action:"username_change",member_id:member.id,member_code:member.member_code,metadata:{channel:"member_portal"}
       });
         return reply(200,{ok:true,username});
       }
       if(action==="member_logout") {
-        await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
+        const {error:logoutError}=await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
           .eq("id",session.id);
+        if(logoutError) throw logoutError;
         await recordPortalEvent(db,{
           action:"member_logout",member_id:member.id,member_code:member.member_code,
           metadata:{channel:"member_portal"}
@@ -381,15 +400,17 @@ Deno.serve(async(req:Request)=>{
       const pin=randomPin();
       const salt=crypto.getRandomValues(new Uint8Array(16));
       const hash=await derive(pin,salt,ITERATIONS);
+      // Revoke existing sessions first. If revocation fails, do not replace the credential.
+      // If the subsequent upsert fails, the member must sign in again, which is the safer failure mode.
+      const {error:revokeError}=await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
+        .eq("member_id",member.id).is("revoked_at",null);
+      if(revokeError) throw revokeError;
       const {error:saveError}=await db.from("v67_member_portal_credentials").upsert({
         member_id:member.id,pin_salt:b64(salt),pin_hash:b64(hash),iterations:ITERATIONS,
         username:null,password_salt:null,password_hash:null,password_iterations:null,activated_at:null,password_updated_at:null,
         failed_attempts:0,locked_until:null,pin_updated_at:new Date().toISOString(),created_by:auth.user.id
       },{onConflict:"member_id"});
       if(saveError) throw saveError;
-      // A staff-issued replacement PIN invalidates every previously issued member session.
-      await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
-        .eq("member_id",member.id).is("revoked_at",null);
       await recordPortalEvent(db,{
         action:"pin_issue",member_id:member.id,member_code:member.member_code,
         actor_id:auth.user.id,metadata:{actor_role:profile.app_role}
@@ -402,4 +423,7 @@ Deno.serve(async(req:Request)=>{
     console.error(error);
     return reply(500,{error:"ระบบขัดข้องชั่วคราว กรุณาลองใหม่"});
   }
-});
+  };
+}
+
+if (import.meta.main) Deno.serve(createMemberPortalHandler());

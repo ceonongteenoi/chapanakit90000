@@ -46,3 +46,18 @@ Do not publish the frontend before both the migration and Edge Function are depl
 
 ## Remaining security check
 A gateway-level/IP-based rate limit for the public Edge Function still needs to be configured and verified before broad rollout. Application-level account lockout does not replace request-rate limiting against distributed or unknown-username traffic. This source change does not claim that such a gateway limit is active.
+
+
+## Isolated lifecycle integration coverage (source branch)
+
+- The Edge Function now exports an injectable request handler; production still starts it only when the module is the entry point. This permits exercising the same request handler without starting a server or using Production credentials.
+- `tests/member-portal-lifecycle.integration.test.ts` runs against an in-memory Supabase-compatible test double. It covers first activation (ID-card hash + one-time PIN), username/password login, case normalization, changing username, changing password, current-session continuity, revocation of other sessions, logout, failed-password lockout and IP request limits.
+- The test double uses real Web Crypto PBKDF2/HMAC/SHA-256 operations but does not connect to Supabase or read/write any real member/payment data. Its RPC behavior is a deterministic simulation; it does not prove PostgreSQL locking, RLS, gateway header provenance, or deployed Edge Function behavior.
+- GitHub Actions runs this isolated Deno suite separately. A later non-production Supabase smoke test is still required to validate actual migrations, RPC grants, schema compatibility, gateway headers and real PostgREST behavior before any Production rollout.
+- Activation no longer resets failed-attempt counters a second time after the atomic success RPC. Session lookup, activity refresh, expiry/idle revocation and staff PIN-reset revocation errors now fail closed. A staff PIN reset revokes existing sessions before replacing the credential, so a failed revocation cannot silently leave an old member session active while changing the credential. Username/password changes also check credential-read and session-revocation errors.
+
+## Production schema readiness check (read-only, 2026-12-17)
+
+A read-only metadata query against the linked Production Supabase project confirmed that the base credential, session and event tables exist, but the credential table still has only the original PIN columns. The Username/Password columns are not present. The IP rate-limit counter table is not present, and none of the three required RPCs (`record_failed_attempt`, `record_success`, `check_ip_rate_limit`) currently exists there.
+
+This is expected because the rollout migrations have not been applied. No rows were read from member/financial tables and no Production DDL, grants, Auth settings, Edge Functions or data were changed. Production must remain on the existing deployed behavior until a separately approved non-production validation and release sequence is completed.
