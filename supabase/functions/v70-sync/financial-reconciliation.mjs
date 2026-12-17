@@ -182,6 +182,11 @@ export function reconcileFundCollections(input = {}) {
     grossPayments: 0, grossDonations: 0, refunds: 0, netCollections: 0,
     paymentCount: 0, donationCount: 0, refundCount: 0,
   });
+  // Rows are already rounded to satang; normalize aggregate totals as well
+  // so binary floating-point addition cannot leak fractional satang.
+  for (const field of ["grossPayments", "grossDonations", "refunds", "netCollections"]) {
+    totals[field] = Number(totals[field].toFixed(2));
+  }
 
   return {
     rows: [...rows.values()],
