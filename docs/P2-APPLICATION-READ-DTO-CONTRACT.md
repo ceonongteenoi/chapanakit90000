@@ -48,4 +48,4 @@ Review DTO ส่งเฉพาะฟิลด์ที่ระบุใน al
 
 `tests/application-read-dto.test.mjs` covers summary allowlist, Admin/Registrar review gates, same-tambon requirement, ID-card last-four masking, omission of attachment/OCR/arbitrary fields, and malformed input.
 
-Tests are committed but have not yet been run by GitHub Actions. No runtime wiring, migration, Preview, Merge or Deploy has occurred.
+The five DTO contract tests were run locally with Node 22.16 and passed (5/5). The GitHub Actions workflow now runs both the DTO suite and browser PII source-inventory regression suite; no GitHub Actions run is available for this branch yet. No runtime wiring, migration, Preview, Merge or Deploy has occurred.
