@@ -5,12 +5,16 @@ on:
     branches: [main]
     paths:
       - "supabase/functions/v70-sync/**"
+      - "supabase/functions/member-portal/**"
+      - "supabase/migrations/**"
+      - "tests/member-portal-auth.test.mjs"
       - "tests/v70-sync-payment-refund.test.mjs"
       - "tests/financial-reconciliation.test.mjs"
       - "tests/financial-control-center.test.mjs"
       - "docs/financial-refund-contract.md"
       - "docs/financial-reconciliation-contract.md"
       - "index.html"
+      - "tests/member-portal-auth.test.mjs"
       - "tests/fund-mapping-regression.mjs"
       - "tests/v91-regression.mjs"
       - "tests/v70-sync-source-baseline.test.mjs"
@@ -23,7 +27,10 @@ on:
     branches: [fix/admin-intelligence-content-range-semantics]
     paths:
       - "supabase/functions/v70-sync/**"
+      - "supabase/functions/member-portal/**"
+      - "supabase/migrations/**"
       - "index.html"
+      - "tests/member-portal-auth.test.mjs"
       - "tests/financial-control-center.test.mjs"
       - "tests/v70-sync-source-baseline.test.mjs"
       - "tests/v70-sync-expense-transition.test.mjs"
@@ -43,6 +50,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Test member Username and Password authentication policy
+        run: node --test tests/member-portal-auth.test.mjs
       - name: Verify reviewed source snapshot
         run: node tests/v70-sync-source-baseline.test.mjs
       - name: Test proposed expense transition guard
