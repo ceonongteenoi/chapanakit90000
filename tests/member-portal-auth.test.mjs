@@ -103,7 +103,7 @@ test("member portal applies IP rate limits before password hashing and fails clo
   assert.match(source,/getTrustedClientIp\(req\.headers\)/);
   assert.match(source,/v67_member_portal_check_ip_rate_limit/);
   assert.match(source,/HMAC/);
-  assert.match(source,/if\(!clientIp\) return \{blocked:true,status:503/);
+  assert.match(source,/if\s*\(!clientIp\)\s*return\s*\{blocked:true,status:503/);
   assert.match(source,/status:429,retryAfter/);
   assert.ok(source.indexOf("enforcePublicRateLimit(req,db,action,serviceKey)") < source.indexOf('if(action==="member_activate")'));
   assert.doesNotMatch(source,/headers\.get\(["']x-forwarded-for["']\)/i);
