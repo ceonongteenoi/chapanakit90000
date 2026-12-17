@@ -26,6 +26,6 @@ test("portal source supports activation, username/password login and secure acco
 });
 test("login UI uses username/password and provides first-time activation",async()=>{
   const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
-  for(const token of ['name="username"','name="password"','data-form="memberActivate"','action:'member_activate'','F.memberLogin=f=>memberLogin(f.username.value.trim(),f.password.value)']) assert.ok(html.includes(token),token);
+  for(const token of ['name="username"','name="password"','data-form="memberActivate"',"action:'member_activate'",'F.memberLogin=f=>memberLogin(f.username.value.trim(),f.password.value)']) assert.ok(html.includes(token),token);
   assert.ok(!html.includes('name="idCard" type="text" inputmode="numeric" pattern="[0-9]{13}" maxlength="13" autocomplete="off" placeholder="กรอกเลขบัตรประชาชน 13 หลัก"'));
 });
