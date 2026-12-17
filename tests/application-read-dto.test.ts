@@ -1,3 +1,4 @@
+import test from "node:test";
 import assert from "node:assert/strict";
 import {
   toApplicationReview,
@@ -34,7 +35,7 @@ const row = {
   },
 };
 
-Deno.test("summary DTO never includes applicant_data or personal fields", () => {
+test("summary DTO never includes applicant_data or personal fields", () => {
   const dto = toApplicationSummary(row);
   assert.equal(dto.id, "app-1");
   assert.equal("applicant_data" in dto, false);
@@ -42,7 +43,7 @@ Deno.test("summary DTO never includes applicant_data or personal fields", () => 
   assert.equal("idc" in dto, false);
 });
 
-Deno.test("Admin review DTO is allowlisted and masks the ID card", () => {
+test("Admin review DTO is allowlisted and masks the ID card", () => {
   const dto = toApplicationReview(row, { role: "admin", permissions: [], tambonId: null });
   assert.ok(dto);
   assert.equal(dto.applicant.idCardLast4, "1568");
@@ -54,7 +55,7 @@ Deno.test("Admin review DTO is allowlisted and masks the ID card", () => {
   assert.equal(JSON.stringify(dto).includes("ocrRaw"), false);
 });
 
-Deno.test("Registrar review DTO requires explicit permission and same tambon", () => {
+test("Registrar review DTO requires explicit permission and same tambon", () => {
   assert.equal(
     toApplicationReview(row, { role: "registrar", permissions: [], tambonId: "tambon-a" }),
     null,
@@ -68,7 +69,7 @@ Deno.test("Registrar review DTO requires explicit permission and same tambon", (
   );
 });
 
-Deno.test("Executive and Auditor receive summary only, not the PII review DTO", () => {
+test("Executive and Auditor receive summary only, not the PII review DTO", () => {
   for (const role of ["executive", "auditor", "treasurer", "member", "unknown"]) {
     assert.equal(
       toApplicationReview(row, { role, permissions: ["applications.read"], tambonId: "tambon-a" }),
@@ -77,7 +78,7 @@ Deno.test("Executive and Auditor receive summary only, not the PII review DTO", 
   }
 });
 
-Deno.test("malformed applicant_data fails closed to empty allowlisted fields", () => {
+test("malformed applicant_data fails closed to empty allowlisted fields", () => {
   const dto = toApplicationReview(
     { ...row, applicant_data: null },
     { role: "admin", permissions: [], tambonId: null },
