@@ -119,7 +119,8 @@ async function getMemberSession(req:Request,db:any) {
 }
 async function getTambon(db:any,tambonId:string|null) {
   if(!tambonId) return null;
-  const {data}=await db.from("v67_tambons").select("name").eq("id",tambonId).maybeSingle();
+  const {data,error}=await db.from("v67_tambons").select("name").eq("id",tambonId).maybeSingle();
+  if(error) throw error;
   return data?.name||null;
 }
 async function recordPortalEvent(db:any,event:Record<string,unknown>) {
@@ -271,7 +272,8 @@ export function createMemberPortalHandler(deps: {
       const {data:member,error:memberErr}=await db.from("v67_members")
         .select("id,member_code,prefix,first_name,last_name,full_name,phone,member_status,applied_at,coverage_start,tambon_id")
         .eq("id",verified.cred.member_id).maybeSingle();
-      if(memberErr||!member) return reply(401,{error:GENERIC});
+      if(memberErr) throw memberErr;
+      if(!member) return reply(401,{error:GENERIC});
       const [paymentsResult,tambon]=await Promise.all([
         db.from("v67_payments").select("id,receipt_no,payment_type,payment_period,amount,payment_method,payment_status,paid_at",{count:"exact"})
           .eq("member_id",member.id).eq("payment_status","paid").order("paid_at",{ascending:false}).range(0,49),
@@ -396,7 +398,8 @@ export function createMemberPortalHandler(deps: {
         q=q.eq("tambon_id",profile.tambon_id);
       }
       const {data:member,error}=await q.maybeSingle();
-      if(error||!member) return reply(404,{error:"ไม่พบสมาชิก หรือไม่มีสิทธิ์จัดการสมาชิกนี้"});
+      if(error) throw error;
+      if(!member) return reply(404,{error:"ไม่พบสมาชิก หรือไม่มีสิทธิ์จัดการสมาชิกนี้"});
       const pin=randomPin();
       const salt=crypto.getRandomValues(new Uint8Array(16));
       const hash=await derive(pin,salt,ITERATIONS);
