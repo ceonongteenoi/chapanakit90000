@@ -51,7 +51,7 @@ test("password verifier rejects iteration counts outside the approved range",()=
 test("atomic lockout migration serializes concurrent attempts and restricts RPC execution",async()=>{
   const sql=await readFile(new URL("../supabase/migrations/20261217100000_member_portal_atomic_lockout.sql",import.meta.url),"utf8");
   assert.match(sql,/for update/i);
-  assert.match(sql,/v_attempts\\s*:=\\s*least/i);
+  assert.match(sql,/v_attempts\s*:=\s*least/i);
   assert.match(sql,/interval '15 minutes'/i);
   assert.match(sql,/revoke all on function public\.v67_member_portal_record_failed_attempt\(uuid\) from public, anon, authenticated/i);
   assert.match(sql,/grant execute on function public\.v67_member_portal_record_failed_attempt\(uuid\) to service_role/i);
