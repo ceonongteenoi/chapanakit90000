@@ -161,6 +161,22 @@ Deno.test("member lifecycle: activate, login, change username/password, retain c
   for(const action of ["member_activate","member_login","username_change","password_change","member_logout"])assert.ok(actions.includes(action));
 });
 
+Deno.test("PIN reset does not replace credentials when session revocation fails",async()=>{
+  const {db,memberId,request}=await fixture();
+  const credential=db.tables.v67_member_portal_credentials[0];
+  credential.username="member_01";
+  credential.password_salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+  credential.password_hash=b64(await derive("start123",Uint8Array.from(atob(credential.password_salt.replaceAll("-","+").replaceAll("_","/")+"=".repeat((4-credential.password_salt.length%4)%4)),c=>c.charCodeAt(0)),100000));
+  credential.password_iterations=100000;
+  credential.activated_at=new Date().toISOString();
+  db.tables.v67_profiles=[{user_id:"staff-test",app_role:"admin",tambon_id:null,is_active:true}];
+  db.failures.set("v67_member_portal_sessions:update",{message:"simulated session revocation failure"});
+  const result=await request("set_pin",{member_id:memberId});
+  assert.equal(result.status,500);
+  assert.equal(db.tables.v67_member_portal_credentials[0].username,"member_01");
+  assert.ok(db.tables.v67_member_portal_credentials[0].activated_at);
+});
+
 Deno.test("member session fails closed when session activity update errors",async()=>{
   const {db,idCard,pin,request}=await fixture();
   const activation=await request("member_activate",{id_card:idCard,pin,username:"member_01",password:"start123"});
