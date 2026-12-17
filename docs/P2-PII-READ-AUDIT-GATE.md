@@ -1,0 +1,63 @@
+# P2 — PII Read Audit Gate
+
+Status: source-only security design. No migration, database write, frontend wiring, Preview, Merge or Deploy has been performed.
+
+Inspection date: 2026-12-17
+Production project: `yskgbuytmmwhpdgdvgzz`
+Related endpoint: `supabase/functions/application-read`
+
+## Verified Production facts
+
+Catalog-only inspection was used; no application, member, financial or audit-event rows were read.
+
+- `public.v67_audit_events` exists and has the existing hash-chain columns: `prev_hash`, `event_hash`, `actor_id`, `actor_role`, `action`, `entity_type`, `entity_id`, `tambon_id`, `changed_fields`, `request_id`, and `metadata`.
+- RLS is enabled on `v67_audit_events`.
+- The only observed RLS policy for this table is SELECT for `authenticated`; no INSERT policy was found.
+- `authenticated` has SELECT only. `service_role` has broad table privileges. Do not give the browser direct INSERT/UPDATE/DELETE privileges.
+- A BEFORE UPDATE OR DELETE trigger invokes `private.v67_prevent_audit_mutation()`; audit rows are immutable through those operations.
+- Existing `private.v67_audit_row()` is a SECURITY DEFINER trigger function with an empty search_path. It creates INSERT/UPDATE/DELETE row-change events, serializes the hash chain with a transaction-scoped advisory lock, and inserts the event from a business-table trigger. It is not a callable read-audit API and must not be invoked as if it were one.
+- Existing audit row trigger behavior is tied to row mutations. A SELECT of applicant data does not fire it.
+
+## Decision
+
+Do not reuse the existing row-mutation trigger as a PII read logger. Do not insert audit rows directly from browser code. Do not use the service-role key in the browser or to bypass application RLS.
+
+A PII review endpoint remains blocked until a reviewed database design can guarantee both:
+1. the application row is read under the caller's real authorization scope; and
+2. the corresponding audit event is appended successfully before any PII is returned.
+
+Preferred transaction boundary: a single, narrowly scoped Postgres RPC transaction that performs the RLS-respecting application read and appends a hash-chained `PII_READ` event. The design must preserve caller identity from `auth.uid()`, active-profile state, role and permission-override semantics, and tambon scope. It must not trust actor, role, tambon, purpose, or permission values supplied by the browser. If the implementation uses SECURITY DEFINER anywhere, its exact RLS bypass behavior, owner, fixed empty search_path, fully qualified object references, EXECUTE grants, and manual authorization checks must be reviewed and integration-tested. Never use BYPASSRLS.
+
+If a single-transaction implementation cannot be proven safe, keep the PII review endpoint disabled rather than accept a best-effort or unverified audit trail.
+
+## Event contract (no PII values)
+
+Proposed event attributes:
+- `action`: `PII_READ`
+- `entity_type`: `application`
+- `entity_id`: application UUID
+- `actor_id` / `actor_role`: resolved server-side from the authenticated active profile
+- `tambon_id`: resolved from the authorized application/profile scope, not from client input
+- `changed_fields`: fixed allowlisted field-group labels only (for example `identity`, `contact`, `address`, `beneficiary`); never field values
+- `request_id`: server-generated correlation identifier
+- `metadata`: fixed schema/version, approved purpose code, and outcome metadata only
+
+Never store applicant_data, full/partial ID card values, phone, address, beneficiary names, health details, attachment URLs/data, OCR output, JWTs, API keys, or arbitrary request JSON in audit metadata. Do not include health flags in the first review DTO unless a documented operational requirement and narrower authorization are approved.
+
+## Required verification before implementation
+
+1. Inspect and document the exact application SELECT policies and the semantics of `private.v67_has_permission(text)`, including allow/deny overrides and stale-profile behavior.
+2. Design a transaction that does not expose PII if audit insertion or hash-chain append fails.
+3. Preserve the existing hash-chain serialization lock and event-hash format, or provide a reviewed versioned migration path.
+4. Explicitly revoke default PUBLIC EXECUTE on any new function and grant only the minimum required role.
+5. Verify function owner, SECURITY INVOKER/DEFINER behavior, fixed search_path, schema exposure, table grants, RLS, and all direct-call paths.
+6. Add integration tests against a disposable Supabase project with real JWTs and real Postgres RLS—not only an in-memory fake.
+7. Test Admin, Registrar with/without `applications.read`, same/different tambon, inactive profile, Executive, Auditor, permission allow/deny overrides, missing audit append, concurrent hash-chain writes, and unauthorized direct RPC calls.
+8. Keep the summary-only endpoint free of applicant_data and do not wire the PII Review DTO until every gate passes.
+
+## Current release boundary
+
+- Summary-only application list handler is source-only and is not deployed or wired to the frontend.
+- Review DTO mapper is a pure source mapper, not an authorization boundary.
+- No Production schema, policy, grant, function, audit row, Auth record, Edge Function, or business data was changed.
+- No PR was created; no Preview, Merge, or Deploy occurred.
