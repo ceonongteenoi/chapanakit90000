@@ -184,7 +184,7 @@ async function verifyPassword(db:any, username:string, password:string) {
 }
 
 export function createMemberPortalHandler(deps: {
-  createClient?: typeof createClient;
+  createClient?: (...args:any[])=>any;
   env?: (name:string)=>string|undefined;
 } = {}) {
   const clientFactory = deps.createClient || createClient;
@@ -232,7 +232,7 @@ export function createMemberPortalHandler(deps: {
         username,password_salt:b64(salt),password_hash:b64(hash),password_iterations:ITERATIONS,
         activated_at:new Date().toISOString(),password_updated_at:new Date().toISOString(),
         pin_salt:b64(retiredSalt),pin_hash:b64(retiredHash),iterations:ITERATIONS,
-        failed_attempts:0,locked_until:null,last_login_at:new Date().toISOString()
+        last_login_at:new Date().toISOString()
       }).eq("member_id",member.id).is("username",null).or("locked_until.is.null,locked_until.lte."+new Date().toISOString()).select("member_id").maybeSingle();
       if(saveError) {
         if(saveError.code==="23505") return reply(409,{error:"Username นี้ถูกใช้แล้ว กรุณาเลือกชื่ออื่น"});
@@ -313,8 +313,9 @@ export function createMemberPortalHandler(deps: {
           password_updated_at:new Date().toISOString()
         }).eq("member_id",member.id);
         if(saveError) throw saveError;
-        await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
+        const {error:revokeError}=await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
           .eq("member_id",member.id).neq("id",session.id).is("revoked_at",null);
+        if(revokeError) throw revokeError;
         await recordPortalEvent(db,{
           action:"password_change",member_id:member.id,member_code:member.member_code,metadata:{channel:"member_portal"}
       });
@@ -332,16 +333,18 @@ export function createMemberPortalHandler(deps: {
           if(saveError.code==="23505") return reply(409,{error:"Username นี้ถูกใช้แล้ว กรุณาเลือกชื่ออื่น"});
           throw saveError;
         }
-        await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
+        const {error:revokeError}=await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
           .eq("member_id",member.id).neq("id",session.id).is("revoked_at",null);
+        if(revokeError) throw revokeError;
         await recordPortalEvent(db,{
           action:"username_change",member_id:member.id,member_code:member.member_code,metadata:{channel:"member_portal"}
       });
         return reply(200,{ok:true,username});
       }
       if(action==="member_logout") {
-        await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
+        const {error:logoutError}=await db.from("v67_member_portal_sessions").update({revoked_at:new Date().toISOString()})
           .eq("id",session.id);
+        if(logoutError) throw logoutError;
         await recordPortalEvent(db,{
           action:"member_logout",member_id:member.id,member_code:member.member_code,
           metadata:{channel:"member_portal"}
