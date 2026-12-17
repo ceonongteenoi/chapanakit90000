@@ -70,4 +70,4 @@ Production metadata ที่ตรวจเพิ่ม:
 
 `tests/application-read-dto.test.ts` covers summary allowlist, Admin/Registrar review gates, same-tambon requirement, ID-card last-four masking, omission of attachment/OCR/arbitrary fields, and malformed input.
 
-The five DTO contract tests were run locally with Node 22.16 and passed (5/5) before the summary handler was added. The new handler has five Node tests configured in GitHub Actions; results are pending. No frontend wiring, migration, Production Edge Function deployment, Preview, Merge or Production Deploy has occurred.
+DTO contract tests passed locally (5/5). The handler's five security tests also passed locally under Node 22 after separating the Deno.serve entrypoint from the dependency-injected handler. The first GitHub Actions attempt caught that testability issue; the handler was corrected, but a fresh GitHub Actions run has not yet been observed. No frontend wiring, migration, Production Edge Function deployment, Preview, Merge or Production Deploy has occurred.
