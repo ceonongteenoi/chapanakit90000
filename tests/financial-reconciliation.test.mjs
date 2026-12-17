@@ -144,3 +144,18 @@ test("duplicate or invalid fund identities are excluded and legacy refunded rows
   assert.equal(result.exceptions.unknownFundCollectionCount, 1);
   assert.equal(result.exceptions.legacyRefundedCollectionCount, 1);
 });
+
+
+test("refund ID collision with a pending row blocks the completed row", () => {
+  const result = reconcileFundCollections({
+    funds: [funds[0]],
+    payments: [payments[0]],
+    refunds: [
+      { id: "reused-id", sourceType: "payment", sourceId: "p1", fundId: "A", amount: 100, status: "completed" },
+      { id: "reused-id", sourceType: "payment", sourceId: "p1", fundId: "A", amount: 100, status: "pending" },
+    ],
+  });
+  assert.equal(result.rows[0].refunds, 0);
+  assert.equal(result.rows[0].netCollections, 100);
+  assert.equal(result.exceptions.duplicateRefundIdCount, 1);
+});
