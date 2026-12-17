@@ -29,3 +29,11 @@ test("login UI uses username/password and provides first-time activation",async(
   for(const token of ['name="username"','name="password"','data-form="memberActivate"',"action:'member_activate'",'F.memberLogin=f=>memberLogin(f.username.value.trim(),f.password.value)']) assert.ok(html.includes(token),token);
   assert.ok(!html.includes('name="idCard" type="text" inputmode="numeric" pattern="[0-9]{13}" maxlength="13" autocomplete="off" placeholder="กรอกเลขบัตรประชาชน 13 หลัก"'));
 });
+
+test("migration adds case-insensitive unique usernames and PBKDF2 credential constraints without changing RLS",async()=>{
+  const sql=await readFile(new URL("../supabase/migrations/20261217084500_member_portal_username_password.sql",import.meta.url),"utf8");
+  assert.match(sql,/create unique index if not exists v67_member_portal_credentials_username_uq[\s\S]*lower\(username\)/i);
+  assert.match(sql,/password_iterations is not null and password_iterations between 100000 and 500000/i);
+  assert.match(sql,/username ~ '\^\[a-z0-9_\]\{4,20\}\$'/i);
+  assert.doesNotMatch(sql,/enable row level security|grant .* to (anon|authenticated)/i);
+});
