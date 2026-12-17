@@ -8,7 +8,7 @@
 const money = (value) => Number.isFinite(value) && value > 0 ? Math.round(value * 100) : null;
 const keyOf = (type, id) => type + ":" + String(id ?? "");
 
-export function reconcileFundCollections({ funds = [], payments = [], donations = [], refunds = [] } = {}) {
+export function reconcileFundCollections(input = {}) {\n  const { funds = [], payments = [], donations = [], refunds = [] } = input ?? {};
   const rows = new Map();
   for (const fund of funds) {
     if (fund?.id == null || rows.has(String(fund.id))) continue;
