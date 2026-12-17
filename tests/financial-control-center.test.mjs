@@ -19,8 +19,8 @@ const sourceStatus = vm.runInNewContext('(' + html.slice(sourceStart, sourceEnd)
 test('financial totals are isolated by fund and include opening balances', () => {
   const result = snapshot({
     funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000},{id:'F2',name:'กองทุนสอง',opening:200}],
-    pays: [{id:'P1',fundId:'F1',amount:100,voided:false}],
-    exps: [{id:'E1',fundId:'F1',amount:40,voided:false}]
+    pays: [{id:'P1',fundId:'F1',amount:100,paymentStatus:'paid'}],
+    exps: [{id:'E1',fundId:'F1',amount:40,status:'paid'}]
   });
   assert.deepEqual(JSON.parse(JSON.stringify(result.rows)), [
     {fundId:'F1',fundName:'กองทุนหนึ่ง',opening:1000,received:100,spent:40,balance:1060,paymentCount:1,expenseCount:1},
@@ -33,15 +33,15 @@ test('voided and invalid amounts never inflate fund totals and are reported sepa
   const result = snapshot({
     funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000}],
     pays: [
-      {id:'P1',fundId:'F1',amount:100,voided:false},
-      {id:'P2',fundId:'F1',amount:500,voided:true},
-      {id:'P3',fundId:'F1',amount:-50,voided:false},
-      {id:'P4',fundId:'F1',amount:0,voided:false}
+      {id:'P1',fundId:'F1',amount:100,paymentStatus:'paid'},
+      {id:'P2',fundId:'F1',amount:500,paymentStatus:'voided'},
+      {id:'P3',fundId:'F1',amount:-50,paymentStatus:'paid'},
+      {id:'P4',fundId:'F1',amount:0,paymentStatus:'paid'}
     ],
     exps: [
-      {id:'E1',fundId:'F1',amount:40,voided:false},
-      {id:'E2',fundId:'F1',amount:80,voided:true},
-      {id:'E3',fundId:'F1',amount:-10,voided:false}
+      {id:'E1',fundId:'F1',amount:40,status:'paid'},
+      {id:'E2',fundId:'F1',amount:80,status:'voided'},
+      {id:'E3',fundId:'F1',amount:-10,status:'paid'}
     ]
   });
   assert.equal(result.rows[0].received,100);
@@ -53,16 +53,81 @@ test('voided and invalid amounts never inflate fund totals and are reported sepa
   assert.equal(result.exceptions.invalidExpenseAmount,-10);
 });
 
+
+test('financial totals include only settled receipts, donations, and paid expenses', () => {
+  const result = snapshot({
+    funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000}],
+    pays: [
+      {id:'P1',fundId:'F1',amount:100,paymentStatus:'paid'},
+      {id:'P2',fundId:'F1',amount:200,paymentStatus:'pending'},
+      {id:'P3',fundId:'F1',amount:50,paymentStatus:'refunded'},
+      {id:'P4',fundId:'F1',amount:20,paymentStatus:'voided'}
+    ],
+    donations: [
+      {id:'D1',fundId:'F1',amount:30,paymentStatus:'paid'},
+      {id:'D2',fundId:'F1',amount:40,paymentStatus:'pending'}
+    ],
+    exps: [
+      {id:'E1',fundId:'F1',amount:40,status:'paid'},
+      {id:'E2',fundId:'F1',amount:90,status:'pending'},
+      {id:'E3',fundId:'F1',amount:70,status:'approved'},
+      {id:'E4',fundId:'F1',amount:60,status:'rejected'},
+      {id:'E5',fundId:'F1',amount:5,status:'voided'}
+    ]
+  });
+  assert.equal(result.rows[0].received,130);
+  assert.equal(result.rows[0].spent,40);
+  assert.equal(result.rows[0].balance,1090);
+  assert.equal(result.rows[0].paymentCount,2);
+  assert.equal(result.rows[0].expenseCount,1);
+  assert.equal(result.exceptions.nonPaidPaymentCount,4);
+  assert.equal(result.exceptions.nonPaidPaymentAmount,310);
+  assert.equal(result.exceptions.refundedPaymentCount,1);
+  assert.equal(result.exceptions.refundedPaymentAmount,50);
+  assert.equal(result.exceptions.nonPaidExpenseCount,4);
+  assert.equal(result.exceptions.nonPaidExpenseAmount,225);
+});
+
+const settlementStart = html.indexOf('function isSettledPayment(p){');
+const settlementEnd = html.indexOf('\nfunction finForFund', settlementStart);
+assert.notEqual(settlementStart, -1, 'settlement predicates must exist');
+assert.notEqual(settlementEnd, -1, 'settlement predicates must precede per-fund finance calculation');
+const settlement = vm.runInNewContext('(function(){'+html.slice(settlementStart, settlementEnd)+';return {isSettledPayment,isSettledExpense}})()', {});
+
+test('legacy finance aggregates include only settled payments and paid expenses', () => {
+  const {isSettledPayment,isSettledExpense} = settlement;
+  assert.equal(isSettledPayment({amount:10}), true, 'legacy local records without status remain compatible');
+  assert.equal(isSettledPayment({amount:10,paymentStatus:'paid'}), true);
+  assert.equal(isSettledPayment({amount:10,paymentStatus:'pending'}), false);
+  assert.equal(isSettledPayment({amount:10,paymentStatus:'refunded'}), false);
+  assert.equal(isSettledPayment({amount:10,paymentStatus:'voided'}), false);
+  assert.equal(isSettledPayment({amount:10,voided:true}), false);
+  assert.equal(isSettledExpense({amount:10}), true, 'legacy local records without status remain compatible');
+  assert.equal(isSettledExpense({amount:10,status:'paid'}), true);
+  for (const status of ['pending','approved','rejected','voided']) {
+    assert.equal(isSettledExpense({amount:10,status}), false, status+' expense must not affect cash totals');
+  }
+  assert.ok(html.includes("paymentStatus:p.payment_status??null"), 'normalized payments must preserve missing status without inventing paid');
+  assert.ok(html.includes("paymentStatus:p.payment_status??null,voided:p.payment_status==='voided'"), 'donations must preserve missing status without inventing paid');
+  assert.ok(html.includes("status:e.status||'pending',voided:e.status==='voided'"), 'normalized expenses must retain their real workflow status');
+  assert.ok(html.includes("filter(isSettledPayment)"), 'fund summaries must use the settled payment predicate');
+  assert.ok(html.includes("filter(isSettledExpense)"), 'fund summaries must use the paid expense predicate');
+  assert.ok(html.includes("isSettledPayment(r.obj)"), 'ledger KPI totals must exclude pending and refunded receipts');
+  assert.ok(html.includes("isSettledExpense(r.obj)"), 'ledger KPI totals must exclude pending and approved expenses');
+  assert.ok(html.includes("function financeRowStatus(r)"), 'ledger rows must visibly identify unsettled workflow states');
+  assert.ok(html.includes("r.kind==='in'&&isSettledPayment(r.obj)?'<button class=\"btn t\" data-act=\"receipt\""), 'receipt printing must be limited to settled payments');
+});
+
 test('unassigned and unknown-fund transactions are excluded from fund totals', () => {
   const result = snapshot({
     funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:0}],
     pays: [
-      {id:'P1',fundId:null,amount:25,voided:false},
-      {id:'P2',fundId:'F404',amount:30,voided:false}
+      {id:'P1',fundId:null,amount:25,paymentStatus:'paid'},
+      {id:'P2',fundId:'F404',amount:30,paymentStatus:'paid'}
     ],
     exps: [
-      {id:'E1',fundId:'',amount:5,voided:false},
-      {id:'E2',fundId:'F404',amount:7,voided:false}
+      {id:'E1',fundId:'',amount:5,status:'paid'},
+      {id:'E2',fundId:'F404',amount:7,status:'paid'}
     ]
   });
   assert.equal(result.totals.received,0);
@@ -83,7 +148,7 @@ test('snapshot is read-only and tolerates missing collections', () => {
 });
 
 test('financial reports fail closed unless a fresh, read-only Supabase source is verified', () => {
-  const required = ['v67_funds','v67_payments','v67_expenses'];
+  const required = ['v67_funds','v67_payments','v70_donations','v67_expenses'];
   const counts = Object.fromEntries(required.map(key => [key, 0]));
   const localOnly = sourceStatus({funds:[{id:'F1',opening:500}],_v70Counts:counts});
   assert.equal(localOnly.verified, false);
@@ -103,7 +168,12 @@ test('financial page enforces finance permission and Wrangler preview config is 
   assert.ok(html.includes("financialControlReadTable('v67_funds','id,name,opening_balance')"));
   assert.ok(html.includes("encodeURIComponent(projection)+'&order=id.asc'"), 'paged financial reads must use deterministic ordering');
   assert.ok(html.includes("financialControlReadTable('v67_payments','id,fund_id,amount,payment_status,paid_at,created_at')"));
+  assert.ok(html.includes("financialControlReadTable('v70_donations','id,fund_id,amount,payment_status,donation_date,created_at')"));
   assert.ok(html.includes("financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')"));
+  assert.ok(html.includes('ฐานข้อมูลปัจจุบันยังไม่มีตารางคืนเงินที่เชื่อมโยงกับรายการรับเดิม'), 'report must disclose that linked refunds are not yet reconciled');
+  assert.ok(html.includes('คงเหลือตามรายการ · ยังไม่หักคืนเงิน'), 'balance label must disclose the missing refund deduction');
+  assert.ok(html.includes('ยอดรับสถานะ paid'), 'income label must describe the actual included payment status');
+  assert.ok(!html.includes("financialControlReadTable('v70_refunds'"), 'report must not assume an unverified refund table exists');
   assert.ok(html.includes("A.finControlRefresh=financialControlRefresh"));
   assert.ok(html.includes('แสดงเฉพาะรายการที่บัญชีนี้มีสิทธิ์อ่านตาม RLS'), 'report must disclose RLS-scoped totals');
   assert.ok(html.includes("if(!sess||sess.role!=='admin')"), 'Admin Intelligence must be admin-only');
@@ -123,6 +193,23 @@ test('financial page enforces finance permission and Wrangler preview config is 
   }
 });
 
+test('Admin Intelligence cache freshness rejects invalid and future timestamps', () => {
+  const start = html.indexOf('const intelAge=Date.now()-Date.parse(ADMIN_INTEL.lastReadAt||\'\');');
+  const end = html.indexOf('  if(!ADMIN_INTEL.data||!fresh)', start);
+  assert.notEqual(start, -1, 'Admin Intelligence must calculate cache age');
+  assert.notEqual(end, -1, 'freshness gate must precede the cache display check');
+  const gate = html.slice(start, end);
+  assert.ok(gate.includes('Number.isFinite(intelAge)'), 'invalid timestamps must fail closed');
+  assert.ok(gate.includes('intelAge>=-60000'), 'timestamps more than 60 seconds in the future must fail closed');
+  assert.ok(gate.includes('intelAge<=300000'), 'cached data must expire after five minutes');
+  const timerStart = html.indexOf('setInterval(()=>{if(ADMIN_INTEL.lastReadAt)');
+  const timerEnd = html.indexOf('},30000);', timerStart);
+  assert.notEqual(timerStart, -1, 'Admin Intelligence cache cleanup timer must exist');
+  assert.notEqual(timerEnd, -1, 'Admin Intelligence cache cleanup timer must be bounded');
+  const timer = html.slice(timerStart, timerEnd);
+  assert.ok(timer.includes('!Number.isFinite(age)||age< -60000||age>300000'), 'timer must clear invalid, future-dated, and expired cache');
+});
+
 test('Admin Intelligence accepts only valid exact Content-Range totals', () => {
   const start = html.indexOf('function adminIntelParseExactCount(contentRange){');
   const end = html.indexOf('\nasync function adminIntelReadCount', start);
@@ -130,15 +217,113 @@ test('Admin Intelligence accepts only valid exact Content-Range totals', () => {
   assert.notEqual(end, -1, 'exact-count parser must end before the request adapter');
   const parse = vm.runInNewContext('(' + html.slice(start, end).replace(/^function adminIntelParseExactCount/, 'function') + ')', {});
   assert.equal(parse('0-0/5'), 5);
-  assert.equal(parse('0-0/0'), 0);
   assert.equal(parse('*/0'), 0);
+  assert.equal(parse('0-0/1'), 1);
+  assert.equal(parse('0-0/5'), 5);
   assert.equal(parse('10-19/100'), 100);
   assert.equal(parse(' 0-0/17 '), 17);
+  assert.equal(parse('0-0/0'), null);
   assert.equal(parse(''), null);
   assert.equal(parse(null), null);
   assert.equal(parse('0-0/*'), null);
+  assert.equal(parse('*/5'), null);
+  assert.equal(parse('100-0/100'), null);
+  assert.equal(parse('0-100/100'), null);
+  assert.equal(parse('101-101/100'), null);
   assert.equal(parse('not-a-range/17'), null);
   assert.equal(parse('0-0/17extra'), null);
   assert.equal(parse('0-0/-1'), null);
   assert.equal(parse('0-0/9007199254740992'), null);
+});
+
+
+test('Admin Intelligence requires an active Supabase admin profile before reading counts', () => {
+  const start = html.indexOf('function adminIntelIsDatabaseAdmin(profile){');
+  const end = html.indexOf('\nfunction adminIntelParseExactCount', start);
+  assert.notEqual(start, -1, 'database-admin verifier must exist');
+  assert.notEqual(end, -1, 'database-admin verifier must be isolated');
+  const verify = vm.runInNewContext('(' + html.slice(start, end).replace(/^function adminIntelIsDatabaseAdmin/, 'function') + ')', {});
+  assert.equal(verify({app_role:'admin',is_active:true}), true);
+  assert.equal(verify({app_role:'admin',is_active:false}), false);
+  assert.equal(verify({app_role:'auditor',is_active:true}), false);
+  assert.equal(verify({app_role:'executive',is_active:true}), false);
+  assert.equal(verify(null), false);
+  assert.ok(html.includes("sbf('/auth/v1/user')"), 'refresh must verify the Supabase-authenticated identity');
+  assert.ok(html.includes("sbf('/rest/v1/v67_profiles?select=app_role,is_active&user_id=eq.'+encodeURIComponent(authUser.id))"), 'refresh must load only the authenticated user profile through RLS');
+  assert.ok(html.includes("!Array.isArray(profileRows)||profileRows.length!==1||!adminIntelIsDatabaseAdmin(profileRows[0])"), 'refresh must fail closed unless exactly one active admin profile is returned');
+  assert.ok(html.indexOf("adminIntelIsDatabaseAdmin(profileRows[0])") < html.indexOf("ADMIN_INTEL_TABLES.map(async x=>[x[1],await adminIntelReadCount(x[1])])"), 'profile authorization must happen before any intelligence count request');
+});
+
+
+test('Admin Intelligence covers all client-readable operational tables and excludes server-only tables', () => {
+  const start = html.indexOf('const ADMIN_INTEL_TABLES=[');
+  const end = html.indexOf('\n];', start);
+  assert.notEqual(start, -1, 'Admin Intelligence table allowlist must exist');
+  assert.notEqual(end, -1, 'Admin Intelligence table allowlist must be bounded');
+  const allowlist = html.slice(start, end);
+  const names = Array.from(allowlist.matchAll(/\['[^']+','([^']+)','[^']+'\]/g), match => match[1]);
+  assert.equal(names.length, 20, 'the dashboard must count the 20 approved operational tables');
+  for (const table of [
+    'v67_approval_requests',
+    'v67_member_requests',
+    'v67_documents'
+  ]) assert.ok(names.includes(table), table + ' must be included in read-only counts');
+  for (const table of [
+    'v67_member_portal_credentials',
+    'v67_member_portal_events',
+    'v67_member_portal_sessions',
+    'v70_sync_operations'
+  ]) assert.ok(!names.includes(table), table + ' must remain excluded from browser-side counts');
+  assert.ok(html.includes('Read-only · 20 ตาราง'));
+  assert.ok(html.includes('20 ตารางที่อนุญาตตาม RLS'));
+});
+
+test('database readiness panel reflects verified sync and financial-write blockers', () => {
+  assert.ok(html.includes('ผลตรวจฐานข้อมูลกลาง · สถานะล่าสุด'));
+  assert.ok(html.includes('migration 20261214074022 เพิ่ม application ใน CHECK constraint'));
+  assert.ok(html.includes('หน้าเว็บยังบล็อกการส่ง application โดยตั้งใจ'));
+  assert.ok(html.includes('การบันทึก Sync ยังไม่เป็นธุรกรรมเดียว'));
+  assert.ok(html.includes('UNIQUE(receipt_no) ทั้งระบบ'));
+  assert.ok(!html.includes('ตัวควบคุมคำสั่ง Sync ยังไม่รองรับใบสมัคร'));
+  assert.ok(!html.includes('ข้อจำกัด entity_type ยังขาด application'));
+  const transportStart = html.indexOf('async function v70SyncRequest(command){');
+  const transportEnd = html.indexOf('\nasync function v70SyncProbe', transportStart);
+  assert.notEqual(transportStart, -1);
+  assert.notEqual(transportEnd, -1);
+  const transport = html.slice(transportStart, transportEnd);
+  assert.ok(transport.includes("'member','payment','expense','claim','member_fund','beneficiary','donation'"));
+  assert.ok(!transport.includes("'application'"), 'application remains blocked until sensitive applicant data has a reviewed secure path');
+});
+
+test('financial write path remains explicitly disabled until end-to-end integration is verified', () => {
+  assert.ok(html.includes('หน้าระบบยังไม่เรียกเส้นทางเขียนข้อมูล'));
+  assert.ok(html.includes('V67Adapter ยังคงเป็น read-only'));
+  const transportStart = html.indexOf('async function v70SyncRequest(command){');
+  const adapterStart = html.indexOf('const V67Adapter');
+  assert.notEqual(transportStart, -1);
+  assert.notEqual(adapterStart, -1);
+  const transportEnd = html.indexOf('\nasync function v70SyncProbe', transportStart);
+  assert.notEqual(transportEnd, -1);
+  const transport = html.slice(transportStart, transportEnd);
+  assert.ok(transport.includes('const allowedEntities=new Set'));
+  assert.ok(!html.slice(adapterStart, adapterStart + 12000).includes('async function insert('));
+  const calls = Array.from(html.matchAll(/v70SyncRequest\(/g));
+  assert.equal(calls.length, 1, 'only the transport declaration exists; no business form may write before the atomic path is ready');
+});
+
+
+test('legacy finance adapter preserves missing payment statuses without inventing paid state', () => {
+  assert.equal(
+    (html.match(/paymentStatus:p\.payment_status\?\?null/g) || []).length,
+    2,
+    'both payment and donation mappings must preserve null status',
+  );
+  assert.ok(
+    !html.includes("paymentStatus:p.payment_status||'paid'"),
+    'adapter must not silently convert a missing status to paid',
+  );
+  assert.ok(
+    html.includes("p.paymentStatus==null||p.paymentStatus==='paid'"),
+    'legacy null status remains included only through the explicit settled-payment compatibility rule',
+  );
 });

@@ -60,6 +60,7 @@ const financeContext = {
     ])
   },
   S: { settings: { entry: 100, due: 50, levy: 20 }, levies: [] },
+  isSettledPayment: p => !!p && !p.voided && (p.paymentStatus == null || p.paymentStatus === 'paid'),
   Y: 2026,
   sum: (items, fn) => items.reduce((total, item) => total + (Number(fn(item)) || 0), 0),
   fundEntryFee: id => {

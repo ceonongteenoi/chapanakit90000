@@ -9,7 +9,7 @@ on:
       - 'tests/financial-control-center.test.mjs'
       - '.github/workflows/v93-modern-ui.yml'
   push:
-    branches: [main]
+    branches: [main, fix/admin-intelligence-content-range-semantics]
     paths:
       - 'index.html'
       - 'modern-professional-ui.css'

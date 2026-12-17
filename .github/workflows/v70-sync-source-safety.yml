@@ -1,0 +1,74 @@
+name: v70-sync source snapshot safety
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/functions/v70-sync/**"
+      - "supabase/functions/member-portal/**"
+      - "supabase/migrations/**"
+      - "tests/member-portal-auth.test.mjs"
+      - "tests/v70-sync-payment-refund.test.mjs"
+      - "tests/financial-reconciliation.test.mjs"
+      - "tests/financial-control-center.test.mjs"
+      - "docs/financial-refund-contract.md"
+      - "docs/financial-reconciliation-contract.md"
+      - "index.html"
+      - "tests/member-portal-auth.test.mjs"
+      - "tests/fund-mapping-regression.mjs"
+      - "tests/v91-regression.mjs"
+      - "tests/v70-sync-source-baseline.test.mjs"
+      - "tests/v70-sync-expense-transition.test.mjs"
+      - "tests/v70-sync-expense-authorization.test.mjs"
+      - "tests/v70-sync-expense-reversal.test.mjs"
+      - "tests/v70-sync-idempotency-contract.test.mjs"
+      - ".github/workflows/v70-sync-source-safety.yml"
+  push:
+    branches: [fix/admin-intelligence-content-range-semantics]
+    paths:
+      - "supabase/functions/v70-sync/**"
+      - "supabase/functions/member-portal/**"
+      - "supabase/migrations/**"
+      - "index.html"
+      - "tests/member-portal-auth.test.mjs"
+      - "tests/financial-control-center.test.mjs"
+      - "tests/v70-sync-source-baseline.test.mjs"
+      - "tests/v70-sync-expense-transition.test.mjs"
+      - "tests/v70-sync-expense-authorization.test.mjs"
+      - "tests/v70-sync-idempotency-contract.test.mjs"
+      - "tests/financial-reconciliation.test.mjs"
+      - ".github/workflows/v70-sync-source-safety.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  source-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test member Username and Password authentication policy
+        run: node --test tests/member-portal-auth.test.mjs
+      - name: Verify reviewed source snapshot
+        run: node tests/v70-sync-source-baseline.test.mjs
+      - name: Test proposed expense transition guard
+        run: node --test tests/v70-sync-expense-transition.test.mjs
+      - name: Test proposed expense authorization policy
+        run: node --test tests/v70-sync-expense-authorization.test.mjs
+      - name: Test proposed idempotency replay contract
+        run: node --test tests/v70-sync-idempotency-contract.test.mjs
+      - name: Test proposed paid expense reversal guard
+        run: node --test tests/v70-sync-expense-reversal.test.mjs
+      - name: Test linked payment and donation refund policy
+        run: node --test tests/v70-sync-payment-refund.test.mjs
+      - name: Test net collection reconciliation
+        run: node --test tests/financial-reconciliation.test.mjs
+      - name: Test financial control center report safeguards
+        run: node --test tests/financial-control-center.test.mjs
+      - name: Test fund mapping and per-fund arrears regression
+        run: node tests/fund-mapping-regression.mjs
+      - name: Test inline scripts and V91 regression checks
+        run: node tests/v91-regression.mjs
