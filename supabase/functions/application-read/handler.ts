@@ -1,15 +1,15 @@
 import { toApplicationSummary, type ApplicationRow } from "../_shared/application-read-dto.ts";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
+const baseHeaders = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
   "Cache-Control": "no-store",
+  "Vary": "Origin",
 };
 
-const reply = (status: number, body: Record<string, unknown>) =>
-  new Response(JSON.stringify(body), { status, headers: cors });
+const reply = (status: number, body: Record<string, unknown>, headers: HeadersInit) =>
+  new Response(JSON.stringify(body), { status, headers });
 
 const ALLOWED_ROLES = new Set(["admin", "executive", "auditor", "registrar"]);
 const SUMMARY_COLUMNS = "id,application_no,status,submitted_at,decided_at,created_at,updated_at";
@@ -22,29 +22,43 @@ export function createApplicationReadHandler(deps: {
   const readEnv = deps.env || ((name: string) => Deno.env.get(name));
 
   return async (req: Request): Promise<Response> => {
-    if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-    if (req.method !== "POST") return reply(405, { error: "Method not allowed" });
+    const origin = req.headers.get("Origin");
+    const configuredOrigins = (readEnv("APPLICATION_READ_ALLOWED_ORIGINS") || "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean);
+    const originAllowed = !origin || configuredOrigins.includes(origin);
+    const headers = new Headers(baseHeaders);
+    if (origin && originAllowed) headers.set("Access-Control-Allow-Origin", origin);
+
+    // CORS is only a browser boundary; JWT validation and database authorization
+    // remain mandatory for every request, including requests without an Origin.
+    if (!originAllowed) {
+      return reply(403, { error: "Origin นี้ไม่ได้รับอนุญาต" }, headers);
+    }
+    if (req.method === "OPTIONS") return new Response("ok", { status: 204, headers });
+    if (req.method !== "POST") return reply(405, { error: "Method not allowed" }, headers);
 
     try {
       const authorization = req.headers.get("Authorization") || "";
-      const match = authorization.match(/^Bearer\s+(\S+)$/i);
-      if (!match) return reply(401, { error: "กรุณาเข้าสู่ระบบใหม่" });
+      const match = authorization.match(/^Bearer\\s+(\\S+)$/i);
+      if (!match) return reply(401, { error: "กรุณาเข้าสู่ระบบใหม่" }, headers);
       const token = match[1];
 
       const url = readEnv("SUPABASE_URL") || "";
       const publicKey = readEnv("SUPABASE_ANON_KEY") || readEnv("SUPABASE_PUBLISHABLE_KEY") || "";
-      if (!url || !publicKey) return reply(503, { error: "ระบบอ่านข้อมูลยังไม่พร้อมใช้งาน" });
+      if (!url || !publicKey) return reply(503, { error: "ระบบอ่านข้อมูลยังไม่พร้อมใช้งาน" }, headers);
 
       // Use the caller's JWT for every query. Never use service_role here:
       // Postgres RLS remains the row-scope authority.
-      if (!clientFactory) return reply(503, { error: "ระบบอ่านข้อมูลยังไม่พร้อมใช้งาน" });
+      if (!clientFactory) return reply(503, { error: "ระบบอ่านข้อมูลยังไม่พร้อมใช้งาน" }, headers);
       const db = clientFactory(url, publicKey, {
         auth: { persistSession: false, autoRefreshToken: false },
         global: { headers: { Authorization: `Bearer ${token}` } },
       });
 
       const { data: authData, error: authError } = await db.auth.getUser(token);
-      if (authError || !authData?.user?.id) return reply(401, { error: "เซสชันไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่" });
+      if (authError || !authData?.user?.id) return reply(401, { error: "เซสชันไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่" }, headers);
 
       const { data: profile, error: profileError } = await db
         .from("v67_profiles")
@@ -53,10 +67,10 @@ export function createApplicationReadHandler(deps: {
         .maybeSingle();
       if (profileError) throw profileError;
       if (!profile || profile.is_active !== true || profile.user_id !== authData.user.id) {
-        return reply(403, { error: "บัญชีนี้ไม่มีสิทธิ์ใช้งานข้อมูลใบสมัคร" });
+        return reply(403, { error: "บัญชีนี้ไม่มีสิทธิ์ใช้งานข้อมูลใบสมัคร" }, headers);
       }
       if (!ALLOWED_ROLES.has(profile.app_role)) {
-        return reply(403, { error: "บทบาทนี้ไม่มีสิทธิ์อ่านข้อมูลใบสมัคร" });
+        return reply(403, { error: "บทบาทนี้ไม่มีสิทธิ์อ่านข้อมูลใบสมัคร" }, headers);
       }
 
       const body = await req.json().catch(() => ({}));
@@ -75,10 +89,10 @@ export function createApplicationReadHandler(deps: {
       const applications = (Array.isArray(rows) ? rows : [])
         .map((row: ApplicationRow) => toApplicationSummary(row));
 
-      return reply(200, { applications, count: applications.length, limit });
+      return reply(200, { applications, count: applications.length, limit }, headers);
     } catch (_error) {
       // Do not return database details, query text, or personal data to clients.
-      return reply(500, { error: "ไม่สามารถอ่านข้อมูลใบสมัครได้ในขณะนี้" });
+      return reply(500, { error: "ไม่สามารถอ่านข้อมูลใบสมัครได้ในขณะนี้" }, headers);
     }
   };
 }
