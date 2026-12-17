@@ -72,3 +72,29 @@ Project ref: `yskgbuytmmwhpdgdvgzz`
 ใช้ `node scripts/production-html-preflight.mjs <path-to-html>` เพื่อจับ syntax errors, localStorage persistence, seed/demo path, reset-data action, service-role leakage และข้อความสิทธิ 90,000 บาทก่อนนำ HTML เข้า branch
 
 สคริปต์นี้เป็น static gate ไม่ใช่ security certification และไม่แทนการทดสอบ backend จริง
+
+
+## ผลทดสอบเพิ่มเติม — handler coverage
+
+ทดสอบไฟล์ HTML ที่ผู้ใช้ส่งด้วย preflight รุ่นปรับปรุง:
+
+- JavaScript syntax: PASS
+- Markup actions: 79
+- Click switch cases: 79
+- Unhandled actions: 0
+- Markup inputs: 9
+- Input switch cases: 9
+- Unhandled inputs: 0
+- Production gate: BLOCKED ตามข้อจำกัดด้าน localStorage/seed/reset/สิทธิ 90,000 บาทที่ระบุข้างต้น
+
+ผลนี้ยืนยันเพียงว่า action/input ที่ประกาศใน markup มี case handler รองรับครบ ไม่ได้ยืนยันว่าการทำงานถูกต้องตามธุรกิจหรือปลอดภัยสำหรับธุรกรรมจริง
+
+## สถานะ Supabase ล่าสุดที่ตรวจซ้ำ
+
+- Project health: ACTIVE_HEALTHY
+- Migration ledger แสดง migration ล่าสุดถึง `20261217074639`
+- Development branch `main` ยังคงรายงาน `MIGRATIONS_FAILED` แม้ project health เป็น ACTIVE_HEALTHY
+- ตรวจ Postgres logs ช่วง 24 ชั่วโมงล่าสุด ไม่พบ migration SQL ที่มี severity ERROR; พบ warning เรื่อง BEGIN/COMMIT ซ้อนจาก migration runner และ error หนึ่งรายการจากคำสั่งตรวจสอบ catalog ที่ใช้ `pg_get_functiondef` กับ aggregate โดยไม่ใช่ migration failure
+- Supabase issue checks ที่สำเร็จพบคำเตือนเดียว: leaked password protection ปิดอยู่
+
+ข้อสรุป: ยังระบุ migration ใดเป็นต้นเหตุของสถานะ `MIGRATIONS_FAILED` ไม่ได้จากข้อมูลที่เข้าถึงได้ และไม่ควร reset/rebase/merge branch หรือรัน migration ซ้ำโดยเดา
