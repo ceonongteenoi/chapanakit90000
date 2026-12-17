@@ -5,6 +5,8 @@ on:
     paths:
       - "supabase/functions/_shared/application-read-dto.ts"
       - "tests/application-read-dto.test.ts"
+      - "supabase/functions/application-read/**"
+      - "tests/application-read-handler.test.ts"
       - ".github/workflows/application-read-dto.yml"
   push:
     branches:
@@ -27,5 +29,7 @@ jobs:
           node-version: 22
       - name: Run application read DTO contract tests
         run: node --experimental-strip-types --test tests/application-read-dto.test.ts
+      - name: Run application read handler security tests
+        run: node --experimental-strip-types --test tests/application-read-handler.test.ts
       - name: Run browser PII inventory regression tests
         run: node --test tests/v10095-browser-pii-persistence-inventory.test.mjs
