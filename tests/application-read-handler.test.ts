@@ -51,23 +51,45 @@ function fakeClient({ user = { id: "staff-1" }, authError = null, currentProfile
   return { client, calls, factory: (url, key, options) => { calls.key = key; calls.options = options; return client; } };
 }
 
-function request(body = {}, authorization = "Bearer valid-jwt") {
+function request(body = {}, authorization = "Bearer valid-jwt", origin = null) {
+  const headers = { Authorization: authorization, "Content-Type": "application/json" };
+  if (origin) headers.Origin = origin;
   return new Request("https://edge.example/application-read", {
     method: "POST",
-    headers: { Authorization: authorization, "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(body),
   });
 }
 
+const env = (name) => ({
+  SUPABASE_URL: "https://db.example",
+  SUPABASE_ANON_KEY: "public-key",
+  APPLICATION_READ_ALLOWED_ORIGINS: "https://chapanakit90000.vercel.app, http://localhost:5173",
+}[name]);
+
 test("rejects requests without a bearer token before creating a client", async () => {
-  const handler = createApplicationReadHandler({ createClient: () => { throw new Error("must not create"); }, env: () => "configured" });
+  const handler = createApplicationReadHandler({ createClient: () => { throw new Error("must not create"); }, env });
   const response = await handler(request({}, ""));
   assert.equal(response.status, 401);
 });
 
+test("rejects browser origins not in the explicit allowlist before creating a client", async () => {
+  const handler = createApplicationReadHandler({ createClient: () => { throw new Error("must not create"); }, env });
+  const response = await handler(request({}, "Bearer valid-jwt", "https://attacker.example"));
+  assert.equal(response.status, 403);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+});
+
+test("reflects only an explicitly allowlisted browser origin", async () => {
+  const handler = createApplicationReadHandler({ createClient: () => { throw new Error("must not create"); }, env });
+  const response = await handler(request({}, "", "https://chapanakit90000.vercel.app"));
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://chapanakit90000.vercel.app");
+  assert.equal(response.headers.get("Vary"), "Origin");
+});
+
 test("rejects invalid JWT and does not query profile or applications", async () => {
   const fake = fakeClient({ user: null, authError: new Error("invalid") });
-  const handler = createApplicationReadHandler({ createClient: fake.factory, env: (name) => name === "SUPABASE_URL" ? "https://db.example" : "public-key" });
+  const handler = createApplicationReadHandler({ createClient: fake.factory, env });
   const response = await handler(request());
   assert.equal(response.status, 401);
   assert.equal(fake.calls.selected, null);
@@ -76,7 +98,7 @@ test("rejects invalid JWT and does not query profile or applications", async () 
 test("rejects missing or inactive profiles", async () => {
   for (const currentProfile of [null, { ...profile, is_active: false }]) {
     const fake = fakeClient({ currentProfile });
-    const handler = createApplicationReadHandler({ createClient: fake.factory, env: (name) => name === "SUPABASE_URL" ? "https://db.example" : "public-key" });
+    const handler = createApplicationReadHandler({ createClient: fake.factory, env });
     const response = await handler(request());
     assert.equal(response.status, 403);
   }
@@ -84,7 +106,7 @@ test("rejects missing or inactive profiles", async () => {
 
 test("uses caller JWT and public key, selects summary columns only, and caps the result", async () => {
   const fake = fakeClient();
-  const handler = createApplicationReadHandler({ createClient: fake.factory, env: (name) => name === "SUPABASE_URL" ? "https://db.example" : "public-key" });
+  const handler = createApplicationReadHandler({ createClient: fake.factory, env });
   const response = await handler(request({ limit: 1000 }));
   const body = await response.json();
   assert.equal(response.status, 200);
@@ -100,7 +122,7 @@ test("uses caller JWT and public key, selects summary columns only, and caps the
 
 test("returns a generic error when the RLS-protected application query fails", async () => {
   const fake = fakeClient({ applicationsError: new Error("sensitive database detail") });
-  const handler = createApplicationReadHandler({ createClient: fake.factory, env: (name) => name === "SUPABASE_URL" ? "https://db.example" : "public-key" });
+  const handler = createApplicationReadHandler({ createClient: fake.factory, env });
   const response = await handler(request());
   const body = await response.json();
   assert.equal(response.status, 500);
