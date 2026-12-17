@@ -57,14 +57,14 @@ test("ambiguous duplicate refunds fail closed and are not subtracted", () => {
 
 test("unmatched, cross-fund, and amount-mismatched refunds are excluded and counted", () => {
   const result = reconcileFundCollections({
-    funds, payments: [payments[0]],
+    funds, payments: [payments[0], { id: "p4", fundId: "A", amount: 25, paymentStatus: "paid" }],
     refunds: [
       { id: "r1", sourceType: "payment", sourceId: "missing", fundId: "A", amount: 1, status: "completed" },
       { id: "r2", sourceType: "payment", sourceId: "p1", fundId: "B", amount: 100, status: "completed" },
-      { id: "r3", sourceType: "payment", sourceId: "p1", fundId: "A", amount: 99, status: "completed" },
+      { id: "r3", sourceType: "payment", sourceId: "p4", fundId: "A", amount: 24, status: "completed" },
     ],
   });
-  assert.equal(result.rows[0].netCollections, 100);
+  assert.equal(result.rows[0].netCollections, 125);
   assert.equal(result.exceptions.unmatchedRefundCount, 1);
   assert.equal(result.exceptions.crossFundRefundCount, 1);
   assert.equal(result.exceptions.amountMismatchRefundCount, 1);
@@ -92,4 +92,15 @@ test("reconciliation is pure and tolerates absent collections", () => {
   const result = reconcileFundCollections(input);
   assert.equal(JSON.stringify(input), before);
   assert.equal(reconcileFundCollections(null).rows.length, 0);
+});
+
+test("amounts with fractions smaller than one satang are rejected rather than rounded", () => {
+  const result = reconcileFundCollections({
+    funds: [funds[0]],
+    payments: [{ id: "p1", fundId: "A", amount: 10.001, paymentStatus: "paid" }],
+    refunds: [{ id: "r1", sourceType: "payment", sourceId: "p1", fundId: "A", amount: 10, status: "completed" }],
+  });
+  assert.equal(result.totals.netCollections, 0);
+  assert.equal(result.exceptions.invalidCollectionCount, 1);
+  assert.equal(result.exceptions.unmatchedRefundCount, 1);
 });
