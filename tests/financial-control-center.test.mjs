@@ -16,6 +16,30 @@ assert.notEqual(sourceEnd, -1, 'financial source status helper must end before i
 const snapshot = vm.runInNewContext('(' + html.slice(start, end).replace(/^function financialControlSnapshot/, 'function') + ')', {});
 const sourceStatus = vm.runInNewContext('(' + html.slice(sourceStart, sourceEnd).replace(/^function financialControlSourceStatus/, 'function') + ')', {});
 
+const openingStart = html.indexOf('function financialControlOpeningBalancesValid(rows){');
+const openingEnd = html.indexOf('\nasync function financialControlRefresh()', openingStart);
+assert.notEqual(openingStart, -1, 'opening-balance validator must exist');
+assert.notEqual(openingEnd, -1, 'opening-balance validator must be isolated');
+const openingBalancesValid = vm.runInNewContext('(' + html.slice(openingStart, openingEnd).replace(/^function financialControlOpeningBalancesValid/, 'function') + ')', {});
+
+test('financial report fails closed for missing or non-numeric fund opening balances', () => {
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:0}]), true, 'zero is a valid opening balance');
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:'125.50'}]), true, 'numeric database strings are valid');
+  assert.equal(openingBalancesValid([]), true, 'an empty visible fund set has no invalid opening values');
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:null}]), false);
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:undefined}]), false);
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:''}]), false);
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:'not-a-number'}]), false);
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:10},{id:'F2',opening_balance:null}]), false);
+  const refreshStart = html.indexOf('async function financialControlRefresh(){');
+  const refreshEnd = html.indexOf('\nfunction financialControlSourceStatus', refreshStart);
+  const refresh = html.slice(refreshStart, refreshEnd);
+  assert.ok(refresh.indexOf('financialControlOpeningBalancesValid(fundRows)') < refresh.indexOf('FIN_CONTROL.data=data'),
+    'invalid opening balances must block the report before publishing its snapshot');
+  assert.ok(refresh.includes('opening:Number(f.opening_balance)}'),
+    'validated opening balances must not silently fall back to zero');
+});
+
 test('financial totals are isolated by fund and include opening balances', () => {
   const result = snapshot({
     funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000},{id:'F2',name:'กองทุนสอง',opening:200}],
