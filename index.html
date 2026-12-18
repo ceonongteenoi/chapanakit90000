@@ -6371,6 +6371,7 @@ async function financialControlRefresh(){
       financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')
     ]);
     if(!financialControlOpeningBalancesValid(fundRows))throw new Error('ยอดยกมาของกองทุนบางรายการว่างหรือไม่ใช่ตัวเลข ระบบจึงระงับรายงานเพื่อไม่ตีความเป็นศูนย์');
+    if(!fundRows.length)throw new Error('บัญชีนี้ไม่พบกองทุนที่มีสิทธิ์อ่าน รายงานจึงไม่แสดงยอดศูนย์แทนข้อมูลที่อาจถูกจำกัดด้วย RLS');
     const data={
       funds:fundRows.map(f=>({id:String(f.id),name:String(f.name||f.id),opening:Number(f.opening_balance)})),
       pays:paymentRows.map(p=>({id:p.id,fundId:p.fund_id?String(p.fund_id):null,amount:Number(p.amount),paymentStatus:p.payment_status})),
@@ -6407,11 +6408,11 @@ V.finControl=function(){
   }
   const r=financialControlSnapshot(FIN_CONTROL.data);
   const cards=[['ยอดยกมา',r.totals.opening],['ยอดรับสถานะ paid',r.totals.received],['รายจ่ายที่ชำระแล้ว',r.totals.spent],['คงเหลือตามรายการ · ยังไม่หักคืนเงิน',r.totals.balance]];
-  const cardHtml=cards.map(x=>'<div class="kpi"><div class="lb">'+x[0]+'</div><div class="vl mono">'+money(x[1])+'</div><div class="dt">บาท · Supabase Production · อ่านอย่างเดียว</div></div>').join('');
+  const cardHtml=cards.map(x=>'<div class="kpi"><div class="lb">'+x[0]+'</div><div class="vl mono">'+money(x[1])+'</div><div class="dt">บาท · เฉพาะข้อมูลที่บัญชีนี้อ่านได้ตาม RLS</div></div>').join('');
   const rows=r.rows.map(x=>'<tr><td><b>'+esc(x.fundName)+'</b><div class="sm fa mono">'+esc(x.fundId)+'</div></td><td class="num mono">'+money(x.opening)+'</td><td class="num mono">'+money(x.received)+'</td><td class="num mono">'+money(x.spent)+'</td><td class="num mono"><b>'+money(x.balance)+'</b></td><td class="num">'+x.paymentCount+' / '+x.expenseCount+'</td></tr>').join('');
   const e=r.exceptions;
   const exceptionRows=[['รับเงินสถานะยังไม่ชำระ/ยกเลิก/คืนเงิน (ไม่รวมยอด)',e.nonPaidPaymentCount,e.nonPaidPaymentAmount],['รายการรับที่สถานะ refunded (แยกออกจากยอดรับ)',e.refundedPaymentCount,e.refundedPaymentAmount],['จ่ายเงินยังไม่จ่าย/อนุมัติ/ปฏิเสธ/ยกเลิก (ไม่รวมยอด)',e.nonPaidExpenseCount,e.nonPaidExpenseAmount],['รับเงินไม่ระบุกองทุน',e.unassignedPaymentCount,e.unassignedPaymentAmount],['รับเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownPaymentCount,e.unknownPaymentAmount],['จ่ายเงินไม่ระบุกองทุน',e.unassignedExpenseCount,e.unassignedExpenseAmount],['จ่ายเงินอ้างถึงกองทุนที่ไม่พบ',e.unknownExpenseCount,e.unknownExpenseAmount],['รับเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidPaymentCount,e.invalidPaymentAmount],['จ่ายเงินยอดไม่ถูกต้อง (ไม่รวมยอด)',e.invalidExpenseCount,e.invalidExpenseAmount]];
-  return head('Financial Control Center','ภาพรวมยอดรับ–จ่ายแยกกองทุน · โหมดอ่านอย่างเดียว')+
+  return head('Financial Control Center','ยอดรับ–จ่ายจากข้อมูลที่บัญชีนี้อ่านได้ตาม RLS · แยกกองทุน · อ่านอย่างเดียว')+
     '<div class="bn warn" style="margin-bottom:13px"><div><b>รายงานจาก Supabase Production · อ่านอย่างเดียว</b><br>อ่านข้อมูลสำเร็จภายใน 5 นาทีล่าสุด และแสดงเฉพาะรายการที่บัญชีนี้มีสิทธิ์อ่านตาม RLS หากบัญชีเป็นเหรัญญิกหรือมีขอบเขตตำบล รายงานอาจไม่ใช่ภาพรวมทุกตำบล ยอดนี้ไม่ใช่การกระทบยอดกับบัญชีธนาคาร และไม่รวมรายการที่ยกเลิกแล้ว อีกทั้งฐานข้อมูลปัจจุบันยังไม่มีตารางคืนเงินที่เชื่อมโยงกับรายการรับเดิม จึงยังหักคืนเงินแบบตรวจสอบย้อนกลับไม่ได้ ยอดรับนี้นับเฉพาะรายการที่มีสถานะ paid และยอดคงเหลือยังไม่ใช่ยอดสุทธิหลังคืนเงิน</div></div>'+
     '<div class="grid g4" style="margin-bottom:13px">'+cardHtml+'</div>'+
     '<div class="card an" style="margin-bottom:13px"><div class="ch"><h3>สรุปแยกตามกองทุน</h3><span class="sub">'+r.rows.length+' กองทุน</span></div><div class="tw"><table class="t"><thead><tr><th>กองทุน</th><th class="num">ยอดยกมา</th><th class="num">รายรับ</th><th class="num">รายจ่าย</th><th class="num">คงเหลือ</th><th class="num">รับ/จ่าย (รายการ)</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6"><div class="empty">ไม่มีข้อมูลกองทุนที่โหลดอยู่</div></td></tr>')+'</tbody></table></div></div>'+
