@@ -54,11 +54,16 @@ This can make an `inactive` or `ended` link appear equivalent to an active membe
 
 Required design decision: define effective membership by event date and status history. Until then, do not use this scanner result as an authorization decision or automatically block historical records.
 
-### D. RLS on member-fund links needs a scope review
+### D. Member-fund RLS currently lacks fund/tambon isolation for Treasurer writes
 
-The inspected member-fund write policy allows Admin and Treasurer roles at the row policy level. It does not visibly enforce the selected fund's tambon/central mapping or a specific effective permission in that policy. Other surrounding write paths may impose additional checks, but a database-side end-to-end authorization test is required before enabling writes.
+The migration `20261129155754_v67_member_funds_policy_tuning.sql` replaces the original broad policy with three policies, but all three remain role-only:
+- INSERT: `app_role` is Admin or Treasurer.
+- UPDATE: old and new row checks require only Admin or Treasurer.
+- DELETE: `app_role` is Admin or Treasurer.
 
-Do not assume the current policy alone provides sufficient fund isolation.
+These policies do not check `members.tambon_id`, `funds.tambon_id`, `funds.is_central`, or an effective permission such as `members.update`. Since these are permissive RLS policies, the current policy definitions do not themselves isolate Treasurer writes to their assigned tambon/funds. This is a confirmed policy-definition gap, not merely an unknown.
+
+Do not enable member-fund writes for operational use until a reviewed replacement policy or atomic database command verifies both the member's tambon and the selected fund's allowed scope. Admin's cross-tambon authority can remain broad, subject to audit.
 
 ## Target validation sequence
 
