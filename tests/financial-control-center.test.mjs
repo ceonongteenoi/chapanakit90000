@@ -327,3 +327,14 @@ test('legacy finance adapter preserves missing payment statuses without inventin
     'legacy null status remains included only through the explicit settled-payment compatibility rule',
   );
 });
+
+
+test('financial report discloses independently-read table snapshots and scoped RLS coverage', () => {
+  const reportStart = html.indexOf("รายงานจาก Supabase Production · อ่านอย่างเดียว");
+  assert.notEqual(reportStart, -1, 'financial report disclosure must exist');
+  const report = html.slice(reportStart, reportStart + 900);
+  assert.match(report, /แต่ละตารางถูกอ่านแยกคำขอ/);
+  assert.match(report, /ไม่ใช่ภาพข้อมูล ณ เวลาเดียวกัน/);
+  assert.match(report, /ไม่ใช่หลักฐานปิดบัญชีหรือการกระทบยอด/);
+  assert.match(report, /รายงานอาจไม่ใช่ภาพรวมทุกตำบล/);
+});
