@@ -72,3 +72,18 @@ The row-audit trigger inventory in the reviewed migration slice includes `v67_me
 ## Safety boundary
 
 No executable SQL migration, schema/RLS/grant/trigger change, Supabase project access, business-data write, Edge Function deployment, Vercel Preview, Production deployment, paid infrastructure, or merge is included in this PR. Keep this design separate until all policy decisions and tests are approved.
+
+
+## Writer inventory completed for current Edge Function directory
+
+A repository search of the three current Edge Function entry points found:
+
+| Function | Client / write behavior | Member lifecycle implication |
+|---|---|---|
+| \`application-read\` | No direct \`insert\`, \`update\`, \`upsert\`, \`delete\`, or RPC write calls found in its current entry-point source | Read path only in the inspected file |
+| \`v70-sync\` | Business-table INSERT/UPDATE/DELETE requests use \`userDb\` carrying the caller JWT. The separate \`v70_sync_operations\` ledger is written by the service-role client. | Generic delete branch exists, but \`member\`, \`member_fund\`, and \`beneficiary\` source contracts set \`deleteAllowed: false\`. This is source-only; direct PostgREST policy/grant paths remain. |
+| \`member-portal\` | Uses a service-role client. Writes portal session rows (create/touch/revoke), portal credential rows (activate/update/upsert), portal event rows, and rate-limit RPCs. | It does not contain a direct DELETE of \`v67_members\`, \`v67_member_funds\`, or beneficiaries in the inspected entry-point source. Its service-role writes to credentials/sessions must be included in lifecycle revocation and retention tests. |
+
+This inventory covers the three Edge Function entry-point files currently present under \`supabase/functions\`; it is not proof that no other privileged writer exists outside those entry points. Before migration, still inspect scheduled jobs, database functions/triggers, SQL scripts, import/replay tools, dashboard/admin tooling, and any external integrations.
+
+The portal's service-role credential/session operations are a reason not to solve this by blindly revoking all service-role access or changing every child FK. The approved lifecycle command must coordinate session revocation and credential deactivation deliberately, while retaining required security events and portal audit evidence.
