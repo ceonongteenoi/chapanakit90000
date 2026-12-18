@@ -7,6 +7,7 @@ on:
     paths:
       - index.html
       - tests/fund-mapping-regression.mjs
+      - tests/v101-atomic-command-implementation-blueprint.test.mjs
       - .github/workflows/fund-mapping-regression.yml
 jobs:
   regression:
@@ -18,3 +19,5 @@ jobs:
           node-version: 20
       - name: Run fund mapping and per-fund arrears regression
         run: node tests/fund-mapping-regression.mjs
+      - name: Run V101.27 atomic command readiness regression
+        run: node --test tests/v101-atomic-command-implementation-blueprint.test.mjs
