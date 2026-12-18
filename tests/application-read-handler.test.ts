@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createApplicationReadHandler } from "../supabase/functions/application-read/handler.ts";
 
-const profile = { user_id: "staff-1", app_role: "registrar", is_active: true };
+const profile = { user_id: "staff-1", app_role: "registrar", is_active: true, permission_overrides: {} };
 const application = {
   id: "app-1",
   application_no: "APP-0001",
@@ -199,6 +199,50 @@ test("does not report a successful empty list for Executive or Auditor while sum
     assert.equal(response.status, 503);
     assert.equal(fake.calls.selected, null);
     assert.match(body.error, /สรุปข้อมูล/);
+  }
+});
+
+test("denies Registrar when an explicit applications.read override is false", async () => {
+  const fake = fakeClient({ currentProfile: { ...profile, permission_overrides: { "applications.read": false } } });
+  const handler = createApplicationReadHandler({ createClient: fake.factory, env });
+  const response = await handler(request());
+  assert.equal(response.status, 403);
+  assert.equal(fake.calls.selected, null);
+});
+
+test("Admin retains full access even when an override attempts to deny applications.read", async () => {
+  const fake = fakeClient({ user: { id: "admin-1" }, currentProfile: { user_id: "admin-1", app_role: "admin", is_active: true, permission_overrides: { "applications.read": false } } });
+  const handler = createApplicationReadHandler({ createClient: fake.factory, env });
+  const response = await handler(request());
+  assert.equal(response.status, 200);
+  assert.equal(fake.calls.selected, "id,application_no,status,submitted_at,decided_at,created_at,updated_at");
+});
+
+test("fails closed for malformed applications.read overrides", async () => {
+  for (const value of [null, "yes", 1, {}, []]) {
+    const fake = fakeClient({ currentProfile: { ...profile, permission_overrides: { "applications.read": value } } });
+    const handler = createApplicationReadHandler({ createClient: fake.factory, env });
+    const response = await handler(request());
+    assert.equal(response.status, 403);
+    assert.equal(fake.calls.selected, null);
+  }
+});
+
+test("allows Registrar when applications.read is explicitly true", async () => {
+  const fake = fakeClient({ currentProfile: { ...profile, permission_overrides: { "applications.read": true } } });
+  const handler = createApplicationReadHandler({ createClient: fake.factory, env });
+  const response = await handler(request());
+  assert.equal(response.status, 200);
+  assert.equal(fake.calls.selected, "id,application_no,status,submitted_at,decided_at,created_at,updated_at");
+});
+
+test("does not expose the application list to Treasurer, Collector, or Member roles", async () => {
+  for (const role of ["treasurer", "collector", "member"]) {
+    const fake = fakeClient({ currentProfile: { ...profile, app_role: role } });
+    const handler = createApplicationReadHandler({ createClient: fake.factory, env });
+    const response = await handler(request());
+    assert.equal(response.status, 403, role);
+    assert.equal(fake.calls.selected, null, role);
   }
 });
 
