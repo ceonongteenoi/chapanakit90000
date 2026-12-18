@@ -5,19 +5,33 @@ on:
     paths:
       - "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"
       - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
+      - "supabase/migrations/20261129155733_v67_legacy_compatibility_fields.sql"
+      - "supabase/migrations/20261129155700_v67_member_relations_and_legacy_meta.sql"
+      - "supabase/migrations/20261129155754_v67_member_funds_policy_tuning.sql"
+      - "supabase/migrations/20261201011426_v70_scope_payments_claims_member_funds_and_levy_items.sql"
+      - "supabase/migrations/20261201014533_v70_scope_member_funds_reads_by_tambon.sql"
+      - "supabase/migrations/20261201023222_v70_enforce_fund_and_levy_write_permissions.sql"
       - "supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql"
       - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"
       - "tests/postgres/**"
+      - "tests/v101-member-fund-rls-scope-contract.test.mjs"
       - ".github/workflows/v101-postgres-rls-runtime.yml"
   push:
     branches:
-      - "test/v101-postgres-rls-smoke"
+      - "test/v101-member-fund-rls-runtime"
     paths:
       - "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"
+      - "supabase/migrations/20261129155733_v67_legacy_compatibility_fields.sql"
       - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
+      - "supabase/migrations/20261129155700_v67_member_relations_and_legacy_meta.sql"
+      - "supabase/migrations/20261129155754_v67_member_funds_policy_tuning.sql"
+      - "supabase/migrations/20261201011426_v70_scope_payments_claims_member_funds_and_levy_items.sql"
+      - "supabase/migrations/20261201014533_v70_scope_member_funds_reads_by_tambon.sql"
+      - "supabase/migrations/20261201023222_v70_enforce_fund_and_levy_write_permissions.sql"
       - "supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql"
       - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"
       - "tests/postgres/**"
+      - "tests/v101-member-fund-rls-scope-contract.test.mjs"
       - ".github/workflows/v101-postgres-rls-runtime.yml"
 
 permissions:
@@ -60,6 +74,12 @@ jobs:
             tests/postgres/v101-rls-runtime.sql \
             supabase/migrations/20261129150434_v67_core_schema_and_rls.sql \
             supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql \
+            supabase/migrations/20261129155733_v67_legacy_compatibility_fields.sql \
+            supabase/migrations/20261129155700_v67_member_relations_and_legacy_meta.sql \
+            supabase/migrations/20261129155754_v67_member_funds_policy_tuning.sql \
+            supabase/migrations/20261201011426_v70_scope_payments_claims_member_funds_and_levy_items.sql \
+            supabase/migrations/20261201014533_v70_scope_member_funds_reads_by_tambon.sql \
+            supabase/migrations/20261201023222_v70_enforce_fund_and_levy_write_permissions.sql \
             supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql \
             supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql
           do
@@ -74,13 +94,22 @@ jobs:
             v101-bootstrap.sql \
             20261129150434_v67_core_schema_and_rls.sql \
             20261129150551_v67_security_scope_audit_and_auth_triggers.sql \
+            20261129155700_v67_member_relations_and_legacy_meta.sql \
+            20261129155733_v67_legacy_compatibility_fields.sql \
+            20261129155754_v67_member_funds_policy_tuning.sql \
+            20261201011426_v70_scope_payments_claims_member_funds_and_levy_items.sql \
+            20261201014533_v70_scope_member_funds_reads_by_tambon.sql \
+            20261201023222_v70_enforce_fund_and_levy_write_permissions.sql \
             20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql \
             20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql
           do
             docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f "/tmp/$file"
           done
 
-      - name: Verify RLS, application visibility, inactive-profile denial, and audit controls
+      - name: Verify static member-fund policy contract
+        run: node --test tests/v101-member-fund-rls-scope-contract.test.mjs
+
+      - name: Verify RLS, fund/tambon isolation, application visibility, and audit controls
         run: |
           set -euo pipefail
           pg_container="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n 1)"
