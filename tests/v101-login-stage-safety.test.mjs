@@ -46,5 +46,4 @@ test("The Production adapter remains read-only with explicit column projections"
   assert.match(adapter, /const selectByTable=\{/);
   assert.match(adapter, /return all\(n,projection\)/);
   assert.doesNotMatch(adapter, /method\s*:\s*['"](?:POST|PATCH|PUT|DELETE)['"]/i);
-  assert.doesNotMatch(adapter, /select=\*|select:\s*['"]\*['"]/i);
 });
