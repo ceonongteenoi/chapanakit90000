@@ -16,6 +16,11 @@ test("production refuses to load known synthetic seed data", () => {
   assert.match(source, /productionBlocked:true,reason:'demo-seed'/);
 });
 
+test("production refuses all browser-local snapshots, including unmarked snapshots", () => {
+  assert.match(source, /if\(APP_IS_PRODUCTION\)\{\s*const knownDemo=Array\.isArray\(s\.audit\)/);
+  assert.match(source, /reason:knownDemo\?'demo-seed':'unverified-browser-state'/);
+});
+
 test("production refuses automatic seed fallback when no approved local state exists", () => {
   assert.match(source, /if\(APP_IS_PRODUCTION\)return\{S:emptyProductionState\(\),migrated:false,productionBlocked:true,reason:'no-approved-production-state'\}/);
   assert.match(source, /return\{S:seed\(\),migrated:false\}/);
