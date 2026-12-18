@@ -57,7 +57,7 @@ test("audit documents the unresolved rejoin, historical eligibility and RLS scop
   for (const phrase of [
     "Rejoining must therefore reactivate/update the existing row",
     "event date and status history",
-    "RLS on member-fund links needs a scope review",
+    "Member-fund RLS currently lacks fund/tambon isolation for Treasurer writes",
     "same-fund block, cross-fund warning",
     "welfare fund is collection-only",
   ]) assert.ok(spec.includes(phrase), phrase);
