@@ -166,4 +166,65 @@ end
 $$;
 rollback;
 
+
+-- A failed unit of work must roll back both the business row and its audit event.
+-- The inner PL/pgSQL exception block creates a savepoint-like subtransaction.
+do $
+declare
+  v_member_id uuid;
+  v_notes text;
+  v_audit_before bigint;
+  v_audit_after bigint;
+begin
+  select id, notes into v_member_id, v_notes
+  from public.v67_members
+  where first_name = 'Fixture' and last_name = 'BanLao';
+
+  select count(*) into v_audit_before
+  from public.v67_audit_events
+  where entity_type = 'v67_members'
+    and entity_id = v_member_id::text
+    and changed_fields @> array['notes'];
+
+  begin
+    update public.v67_members
+    set notes = 'must-rollback-with-audit'
+    where id = v_member_id;
+
+    if not exists (
+      select 1 from public.v67_audit_events
+      where entity_type = 'v67_members'
+        and entity_id = v_member_id::text
+        and changed_fields @> array['notes']
+    ) then
+      raise exception 'Expected the row audit trigger to run before forced rollback';
+    end if;
+
+    raise exception 'v101_force_rollback';
+  exception when raise_exception then
+    if sqlerrm <> 'v101_force_rollback' then
+      raise;
+    end if;
+  end;
+
+  select notes into v_notes
+  from public.v67_members
+  where id = v_member_id;
+
+  select count(*) into v_audit_after
+  from public.v67_audit_events
+  where entity_type = 'v67_members'
+    and entity_id = v_member_id::text
+    and changed_fields @> array['notes'];
+
+  if v_notes is distinct from null then
+    raise exception 'Business row mutation survived the failed unit of work';
+  end if;
+
+  if v_audit_after <> v_audit_before then
+    raise exception 'Audit event survived the failed unit of work';
+  end if;
+end
+$;
+
 -- End of isolated RLS smoke assertions (kept separate from Production migrations).
