@@ -10,22 +10,28 @@ const [core, edge, spec] = await Promise.all([
 ]);
 
 test("current application schema has no normalized fund_id and applicant_member_id is nullable", () => {
-  const block = core.match(/create table if not exists public\\.v67_applications \\(([\\s\\S]*?)\\n\\);/);
+  const block = core.match(/create table if not exists public\.v67_applications \(([\s\S]*?)\n\);/);
   assert.ok(block, "application table definition must exist");
-  assert.doesNotMatch(block[1], /\\bfund_id\\b/);
-  assert.match(block[1], /applicant_member_id uuid references public\\.v67_members\\(id\\)/);
-  assert.match(spec, /currently has `applicant_member_id`, `applicant_data`, `tambon_id`.*no normalized `fund_id`/);
+  assert.doesNotMatch(block[1], /\bfund_id\b/);
+  assert.match(block[1], /applicant_member_id uuid references public\.v67_members\(id\)/);
+  assert.match(spec, /currently has \`applicant_member_id\`, \`applicant_data\`, \`tambon_id\`.*no normalized \`fund_id\`/);
 });
 
 test("current sync application allowlists do not bind fund_id", () => {
-  const block = edge.match(/application:\\s*\\{([\\s\\S]*?)\\n\\s*\\},\\n\\s*member:/);
+  const block = edge.match(/application:\s*\{([\s\S]*?)\n\s*\},\n\s*member:/);
   assert.ok(block, "application sync entity must exist");
   assert.doesNotMatch(block[1], /fund_id/);
   assert.match(block[1], /applicant_member_id/);
 });
 
+test("source workbooks do not provide a reliable normalized fund mapping", () => {
+  assert.match(spec, /does not expose a normalized fund identifier column/);
+  assert.match(spec, /likewise no explicit fund_id column/);
+  assert.match(spec, /Do not infer fund_id from the member number prefix, leader, agent, line, or tambon/);
+});
+
 test("same-fund block and cross-fund warning remain distinct", () => {
-  assert.match(spec, /same normalized person and same `fund_id`/);
+  assert.match(spec, /same normalized person and same \`fund_id\`/);
   assert.match(spec, /allow submission if the target fund is eligible/);
   assert.match(spec, /A cross-fund match is never converted into a same-fund block/);
 });
@@ -33,13 +39,13 @@ test("same-fund block and cross-fund warning remain distinct", () => {
 test("identity matching uses server-only keyed HMAC, not weak fallback matching", () => {
   assert.match(spec, /keyed HMAC identity token on a trusted server/);
   assert.match(spec, /Do not use a plain unsalted SHA hash/);
-  assert.match(spec, /Do not fall back to plain hash, last-four digits, name\\/date-of-birth matching/);
+  assert.match(spec, /Do not fall back to plain hash, last-four digits, name\/date-of-birth matching/);
   assert.match(spec, /never return the HMAC or full identity number/i);
 });
 
 test("blocking statuses and reapplication semantics are explicit but require confirmation", () => {
-  for (const status of ["submitted", "under_review", "approved"]) assert.ok(spec.includes("`"+status+"`"));
-  for (const status of ["rejected", "cancelled"]) assert.ok(spec.includes("`"+status+"`"));
+  for (const status of ["submitted", "under_review", "approved"]) assert.ok(spec.includes("\`"+status+"\`"));
+  for (const status of ["rejected", "cancelled"]) assert.ok(spec.includes("\`"+status+"\`"));
   assert.match(spec, /must be confirmed against the actual application rules/);
 });
 
@@ -56,11 +62,11 @@ test("legacy rows are not auto-assigned to a fund", () => {
 
 test("writes require a single atomic server command, not generic sync CRUD", () => {
   assert.match(spec, /same database transaction/);
-  assert.match(spec, /No application insert\\/update should be exposed through generic CRUD/);
+  assert.match(spec, /No application insert\/update should be exposed through generic CRUD/);
   assert.match(spec, /Production application writes remain disabled/);
 });
 
 test("cross-fund warning does not disclose other applicants' records", () => {
-  assert.match(spec, /minimal warning such as `other_fund_relationship_exists: true`/);
+  assert.match(spec, /minimal warning such as \`other_fund_relationship_exists: true\`/);
   assert.match(spec, /do not reveal another fund's application details/);
 });
