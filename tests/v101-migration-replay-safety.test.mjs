@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
-import path from "node:path";
 
 const root = new URL("../", import.meta.url);
 const migrationDir = new URL("supabase/migrations/", root);
@@ -13,7 +12,6 @@ const classes = {
     "20261128042752_revoke_public_rls_trigger_exec.sql",
     "20261128092144_enforce_active_staff_roles.sql",
     "20261128092310_move_staff_role_lookup_to_private_schema.sql",
-    "20261129150434_v67_core_schema_and_rls.sql",
     "20261129150551_v67_security_scope_audit_and_auth_triggers.sql",
     "20261129152439_v67_rls_policy_consolidation_and_fk_indexes.sql",
     "20261129155700_v67_member_relations_and_legacy_meta.sql",
@@ -49,6 +47,7 @@ const classes = {
     "20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql",
     "20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql",
   ],
+  reference_seed: ["20261129150434_v67_core_schema_and_rls.sql"],
   seed_data: ["20261129150514_v67_seed_funds_profiles_and_indexes.sql"],
   synthetic_import: [
     "20261129152135_v67_import_synthetic_members_and_payments.sql",
@@ -72,6 +71,14 @@ test("all repository SQL migrations are explicitly classified exactly once", () 
   assert.equal(files.length, 45, "migration count changed; review and update this inventory");
   assert.equal(unique.size, flattened.length, "a migration appears in multiple classes");
   assert.deepEqual([...files].sort(), [...flattened].sort(), "unclassified or stale migration inventory");
+});
+
+test("the V67 core migration only seeds fixed reference tambons", async () => {
+  const sql = await readFile(new URL(classes.reference_seed[0], migrationDir), "utf8");
+  assert.match(sql, /insert\s+into\s+public\.v67_tambons\s*\(code\s*,\s*name\)/i);
+  assert.match(sql, /\('BAN_LAO','บ้านเหล่า'\)[\s\S]*\('NONG_BUA','หนองบัว'\)[\s\S]*\('PA_FAEK','ป่าแฝก'\)[\s\S]*\('DON_TAN','ดอนตาล'\)/);
+  assert.match(sql, /on\s+conflict\s*\(code\)\s*do\s+nothing/i);
+  assert.doesNotMatch(sql, /insert\s+into\s+public\.(?:v67_members|v67_funds|v67_profiles|v67_payments|v67_applications)\b/i);
 });
 
 test("dangerous data migrations are blocked from blind replay", async () => {
@@ -98,10 +105,13 @@ test("dangerous data migrations are blocked from blind replay", async () => {
   }
 });
 
-test("migration inventory documents why no blind PostgreSQL replay is allowed", async () => {
+test("migration inventory documents replay and bootstrap blockers", async () => {
   const doc = await readFile(new URL("docs/v101-migration-replay-safety-inventory.md", root), "utf8");
   assert.match(doc, /45 SQL migration files/);
   assert.match(doc, /Never run as part of an automated migration replay or CI setup/);
   assert.match(doc, /Never pass Production credentials, Supabase service-role keys, or any real user data into CI/);
+  assert.match(doc, /public\.rls_auto_enable\(\)/);
+  assert.match(doc, /storage\.objects/);
+  assert.match(doc, /supabase_realtime/);
   assert.match(doc, /No SQL migration, Supabase write, schema\/RLS\/Auth change/);
 });
