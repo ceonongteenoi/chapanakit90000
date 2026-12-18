@@ -143,7 +143,7 @@ select set_config('test.member_nongbua_id', (select id::text from public.v67_mem
 select set_config('test.fund_nongbua_id', (select id::text from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'), true);
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '55555555-5555-4555-8555-555555555555', true);
-do $
+do $v101cross$
 begin
   begin
     insert into public.v67_member_funds (member_id, fund_id, status)
@@ -157,7 +157,7 @@ begin
     null;
   end;
 end
-$$;
+$v101cross$;
 rollback;
 
 -- Central-fund relationship writes are Admin-only under the current Treasurer policy.
