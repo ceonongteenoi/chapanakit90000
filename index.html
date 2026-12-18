@@ -1910,7 +1910,10 @@ function load(){
   try{const raw=localStorage.getItem(KEY)||localStorage.getItem('chapanikit4t_v51')||localStorage.getItem('chapanikit4t_v50');
     if(raw){const s=JSON.parse(raw);
       if(s&&Array.isArray(s.members)){
-        if(APP_IS_PRODUCTION&&Array.isArray(s.audit)&&s.audit.some(e=>e&&(e.action==='system.seed'||/ข้อมูลสาธิต/.test(String(e.detail||'')))))return{S:emptyProductionState(),migrated:false,productionBlocked:true,reason:'demo-seed'};
+        if(APP_IS_PRODUCTION){
+          const knownDemo=Array.isArray(s.audit)&&s.audit.some(e=>e&&(e.action==='system.seed'||/ข้อมูลสาธิต/.test(String(e.detail||''))));
+          return{S:emptyProductionState(),migrated:false,productionBlocked:true,reason:knownDemo?'demo-seed':'unverified-browser-state'};
+        }
         const old=s.version;
         if(s.applications&&!s.apps){s.apps=s.applications;delete s.applications}
         if(s.payments&&!s.pays){s.pays=s.payments;delete s.payments}
