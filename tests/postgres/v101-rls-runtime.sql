@@ -139,15 +139,17 @@ rollback;
 
 -- Cross-tambon insert must be denied by WITH CHECK.
 begin;
+select set_config('test.member_nongbua_id', (select id::text from public.v67_members where first_name='Fixture' and last_name='NongBua'), true);
+select set_config('test.fund_nongbua_id', (select id::text from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'), true);
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '55555555-5555-4555-8555-555555555555', true);
-do $$
+do $
 begin
   begin
     insert into public.v67_member_funds (member_id, fund_id, status)
     values (
-      (select id from public.v67_members where first_name='Fixture' and last_name='NongBua'),
-      (select id from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'),
+      current_setting('test.member_nongbua_id')::uuid,
+      current_setting('test.fund_nongbua_id')::uuid,
       'active'
     );
     raise exception 'Cross-tambon member-fund insert unexpectedly succeeded';
