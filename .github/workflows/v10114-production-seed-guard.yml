@@ -1,0 +1,32 @@
+name: V101.14 Production seed guard
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/v10114-production-seed-guard.test.mjs"
+      - "docs/V101.14-PRODUCTION-SEED-GUARD.md"
+      - ".github/workflows/v10114-production-seed-guard.yml"
+  push:
+    branches:
+      - "fix/production-seed-guard-environment-separation"
+    paths:
+      - "index.html"
+      - "tests/v10114-production-seed-guard.test.mjs"
+      - "docs/V101.14-PRODUCTION-SEED-GUARD.md"
+      - ".github/workflows/v10114-production-seed-guard.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  production-seed-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Production seed guard contract tests
+        run: node --test tests/v10114-production-seed-guard.test.mjs
