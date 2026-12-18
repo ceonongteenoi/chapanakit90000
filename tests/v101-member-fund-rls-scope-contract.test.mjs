@@ -64,6 +64,26 @@ test("known gaps remain explicit: mutable identity, inactive fund acceptance, ha
   assert.match(runtimeSql, /KNOWN POLICY GAP: scoped Treasurer can link a member to an inactive local fund/);
 });
 
+test("remediation contract protects relationship identity, fund lifecycle, and audit history", () => {
+  for (const phrase of [
+    "column-level",
+    "member_id",
+    "fund_id",
+    "client-settable GUC bypass",
+    "Rejoin/reactivation updates the existing row",
+    "New relationship INSERT requires an active",
+    "can be transitioned to",
+    "Revoke table-level `DELETE`",
+    "private.v67_audit_row()",
+    "auth.uid() = null",
+    "Direct PostgREST",
+    "rolls back both relationship and audit",
+  ]) assert.ok(spec.includes(phrase), phrase);
+  assert.match(spec, /inactive fund cannot receive a new relationship or be reactivated/i);
+  assert.match(spec, /Authenticated hard delete fails for all ordinary roles/i);
+  assert.match(spec, /central-fund operating rule[\s\S]*explicitly approved/i);
+});
+
 test("runtime suite exercises positive scope and cross-tambon/central denial", () => {
   assert.match(runtimeSql, /Treasurer must see only same-tambon non-central member-fund links/);
   assert.match(runtimeSql, /Cross-tambon member-fund insert unexpectedly succeeded/);
