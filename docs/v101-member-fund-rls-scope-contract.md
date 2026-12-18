@@ -81,3 +81,42 @@ The runtime smoke suite currently reproduces the same-tambon reassignment and ha
 ## Release gate
 
 Do not enable member-fund write paths until the identity reassignment, inactive-fund, and direct-delete gaps are closed, audit coverage is added, and the central-fund operating rule is confirmed. Run the complete role/tambon matrix in an isolated Supabase-compatible environment before any Production migration or Edge Function deployment. Existing Production policies are not changed by this document.
+
+
+## Remediation implementation contract (draft; not an executable migration)
+
+The following is the target for a separately reviewed migration. It intentionally does not change the live schema or policies in this PR.
+
+### A. Make relationship identity immutable on ordinary API writes
+
+- Revoke table-level `UPDATE` from `authenticated`; grant column-level `UPDATE` only for the lifecycle fields approved for routine operation (currently `status` and `joined_at`).
+- Keep `member_id` and `fund_id` out of all ordinary update grants. Add a database guard that rejects changes to either identity column, including accidental future grants.
+- Do not create a client-settable GUC bypass. A correction must use a separately authorized, audited administrative command with actor identity taken from the authenticated session, not caller-supplied identity.
+- Preserve the unique `(member_id,fund_id)` pair. Rejoin/reactivation updates the existing row; it must not create a second relationship.
+
+### B. Enforce fund lifecycle without trapping historical rows
+
+- New relationship INSERT requires an active, non-central fund in the Treasurer's tambon and an in-scope member. Admin may operate across tambons but cannot bypass audit.
+- Reactivation to `active` requires the linked fund to be active.
+- If a fund is later deactivated, existing relationships remain readable and can be transitioned to `inactive` or `ended`; do not require the fund to remain active merely to close an existing relationship.
+- The final rule must be tested for INSERT, status-only UPDATE, deactivation, and reactivation. A simplistic unconditional `is_active = true` predicate on every UPDATE is not acceptable because it can strand historical rows.
+
+### C. Remove routine hard delete and preserve evidence
+
+- Revoke table-level `DELETE` from `authenticated` and remove the Treasurer DELETE policy. Routine departure, suspension or correction uses an audited lifecycle transition.
+- Any exceptional correction/removal must be a separately authorized Admin command, require a reason, preserve the prior relationship and produce immutable audit evidence. Do not add a general-purpose client DELETE route.
+- Attach the existing `private.v67_audit_row()` trigger to `v67_member_funds` for INSERT/UPDATE and any privileged exceptional DELETE. Confirm the audit event records actor, entity id and changed fields, and that the event rolls back with the business mutation.
+- Ensure the exceptional path still has an attributable actor; a service-role call with `auth.uid() = null` must not silently create unattributed corrections.
+
+### D. Required proof before implementation can be approved
+
+1. Direct PostgREST attempts to update `member_id` or `fund_id` fail for Treasurer and Admin ordinary sessions.
+2. Same-tambon status change succeeds; cross-tambon target changes fail.
+3. Inactive fund cannot receive a new relationship or be reactivated.
+4. Existing relationship to a newly inactive fund can still be ended/inactivated.
+5. Authenticated hard delete fails for all ordinary roles.
+6. Every insert, lifecycle transition, reactivation and exceptional correction creates an attributed audit event in the same transaction.
+7. Failed command rolls back both relationship and audit; retries are idempotent.
+8. Admin retains cross-tambon operational authority through the audited command boundary, not by bypassing audit or immutability.
+
+These are design acceptance criteria only. No migration should be generated until the central-fund operating rule, permitted lifecycle transitions, and exceptional correction authority are explicitly approved.
