@@ -4937,7 +4937,7 @@ async function sbStaffLogin(email,password,initializeOnly=false){
   if(productionCloudState){S=productionCloudState;reindex();}
   if(msg)msg.innerHTML='';
   audit('auth.login',sess.username,'เข้าสู่ระบบ · โปรไฟล์ v67='+p.role+' · Auth app_metadata='+(authRoleMetadata||'ไม่ระบุ')+(metadataRoleMismatch?' · พบความไม่ตรงกัน ใช้โปรไฟล์ v67 เป็นหลัก':' · ตรงกัน'));
-  SB.save0();ui.page='dashboard';render();
+  if(!APP_IS_PRODUCTION)SB.save0();ui.page='dashboard';render();
   toast('ยืนยันบัญชีและสิทธิ์จาก v67_profiles แล้ว · ข้อมูลธุรกรรมยังอ่านอย่างเดียว','ok');
   sbChip('ok','ยืนยันตัวตนแล้ว · ตาราง v67 ยังเป็น Read-only');
   return true;
