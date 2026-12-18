@@ -43,7 +43,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_DB: app_test
           POSTGRES_USER: postgres
@@ -61,14 +61,14 @@ jobs:
       - name: Install pgcrypto in the disposable PostgreSQL service
         run: |
           set -euo pipefail
-          pg_container="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n 1)"
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           test -n "$pg_container"
-          docker exec --user root "$pg_container" bash -lc 'apt-get update && apt-get install -y postgresql-contrib-16'
+          docker exec --user root "$pg_container" bash -lc 'apt-get update && apt-get install -y postgresql-contrib-17'
 
       - name: Copy reviewed SQL into the disposable database container
         run: |
           set -euo pipefail
-          pg_container="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n 1)"
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           for file in \
             tests/postgres/v101-bootstrap.sql \
             tests/postgres/v101-rls-runtime.sql \
@@ -89,7 +89,7 @@ jobs:
       - name: Bootstrap isolated Auth primitives and apply the reviewed migration slice
         run: |
           set -euo pipefail
-          pg_container="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n 1)"
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           for file in \
             v101-bootstrap.sql \
             20261129150434_v67_core_schema_and_rls.sql \
@@ -112,5 +112,5 @@ jobs:
       - name: Verify RLS, fund/tambon isolation, application visibility, and audit controls
         run: |
           set -euo pipefail
-          pg_container="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n 1)"
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v101-rls-runtime.sql
