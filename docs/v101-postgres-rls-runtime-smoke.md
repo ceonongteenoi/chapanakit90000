@@ -12,13 +12,14 @@ The workflow applies only these named migrations, in order:
 
 1. `20261129150434_v67_core_schema_and_rls.sql`
 2. `20261129150551_v67_security_scope_audit_and_auth_triggers.sql`
-3. `20261129155700_v67_member_relations_and_legacy_meta.sql`
-4. `20261129155754_v67_member_funds_policy_tuning.sql`
-5. `20261201011426_v70_scope_payments_claims_member_funds_and_levy_items.sql`
-6. `20261201014533_v70_scope_member_funds_reads_by_tambon.sql`
-7. `20261201023222_v70_enforce_fund_and_levy_write_permissions.sql`
-8. `20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql`
-9. `20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql`
+3. `20261129155733_v67_legacy_compatibility_fields.sql`
+4. `20261129155700_v67_member_relations_and_legacy_meta.sql`
+5. `20261129155754_v67_member_funds_policy_tuning.sql`
+6. `20261201011426_v70_scope_payments_claims_member_funds_and_levy_items.sql`
+7. `20261201014533_v70_scope_member_funds_reads_by_tambon.sql`
+8. `20261201023222_v70_enforce_fund_and_levy_write_permissions.sql`
+9. `20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql`
+10. `20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql`
 
 The workflow does not discover migrations dynamically. Seed, synthetic-import, backup, and destructive-reset migrations are not included.
 
