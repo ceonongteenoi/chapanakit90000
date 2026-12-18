@@ -11,9 +11,9 @@ test("production host allowlist is explicit and isolated from development", () =
   assert.match(source, /APP_IS_PRODUCTION=APP_PRODUCTION_HOSTS\.has\(location\.hostname\.toLowerCase\(\)\)/);
 });
 
-test("production refuses to load known synthetic seed data", () => {
-  assert.match(source, /APP_IS_PRODUCTION&&Array\.isArray\(s\.audit\)&&s\.audit\.some\(e=>e&&\(e\.action==='system\.seed'/);
-  assert.match(source, /productionBlocked:true,reason:'demo-seed'/);
+test("production refuses known synthetic seed data", () => {
+  assert.match(source, /const knownDemo=Array\.isArray\(s\.audit\)&&s\.audit\.some\(e=>e&&\(e\.action==='system\.seed'/);
+  assert.match(source, /reason:knownDemo\?'demo-seed':'unverified-browser-state'/);
 });
 
 test("production refuses all browser-local snapshots, including unmarked snapshots", () => {
