@@ -253,7 +253,7 @@ select set_config('test.member_fund_audit_before',
      and entity_id=current_setting('test.member_fund_link_id')), true);
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '55555555-5555-4555-8555-555555555555', true);
-do $
+do $v101delete$
 declare v_rows integer;
 begin
   delete from public.v67_member_funds
@@ -264,9 +264,9 @@ begin
   end if;
   raise notice 'KNOWN POLICY GAP: scoped Treasurer can hard-delete a member-fund link';
 end
-$;
+$v101delete$;
 reset role;
-do $
+do $v101delete$
 declare v_audit_after bigint;
 begin
   select count(*) into v_audit_after
@@ -278,7 +278,7 @@ begin
   end if;
   raise notice 'KNOWN POLICY GAP: member-fund DELETE emits no row-audit event';
 end
-$;
+$v101delete$;
 rollback;
 
 -- The final application-read policy allows Admin and scoped Registrar only.
