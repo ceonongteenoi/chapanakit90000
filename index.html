@@ -6353,6 +6353,9 @@ async function financialControlReadTable(table,projection){
   }
   return rows;
 }
+function financialControlOpeningBalancesValid(rows){
+  return Array.isArray(rows)&&rows.every(row=>row&&row.opening_balance!==null&&row.opening_balance!==undefined&&String(row.opening_balance).trim()!==''&&Number.isFinite(Number(row.opening_balance)));
+}
 async function financialControlRefresh(){
   if(!can('fin.view'))return toast('ไม่มีสิทธิ์ดูรายงานการเงิน','bad');
   if(location.hostname!=='chapanakit90000.vercel.app')return toast('การอ่านข้อมูลจริงเปิดได้เฉพาะโดเมน Production ที่กำหนดเท่านั้น','warn');
@@ -6367,8 +6370,9 @@ async function financialControlRefresh(){
       financialControlReadTable('v70_donations','id,fund_id,amount,payment_status,donation_date,created_at'),
       financialControlReadTable('v67_expenses','id,fund_id,amount,status,expense_date,created_at')
     ]);
+    if(!financialControlOpeningBalancesValid(fundRows))throw new Error('ยอดยกมาของกองทุนบางรายการว่างหรือไม่ใช่ตัวเลข ระบบจึงระงับรายงานเพื่อไม่ตีความเป็นศูนย์');
     const data={
-      funds:fundRows.map(f=>({id:String(f.id),name:String(f.name||f.id),opening:Number(f.opening_balance)||0})),
+      funds:fundRows.map(f=>({id:String(f.id),name:String(f.name||f.id),opening:Number(f.opening_balance)})),
       pays:paymentRows.map(p=>({id:p.id,fundId:p.fund_id?String(p.fund_id):null,amount:Number(p.amount),paymentStatus:p.payment_status})),
       donations:donationRows.map(p=>({id:p.id,fundId:p.fund_id?String(p.fund_id):null,amount:Number(p.amount),paymentStatus:p.payment_status})),
       exps:expenseRows.map(e=>({id:e.id,fundId:e.fund_id?String(e.fund_id):null,amount:Number(e.amount),status:e.status})),
