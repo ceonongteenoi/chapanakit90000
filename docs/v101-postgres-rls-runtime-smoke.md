@@ -53,3 +53,21 @@ Passing this suite proves only that this allowlisted SQL slice executes and that
 - Production configuration equivalence.
 
 Any broader claim requires additional reviewed migration slices and tests. Never use Production credentials, service-role keys, real member data, or real financial data in this workflow. No Supabase project is contacted or modified. No Preview or Production deployment is created, and no paid infrastructure is provisioned.
+
+## Fund-scope finding (not yet enforced by this test slice)
+
+Review of the allowlisted core migration found:
+
+- `v67_funds_read` grants visibility when `funds.read` is effective, or when the profile role is Admin/Executive.
+- `v67_funds_manage` is an authenticated `FOR ALL` policy for Admin and Treasurer. Its predicate checks the role only; it does not constrain a Treasurer to assigned fund IDs or tambons.
+- The reviewed core migration defines `fund_id` references on financial tables, but does not define a `v67_member_funds` membership-mapping table or an equivalent Treasurer-to-fund assignment relation in this migration slice.
+
+Consequently, this suite does **not** certify fund-level isolation. In particular, the current Treasurer fund-management policy is broader than a per-fund assignment model. Treat this as a security/design gap to resolve before enabling real fund operations. Do not add a passing assertion that normalizes the broad access as desired behavior.
+
+Required follow-up before a production authorization change:
+
+1. Confirm the canonical fund-assignment model and whether assignments are per fund, per tambon, or both.
+2. Define explicit Admin and Treasurer access rules for each fund and each operation.
+3. Add isolated PostgreSQL tests proving an assigned Treasurer can access only assigned funds and cannot read/update another fund through direct SQL/PostgREST-equivalent paths.
+4. Verify all financial tables and RPC/Edge Function paths enforce the same scope.
+5. Only then prepare a migration for explicit review and approval. No production schema or policy has been changed by this PR.
