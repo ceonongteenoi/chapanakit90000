@@ -363,3 +363,16 @@ test('financial table reader fails closed when a short final page crosses the 20
   await assert.rejects(() => reader('v67_payments','id,fund_id,amount'), /เกินขอบเขตที่กำหนด/);
   assert.equal(calls, 41, 'the first row beyond the cap must stop the read immediately');
 });
+
+
+test('V67Adapter also checks its accumulated row cap before accepting a short page', () => {
+  const adapterStart = html.indexOf('const V67Adapter = (() => {');
+  const adapterEnd = html.indexOf('\\nconst ', adapterStart + 20);
+  assert.notEqual(adapterStart, -1, 'V67Adapter must exist');
+  const adapter = html.slice(adapterStart, adapterStart + 7000);
+  const appendAt = adapter.indexOf('out.push(...batch);');
+  const capAt = adapter.indexOf('if(out.length>20000)');
+  const shortPageAt = adapter.indexOf('if(batch.length<page) break;');
+  assert.ok(appendAt >= 0 && capAt > appendAt && shortPageAt > capAt,
+    'the generic adapter must fail closed before accepting a short final page beyond its cap');
+});
