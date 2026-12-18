@@ -3899,6 +3899,24 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.act==='claimDoc'){A.claimDoc(t.dataset,t);return}
   if(t.dataset.onchange&&CHG[t.dataset.onchange])CHG[t.dataset.onchange](t)});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.oninput&&IN[t.dataset.oninput])IN[t.dataset.oninput](t)});
+// v101.57: defer off-screen remote imagery; preserve eager hero and inline document/signature data.
+function v10157PrepareImages(root){
+ const imgs=[];
+ if(root&&root.nodeType===1&&root.matches&&root.matches('img'))imgs.push(root);
+ if(root&&root.querySelectorAll)imgs.push(...root.querySelectorAll('img'));
+ imgs.forEach(img=>{
+  const src=img.getAttribute('src')||'';
+  if(/^https?:\/\//i.test(src)&&img.loading!=='eager'){
+   if(!img.hasAttribute('loading'))img.loading='lazy';
+   if(!img.hasAttribute('decoding'))img.decoding='async';
+  }
+ });
+}
+v10157PrepareImages(document);
+if(typeof MutationObserver!=='undefined'&&document.body){
+ const v10157ImageObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>v10157PrepareImages(node))));
+ v10157ImageObserver.observe(document.body,{childList:true,subtree:true});
+}
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.form){e.preventDefault();F[f.dataset.form]&&F[f.dataset.form](f)}});
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(sess)A.palette();return}
