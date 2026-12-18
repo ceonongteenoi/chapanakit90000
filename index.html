@@ -4531,8 +4531,12 @@ const V67Adapter = (() => {
   const mapStatus = (v, dict, fallback) => dict[v] || fallback;
   async function all(table, select='*') {
     const out=[]; let start=0, page=500;
+    // Stable ordering is required for offset pagination; otherwise concurrent writes can
+    // move rows between pages and cause duplicate or missing records during a full load.
+    const orderKeyByTable={v67_profiles:'user_id',v67_app_settings:'setting_key'};
+    const orderKey=orderKeyByTable[table]||'id';
     for (;;) {
-      const batch=await sbf(`/rest/v1/${table}?select=${encodeURIComponent(select)}`,{h:{Range:`${start}-${start+page-1}`,'Range-Unit':'items'}});
+      const batch=await sbf(`/rest/v1/${table}?select=${encodeURIComponent(select)}&order=${orderKey}.asc`,{h:{Range:`${start}-${start+page-1}`,'Range-Unit':'items'}});
       if(!Array.isArray(batch)) throw new Error(`อ่าน ${table} ไม่สำเร็จ`);
       out.push(...batch);
       if(out.length>20000) throw new Error(`ข้อมูล ${table} เกินขอบเขตที่กำหนด`);
