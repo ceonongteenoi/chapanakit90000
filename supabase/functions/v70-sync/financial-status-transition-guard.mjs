@@ -19,14 +19,22 @@ export function evaluateGenericFinancialStatusTransition({ operation, entity, pa
   const hasStatus = Object.prototype.hasOwnProperty.call(payload, statusField);
   if (!hasStatus) return { allowed: true, code: "NO_STATUS_TRANSITION_REQUESTED" };
 
-  if (operation === "insert" && (entity === "payment" || entity === "donation")) {
-    if (payload[statusField] === "pending") {
-      return { allowed: true, code: "PENDING_COLLECTION_ONLY" };
+  if (operation === "insert") {
+    const initialStatus = {
+      payment: "pending",
+      donation: "pending",
+      expense: "pending",
+      claim: "submitted",
+    }[entity];
+
+    if (payload[statusField] === initialStatus) {
+      return { allowed: true, code: "INITIAL_STATUS_ONLY" };
     }
+
     return {
       allowed: false,
-      code: "COLLECTION_CONFIRMATION_REQUIRES_ATOMIC_COMMAND",
-      message: "การยืนยันว่าได้รับเงินจริงต้องผ่านคำสั่งรับเงินที่ตรวจสอบสิทธิ์และบันทึกประวัติแบบ Atomic",
+      code: "FINANCIAL_INSERT_REQUIRES_INITIAL_STATUS",
+      message: "การสร้างรายการการเงินผ่านช่องทางทั่วไปอนุญาตเฉพาะสถานะเริ่มต้น รายการที่อนุมัติหรือจ่ายแล้วต้องผ่านคำสั่งเฉพาะแบบ Atomic",
     };
   }
 
