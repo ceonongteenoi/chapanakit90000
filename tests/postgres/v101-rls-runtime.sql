@@ -240,23 +240,45 @@ $$;
 rollback;
 
 -- Known gap detector: scoped Treasurer can hard-delete an in-scope member-fund link.
--- The transaction is rolled back. No audit trigger currently covers this relationship table.
+-- Also prove the delete emits no row-audit event in the current migration slice.
+-- The transaction is rolled back; no persistent fixture or audit data is changed.
 begin;
+select set_config('test.member_fund_link_id',
+  (select id::text from public.v67_member_funds
+   where member_id = (select id from public.v67_members where first_name='Fixture' and last_name='BanLao')
+     and fund_id = (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO')), true);
+select set_config('test.member_fund_audit_before',
+  (select count(*)::text from public.v67_audit_events
+   where entity_type='v67_member_funds'
+     and entity_id=current_setting('test.member_fund_link_id')), true);
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '55555555-5555-4555-8555-555555555555', true);
-do $$
+do $
 declare v_rows integer;
 begin
   delete from public.v67_member_funds
-  where member_id = (select id from public.v67_members where first_name='Fixture' and last_name='BanLao')
-    and fund_id = (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO');
+  where id = current_setting('test.member_fund_link_id')::uuid;
   get diagnostics v_rows = row_count;
   if v_rows <> 1 then
     raise exception 'Expected current-policy scoped Treasurer DELETE gap was not reproduced';
   end if;
-  raise notice 'KNOWN POLICY GAP: scoped Treasurer can hard-delete a member-fund link; no row-audit trigger exists';
+  raise notice 'KNOWN POLICY GAP: scoped Treasurer can hard-delete a member-fund link';
 end
-$$;
+$;
+reset role;
+do $
+declare v_audit_after bigint;
+begin
+  select count(*) into v_audit_after
+  from public.v67_audit_events
+  where entity_type='v67_member_funds'
+    and entity_id=current_setting('test.member_fund_link_id');
+  if v_audit_after <> current_setting('test.member_fund_audit_before')::bigint then
+    raise exception 'Unexpected audit event: current member-fund DELETE path has an audit trigger';
+  end if;
+  raise notice 'KNOWN POLICY GAP: member-fund DELETE emits no row-audit event';
+end
+$;
 rollback;
 
 -- The final application-read policy allows Admin and scoped Registrar only.
