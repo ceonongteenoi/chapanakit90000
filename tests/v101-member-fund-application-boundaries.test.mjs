@@ -4,12 +4,13 @@ import test from "node:test";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
-const [relations, core, sync, html, spec] = await Promise.all([
+const [relations, core, sync, html, spec, memberFundPolicy] = await Promise.all([
   read("supabase/migrations/20261129155700_v67_member_relations_and_legacy_meta.sql"),
   read("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"),
   read("supabase/functions/v70-sync/index.ts"),
   read("index.html"),
   read("docs/v101-member-fund-application-boundaries.md"),
+  read("supabase/migrations/20261129155754_v67_member_funds_policy_tuning.sql"),
 ]);
 
 test("canonical person identity and one relationship per fund are schema-enforced", () => {
@@ -42,6 +43,14 @@ test("integrity helper currently matches a member-fund link without checking its
   const helper = scanner.slice(helperStart, helperEnd + 1);
   assert.match(helper, /String\(link\.fundId\|\|'\'\)===String\(fundId\|\|'\'\)/);
   assert.doesNotMatch(helper, /link\.status/);
+});
+
+test("member-fund RLS write policies are role-only and omit tambon/fund scope", () => {
+  assert.ok(memberFundPolicy.includes("for insert to authenticated"));
+  assert.ok(memberFundPolicy.includes("for update to authenticated"));
+  assert.ok(memberFundPolicy.includes("for delete to authenticated"));
+  assert.ok(memberFundPolicy.includes("private.v67_profile_role() in ('admin','treasurer')"));
+  assert.doesNotMatch(memberFundPolicy, /tambon_id|is_central|members\.update/);
 });
 
 test("audit documents the unresolved rejoin, historical eligibility and RLS scope decisions", () => {
