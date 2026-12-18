@@ -4,7 +4,7 @@ Status: repository-only safety inventory. This is not a migration runner and app
 
 ## Why this gate is necessary
 
-The repository contains 46 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
+The repository contains 47 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
 
 ## Migration classes
 
@@ -38,7 +38,7 @@ A plain `postgres:16` container is not a drop-in Supabase test environment for t
 4. The V67 core migration seeds four fixed tambon reference rows; this is now separately classified and guarded above.
 5. No `supabase/config.toml` or local Supabase bootstrap is present to prove the intended platform versions and service schemas.
 
-Therefore, do not claim that replaying the current 46-file chain is a valid runtime test. A future PostgreSQL suite must first choose and document a minimal, hand-reviewed migration slice, provision only the required Supabase-compatible test primitives in an ephemeral database, and prove that blocked data migrations cannot enter the execution list. It must test actual SQL behavior under distinct database roles and JWT claim settings; source-string assertions alone are not RLS verification.
+Therefore, do not claim that replaying the current 47-file chain is a valid runtime test. A future PostgreSQL suite must first choose and document a minimal, hand-reviewed migration slice, provision only the required Supabase-compatible test primitives in an ephemeral database, and prove that blocked data migrations cannot enter the execution list. It must test actual SQL behavior under distinct database roles and JWT claim settings; source-string assertions alone are not RLS verification.
 
 ## Safe next step
 
