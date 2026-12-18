@@ -20,6 +20,7 @@ on:
       - "test/v101-member-fund-rls-runtime"
     paths:
       - "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"
+      - "supabase/migrations/20261129155733_v67_legacy_compatibility_fields.sql"
       - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
       - "supabase/migrations/20261129155700_v67_member_relations_and_legacy_meta.sql"
       - "supabase/migrations/20261129155754_v67_member_funds_policy_tuning.sql"
