@@ -8,9 +8,9 @@ This change adds a source-level containment guard so the generic CRUD route cann
 
 ## Guard behavior
 
-- Payment and donation inserts may be created only as `pending` (or with status omitted, which the handler defaults to `pending`).
-- Expense inserts may be created only as `pending`; claim inserts may be created only as `submitted`. Omitted statuses use the handler's initial-state defaults.
-- Generic inserts cannot start expenses or claims in approved, rejected, paid, voided, or other advanced states.
+- Payment and donation inserts may be created only as `pending` (or with status omitted, which the handler defaults to `pending`). Their insert allowlists currently permit the status field, so the guard is the enforcement point.
+- Expense and claim insert allowlists currently exclude caller-supplied `status` and `claim_status`. The handler assigns `pending` and `submitted` respectively. The guard also enforces those initial states as defense-in-depth if the allowlists are expanded later.
+- Generic inserts cannot start a financial record in an approved, rejected, paid, voided, refunded, or otherwise advanced state.
 - Generic updates cannot change `payment_status` on payments or donations. This blocks generic confirmation, void and refund status changes.
 - Generic updates cannot change expense `status` or claim `claim_status`. This blocks generic approval, rejection and disbursement transitions.
 - Non-status metadata updates remain outside this guard.
@@ -18,7 +18,7 @@ This change adds a source-level containment guard so the generic CRUD route cann
 
 ## Why this is necessary
 
-A status allowlist validates spelling, not authorization or business transition correctness. Accepting `paid`, `approved`, or `voided` through generic CRUD does not prove that the required approval exists, that it matches the exact amount/fund/entity, or that the approval, financial row, audit event, and idempotency result commit atomically. Insert-time status must be constrained too; otherwise a caller could bypass the update guard by creating an already-approved or already-paid row.
+A status allowlist validates spelling, not authorization or business transition correctness. Accepting `paid`, `approved`, or `voided` through generic CRUD does not prove that the required approval exists, that it matches the exact amount/fund/entity, or that the approval, financial row, audit event, and idempotency result commit atomically. Insert-time status must be constrained too; payment and donation allowlists currently accept the status field, and defense-in-depth protects expense and claim if their allowlists change.
 
 ## Release boundary
 
@@ -30,4 +30,4 @@ A status allowlist validates spelling, not authorization or business transition 
 
 ## Verification
 
-The accompanying Node tests cover initial-state-only financial inserts, blocked advanced-state inserts, blocked generic financial status updates, allowed non-status metadata changes, and guard placement before operation-ledger reservation. These are source-level tests, not proof of database transaction atomicity or production behavior.
+The accompanying Node tests cover initial-state-only financial inserts, blocked advanced-state inserts, the existing expense/claim insert allowlists and server defaults, blocked generic financial status updates, allowed non-status metadata changes, and guard placement before operation-ledger reservation. These are source-level tests, not proof of database transaction atomicity or production behavior.
