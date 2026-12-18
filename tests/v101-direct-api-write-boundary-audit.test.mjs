@@ -38,7 +38,7 @@ test("claim and application update policies are row-scoped rather than transitio
   const claims = policyBlock("create policy v67_claims_update", "create policy v67_claim_beneficiaries_read");
   const applications = policyBlock("create policy v67_applications_update", "create policy v67_payments_read");
   assert.match(claims, /for update to authenticated/);
-  assert.doesNotMatch(claims, /old\\.claim_status|new\\.claim_status/i);
+  assert.doesNotMatch(claims, /claim_status/i);
   assert.match(spec, /claim_status/);
   assert.match(applications, /applications\.update/);
   assert.match(applications, /for update to authenticated/);
