@@ -97,4 +97,4 @@ Before any future deployment, verify `SUPABASE_URL`, one public key variable (`S
 
 Earlier CI runs on commit `181ec942e9771303b2983660dce0537a91a59b17` are historical only. The latest source and test changes must pass their own GitHub Actions run before this endpoint can be considered source-verified.
 
-No frontend wiring, migration, Production Edge Function deployment, Preview, Merge or Production Deploy has occurred.
+The P2 summary endpoint and PII review DTO remain unwired to the frontend and have not been deployed as an Edge Function. This documentation-only PR does not change the database, deploy the endpoint, create a Preview, or authorize a Production release.
