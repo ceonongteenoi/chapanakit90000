@@ -31,6 +31,7 @@ on:
       - "supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql"
       - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"
       - "tests/postgres/**"
+      - "tests/v101-member-fund-rls-scope-contract.test.mjs"
       - ".github/workflows/v101-postgres-rls-runtime.yml"
 
 permissions:
