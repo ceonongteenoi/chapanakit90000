@@ -236,6 +236,16 @@ test("allows Registrar when applications.read is explicitly true", async () => {
   assert.equal(fake.calls.selected, "id,application_no,status,submitted_at,decided_at,created_at,updated_at");
 });
 
+test("does not expose the application list to Treasurer, Collector, or Member roles", async () => {
+  for (const role of ["treasurer", "collector", "member"]) {
+    const fake = fakeClient({ currentProfile: { ...profile, app_role: role } });
+    const handler = createApplicationReadHandler({ createClient: fake.factory, env });
+    const response = await handler(request());
+    assert.equal(response.status, 403, role);
+    assert.equal(fake.calls.selected, null, role);
+  }
+});
+
 test("rejects a profile role outside the explicit role allowlist", async () => {
   const fake = fakeClient({ currentProfile: { ...profile, app_role: "member" } });
   const handler = createApplicationReadHandler({ createClient: fake.factory, env });
