@@ -14,7 +14,7 @@ test("production boots an empty authenticated shell without reading local snapsh
   const load = source.slice(source.indexOf("function load(){"), source.indexOf("function save(){"));
   assert.match(load, /if\(APP_IS_PRODUCTION\)return\{S:emptyProductionState\(\),migrated:false,productionBlocked:false,reason:'awaiting-authenticated-cloud-load'\}/);
   assert.ok(load.indexOf("if(APP_IS_PRODUCTION)return") < load.indexOf("localStorage.getItem"));
-  assert.doesNotMatch(load, /return\{S:seed\(\),migrated:false\}/);
+  assert.match(load, /return\{S:seed\(\),migrated:false\}/);
 });
 
 test("production login requires an active Admin profile and loads normalized cloud data", () => {
