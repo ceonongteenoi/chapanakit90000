@@ -3898,7 +3898,8 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.act==='apSel'){A.apSel(t.dataset,t);return}if(t.dataset.act==='apSelAll'){A.apSelAll(t.dataset,t);return}
   if(t.dataset.act==='claimDoc'){A.claimDoc(t.dataset,t);return}
   if(t.dataset.onchange&&CHG[t.dataset.onchange])CHG[t.dataset.onchange](t)});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.oninput&&IN[t.dataset.oninput])IN[t.dataset.oninput](t)});
+const IN_SEARCH_TIMERS=new WeakMap();
+document.addEventListener('input',e=>{const t=e.target,key=t.dataset.oninput,fn=key&&IN[key];if(!fn)return;if(/Search$/.test(key)){const old=IN_SEARCH_TIMERS.get(t);if(old)clearTimeout(old);IN_SEARCH_TIMERS.set(t,setTimeout(()=>{IN_SEARCH_TIMERS.delete(t);if(t.isConnected&&t.dataset.oninput===key)fn(t)},180));return}fn(t)});
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.form){e.preventDefault();F[f.dataset.form]&&F[f.dataset.form](f)}});
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(sess)A.palette();return}
