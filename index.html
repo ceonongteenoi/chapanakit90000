@@ -4905,6 +4905,7 @@ async function v67RevalidateSession(){
  try{
   const p=await v67FetchProfile(sess.authUid);
   if(APP_IS_PRODUCTION&&p.role!=='admin')throw new Error('การกู้คืน Production ระยะนี้อนุญาตเฉพาะ Admin จนกว่าจะตรวจสอบ RLS แยกตามบทบาทครบถ้วน');
+  loginStage='cloud-read';
   const productionCloudState=APP_IS_PRODUCTION?await V67Adapter.load():null;
   sess.role=p.role;sess.name=p.name||sess.name;sess.tambon=p.tambon;sess.permissionOverrides=p.permissionOverrides;sess.metadataRoleMismatch=String(sess.authRoleMetadata||'')!==p.role;if(sess.metadataRoleMismatch)audit('auth.role_metadata_mismatch',sess.username,'Auth app_metadata='+(sess.authRoleMetadata||'ไม่ระบุ')+'; v67_profiles='+p.role+'; ใช้ v67_profiles เป็นแหล่งอ้างอิง');
   sessionStorage.setItem('ck52',JSON.stringify(sess));if(productionCloudState){S=productionCloudState;reindex()}render();
@@ -4916,6 +4917,7 @@ async function sbStaffLogin(email,password,initializeOnly=false){
   if(msg)msg.innerHTML='<div class="bn bad">ยังไม่ได้ตั้งค่า Supabase URL / publishable key</div>';
   return false;
  }
+ let authAccepted=false,loginStage='supabase-auth';
  try{
   const r=await fetch(SB.cfg.url+'/auth/v1/token?grant_type=password',{
    method:'POST',headers:{apikey:SB.cfg.key,'Content-Type':'application/json'},
@@ -4925,6 +4927,7 @@ async function sbStaffLogin(email,password,initializeOnly=false){
   if(!r.ok)throw new Error(j.msg||j.message||j.error_description||'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
   const u=j.user||{};
   if(!u.id)throw new Error('Supabase Auth ไม่ได้ส่งรหัสผู้ใช้กลับมา');
+  authAccepted=true;loginStage='profile-check';
   SB.cfg.sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000};
   SB.cfg.email=u.email||email;SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true;sbSave();
   const p=await v67FetchProfile(u.id);
@@ -4944,8 +4947,12 @@ async function sbStaffLogin(email,password,initializeOnly=false){
   sbChip('ok','ยืนยันตัวตนแล้ว · ตาราง v67 ยังเป็น Read-only');
   return true;
  }catch(e){
-  SB.cfg.sess=null;SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true;sbSave();
-  if(msg)msg.innerHTML='<div class="bn bad" style="margin-top:12px">'+esc(e.message.slice(0,180))+'</div>';
+  // Keep a valid Auth session when a later profile, role, or cloud-read check fails.
+  // Only an actual Auth rejection should discard the Supabase session.
+  if(!authAccepted){SB.cfg.sess=null;SB.cfg.email='';}
+  SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true;sbSave();
+  const stageLabel=loginStage==='supabase-auth'?'Supabase Auth':loginStage==='profile-check'?'ตรวจสอบโปรไฟล์/สิทธิ์':'อ่านข้อมูล Cloud';
+  if(msg)msg.innerHTML='<div class="bn bad" style="margin-top:12px"><b>ยืนยันขั้นตอน '+stageLabel+' ไม่สำเร็จ</b><br>'+esc(e.message.slice(0,180))+(authAccepted?'<br><span class="sm">ยืนยันตัวตน Supabase สำเร็จแล้ว แต่ขั้นตอนถัดไปยังไม่ผ่าน</span>':'')+'</div>';
   beep('err');return false;
  }
 }
