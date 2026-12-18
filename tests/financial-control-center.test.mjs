@@ -355,6 +355,16 @@ test('legacy finance adapter preserves missing payment statuses without inventin
   );
 });
 
+test('financial report discloses independently-read table snapshots and scoped RLS coverage', () => {
+  const reportStart = html.indexOf("รายงานจาก Supabase Production · อ่านอย่างเดียว");
+  assert.notEqual(reportStart, -1, 'financial report disclosure must exist');
+  const report = html.slice(reportStart, reportStart + 1200);
+  assert.match(report, /แต่ละตารางถูกอ่านแยกคำขอ/);
+  assert.match(report, /ไม่ใช่ภาพข้อมูล ณ เวลาเดียวกัน/);
+  assert.match(report, /ไม่ใช่หลักฐานปิดบัญชีหรือการกระทบยอด/);
+  assert.match(report, /รายงานอาจไม่ใช่ภาพรวมทุกตำบล/);
+});
+
 
 const readTableStart = html.indexOf('async function financialControlReadTable(table,projection){');
 const readTableEnd = html.indexOf('\nasync function financialControlRefresh()', readTableStart);
