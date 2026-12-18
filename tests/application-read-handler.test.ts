@@ -211,7 +211,7 @@ test("denies Registrar when an explicit applications.read override is false", as
 });
 
 test("Admin retains full access even when an override attempts to deny applications.read", async () => {
-  const fake = fakeClient({ currentProfile: { user_id: "admin-1", app_role: "admin", is_active: true, permission_overrides: { "applications.read": false } } });
+  const fake = fakeClient({ user: { id: "admin-1" }, currentProfile: { user_id: "admin-1", app_role: "admin", is_active: true, permission_overrides: { "applications.read": false } } });
   const handler = createApplicationReadHandler({ createClient: fake.factory, env });
   const response = await handler(request());
   assert.equal(response.status, 200);
