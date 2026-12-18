@@ -3,56 +3,55 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [core, relationMigration, initialPolicy, readScopeMigration, writeScopeMigration, approvalGuard, spec, runtimeSql] = await Promise.all([
+const [core, relationMigration, initialPolicy, readScopeMigration, writeScopeMigration, spec, runtimeSql] = await Promise.all([
   read("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"),
   read("supabase/migrations/20261129155700_v67_member_relations_and_legacy_meta.sql"),
   read("supabase/migrations/20261129155754_v67_member_funds_policy_tuning.sql"),
   read("supabase/migrations/20261201014533_v70_scope_member_funds_reads_by_tambon.sql"),
   read("supabase/migrations/20261201023222_v70_enforce_fund_and_levy_write_permissions.sql"),
-  read("supabase/migrations/20261216031204_v10115_approval_guard_admin_takeover_audit_v2.sql"),
   read("docs/v101-member-fund-rls-scope-contract.md"),
   read("tests/postgres/v101-rls-runtime.sql"),
 ]);
 
 test("fund schema has one tambon and central flag, without explicit many-tambon mapping", () => {
   assert.match(core, /is_central boolean not null default false/);
-  assert.match(core, /tambon_id uuid references public\\.v67_tambons\\(id\\)/);
-  assert.doesNotMatch(core, /create table if not exists public\\.v67_fund_tambons/);
+  assert.match(core, /tambon_id uuid references public\.v67_tambons\(id\)/);
+  assert.doesNotMatch(core, /create table if not exists public\.v67_fund_tambons/);
   assert.match(spec, /no explicit fund-to-many-tambons mapping table/i);
 });
 
 test("member-fund relation enforces one lifetime pair and three lifecycle statuses", () => {
-  assert.match(relationMigration, /unique \\(member_id, fund_id\\)/);
+  assert.match(relationMigration, /unique \(member_id, fund_id\)/);
   assert.match(relationMigration, /'active','inactive','ended'/);
 });
 
 test("initial role-only policies are superseded by later scope migrations", () => {
-  assert.match(initialPolicy, /private\\.v67_profile_role\\(\\) in \\('admin','treasurer'\\)/);
+  assert.match(initialPolicy, /private\.v67_profile_role\(\) in \('admin','treasurer'\)/);
   assert.match(readScopeMigration, /drop policy if exists v67_member_funds_read/);
   assert.match(writeScopeMigration, /drop policy if exists v67_member_funds_insert/);
   assert.match(writeScopeMigration, /drop policy if exists v67_member_funds_update/);
   assert.match(writeScopeMigration, /drop policy if exists v67_member_funds_delete/);
-  assert.match(spec, /initial role-only policies[\\s\\S]*?superseded by later migrations/i);
+  assert.match(spec, /initial role-only policies[\s\S]*?superseded by later migrations/i);
 });
 
 test("final Treasurer read policy checks permission, member tambon, fund tambon and non-central fund", () => {
-  assert.match(readScopeMigration, /private\\.v67_has_permission\\('members\\.read'\\)/);
-  assert.match(readScopeMigration, /m\\.tambon_id = private\\.v67_profile_tambon\\(\\)/);
-  assert.match(readScopeMigration, /f\\.tambon_id = private\\.v67_profile_tambon\\(\\)/);
-  assert.match(readScopeMigration, /f\\.is_central = false/);
+  assert.match(readScopeMigration, /private\.v67_has_permission\('members\.read'\)/);
+  assert.match(readScopeMigration, /m\.tambon_id = private\.v67_profile_tambon\(\)/);
+  assert.match(readScopeMigration, /f\.tambon_id = private\.v67_profile_tambon\(\)/);
+  assert.match(readScopeMigration, /f\.is_central = false/);
 });
 
 test("final Treasurer write policy checks effective permission and both member/fund tambon scope", () => {
-  assert.match(writeScopeMigration, /private\\.v67_has_permission\\('funds\\.update'\\)/);
-  assert.match(writeScopeMigration, /m\\.tambon_id = private\\.v67_profile_tambon\\(\\)/);
-  assert.match(writeScopeMigration, /f\\.tambon_id = private\\.v67_profile_tambon\\(\\)/);
-  assert.match(writeScopeMigration, /f\\.is_central = false/);
-  assert.match(writeScopeMigration, /for update to authenticated[\\s\\S]*?using \\([\\s\\S]*?with check \\(/);
+  assert.match(writeScopeMigration, /private\.v67_has_permission\('funds\.update'\)/);
+  assert.match(writeScopeMigration, /m\.tambon_id = private\.v67_profile_tambon\(\)/);
+  assert.match(writeScopeMigration, /f\.tambon_id = private\.v67_profile_tambon\(\)/);
+  assert.match(writeScopeMigration, /f\.is_central = false/);
+  assert.match(writeScopeMigration, /for update to authenticated[\s\S]*?using \([\s\S]*?with check \(/);
 });
 
 test("known gaps remain explicit: mutable identity, inactive fund acceptance, hard delete and missing row audit", () => {
-  assert.doesNotMatch(writeScopeMigration, /f\\.is_active/);
-  assert.match(writeScopeMigration, /create policy v67_member_funds_delete[\\s\\S]*?for delete to authenticated/);
+  assert.doesNotMatch(writeScopeMigration, /f\.is_active/);
+  assert.match(writeScopeMigration, /create policy v67_member_funds_delete[\s\S]*?for delete to authenticated/);
   assert.doesNotMatch(relationMigration, /create trigger v67_member_funds_audit/);
   for (const phrase of [
     "same-tambon identity reassignment",
