@@ -15,6 +15,10 @@ No Supabase writes/migrations, no Edge Function deployment, no paid resources, n
 - Existing integration notes state that `applicant_member_id` may be null before a new applicant becomes a member and that `applicant_data` must be allowlisted.
 - Existing data-integrity rules distinguish same-fund duplicate membership from cross-fund relationships, but that does not by itself implement an application duplicate guard.
 
+## Historical HTML prototype caution
+
+The Library contains older HTML prototype files with in-code F1–F5 fund entries. Those entries are not sufficient evidence for a production application-to-fund mapping. In particular, a later V99 prototype explicitly says the welfare fund's dedicated application form was not connected. Treat these records as historical UI/sample configuration only until reconciled against the actual approved application forms and current fund register. Never use the prototype IDs or names as a production backfill source.
+
 ## Business rules to preserve
 
 1. A person cannot submit a second active application to the same fund.
