@@ -38,6 +38,9 @@ test('financial report fails closed for missing or non-numeric fund opening bala
     'invalid opening balances must block the report before publishing its snapshot');
   assert.ok(refresh.includes('opening:Number(f.opening_balance)}'),
     'validated opening balances must not silently fall back to zero');
+  assert.ok(refresh.includes('if(!fundRows.length)throw new Error('), 'an empty RLS-visible fund set must not be presented as zero financial totals');
+  assert.ok(html.includes('เฉพาะข้อมูลที่บัญชีนี้อ่านได้ตาม RLS'), 'financial KPI labels must disclose that totals are RLS-scoped');
+  assert.ok(html.includes('ยอดรับ–จ่ายจากข้อมูลที่บัญชีนี้อ่านได้ตาม RLS'), 'report heading must not imply organization-wide coverage');
 });
 
 test('financial totals are isolated by fund and include opening balances', () => {
