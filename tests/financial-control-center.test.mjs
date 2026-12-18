@@ -367,7 +367,7 @@ test('financial report discloses independently-read table snapshots and scoped R
 
 
 const readTableStart = html.indexOf('async function financialControlReadTable(table,projection){');
-const readTableEnd = html.indexOf('\nasync function financialControlRefresh()', readTableStart);
+const readTableEnd = html.indexOf('\nfunction financialControlOpeningBalancesValid(rows){', readTableStart);
 assert.notEqual(readTableStart, -1, 'financial table reader must exist');
 assert.notEqual(readTableEnd, -1, 'financial table reader must end before refresh handler');
 const readTableSource = html.slice(readTableStart, readTableEnd);
