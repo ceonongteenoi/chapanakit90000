@@ -1933,7 +1933,7 @@ function load(){
   if(APP_IS_PRODUCTION)return{S:emptyProductionState(),migrated:false,productionBlocked:true,reason:'no-approved-production-state'};
   return{S:seed(),migrated:false};
 }
-function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));const p=$('#sync');if(p)p.innerHTML=ic('cloud')+'บันทึกแล้ว '+pad(new Date().getHours(),2)+':'+pad(new Date().getMinutes(),2)}catch(e){toast('บันทึกไม่สำเร็จ: พื้นที่จัดเก็บเต็ม — โปรดสำรองแล้วล้างรูปบัตรเก่า','bad')}},150)}
+function save(){if(APP_IS_PRODUCTION)return false;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));const p=$('#sync');if(p)p.innerHTML=ic('cloud')+'บันทึกแล้ว '+pad(new Date().getHours(),2)+':'+pad(new Date().getMinutes(),2)}catch(e){toast('บันทึกไม่สำเร็จ: พื้นที่จัดเก็บเต็ม — โปรดสำรองแล้วล้างรูปบัตรเก่า','bad')}},150)}
 function group(a,k){const m=new Map();a.forEach(x=>{const v=x[k];if(!m.has(v))m.set(v,[]);m.get(v).push(x)});return m}
 function reindex(){IDX.m=new Map(S.members.map(x=>[x.id,x]));IDX.a=new Map(S.apps.map(x=>[x.id,x]));IDX.f=new Map(S.funds.map(x=>[x.id,x]));IDX.c=new Map(S.claims.map(x=>[x.id,x]));IDX.pm=group(S.pays,'memberId');IDX.pf=group(S.pays,'fundId');IDX.ef=group(S.exps,'fundId');IDX.cm=group(S.claims,'memberId')}
 const mName=id=>{const m=IDX.m.get(id);return m?m.fullname:'(ไม่ระบุสมาชิก)'};
@@ -2020,8 +2020,8 @@ function screen(d,exId,pairMode){
 
   return{ok:!issues.length,issues,warns,age,at:isoNow()}}
 /* ===== auth ===== */
-const can=p=>{if(!sess)return false;const r=ROLES[sess.role];if(!r)return false;const ov=sess.permissionOverrides||{};if(Array.isArray(ov.deny)&&ov.deny.includes(p))return false;if(Array.isArray(ov.allow)&&ov.allow.includes(p))return true;if(sess.role==='admin'||r.perms==='*')return true;return r.perms.includes(p)};
-function need(p){if(can(p))return true;audit('auth.denied',p,'พยายามทำรายการโดยไม่มีสิทธิ์: '+p);save();toast('สิทธิ์ไม่เพียงพอ: '+((PERMS.find(x=>x[0]===p)||[])[1]||p),'bad');beep('err');return false}
+const can=p=>{if(!sess)return false;const r=ROLES[sess.role];if(!r)return false;const ov=sess.permissionOverrides||{};if(Array.isArray(ov.deny)&&ov.deny.includes(p))return false;if(APP_IS_PRODUCTION&&!/\.(view|read)$/.test(String(p))&&p!=='backup.manage')return false;if(Array.isArray(ov.allow)&&ov.allow.includes(p))return true;if(sess.role==='admin'||r.perms==='*')return true;return r.perms.includes(p)};
+function need(p){if(APP_IS_PRODUCTION){toast('Production อยู่ในโหมดกู้คืนแบบอ่านอย่างเดียว ยังไม่เปิดให้บันทึกหรือเปลี่ยนแปลงข้อมูลจริง','warn');return false}if(can(p))return true;audit('auth.denied',p,'พยายามทำรายการโดยไม่มีสิทธิ์: '+p);save();toast('สิทธิ์ไม่เพียงพอ: '+((PERMS.find(x=>x[0]===p)||[])[1]||p),'bad');beep('err');return false}
 function login(u,p){
   const usr=S.users.find(x=>x.username===u.trim()),msg=$('#lmsg');
   if(!usr||!usr.active){msg.innerHTML='<div class="bn bad" style="margin-top:12px">ไม่พบผู้ใช้หรือบัญชีถูกระงับ</div>';beep('err');return}
@@ -3202,7 +3202,7 @@ function render(){
   if(!sess){$('#app').hidden=true;$('#login').hidden=false;loginStats();return}
   $('#login').hidden=true;$('#app').hidden=false;document.body.classList.toggle('mm',sess.mode==='member');
   if(sess.mode==='member')ui.page='portal';
-  renderTop();renderNav();const pageHtml=(V[ui.page]||V.dashboard)();const previewNotice=sess.mode==='staff'?'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>V100 Preview / Development Only — ยังไม่ใช่ระบบ Production</b><br>ข้อมูลสมาชิกและธุรกรรมที่แสดงในหน้าจออาจมาจากข้อมูลในอุปกรณ์/ชุดข้อมูลเดิม ส่วนตาราง Supabase ที่เชื่อมอยู่เป็นการอ่านและตรวจสอบเท่านั้น การเพิ่ม แก้ไข ลบ และอัปโหลดขึ้นฐานข้อมูลกลางถูกปิดไว้ในรุ่นนี้ การแก้ไขที่ทดลองในหน้าจออาจบันทึกเฉพาะ Local Storage ของเบราว์เซอร์นี้ โปรดสำรองข้อมูลก่อนทดสอบ</div></div>':'';const mismatchNotice=sess.mode==='staff'&&sess.metadataRoleMismatch?'<div class="bn bad" role="alert" style="margin-bottom:12px"><b>พบข้อมูลบทบาทไม่ตรงกัน</b><br>Auth app_metadata: '+esc(sess.authRoleMetadata||'ไม่ระบุ')+' · v67_profiles: '+esc(sess.role)+' — ระบบใช้บทบาทจาก v67_profiles เป็นหลัก และบันทึกเหตุการณ์ไว้ใน Audit Log</div>':'';$('#view').innerHTML=previewNotice+mismatchNotice+pageHtml;post();
+  renderTop();renderNav();const pageHtml=(V[ui.page]||V.dashboard)();const previewNotice=sess.mode==='staff'?(APP_IS_PRODUCTION?'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>Production Recovery — โหมดอ่านอย่างเดียว</b><br>กำลังตรวจสอบข้อมูลจาก Supabase จริง การเพิ่ม แก้ไข ลบ อนุมัติ และบันทึกธุรกรรมยังถูกปิดไว้ ข้อมูลที่เห็นเป็นข้อมูลจากตัวอ่าน v67 และจะไม่ถูกบันทึกลง Local Storage หรือฐานข้อมูลจนกว่าจะผ่านการทดสอบการเขียนอย่างปลอดภัย</div></div>':'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>V100 Preview / Development Only — ยังไม่ใช่ระบบ Production</b><br>ข้อมูลสมาชิกและธุรกรรมที่แสดงในหน้าจออาจมาจากข้อมูลในอุปกรณ์/ชุดข้อมูลเดิม ส่วนตาราง Supabase ที่เชื่อมอยู่เป็นการอ่านและตรวจสอบเท่านั้น การเพิ่ม แก้ไข ลบ และอัปโหลดขึ้นฐานข้อมูลกลางถูกปิดไว้ในรุ่นนี้ การแก้ไขที่ทดลองในหน้าจออาจบันทึกเฉพาะ Local Storage ของเบราว์เซอร์นี้ โปรดสำรองข้อมูลก่อนทดสอบ</div></div>'):' ';const mismatchNotice=sess.mode==='staff'&&sess.metadataRoleMismatch?'<div class="bn bad" role="alert" style="margin-bottom:12px"><b>พบข้อมูลบทบาทไม่ตรงกัน</b><br>Auth app_metadata: '+esc(sess.authRoleMetadata||'ไม่ระบุ')+' · v67_profiles: '+esc(sess.role)+' — ระบบใช้บทบาทจาก v67_profiles เป็นหลัก และบันทึกเหตุการณ์ไว้ใน Audit Log</div>':'';$('#view').innerHTML=previewNotice+mismatchNotice+pageHtml;post();
   if(ui.dw){if(ui.dw.t==='m')memberDrawer(ui.dw.id,ui.dw.tab);else if(ui.dw.t==='c')claimDrawer(ui.dw.id);else if(ui.dw.t==='a')appDrawer(ui.dw.id,ui.dw.tab)}}
 function post(){$$('.an').forEach((e,i)=>e.style.setProperty('--i',i%14));
   if(ui.page==='members')mTable();if(ui.page==='applications'&&ui.ap.tab==='archive')apBulk();if(ui.page==='audit')verifyChain(true);counts($('#view'))}
@@ -4904,8 +4904,10 @@ async function v67RevalidateSession(){
  if(!sess.authUid){toast('เซสชันเดิมไม่มีรหัสผู้ใช้ Supabase จึงต้องเข้าสู่ระบบใหม่','warn');logout();return}
  try{
   const p=await v67FetchProfile(sess.authUid);
+  if(APP_IS_PRODUCTION&&p.role!=='admin')throw new Error('การกู้คืน Production ระยะนี้อนุญาตเฉพาะ Admin จนกว่าจะตรวจสอบ RLS แยกตามบทบาทครบถ้วน');
+  const productionCloudState=APP_IS_PRODUCTION?await V67Adapter.load():null;
   sess.role=p.role;sess.name=p.name||sess.name;sess.tambon=p.tambon;sess.permissionOverrides=p.permissionOverrides;sess.metadataRoleMismatch=String(sess.authRoleMetadata||'')!==p.role;if(sess.metadataRoleMismatch)audit('auth.role_metadata_mismatch',sess.username,'Auth app_metadata='+(sess.authRoleMetadata||'ไม่ระบุ')+'; v67_profiles='+p.role+'; ใช้ v67_profiles เป็นแหล่งอ้างอิง');
-  sessionStorage.setItem('ck52',JSON.stringify(sess));render();
+  sessionStorage.setItem('ck52',JSON.stringify(sess));if(productionCloudState){S=productionCloudState;reindex()}render();
  }catch(e){toast('ตรวจสอบสิทธิ์ v67 ไม่สำเร็จ: '+e.message,'bad');logout()}
 }
 async function sbStaffLogin(email,password,initializeOnly=false){
@@ -4937,7 +4939,7 @@ async function sbStaffLogin(email,password,initializeOnly=false){
   if(productionCloudState){S=productionCloudState;reindex();}
   if(msg)msg.innerHTML='';
   audit('auth.login',sess.username,'เข้าสู่ระบบ · โปรไฟล์ v67='+p.role+' · Auth app_metadata='+(authRoleMetadata||'ไม่ระบุ')+(metadataRoleMismatch?' · พบความไม่ตรงกัน ใช้โปรไฟล์ v67 เป็นหลัก':' · ตรงกัน'));
-  SB.save0();ui.page='dashboard';render();
+  if(!APP_IS_PRODUCTION)SB.save0();ui.page='dashboard';render();
   toast('ยืนยันบัญชีและสิทธิ์จาก v67_profiles แล้ว · ข้อมูลธุรกรรมยังอ่านอย่างเดียว','ok');
   sbChip('ok','ยืนยันตัวตนแล้ว · ตาราง v67 ยังเป็น Read-only');
   return true;
