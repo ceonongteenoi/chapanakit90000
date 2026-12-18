@@ -20,6 +20,22 @@ The table has a unique `(member_id, fund_id)` constraint, but that does not prev
 - Keep the unique member/fund pair. Rejoin/reactivation updates the existing row rather than inserting a duplicate.
 - Do not change application, payment, donation, or welfare-fund workflows as part of this remediation.
 
+## 2.1 Verified application write boundary
+
+The repository's `supabase/functions/v70-sync/index.ts` contains the `member_fund` entity contract:
+
+- INSERT allowlist: `member_id`, `fund_id`, `status`, `joined_at`; missing status defaults to `active`.
+- UPDATE allowlist: `status`, `joined_at` only. The Sync payload validator does not expose `member_id` or `fund_id` as ordinary update fields.
+- DELETE is disabled for this entity (`deleteAllowed: false`).
+- The business-table request uses a Supabase client carrying the caller's JWT. The service-role client writes the separate `v70_sync_operations` ledger; it is not the business-table writer in this code path.
+
+Consequences:
+- The three reproduced gaps are not all equally reachable through the generic Sync interface. Identity reassignment and hard delete are blocked by the current Sync allowlist, but remain possible through direct authenticated PostgREST because the database still grants table-level UPDATE/DELETE and its RLS policy permits those operations.
+- Inactive-fund insertion remains exposed through Sync and direct PostgREST: the Sync insert allowlist defaults status but does not independently verify `v67_funds.is_active`, and the current database INSERT policy does not check it.
+- The missing row-audit trigger affects the authenticated Sync business write as well as direct API writes.
+
+The audit helper derives its actor from `auth.uid()`; the existing Sync business write carries the caller JWT, so this path has an authenticated actor available. Before adding the trigger, finish a repository-wide caller inventory and verify no other service-role or background writer mutates this table. Do not confuse the service-role operation-ledger call with the business write.
+
 ## 3. Proposed database controls
 
 ### 3.1 Relationship identity
