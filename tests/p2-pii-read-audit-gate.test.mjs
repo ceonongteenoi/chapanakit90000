@@ -37,11 +37,19 @@ test("permission override semantics are documented from Production definitions",
   assert.match(doc, /inactive\/missing profiles yield NULL/);
 });
 
-test("application SELECT role bypass is distinguished from effective permission checks", () => {
-  assert.match(doc, /Admin, Executive, and Auditor are granted row visibility without consulting `applications\.read`/);
-  assert.match(doc, /override of `applications\.read=false` does not remove application-row visibility/);
-  assert.match(doc, /Executive\/Auditor remain summary-only in the PII review contract/);
+test("application SELECT policy matches the current Admin-or-scoped-Registrar Production policy", () => {
+  assert.match(doc, /Admin may read across tambons; Registrar must have an active profile, effective `applications\.read=true`, and matching `tambon_id`/);
+  assert.match(doc, /Executive and Auditor do not have direct application-row SELECT under the current policy/);
   assert.match(doc, /Admin; or Registrar with active profile, effective `applications\.read=true`, and same-tambon scope/);
+});
+
+test("application SELECT policy migration is pinned to Admin and scoped Registrar only", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql", import.meta.url), "utf8");
+  assert.match(migration, /private\.v67_profile_role\(\) = 'admin'/);
+  assert.match(migration, /private\.v67_profile_role\(\) = 'registrar'/);
+  assert.match(migration, /private\.v67_has_permission\('applications\.read'::text\)/);
+  assert.match(migration, /tambon_id = private\.v67_profile_tambon\(\)/);
+  assert.doesNotMatch(migration, /'executive'|'auditor'/);
 });
 
 test("hash-chain append design preserves the existing serialization and hash format", () => {

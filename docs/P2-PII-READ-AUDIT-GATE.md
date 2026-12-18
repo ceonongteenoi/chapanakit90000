@@ -27,10 +27,11 @@ The Production catalog definitions were inspected directly (definitions only; no
 - For non-admin roles, a matching `permission_overrides` key takes precedence over the role default. Exact JSON text `"true"` grants; `"false"` denies; any other value fails closed. If the key is absent, the role default list applies.
 - Admin is an explicit unconditional grant in both helper functions; a permission override does not deny an Admin. This matches the standing requirement that Admin can do everything.
 - `private.v67_profile_role()` and `private.v67_profile_tambon()` both derive values from the active profile for `auth.uid()`; inactive/missing profiles yield NULL.
-- The current `v67_applications` SELECT policy is broader than the helper: Admin, Executive, and Auditor are granted row visibility without consulting `applications.read`; other roles require `private.v67_has_permission('applications.read')` and matching `tambon_id`.
-- Consequence: an Executive/Auditor override of `applications.read=false` does not remove application-row visibility under the current SELECT policy. The same override does make `v67_has_permission('applications.read')` false, but the policy's first role branch bypasses that check. This is a verified policy behavior, not an assumption.
+- The current Production `v67_applications` SELECT policy is defined by migration `20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql`: Admin may read across tambons; Registrar must have an active profile, effective `applications.read=true`, and matching `tambon_id`.
+- Executive and Auditor do not have direct application-row SELECT under the current policy. Their role defaults and permission overrides do not bypass this policy.
+- The `application-read` handler currently returns a not-ready response for Executive/Auditor rather than pretending a successful empty result. A separate summary-only path would require its own explicit authorization and data projection.
 
-The summary endpoint therefore must be described as summary metadata subject to the existing RLS policy, not as a permission-override-aware restriction for Executive/Auditor. A future PII review RPC must apply its own explicit allowlist: Admin; or Registrar with active profile, effective `applications.read=true`, and same-tambon scope. Executive/Auditor remain summary-only in the PII review contract even though their current row-level policy is broader. Never treat the RLS SELECT policy alone as field-level PII authorization.
+A future PII review RPC must apply the same explicit allowlist: Admin; or Registrar with active profile, effective `applications.read=true`, and same-tambon scope. Never treat the RLS SELECT policy alone as field-level PII authorization. Catalog verification was repeated on 2026-12-18; no application or member rows were read.
 
 ## Decision
 
@@ -63,7 +64,7 @@ A PII read event must use the same advisory lock, previous-event ordering, hash 
 A future endpoint should be one narrowly scoped Postgres RPC invoked with the user's JWT:
 
 1. The RPC resolves `auth.uid()`, loads the matching active `v67_profiles` row, and derives role, permission overrides and tambon server-side.
-2. It authorizes only Admin, or Registrar with effective `applications.read=true` and application/profile tambon equality. Executive/Auditor are deliberately not eligible for PII Review, regardless of their broader current row-level SELECT policy.
+2. It authorizes only Admin, or Registrar with effective `applications.read=true` and application/profile tambon equality. Executive/Auditor are deliberately not eligible for PII Review, because the current row-level SELECT policy denies their direct application reads.
 3. Because a `SECURITY DEFINER` function owned by a privileged role can bypass ordinary RLS, it must not claim to be RLS-enforced. It must manually enforce every predicate above and select exactly one application by UUID. The function must have an empty `search_path`, fully qualified relations/functions, fixed output columns, no dynamic SQL, and no client-supplied actor/role/tambon.
 4. Within the same transaction, it takes the existing chain advisory lock, reads the latest event hash, constructs a fixed `PII_READ` event with no PII values, computes the existing version-2 hash format, and inserts the audit row.
 5. It returns only the allowlisted Review DTO after the audit insert succeeds. Any authorization, row lookup, hash, or audit insert error aborts the transaction and returns no PII.
@@ -87,7 +88,7 @@ Never store applicant_data, full/partial ID card values, phone, address, benefic
 
 ## Required verification before implementation
 
-1. Inspect and document the exact application SELECT policies and the semantics of `private.v67_has_permission(text)`, including allow/deny overrides and stale-profile behavior.
+1. Keep the exact Admin-or-scoped-Registrar application SELECT policy and the semantics of `private.v67_has_permission(text)` covered by source regression tests, including allow/deny overrides and inactive-profile behavior.
 2. Design a transaction that does not expose PII if audit insertion or hash-chain append fails.
 3. Preserve the existing hash-chain serialization lock and event-hash format, or provide a reviewed versioned migration path.
 4. Explicitly revoke default PUBLIC EXECUTE on any new function and grant only the minimum required role.
@@ -101,4 +102,4 @@ Never store applicant_data, full/partial ID card values, phone, address, benefic
 - Summary-only application list handler is source-only and is not deployed or wired to the frontend.
 - Review DTO mapper is a pure source mapper, not an authorization boundary.
 - No Production schema, policy, grant, function, audit row, Auth record, Edge Function, or business data was changed.
-- No PR was created; no Preview, Merge, or Deploy occurred.
+- This PII audit gate has not been implemented as a runtime RPC and has not been deployed or wired to the frontend. The separate Production seed-containment releases V101.14/V101.15 were merged and deployed; they did not change this PII endpoint or the Supabase schema/policies.

@@ -11,10 +11,10 @@ Production: read-only metadata inspection only; no schema, RLS, Auth, Edge Funct
 - `v67_applications` มี `applicant_data jsonb` เป็น payload รวม และมี `tambon_id`, `status`, `application_no`, timestamps, decision fields
 - `v67_members` เก็บเลขบัตรใน `id_card_ciphertext`, `id_card_hash`, `id_card_last4`
 - `v67_member_beneficiaries` เก็บเลขบัตรผู้รับผลประโยชน์แบบ ciphertext/hash/last4 แยกคอลัมน์
-- RLS ปัจจุบันให้ Admin, Executive, Auditor อ่าน application ได้ทั่วระบบโดยไม่ตรวจ `applications.read`; บทบาทอื่นต้องมี effective `applications.read` และอยู่ใน tambon ของตน. ดังนั้น override `applications.read=false` ของ Executive/Auditor ไม่ได้ปิด row visibility ตาม policy ปัจจุบัน
+- RLS ปัจจุบัน (ตรวจ catalog ซ้ำ 2026-12-18) ให้ Admin อ่าน application ได้ทุกตำบล และให้ Registrar อ่านได้เมื่อ active profile, มี effective `applications.read=true` และอยู่ตำบลเดียวกัน; Executive/Auditor ไม่มีสิทธิ์ SELECT ตารางใบสมัครโดยตรง
 - RLS ปัจจุบันยังคุม row access ไม่ได้ทำ field-level masking ให้ `applicant_data`
 
-## Permission override ที่ตรวจพบ\n\n`private.v67_has_permission(text)` ใช้ active profile ของ `auth.uid()`. สำหรับ non-admin, key ที่มีใน `permission_overrides` override ค่า role default: string `true` ให้สิทธิ์, `false` ปฏิเสธ, ค่าอื่น fail-closed; ถ้าไม่มี key จึงใช้ role defaults. Admin ได้สิทธิ์เสมอตาม helper. อย่างไรก็ดี SELECT policy ของ applications มี role bypass สำหรับ Admin/Executive/Auditor จึงทำให้ override false ของ Executive/Auditor ไม่จำกัด row SELECT ในปัจจุบัน. Review DTO ยังคงจำกัด Admin หรือ Registrar ที่มีสิทธิ์และอยู่ตำบลเดียวกัน.\n\n## DTO ที่เพิ่ม
+## Permission override ที่ตรวจพบ\n\n`private.v67_has_permission(text)` ใช้ active profile ของ `auth.uid()`. สำหรับ non-admin, key ที่มีใน `permission_overrides` override ค่า role default: string `true` ให้สิทธิ์, `false` ปฏิเสธ, ค่าอื่น fail-closed; ถ้าไม่มี key จึงใช้ role defaults. Admin ได้สิทธิ์เสมอตาม helper. SELECT policy ปัจจุบันจำกัด application rows ให้ Admin หรือ Registrar ที่มี effective `applications.read` และอยู่ตำบลเดียวกัน; Executive/Auditor ไม่มี direct SELECT. Review DTO ยังคงจำกัด Admin หรือ Registrar ที่มีสิทธิ์และอยู่ตำบลเดียวกัน.\n\n## DTO ที่เพิ่ม
 
 ไฟล์ `supabase/functions/_shared/application-read-dto.ts` เป็น pure mapper สำหรับ allowlist DTO; Edge Function summary-only เรียกใช้ mapper นี้แล้ว
 
@@ -34,7 +34,7 @@ Production: read-only metadata inspection only; no schema, RLS, Auth, Edge Funct
 - Executive/Auditor: summary only in this contract
 - Other roles: no review DTO
 
-Review DTO mapper allowlists applicant prefix, first/last name, DOB, phone, tambon, address components, nationality, spouse, ID-card expiry and ID-card last four; fund labels; and beneficiary name, relationship, address, age, phone, ID-card last four and pair-applicant flag. Health answers are deliberately excluded from the DTO (including their keys and values), alongside full ID, attachment data URLs, signatures, OCR raw, arbitrary JSON fields and the full `applicant_data` object. This mapper is not an authorization boundary and does not authorize runtime exposure.\n\nRuntime PII review must use a dedicated transaction-safe RPC. The proposed SECURITY DEFINER design must explicitly enforce Admin-or-Registrar authorization, active profile, Registrar effective permission and same-tambon scope because SECURITY DEFINER may bypass ordinary RLS. Executive/Auditor remain summary-only for PII even though the current SELECT policy grants them broad row visibility.
+Review DTO mapper allowlists applicant prefix, first/last name, DOB, phone, tambon, address components, nationality, spouse, ID-card expiry and ID-card last four; fund labels; and beneficiary name, relationship, address, age, phone, ID-card last four and pair-applicant flag. Health answers are deliberately excluded from the DTO (including their keys and values), alongside full ID, attachment data URLs, signatures, OCR raw, arbitrary JSON fields and the full `applicant_data` object. This mapper is not an authorization boundary and does not authorize runtime exposure.\n\nRuntime PII review must use a dedicated transaction-safe RPC. The proposed SECURITY DEFINER design must explicitly enforce Admin-or-Registrar authorization, active profile, Registrar effective permission and same-tambon scope because SECURITY DEFINER may bypass ordinary RLS. Executive/Auditor remain summary-only; the current SELECT policy denies them direct application-row access.
 
 ## Summary-only Edge Function (source only)
 
@@ -80,7 +80,7 @@ Before any future deployment, verify `SUPABASE_URL`, one public key variable (`S
 ## ข้อจำกัดที่ต้องปิดก่อนเปิด PII review runtime
 
 1. Mapper นี้ไม่ใช่ authorization boundary; Edge Function ต้องยืนยัน JWT, โหลด active profile จากฐานข้อมูล, ไม่เชื่อ role/permission จาก request body หรือ user_metadata และ query ด้วย caller JWT เพื่อให้ RLS บังคับ row scope
-2. RLS Production ปัจจุบันอนุญาต Executive/Auditor อ่านแถว application ทุก tambon; ทบทวนว่าการเห็น application metadata ข้ามตำบลเป็นความตั้งใจหรือไม่
+2. RLS Production ปัจจุบันอนุญาต Admin อ่านทุกตำบล และจำกัด Registrar ตามสิทธิ์และตำบล; Executive/Auditor ถูกปฏิเสธ direct SELECT. หากต้องการ summary สำหรับสองบทบาทนี้ ต้องออกแบบ endpoint แยกที่มี projection และ authorization เฉพาะ
 3. Form `collect()` ใช้ field keys แบบ dynamic; ต้องทำ schema mapping ที่ตรวจสอบแล้วก่อนเปิด review endpoint
 4. Intake ปัจจุบันยังเก็บเลขบัตรเต็มใน `applicant_data`; ห้ามตัดข้อมูลนี้ออกจนกว่าจะมี migration ไป dedicated encrypted columns และ HMAC duplicate index ที่ server-side พร้อม rollback
 5. ห้ามใช้ service-role client เพื่อข้าม RLS ใน summary endpoint; ห้ามเชื่อ client-supplied tambon/role.
@@ -97,4 +97,4 @@ Before any future deployment, verify `SUPABASE_URL`, one public key variable (`S
 
 Earlier CI runs on commit `181ec942e9771303b2983660dce0537a91a59b17` are historical only. The latest source and test changes must pass their own GitHub Actions run before this endpoint can be considered source-verified.
 
-No frontend wiring, migration, Production Edge Function deployment, Preview, Merge or Production Deploy has occurred.
+The P2 summary endpoint and PII review DTO remain unwired to the frontend and have not been deployed as an Edge Function. This documentation-only PR does not change the database, deploy the endpoint, create a Preview, or authorize a Production release.
