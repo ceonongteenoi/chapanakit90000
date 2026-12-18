@@ -35,3 +35,13 @@ test("production recovery never deletes browser-local records", () => {
   assert.doesNotMatch(load, /localStorage\.removeItem\(/);
   assert.doesNotMatch(load, /localStorage\.clear\(/);
 });
+
+test("Production recovery exposes read-only notice and blocks permission-gated mutations", () => {
+  assert.match(source, /Production Recovery — โหมดอ่านอย่างเดียว/);
+  assert.match(source, /if\(APP_IS_PRODUCTION\)\{toast\('Production อยู่ในโหมดกู้คืนแบบอ่านอย่างเดียว/);
+  assert.match(source, /if\(APP_IS_PRODUCTION&&!\/\\\.\(view\|read\)\$\//);
+});
+
+test("Production save function cannot persist business state to localStorage", () => {
+  assert.match(source, /function save\(\)\{if\(APP_IS_PRODUCTION\)return false;clearTimeout\(saveT\)/);
+});
