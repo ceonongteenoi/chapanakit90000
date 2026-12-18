@@ -21,6 +21,7 @@ test("production login requires an active Admin profile and loads normalized clo
   assert.match(source, /if\(p\.role!=='admin'\)throw new Error\('ขณะนี้กำลังกู้คืนการอ่านข้อมูล Production/);
   assert.match(source, /const productionCloudState=APP_IS_PRODUCTION\?await V67Adapter\.load\(\):null/);
   assert.match(source, /if\(productionCloudState\)\{S=productionCloudState;reindex\(\);\}/);
+  assert.match(source, /if\(!APP_IS_PRODUCTION\)SB\.save0\(\)/, "Production must not persist the cloud snapshot into browser-local storage");
 });
 
 test("production recovery keeps Supabase business writes disabled", () => {
