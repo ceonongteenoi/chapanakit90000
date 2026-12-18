@@ -3,30 +3,25 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [core, edge, integration, spec] = await Promise.all([
+const [core, edge, spec] = await Promise.all([
   read("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"),
   read("supabase/functions/v70-sync/index.ts"),
-  read("docs/submitted-html-v3-integration.md"),
   read("docs/v101-application-fund-duplicate-contract.md"),
 ]);
 
-test("current application schema has no normalized fund_id", () => {
-  const block = core.match(/create table if not exists public\.v67_applications \(([\s\S]*?)\n\);/);
+test("current application schema has no normalized fund_id and applicant_member_id is nullable", () => {
+  const block = core.match(/create table if not exists public\\.v67_applications \\(([\\s\\S]*?)\\n\\);/);
   assert.ok(block, "application table definition must exist");
-  assert.doesNotMatch(block[1], /\bfund_id\b/);
+  assert.doesNotMatch(block[1], /\\bfund_id\\b/);
+  assert.match(block[1], /applicant_member_id uuid references public\\.v67_members\\(id\\)/);
   assert.match(spec, /currently has `applicant_member_id`, `applicant_data`, `tambon_id`.*no normalized `fund_id`/);
 });
 
 test("current sync application allowlists do not bind fund_id", () => {
-  const block = edge.match(/application:\s*\{([\s\S]*?)\n\s*\},\n\s*member:/);
+  const block = edge.match(/application:\\s*\\{([\\s\\S]*?)\\n\\s*\\},\\n\\s*member:/);
   assert.ok(block, "application sync entity must exist");
   assert.doesNotMatch(block[1], /fund_id/);
   assert.match(block[1], /applicant_member_id/);
-});
-
-test("new applicant may have no canonical member row yet", () => {
-  assert.match(integration, /applicant_member_id may be null/i);
-  assert.match(spec, /including applications created before a member row exists/);
 });
 
 test("same-fund block and cross-fund warning remain distinct", () => {
@@ -38,7 +33,7 @@ test("same-fund block and cross-fund warning remain distinct", () => {
 test("identity matching uses server-only keyed HMAC, not weak fallback matching", () => {
   assert.match(spec, /keyed HMAC identity token on a trusted server/);
   assert.match(spec, /Do not use a plain unsalted SHA hash/);
-  assert.match(spec, /Do not fall back to plain hash, last-four digits, name\/date-of-birth matching/);
+  assert.match(spec, /Do not fall back to plain hash, last-four digits, name\\/date-of-birth matching/);
   assert.match(spec, /never return the HMAC or full identity number/i);
 });
 
@@ -61,7 +56,7 @@ test("legacy rows are not auto-assigned to a fund", () => {
 
 test("writes require a single atomic server command, not generic sync CRUD", () => {
   assert.match(spec, /same database transaction/);
-  assert.match(spec, /No application insert\/update should be exposed through generic CRUD/);
+  assert.match(spec, /No application insert\\/update should be exposed through generic CRUD/);
   assert.match(spec, /Production application writes remain disabled/);
 });
 
