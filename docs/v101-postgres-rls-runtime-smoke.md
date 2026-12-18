@@ -55,6 +55,8 @@ The runtime suite also reproduces two current-policy gaps using synthetic rows i
 1. A scoped Treasurer can reassign `member_id` to a different member in the same tambon through the ordinary UPDATE policy. The policy checks old and new row scope but does not make `member_id` and `fund_id` immutable.
 2. A scoped Treasurer can hard-delete an in-scope `v67_member_funds` row. The inspected migration defines this DELETE policy, and the relationship table has no row-audit trigger in the reviewed migration slice.
 
+3. The INSERT policy does not verify `v67_funds.is_active`. A scoped Treasurer can create a relationship to an inactive local fund. The test reproduces this using a disposable fixture and rolls the transaction back.
+
 These checks are deliberately labelled as known gaps; their successful reproduction is not a security pass. They must be closed with an approved database policy/command design and audited lifecycle transitions before member-fund write paths are enabled.
 
 The current final policy chain also makes Treasurer member-fund writes local-tambon and non-central-fund only. Central-fund relationship writes are Admin-only. Confirm that this matches the actual operating model for the four-tambon funeral group before enabling Treasurer workflows. Do not infer central-fund access from a fund's display name.
