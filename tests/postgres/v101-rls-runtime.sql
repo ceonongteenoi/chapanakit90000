@@ -165,3 +165,5 @@ begin
 end
 $$;
 rollback;
+
+-- End of isolated RLS smoke assertions (kept separate from Production migrations).
