@@ -49,6 +49,7 @@ test("unrelated entities are not affected", () => {
 test("the Sync handler invokes the guard before reserving an operation ledger row", async () => {
   const source = await readFile(new URL("./index.ts", import.meta.url), "utf8");
   assert.match(source, /evaluateGenericFinancialStatusTransition/);
-  assert.ok(source.indexOf("evaluateGenericFinancialStatusTransition") < source.indexOf('from("v70_sync_operations").insert'));
-  assert.match(source, /COLLECTION_CONFIRMATION_REQUIRES_ATOMIC_COMMAND/);
+  assert.ok(source.indexOf("const financialStatusGuard = evaluateGenericFinancialStatusTransition") < source.indexOf('from("v70_sync_operations").insert'));
+  const guardSource = await readFile(new URL("./financial-status-transition-guard.mjs", import.meta.url), "utf8");
+  assert.match(guardSource, /COLLECTION_CONFIRMATION_REQUIRES_ATOMIC_COMMAND/);
 });
