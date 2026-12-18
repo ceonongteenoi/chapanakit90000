@@ -10,6 +10,8 @@ on:
       - tests/v101-atomic-command-implementation-blueprint.test.mjs
       - tests/v101-direct-api-write-boundary-audit.test.mjs
       - tests/v101-member-lifecycle-delete-remediation.test.mjs
+      - docs/v10150-read-only-fund-reconciliation.sql
+      - tests/v10150-read-only-fund-reconciliation.test.mjs
       - .github/workflows/fund-mapping-regression.yml
 jobs:
   regression:
@@ -27,6 +29,8 @@ jobs:
         run: node --test tests/v101-direct-api-write-boundary-audit.test.mjs
       - name: Run V101.34 member lifecycle cascade remediation regression
         run: node --test tests/v101-member-lifecycle-delete-remediation.test.mjs
+      - name: Verify V101.50 reconciliation SQL is read-only
+        run: node --test tests/v10150-read-only-fund-reconciliation.test.mjs
 
   # One-time bootstrap so the new dedicated workflow can be exercised before it
   # is merged into the default branch. Future runs use v101-postgres-rls-runtime.yml.
