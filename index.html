@@ -1907,6 +1907,8 @@ function defaults(s){
   return s;
 }
 function load(){
+  // Production never boots from browser-local snapshots or demo seeds. Render the authenticated login shell instead.
+  if(APP_IS_PRODUCTION)return{S:emptyProductionState(),migrated:false,productionBlocked:false,reason:'awaiting-authenticated-cloud-load'};
   try{const raw=localStorage.getItem(KEY)||localStorage.getItem('chapanikit4t_v51')||localStorage.getItem('chapanikit4t_v50');
     if(raw){const s=JSON.parse(raw);
       if(s&&Array.isArray(s.members)){
@@ -4925,11 +4927,14 @@ async function sbStaffLogin(email,password,initializeOnly=false){
   SB.cfg.email=u.email||email;SB.cfg.ready=false;SB.cfg.legacyKvDisabled=true;sbSave();
   const p=await v67FetchProfile(u.id);
   if(p.role==='member')throw new Error('บัญชีสมาชิกยังไม่เปิดใช้ในระบบเจ้าหน้าที่');
+  if(p.role!=='admin')throw new Error('ขณะนี้กำลังกู้คืนการอ่านข้อมูล Production โดยเริ่มจาก Admin ก่อน บัญชีเจ้าหน้าที่บทบาทอื่นจะเปิดเมื่อทดสอบขอบเขตข้อมูลตาม RLS แยกตามบทบาทเรียบร้อย');
+  const productionCloudState=APP_IS_PRODUCTION?await V67Adapter.load():null;
   const authRoleMetadata=String((u.app_metadata&&u.app_metadata.app_role)||'').trim()||null;
   const metadataRoleMismatch=authRoleMetadata!==p.role;
   sess={mode:'staff',username:u.email||email,name:p.name||u.email||email,role:p.role,tambon:p.tambon,
    authUid:u.id,permissionOverrides:p.permissionOverrides,authRoleMetadata,metadataRoleMismatch,act:Date.now(),authSource:'v67_profiles'};
   sessionStorage.setItem('ck52',JSON.stringify(sess));
+  if(productionCloudState){S=productionCloudState;reindex();}
   if(msg)msg.innerHTML='';
   audit('auth.login',sess.username,'เข้าสู่ระบบ · โปรไฟล์ v67='+p.role+' · Auth app_metadata='+(authRoleMetadata||'ไม่ระบุ')+(metadataRoleMismatch?' · พบความไม่ตรงกัน ใช้โปรไฟล์ v67 เป็นหลัก':' · ตรงกัน'));
   SB.save0();ui.page='dashboard';render();
