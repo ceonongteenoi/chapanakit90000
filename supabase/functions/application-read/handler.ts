@@ -15,6 +15,21 @@ const DETAIL_READ_ROLES = new Set(["admin", "registrar"]);
 const SUMMARY_ONLY_ROLES = new Set(["executive", "auditor"]);
 const SUMMARY_COLUMNS = "id,application_no,status,submitted_at,decided_at,created_at,updated_at";
 
+function hasApplicationReadPermission(profile: { app_role: string; permission_overrides?: unknown }): boolean {
+  if (profile.app_role === "admin") return true;
+  if (profile.app_role !== "registrar") return false;
+  const overrides = profile.permission_overrides;
+  if (overrides && typeof overrides === "object" && !Array.isArray(overrides) &&
+      Object.prototype.hasOwnProperty.call(overrides, "applications.read")) {
+    const value = (overrides as Record<string, unknown>)["applications.read"];
+    // Match the database helper: only exact true/false values are meaningful;
+    // malformed overrides deny rather than silently falling back to role defaults.
+    return value === true || value === "true";
+  }
+  // The current role default grants applications.read to Registrar.
+  return true;
+}
+
 function parseAllowedOrigins(raw: string | undefined): Set<string> | null {
   if (!raw?.trim()) return null;
   const values = raw.split(",").map((value) => value.trim());
@@ -88,7 +103,7 @@ export function createApplicationReadHandler(deps: {
 
       const { data: profile, error: profileError } = await db
         .from("v67_profiles")
-        .select("user_id,app_role,is_active")
+        .select("user_id,app_role,is_active,permission_overrides")
         .eq("user_id", authData.user.id)
         .maybeSingle();
       if (profileError) throw profileError;
@@ -101,7 +116,7 @@ export function createApplicationReadHandler(deps: {
       if (SUMMARY_ONLY_ROLES.has(profile.app_role)) {
         return reply(503, { error: "บริการสรุปข้อมูลสำหรับบทบาทนี้ยังไม่พร้อมใช้งาน" }, headers);
       }
-      if (!DETAIL_READ_ROLES.has(profile.app_role)) {
+      if (!DETAIL_READ_ROLES.has(profile.app_role) || !hasApplicationReadPermission(profile)) {
         return reply(403, { error: "บทบาทนี้ไม่มีสิทธิ์อ่านข้อมูลใบสมัคร" }, headers);
       }
 
