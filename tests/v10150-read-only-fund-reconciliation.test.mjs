@@ -7,9 +7,9 @@ const statements = executable.split(';').map(s => s.trim()).filter(Boolean);
 
 assert.equal(statements.length, 5, 'reconciliation script must contain exactly five report statements');
 for (const [index, statement] of statements.entries()) {
-  assert.match(statement, /^select\b/i, \`statement \${index + 1} must be SELECT-only\`);
+  assert.match(statement, /^select\b/i, 'statement ' + (index + 1) + ' must be SELECT-only');
   assert.doesNotMatch(statement, /\b(insert|update|delete|merge|truncate|alter|drop|create|grant|revoke|call|do|copy)\b/i,
-    \`statement \${index + 1} must not contain a write, DDL, privilege, or procedural command\`);
+    'statement ' + (index + 1) + ' must not contain a write, DDL, privilege, or procedural command');
 }
 
 for (const table of [
@@ -17,7 +17,7 @@ for (const table of [
   'v70_donations', 'v67_expenses', 'v67_claims', 'v67_levy_rounds',
   'v67_applications', 'v67_members'
 ]) {
-  assert.match(sql, new RegExp('public\\.' + table + '\\b'), \`report must reference reviewed table \${table}\`);
+  assert.match(sql, new RegExp('public\\.' + table + '\\b'), 'report must reference reviewed table ' + table);
 }
 
 assert.match(sql, /where fund_id is null/i, 'unassigned fund rows must be reported explicitly');
