@@ -119,14 +119,25 @@ order by f.fund_code nulls last, mf.status;
 select
   t.code as tambon_code,
   t.name as tambon_name,
-  count(a.id) as application_rows,
-  count(a.id) filter (where a.status = 'approved') as approved_application_rows,
-  count(m.id) as member_rows,
-  count(m.id) filter (where m.member_status = 'active') as active_member_rows
+  coalesce(a.application_rows, 0) as application_rows,
+  coalesce(a.approved_application_rows, 0) as approved_application_rows,
+  coalesce(m.member_rows, 0) as member_rows,
+  coalesce(m.active_member_rows, 0) as active_member_rows
 from public.v67_tambons t
-left join public.v67_applications a on a.tambon_id = t.id
-left join public.v67_members m on m.tambon_id = t.id
-group by t.id, t.code, t.name
+left join lateral (
+  select
+    count(*) as application_rows,
+    count(*) filter (where status = 'approved') as approved_application_rows
+  from public.v67_applications x
+  where x.tambon_id = t.id
+) a on true
+left join lateral (
+  select
+    count(*) as member_rows,
+    count(*) filter (where member_status = 'active') as active_member_rows
+  from public.v67_members x
+  where x.tambon_id = t.id
+) m on true
 order by t.code;
 
 -- E. Rows with NULL tambon_id that need separate review (not inferred from fund name).
