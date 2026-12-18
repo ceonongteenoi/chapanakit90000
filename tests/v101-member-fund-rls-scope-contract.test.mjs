@@ -57,7 +57,7 @@ test("known gaps remain explicit: mutable identity, inactive fund acceptance, ha
     "same-tambon identity reassignment",
     "hard-delete",
     "inactive fund",
-    "no row-audit trigger",
+    "does not create a row-audit trigger",
   ]) assert.ok(spec.toLowerCase().includes(phrase.toLowerCase()), phrase);
   assert.match(runtimeSql, /KNOWN POLICY GAP: same-tambon member_id reassignment/);
   assert.match(runtimeSql, /KNOWN POLICY GAP: scoped Treasurer can hard-delete/);
