@@ -13,6 +13,10 @@ on:
       - "supabase/migrations/20261201023222_v70_enforce_fund_and_levy_write_permissions.sql"
       - "supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql"
       - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"
+      - "supabase/migrations/20261218090000_v10154_harden_member_fund_relationships.sql"
+      - "supabase/migrations/20261218091500_v10155_admin_member_fund_correction.sql"
+      - "tests/v10155-admin-member-fund-correction.test.mjs"
+      - "tests/v10154-member-fund-hardening.test.mjs"
       - "tests/postgres/**"
       - "tests/v101-member-fund-rls-scope-contract.test.mjs"
       - ".github/workflows/v101-postgres-rls-runtime.yml"
@@ -30,6 +34,10 @@ on:
       - "supabase/migrations/20261201023222_v70_enforce_fund_and_levy_write_permissions.sql"
       - "supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql"
       - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"
+      - "supabase/migrations/20261218090000_v10154_harden_member_fund_relationships.sql"
+      - "supabase/migrations/20261218091500_v10155_admin_member_fund_correction.sql"
+      - "tests/v10155-admin-member-fund-correction.test.mjs"
+      - "tests/v10154-member-fund-hardening.test.mjs"
       - "tests/postgres/**"
       - "tests/v101-member-fund-rls-scope-contract.test.mjs"
       - ".github/workflows/v101-postgres-rls-runtime.yml"
@@ -81,7 +89,9 @@ jobs:
             supabase/migrations/20261201014533_v70_scope_member_funds_reads_by_tambon.sql \
             supabase/migrations/20261201023222_v70_enforce_fund_and_levy_write_permissions.sql \
             supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql \
-            supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql
+            supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql \
+            supabase/migrations/20261218090000_v10154_harden_member_fund_relationships.sql \
+            supabase/migrations/20261218091500_v10155_admin_member_fund_correction.sql
           do
             docker cp "$file" "$pg_container:/tmp/$(basename "$file")"
           done
@@ -114,3 +124,24 @@ jobs:
           set -euo pipefail
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v101-rls-runtime.sql
+
+      - name: Verify V101.54 migration contract
+        run: node --test tests/v10154-member-fund-hardening.test.mjs
+
+      - name: Apply V101.54 hardening and verify disposable member-fund regressions
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261218090000_v10154_harden_member_fund_relationships.sql
+          docker cp tests/postgres/v10154-member-fund-hardening.sql "$pg_container:/tmp/v10154-member-fund-hardening.sql"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10154-member-fund-hardening.sql
+      - name: Verify V101.55 Admin correction contract
+        run: node --test tests/v10155-admin-member-fund-correction.test.mjs
+
+      - name: Apply V101.55 and verify audited Admin correction in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261218091500_v10155_admin_member_fund_correction.sql
+          docker cp tests/postgres/v10155-admin-member-fund-correction.sql "$pg_container:/tmp/v10155-admin-member-fund-correction.sql"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10155-admin-member-fund-correction.sql
