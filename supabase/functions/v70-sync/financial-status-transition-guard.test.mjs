@@ -32,6 +32,17 @@ test("financial inserts cannot start in an approved, paid, voided, rejected or o
   }
 });
 
+test("the Sync insert allowlists exclude caller-supplied expense and claim workflow statuses", async () => {
+  const source = await readFile(new URL("./index.ts", import.meta.url), "utf8");
+  assert.match(source, /expense:\s*\{[\s\S]*?insert:\s*\[[^\]]*\]/);
+  const expense = source.match(/expense:\s*\{[\s\S]*?insert:\s*\[([^\]]*)\]/)?.[1] || "";
+  const claim = source.match(/claim:\s*\{[\s\S]*?insert:\s*\[([^\]]*)\]/)?.[1] || "";
+  assert.doesNotMatch(expense, /"status"/);
+  assert.doesNotMatch(claim, /"claim_status"/);
+  assert.match(source, /if \(!writePayload\.status\) writePayload\.status = "pending"/);
+  assert.match(source, /writePayload\.claim_status = writePayload\.claim_status \|\| "submitted"/);
+});
+
 test("generic payment and donation updates cannot confirm, void, or refund collections", () => {
   for (const entity of ["payment", "donation"]) {
     for (const payment_status of ["pending", "paid", "voided", "refunded"]) {
