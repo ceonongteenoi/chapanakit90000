@@ -4,40 +4,33 @@ import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
-test("production host allowlist is explicit and isolated from development", () => {
+test("production host allowlist remains explicit", () => {
   assert.match(source, /APP_PRODUCTION_HOSTS=new Set\(\[/);
   assert.match(source, /chapanakit90000\.vercel\.app/);
-  assert.match(source, /chapanakit90000-git-main-chapanakij90000\.vercel\.app/);
   assert.match(source, /APP_IS_PRODUCTION=APP_PRODUCTION_HOSTS\.has\(location\.hostname\.toLowerCase\(\)\)/);
 });
 
-test("production refuses known synthetic seed data", () => {
-  assert.match(source, /const knownDemo=Array\.isArray\(s\.audit\)&&s\.audit\.some\(e=>e&&\(e\.action==='system\.seed'/);
-  assert.match(source, /reason:knownDemo\?'demo-seed':'unverified-browser-state'/);
+test("production boots an empty authenticated shell without reading local snapshots", () => {
+  const load = source.slice(source.indexOf("function load(){"), source.indexOf("function save(){"));
+  assert.match(load, /if\(APP_IS_PRODUCTION\)return\{S:emptyProductionState\(\),migrated:false,productionBlocked:false,reason:'awaiting-authenticated-cloud-load'\}/);
+  assert.ok(load.indexOf("if(APP_IS_PRODUCTION)return") < load.indexOf("localStorage.getItem"));
+  assert.doesNotMatch(load, /return\{S:seed\(\),migrated:false\}/);
 });
 
-test("production refuses all browser-local snapshots, including unmarked snapshots", () => {
-  assert.match(source, /if\(APP_IS_PRODUCTION\)\{\s*const knownDemo=Array\.isArray\(s\.audit\)/);
-  assert.match(source, /reason:knownDemo\?'demo-seed':'unverified-browser-state'/);
+test("production login requires an active Admin profile and loads normalized cloud data", () => {
+  assert.match(source, /if\(p\.role!=='admin'\)throw new Error\('ขณะนี้กำลังกู้คืนการอ่านข้อมูล Production/);
+  assert.match(source, /const productionCloudState=APP_IS_PRODUCTION\?await V67Adapter\.load\(\):null/);
+  assert.match(source, /if\(productionCloudState\)\{S=productionCloudState;reindex\(\);\}/);
 });
 
-test("production refuses automatic seed fallback when no approved local state exists", () => {
-  assert.match(source, /if\(APP_IS_PRODUCTION\)return\{S:emptyProductionState\(\),migrated:false,productionBlocked:true,reason:'no-approved-production-state'\}/);
-  assert.match(source, /return\{S:seed\(\),migrated:false\}/);
+test("production recovery keeps Supabase business writes disabled", () => {
+  assert.match(source, /v70-sync client transport\. Prepared but deliberately not wired to business forms yet/);
+  assert.match(source, /V67Adapter = \(\(\) => \{/);
+  assert.match(source, /read-only first pass\. No writes until CRUD tests pass/);
 });
 
-test("production defaults do not insert the synthetic F5 fund", () => {
-  assert.match(source, /if\(!s\.funds\.some\(f=>f\.id==='F5'\)\)\{if\(!APP_IS_PRODUCTION\)s\.funds\.push/);
-});
-
-test("blocked production boot displays a maintenance notice before rendering the app", () => {
-  assert.match(source, /if\(r\.productionBlocked\)\{document\.documentElement\.dataset\.theme='paper'/);
-  assert.match(source, /ระบบ Production ปิดการสร้างและแสดงข้อมูลตัวอย่างอัตโนมัติ/);
-  assert.match(source, /ข้อมูลเดิมในเบราว์เซอร์ไม่ได้ถูกลบ/);
-});
-
-test("production containment does not delete existing browser records", () => {
-  const guard = source.slice(source.indexOf("const KEY='chapanikit4t_v52'"), source.indexOf("function save(){"));
-  assert.doesNotMatch(guard, /localStorage\.removeItem\(KEY\)/);
-  assert.doesNotMatch(guard, /localStorage\.clear\(/);
+test("production recovery never deletes browser-local records", () => {
+  const load = source.slice(source.indexOf("function load(){"), source.indexOf("function save(){"));
+  assert.doesNotMatch(load, /localStorage\.removeItem\(/);
+  assert.doesNotMatch(load, /localStorage\.clear\(/);
 });
