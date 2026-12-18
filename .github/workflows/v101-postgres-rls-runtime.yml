@@ -73,6 +73,9 @@ jobs:
             tests/postgres/v101-bootstrap.sql \
             tests/postgres/v101-rls-runtime.sql \
             supabase/migrations/20261129150434_v67_core_schema_and_rls.sql \
+            supabase/migrations/20261130001940_member_portal_credentials.sql \
+            supabase/migrations/20261130002228_member_portal_audit_events.sql \
+            supabase/migrations/20261130044643_v69_member_portal_sessions.sql \
             supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql \
             supabase/migrations/20261129155733_v67_legacy_compatibility_fields.sql \
             supabase/migrations/20261129155700_v67_member_relations_and_legacy_meta.sql \
@@ -93,6 +96,9 @@ jobs:
           for file in \
             v101-bootstrap.sql \
             20261129150434_v67_core_schema_and_rls.sql \
+            20261130001940_member_portal_credentials.sql \
+            20261130002228_member_portal_audit_events.sql \
+            20261130044643_v69_member_portal_sessions.sql \
             20261129150551_v67_security_scope_audit_and_auth_triggers.sql \
             20261129155700_v67_member_relations_and_legacy_meta.sql \
             20261129155733_v67_legacy_compatibility_fields.sql \
