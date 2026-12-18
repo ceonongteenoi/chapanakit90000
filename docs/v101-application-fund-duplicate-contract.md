@@ -19,6 +19,16 @@ No Supabase writes/migrations, no Edge Function deployment, no paid resources, n
 
 The Library contains older HTML prototype files with in-code F1–F5 fund entries. Those entries are not sufficient evidence for a production application-to-fund mapping. In particular, a later V99 prototype explicitly says the welfare fund's dedicated application form was not connected. Treat these records as historical UI/sample configuration only until reconciled against the actual approved application forms and current fund register. Never use the prototype IDs or names as a production backfill source.
 
+## Source-register inspection
+
+The Library workbook `ทะเบียน สมาชิกกลุ่มฌาปนกิจ 4 ตำบล (27).xlsx` has register columns for member number, name, national ID, beneficiary, application date, status, line, representative and notes; it does not expose a normalized fund identifier column. The separate `กลุ่มฌาปนกิจ 4 ตำ.xlsx` workbook has a legacy person/member register (Code, IdCard, name fields, status, successor/relationship, phone, leader, agent and register date) and likewise no explicit fund_id column in the inspected header.
+
+Consequences:
+- These workbooks support person/member reconciliation, but cannot by themselves prove which fund an application belongs to.
+- Do not infer fund_id from the member number prefix, leader, agent, line, or tambon.
+- A source register/form with an explicit fund name or approved mapping is still required before backfilling applications or member-fund relationships.
+- Treat national ID and beneficiary data in these workbooks as sensitive; never copy them into PR text, logs, test fixtures, or browser state.
+
 ## Business rules to preserve
 
 1. A person cannot submit a second active application to the same fund.
