@@ -1,0 +1,32 @@
+name: Migration replay safety inventory
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "docs/v101-migration-replay-safety-inventory.md"
+      - "tests/v101-migration-replay-safety.test.mjs"
+      - ".github/workflows/migration-replay-safety.yml"
+  push:
+    branches:
+      - "audit/v101-migration-replay-safety"
+    paths:
+      - "supabase/migrations/**"
+      - "docs/v101-migration-replay-safety-inventory.md"
+      - "tests/v101-migration-replay-safety.test.mjs"
+      - ".github/workflows/migration-replay-safety.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify migration replay safety inventory
+        run: node --test tests/v101-migration-replay-safety.test.mjs
