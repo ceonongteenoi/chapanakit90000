@@ -36,6 +36,7 @@ values
   ('RLS-LOCAL-BAN-LAO', 'RLS Test Local Fund BanLao', (select id from public.v67_tambons where code = 'BAN_LAO'), false, true),
   ('RLS-LOCAL-BAN-LAO-2', 'RLS Test Second Local Fund BanLao', (select id from public.v67_tambons where code = 'BAN_LAO'), false, true),
   ('RLS-LOCAL-NONG-BUA', 'RLS Test Local Fund NongBua', (select id from public.v67_tambons where code = 'NONG_BUA'), false, true),
+  ('RLS-INACTIVE-BAN-LAO', 'RLS Test Inactive Local Fund BanLao', (select id from public.v67_tambons where code = 'BAN_LAO'), false, false),
   ('RLS-CENTRAL', 'RLS Test Central Fund', null, true, true);
 
 insert into public.v67_member_funds (member_id, fund_id, status)
@@ -166,7 +167,7 @@ begin
   begin
     insert into public.v67_member_funds (member_id, fund_id, status)
     values (
-      (select id from public.v67_members where first_name='Fixture' and last_name='Fixture'),
+      (select id from public.v67_members where first_name='Fixture' and last_name='BanLao'),
       (select id from public.v67_funds where fund_code='RLS-CENTRAL'),
       'active'
     );
@@ -176,6 +177,24 @@ begin
   end;
 end
 $$;
+rollback;
+
+-- Known gap detector: current INSERT policy does not reject an inactive fund.
+-- The test transaction is rolled back; inactive-fund assignment is not an approved behavior.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '55555555-5555-4555-8555-555555555555', true);
+do $
+begin
+  insert into public.v67_member_funds (member_id, fund_id, status)
+  values (
+    (select id from public.v67_members where first_name='Fixture' and last_name='BanLao2'),
+    (select id from public.v67_funds where fund_code='RLS-INACTIVE-BAN-LAO'),
+    'active'
+  );
+  raise notice 'KNOWN POLICY GAP: scoped Treasurer can link a member to an inactive local fund';
+end
+$;
 rollback;
 
 -- Cross-tambon fund reassignment must be denied.
