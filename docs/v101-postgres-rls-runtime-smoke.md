@@ -12,8 +12,8 @@ The workflow applies only these named migrations, in order:
 
 1. `20261129150434_v67_core_schema_and_rls.sql`
 2. `20261129150551_v67_security_scope_audit_and_auth_triggers.sql`
-3. `20261129155733_v67_legacy_compatibility_fields.sql`
-4. `20261129155700_v67_member_relations_and_legacy_meta.sql`
+3. `20261129155700_v67_member_relations_and_legacy_meta.sql`
+4. `20261129155733_v67_legacy_compatibility_fields.sql`
 5. `20261129155754_v67_member_funds_policy_tuning.sql`
 6. `20261201011426_v70_scope_payments_claims_member_funds_and_levy_items.sql`
 7. `20261201014533_v70_scope_member_funds_reads_by_tambon.sql`
