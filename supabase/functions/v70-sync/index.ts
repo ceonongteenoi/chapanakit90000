@@ -5,6 +5,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { evaluateGenericRefundStatusUpdate } from "./payment-refund-guard.mjs";
+import { evaluateGenericFinancialStatusTransition } from "./financial-status-transition-guard.mjs";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -204,17 +205,9 @@ Deno.serve(async (req: Request) => {
     if (!refundStatusGuard.allowed) {
       return reply(409, { error: refundStatusGuard.message, code: refundStatusGuard.code });
     }
-    if (operation === "update" && entity === "payment" && payload.payment_status === "voided" && !String(payload.void_reason || "").trim()) {
-      return reply(422, { error: "กรุณาระบุเหตุผลก่อนยกเลิกรายการชำระ" });
-    }
-    if (operation === "update" && entity === "payment" && payload.payment_status !== "voided" && payload.void_reason !== undefined) {
-      return reply(422, { error: "ระบุเหตุผลได้เฉพาะเมื่อยกเลิกรายการชำระ" });
-    }
-    if (operation === "insert" && entity === "payment" && payload.payment_status !== undefined && !["pending","paid"].includes(String(payload.payment_status))) {
-      return reply(422, { error: "สร้างรายการชำระได้เฉพาะสถานะรอตรวจสอบหรือชำระแล้ว" });
-    }
-    if (operation === "insert" && entity === "donation" && payload.payment_status !== undefined && !["pending","paid"].includes(String(payload.payment_status))) {
-      return reply(422, { error: "สร้างรายการบริจาคได้เฉพาะสถานะรอตรวจสอบหรือชำระแล้ว" });
+    const financialStatusGuard = evaluateGenericFinancialStatusTransition({ operation, entity, payload });
+    if (!financialStatusGuard.allowed) {
+      return reply(409, { error: financialStatusGuard.message, code: financialStatusGuard.code });
     }
     const hash = await sha256(stable({ entity_type: entity, operation_type: operation, entity_id: entityId, payload }));
 
