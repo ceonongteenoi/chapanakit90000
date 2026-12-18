@@ -169,21 +169,27 @@ rollback;
 
 -- A failed unit of work must roll back both the business row and its audit event.
 -- The inner PL/pgSQL exception block creates a savepoint-like subtransaction.
-do $
+do $v101$
 declare
   v_member_id uuid;
-  v_notes text;
+  v_original_notes text;
+  v_current_notes text;
   v_audit_before bigint;
   v_audit_after bigint;
 begin
-  select id, notes into v_member_id, v_notes
+  select id, notes into v_member_id, v_original_notes
   from public.v67_members
   where first_name = 'Fixture' and last_name = 'BanLao';
+
+  if v_member_id is null then
+    raise exception 'Expected the BanLao synthetic member fixture';
+  end if;
 
   select count(*) into v_audit_before
   from public.v67_audit_events
   where entity_type = 'v67_members'
     and entity_id = v_member_id::text
+    and action = 'UPDATE'
     and changed_fields @> array['notes'];
 
   begin
@@ -195,7 +201,9 @@ begin
       select 1 from public.v67_audit_events
       where entity_type = 'v67_members'
         and entity_id = v_member_id::text
+        and action = 'UPDATE'
         and changed_fields @> array['notes']
+        and metadata = '{}'::jsonb
     ) then
       raise exception 'Expected the row audit trigger to run before forced rollback';
     end if;
@@ -207,7 +215,7 @@ begin
     end if;
   end;
 
-  select notes into v_notes
+  select notes into v_current_notes
   from public.v67_members
   where id = v_member_id;
 
@@ -215,9 +223,10 @@ begin
   from public.v67_audit_events
   where entity_type = 'v67_members'
     and entity_id = v_member_id::text
+    and action = 'UPDATE'
     and changed_fields @> array['notes'];
 
-  if v_notes is distinct from null then
+  if v_current_notes is distinct from v_original_notes then
     raise exception 'Business row mutation survived the failed unit of work';
   end if;
 
@@ -225,6 +234,6 @@ begin
     raise exception 'Audit event survived the failed unit of work';
   end if;
 end
-$;
+$v101$;
 
 -- End of isolated RLS smoke assertions (kept separate from Production migrations).
