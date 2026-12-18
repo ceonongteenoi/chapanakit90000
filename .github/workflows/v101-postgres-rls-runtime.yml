@@ -1,0 +1,87 @@
+name: V101 PostgreSQL RLS runtime smoke
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"
+      - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
+      - "supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql"
+      - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"
+      - "tests/postgres/**"
+      - ".github/workflows/v101-postgres-rls-runtime.yml"
+  push:
+    branches:
+      - "test/v101-postgres-rls-smoke"
+    paths:
+      - "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"
+      - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
+      - "supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql"
+      - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"
+      - "tests/postgres/**"
+      - ".github/workflows/v101-postgres-rls-runtime.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: app_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d app_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pgcrypto in the disposable PostgreSQL service
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker exec --user root "$pg_container" bash -lc 'apt-get update && apt-get install -y postgresql-contrib-16'
+
+      - name: Copy reviewed SQL into the disposable database container
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n 1)"
+          for file in \
+            tests/postgres/v101-bootstrap.sql \
+            tests/postgres/v101-rls-runtime.sql \
+            supabase/migrations/20261129150434_v67_core_schema_and_rls.sql \
+            supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql \
+            supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql \
+            supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql
+          do
+            docker cp "$file" "$pg_container:/tmp/$(basename "$file")"
+          done
+
+      - name: Bootstrap isolated Auth primitives and apply the reviewed migration slice
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n 1)"
+          for file in \
+            v101-bootstrap.sql \
+            20261129150434_v67_core_schema_and_rls.sql \
+            20261129150551_v67_security_scope_audit_and_auth_triggers.sql \
+            20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql \
+            20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql
+          do
+            docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f "/tmp/$file"
+          done
+
+      - name: Verify RLS, application visibility, inactive-profile denial, and audit controls
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v101-rls-runtime.sql
