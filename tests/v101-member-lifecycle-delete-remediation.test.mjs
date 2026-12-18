@@ -45,3 +45,13 @@ test("remediation contract requires direct API protection and retained history",
   assert.match(spec, /Audit is atomic and attributable/);
   assert.match(spec, /Parent deletion is exceptional/);
 });
+
+test("all seven member cascade dependencies are backed by source foreign keys", () => {
+  assert.match(relations, /member_id uuid not null references public\\.v67_members\\(id\\) on delete cascade/);
+  assert.match(relations, /member_id uuid not null references public\\.v67_members\\(id\\) on delete cascade/);
+  assert.match(core, /member_id uuid references public\\.v67_members\\(id\\) on delete cascade/); // documents
+  assert.match(core, /member_id uuid not null references public\\.v67_members\\(id\\) on delete cascade/); // requests
+  assert.match(core, /recipient_member_id uuid references public\\.v67_members\\(id\\) on delete cascade/);
+  assert.match(portalCredentials, /references public\\.v67_members\\(id\\) on delete cascade/);
+  assert.match(portalSessions, /references public\\.v67_members\\(id\\) on delete cascade/);
+});
