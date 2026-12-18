@@ -102,4 +102,4 @@ Never store applicant_data, full/partial ID card values, phone, address, benefic
 - Summary-only application list handler is source-only and is not deployed or wired to the frontend.
 - Review DTO mapper is a pure source mapper, not an authorization boundary.
 - No Production schema, policy, grant, function, audit row, Auth record, Edge Function, or business data was changed.
-- No PR was created; no Preview, Merge, or Deploy occurred.
+- This PII audit gate has not been implemented as a runtime RPC and has not been deployed or wired to the frontend. The separate Production seed-containment releases V101.14/V101.15 were merged and deployed; they did not change this PII endpoint or the Supabase schema/policies.
