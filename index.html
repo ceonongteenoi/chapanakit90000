@@ -1889,11 +1889,15 @@ function seed(){
   return s;
 }
 /* ===== store ===== */
-const KEY='chapanikit4t_v52';let S,IDX={},sess=null,undoStack=[],drag=null,saveT=null,confirmFn=null,popEl=null,cam=null,ocrJob=null;
+const KEY='chapanikit4t_v52';
+const APP_PRODUCTION_HOSTS=new Set(['chapanakit90000.vercel.app','chapanakit90000-chapanakij90000.vercel.app','chapanakit90000-git-main-chapanakij90000.vercel.app']);
+const APP_IS_PRODUCTION=APP_PRODUCTION_HOSTS.has(location.hostname.toLowerCase());
+function emptyProductionState(){return{version:52,settings:{theme:'paper',idle:25,sound:false},funds:[],users:[],members:[],apps:[],pays:[],exps:[],claims:[],levies:[],audit:[],notes:[],views:[],counters:{member:0,receipt:0,expense:0,claim:0,levy:0,app:0}}}
+let S,IDX={},sess=null,undoStack=[],drag=null,saveT=null,confirmFn=null,popEl=null,cam=null,ocrJob=null;
 function defaults(s){
   s.settings=s.settings||{};const seedData=seed(),d=seedData.settings;
   if(!Array.isArray(s.funds))s.funds=[];
-  if(!s.funds.some(f=>f.id==='F5'))s.funds.push(clone(seedData.funds.find(f=>f.id==='F5')));
+  if(!s.funds.some(f=>f.id==='F5')){if(!APP_IS_PRODUCTION)s.funds.push(clone(seedData.funds.find(f=>f.id==='F5')))}
   else Object.assign(s.funds.find(f=>f.id==='F5'),seedData.funds.find(f=>f.id==='F5'),s.funds.find(f=>f.id==='F5'));
   Object.keys(d).forEach(k=>{if(s.settings[k]===undefined)s.settings[k]=d[k]});
   s.settings.intake=Object.assign({ocr:true,sig:true,docs:false,keep:false,keepDays:30},s.settings.intake||{});
@@ -1906,6 +1910,7 @@ function load(){
   try{const raw=localStorage.getItem(KEY)||localStorage.getItem('chapanikit4t_v51')||localStorage.getItem('chapanikit4t_v50');
     if(raw){const s=JSON.parse(raw);
       if(s&&Array.isArray(s.members)){
+        if(APP_IS_PRODUCTION&&Array.isArray(s.audit)&&s.audit.some(e=>e&&(e.action==='system.seed'||/ข้อมูลสาธิต/.test(String(e.detail||'')))))return{S:emptyProductionState(),migrated:false,productionBlocked:true,reason:'demo-seed'};
         const old=s.version;
         if(s.applications&&!s.apps){s.apps=s.applications;delete s.applications}
         if(s.payments&&!s.pays){s.pays=s.payments;delete s.payments}
@@ -1920,6 +1925,7 @@ function load(){
         if(!s.apps.length){s.members.filter(m=>m.status==='รออนุมัติ'||m.status==='ไม่ผ่านเกณฑ์').forEach(m=>{s.counters.app++;s.apps.push({id:uid('ap'),no:'APP-'+(Y+543)+'-'+pad(s.counters.app,4),createdAt:m.createdAt||isoNow(),updatedAt:isoNow(),channel:'paper',status:m.status==='รออนุมัติ'?'pending':'rejected',data:dataOf(m),card:null,docs:[],sig:{applicant:null,officer:null,at:null},screen:null,versions:[],prevId:null,officer:'ย้ายข้อมูล',timeline:[{at:isoNow(),by:'system',act:'ย้ายข้อมูลเข้าคลังใบสมัคร',note:''}],decision:null})});s.members=s.members.filter(m=>m.status!=='รออนุมัติ'&&m.status!=='ไม่ผ่านเกณฑ์')}
         return{S:s,migrated:old!==52};
       }}}catch(e){console.warn(e)}
+  if(APP_IS_PRODUCTION)return{S:emptyProductionState(),migrated:false,productionBlocked:true,reason:'no-approved-production-state'};
   return{S:seed(),migrated:false};
 }
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));const p=$('#sync');if(p)p.innerHTML=ic('cloud')+'บันทึกแล้ว '+pad(new Date().getHours(),2)+':'+pad(new Date().getMinutes(),2)}catch(e){toast('บันทึกไม่สำเร็จ: พื้นที่จัดเก็บเต็ม — โปรดสำรองแล้วล้างรูปบัตรเก่า','bad')}},150)}
@@ -5093,7 +5099,9 @@ NAV.splice(NAV.findIndex(x=>x.p==='settings'),0,{p:'usersAdmin',i:'users',t:'จ
 /* ===== init ===== */
 const V87_BOOT_HAS_LOCAL = !!(localStorage.getItem(KEY)||localStorage.getItem('chapanikit4t_v51')||localStorage.getItem('chapanikit4t_v50'));
 (function(){
-  const r=load();S=r.S;reindex();document.documentElement.dataset.theme=S.settings.theme||'night';sound=!!S.settings.sound;
+  const r=load();S=r.S;
+  if(r.productionBlocked){document.documentElement.dataset.theme='paper';document.title='ระบบอยู่ระหว่างเตรียมความพร้อม';document.body.innerHTML='<main role="status" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#EFE5D2;color:#241C10;font-family:system-ui,sans-serif"><section style="width:min(680px,100%);background:#FFFCF5;border:1px solid #E0D0B0;border-radius:18px;padding:28px;box-shadow:0 14px 34px rgba(120,95,50,.16)"><h1 style="font-size:24px;margin:0 0 12px">ระบบอยู่ระหว่างเตรียมความพร้อม</h1><p style="line-height:1.8;margin:0 0 10px">ระบบ Production ปิดการสร้างและแสดงข้อมูลตัวอย่างอัตโนมัติ เพื่อป้องกันข้อมูลสาธิตปะปนกับข้อมูลสมาชิกจริง</p><p style="line-height:1.8;margin:0 0 10px">ขณะนี้ยังไม่เปิดให้ทำรายการจนกว่าจะเชื่อมต่อและตรวจสอบแหล่งข้อมูลจริง รวมถึงสิทธิ์การเข้าถึงเรียบร้อย</p><p style="line-height:1.8;margin:0;color:#6B5B41">ข้อมูลเดิมในเบราว์เซอร์ไม่ได้ถูกลบ กรุณาติดต่อผู้ดูแลระบบเพื่อดำเนินการตรวจสอบ</p></section></main>';return;}
+  reindex();document.documentElement.dataset.theme=S.settings.theme||'night';sound=!!S.settings.sound;
   const em=$('#embers');for(let i=0;i<14;i++){const s=document.createElement('i');s.style.left=(5+Math.random()*90)+'%';s.style.animationDuration=(7+Math.random()*9)+'s';s.style.animationDelay=(-Math.random()*12)+'s';s.style.width=s.style.height=(2+Math.random()*4)+'px';s.style.background=Math.random()<.4?'var(--saf)':'var(--gold)';em.appendChild(s)}
   try{const ss=sessionStorage.getItem('ck52');if(ss){const p=JSON.parse(ss);
     if(p&&ROLES[p.role]&&(p.mode!=='staff'||SB.cfg.sess)&&(Date.now()-(p.act||0))<S.settings.idle*60000){
