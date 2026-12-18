@@ -184,7 +184,7 @@ rollback;
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '55555555-5555-4555-8555-555555555555', true);
-do $
+do $v101gap$
 begin
   insert into public.v67_member_funds (member_id, fund_id, status)
   values (
@@ -194,7 +194,7 @@ begin
   );
   raise notice 'KNOWN POLICY GAP: scoped Treasurer can link a member to an inactive local fund';
 end
-$;
+$v101gap$;
 rollback;
 
 -- Cross-tambon fund reassignment must be denied.
