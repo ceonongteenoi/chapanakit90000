@@ -1,0 +1,24 @@
+name: V101.50 read-only reconciliation SQL guard
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - docs/v10150-read-only-fund-reconciliation.sql
+      - tests/v10150-read-only-fund-reconciliation.test.mjs
+      - .github/workflows/v10150-read-only-sql-guard.yml
+  push:
+    branches: [main]
+    paths:
+      - docs/v10150-read-only-fund-reconciliation.sql
+      - tests/v10150-read-only-fund-reconciliation.test.mjs
+      - .github/workflows/v10150-read-only-sql-guard.yml
+jobs:
+  sql-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify reconciliation SQL is SELECT-only
+        run: node --test tests/v10150-read-only-fund-reconciliation.test.mjs
