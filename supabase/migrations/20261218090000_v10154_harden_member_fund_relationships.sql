@@ -35,14 +35,22 @@ begin
 
   -- A new relationship must always target an active fund. Reactivation also
   -- requires an active fund; ending/inactivating historical rows remains allowed.
-  if tg_op = 'INSERT'
-     or (new.status = 'active' and old.status is distinct from 'active') then
+  if tg_op = 'INSERT' then
     select f.is_active into v_fund_active
     from public.v67_funds f
     where f.id = new.fund_id;
 
     if not found or v_fund_active is distinct from true then
-      raise exception 'new or reactivated member-fund relationship requires an active fund'
+      raise exception 'new member-fund relationship requires an active fund'
+        using errcode = '23514';
+    end if;
+  elsif new.status = 'active' and old.status is distinct from 'active' then
+    select f.is_active into v_fund_active
+    from public.v67_funds f
+    where f.id = new.fund_id;
+
+    if not found or v_fund_active is distinct from true then
+      raise exception 'reactivated member-fund relationship requires an active fund'
         using errcode = '23514';
     end if;
   end if;
