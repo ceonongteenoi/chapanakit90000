@@ -327,3 +327,52 @@ test('legacy finance adapter preserves missing payment statuses without inventin
     'legacy null status remains included only through the explicit settled-payment compatibility rule',
   );
 });
+
+
+const readTableStart = html.indexOf('async function financialControlReadTable(table,projection){');
+const readTableEnd = html.indexOf('\nasync function financialControlRefresh()', readTableStart);
+assert.notEqual(readTableStart, -1, 'financial table reader must exist');
+assert.notEqual(readTableEnd, -1, 'financial table reader must end before refresh handler');
+const readTableSource = html.slice(readTableStart, readTableEnd);
+test('financial table reader paginates deterministically and returns a short final page', async () => {
+  const calls = [];
+  const reader = vm.runInNewContext('(' + readTableSource.replace(/^async function financialControlReadTable/, 'async function') + ')', {
+    sbf: async (path, options) => {
+      calls.push({path, range: options.h.Range});
+      return options.h.Range === '0-499'
+        ? Array.from({length:500}, (_,i) => ({id:i+1}))
+        : [{id:501},{id:502}];
+    }
+  });
+  const rows = await reader('v67_payments','id,fund_id,amount');
+  assert.equal(rows.length, 502);
+  assert.deepEqual(calls.map(x => x.range), ['0-499','500-999']);
+  assert.ok(calls.every(x => x.path.includes('&order=id.asc')), 'each page must use deterministic id ordering');
+});
+test('financial table reader fails closed when a short final page crosses the 20,000-row safety cap', async () => {
+  let calls = 0;
+  const reader = vm.runInNewContext('(' + readTableSource.replace(/^async function financialControlReadTable/, 'async function') + ')', {
+    sbf: async (_path, options) => {
+      calls++;
+      const start = Number(options.h.Range.split('-')[0]);
+      return start === 20000
+        ? [{id:20001}]
+        : Array.from({length:500}, (_,i) => ({id:start+i+1}));
+    }
+  });
+  await assert.rejects(() => reader('v67_payments','id,fund_id,amount'), /เกินขอบเขตที่กำหนด/);
+  assert.equal(calls, 41, 'the first row beyond the cap must stop the read immediately');
+});
+
+
+test('V67Adapter also checks its accumulated row cap before accepting a short page', () => {
+  const adapterStart = html.indexOf('const V67Adapter = (() => {');
+  const adapterEnd = html.indexOf('\\nconst ', adapterStart + 20);
+  assert.notEqual(adapterStart, -1, 'V67Adapter must exist');
+  const adapter = html.slice(adapterStart, adapterStart + 7000);
+  const appendAt = adapter.indexOf('out.push(...batch);');
+  const capAt = adapter.indexOf('if(out.length>20000)');
+  const shortPageAt = adapter.indexOf('if(batch.length<page) break;');
+  assert.ok(appendAt >= 0 && capAt > appendAt && shortPageAt > capAt,
+    'the generic adapter must fail closed before accepting a short final page beyond its cap');
+});
