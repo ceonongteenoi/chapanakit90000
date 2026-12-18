@@ -8,7 +8,9 @@ This change adds a source-level containment guard so the generic CRUD route cann
 
 ## Guard behavior
 
-- Payment and donation inserts may be created only as `pending` (or with status omitted, which the handler defaults to `pending`). The generic route cannot create a collection already marked `paid`.
+- Payment and donation inserts may be created only as `pending` (or with status omitted, which the handler defaults to `pending`).
+- Expense inserts may be created only as `pending`; claim inserts may be created only as `submitted`. Omitted statuses use the handler's initial-state defaults.
+- Generic inserts cannot start expenses or claims in approved, rejected, paid, voided, or other advanced states.
 - Generic updates cannot change `payment_status` on payments or donations. This blocks generic confirmation, void and refund status changes.
 - Generic updates cannot change expense `status` or claim `claim_status`. This blocks generic approval, rejection and disbursement transitions.
 - Non-status metadata updates remain outside this guard.
@@ -16,7 +18,7 @@ This change adds a source-level containment guard so the generic CRUD route cann
 
 ## Why this is necessary
 
-A status allowlist validates spelling, not authorization or business transition correctness. In particular, accepting `paid`, `approved`, or `voided` through generic CRUD does not prove that the required approval exists, that it matches the exact amount/fund/entity, or that the approval, financial row, audit event, and idempotency result commit atomically.
+A status allowlist validates spelling, not authorization or business transition correctness. Accepting `paid`, `approved`, or `voided` through generic CRUD does not prove that the required approval exists, that it matches the exact amount/fund/entity, or that the approval, financial row, audit event, and idempotency result commit atomically. Insert-time status must be constrained too; otherwise a caller could bypass the update guard by creating an already-approved or already-paid row.
 
 ## Release boundary
 
@@ -28,4 +30,4 @@ A status allowlist validates spelling, not authorization or business transition 
 
 ## Verification
 
-The accompanying Node tests cover pending-only collection inserts, blocked generic financial status updates, allowed non-status metadata changes, and guard placement before operation-ledger reservation. These are source-level tests, not proof of database transaction atomicity or production behavior.
+The accompanying Node tests cover initial-state-only financial inserts, blocked advanced-state inserts, blocked generic financial status updates, allowed non-status metadata changes, and guard placement before operation-ledger reservation. These are source-level tests, not proof of database transaction atomicity or production behavior.
