@@ -57,3 +57,27 @@ Do not infer that a non-active member should lose access to historical receipts.
 ## Safety boundary
 
 This PR is documentation-only. It does not select a status policy, change the portal, modify Supabase, deploy an Edge Function, enable Preview, deploy Production, or authorize a merge.
+
+## V101.37 follow-up — generic status write boundary
+
+A source review of the current `supabase/functions/v70-sync/index.ts` adds a second side to the lifecycle question:
+
+- The generic `member` update allowlist includes `member_status`.
+- The allowed-value validator checks only that the new value is one of the five enum values; it does not define a transition graph, require a reason, or bind a status change to a dedicated lifecycle command.
+- The generic update path stamps `updated_at` and `updated_by` for member updates, then performs the business-table update through the caller-JWT client. Database RLS remains the authorization boundary for that request.
+- The generic status transition guard inspected in this file is for financial entities; it does not apply a member-status transition policy.
+- The Sync operation ledger is written separately using the service-role client. The business mutation and ledger finalization are separate requests, not one atomic database transaction.
+
+This is a source-code finding, not proof that an unauthorized role can change member status. Effective database grants, RLS policies, and deployed Edge Function version still determine the actual reachable permission boundary. The current repository source does, however, expose a generic status-update route to callers who already pass the database's member UPDATE policy.
+
+### Required control before status transitions are enabled as a business workflow
+
+1. Define allowed transitions among the five existing statuses, including which transitions are reversible and which require a correction workflow.
+2. Require a reason and effective date for consequential transitions; derive actor identity from authenticated context.
+3. Decide whether status changes require approval and separation of duties.
+4. Replace generic `member_status` updates with a dedicated atomic lifecycle command, or otherwise prove an equally strong database-enforced boundary. Do not rely only on the frontend or Edge Function allowlist.
+5. In the same transaction, update status, revoke sessions if the approved access matrix requires it, append audit evidence, and persist the idempotent command result.
+6. Test direct PostgREST attempts to change `member_status`, including bypass attempts that do not call Sync.
+7. Keep member identity, membership-in-fund, applications, payments, claims, receipts, and document history intact during ordinary status transitions.
+
+No member-status transition policy is chosen by this document. No runtime code or database behavior is changed.
