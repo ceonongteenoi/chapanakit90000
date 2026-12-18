@@ -1,0 +1,25 @@
+name: V101.43 role read policy matrix
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/v101-role-read-policy-matrix.md"
+      - "tests/v101-role-read-policy-matrix.test.mjs"
+      - ".github/workflows/v101-role-read-policy-matrix.yml"
+      - "supabase/migrations/**"
+      - "index.html"
+
+permissions:
+  contents: read
+
+jobs:
+  role-read-policy-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify role read policy matrix against repository migrations
+        run: node --test tests/v101-role-read-policy-matrix.test.mjs
