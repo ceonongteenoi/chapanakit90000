@@ -87,3 +87,31 @@ A repository search of the three current Edge Function entry points found:
 This inventory covers the three Edge Function entry-point files currently present under \`supabase/functions\`; it is not proof that no other privileged writer exists outside those entry points. Before migration, still inspect scheduled jobs, database functions/triggers, SQL scripts, import/replay tools, dashboard/admin tooling, and any external integrations.
 
 The portal's service-role credential/session operations are a reason not to solve this by blindly revoking all service-role access or changing every child FK. The approved lifecycle command must coordinate session revocation and credential deactivation deliberately, while retaining required security events and portal audit evidence.
+
+## Expanded FK and retention findings (V101.35 follow-up)
+
+A second pass over the member-related migration source adds important distinctions to the original seven-row cascade inventory:
+
+| Related table | Member reference behavior | Lifecycle consequence |
+|---|---|---|
+| `v67_profiles` | `member_id ON DELETE SET NULL` | Deleting a member detaches the profile from its member identity; preserve/reconcile the profile separately. |
+| `v67_applications` | `applicant_member_id` has no delete action specified (default NO ACTION) | Application history blocks or constrains parent deletion; keep the historical applicant link. |
+| `v67_payments` | `member_id` has no delete action specified | Financial history must remain linked; use correction/reversal, not deletion. |
+| `v67_claims` | `member_id` has no delete action specified | Claim and benefit history must remain linked. |
+| `v67_levy_items` | `member_id` has no delete action specified | Assessment/collection history must remain linked. |
+| `v67_member_portal_events` | Nullable `member_id`, no cascade action | Portal security/audit events retain their member reference and can independently serve as historical evidence. |
+| `v67_documents` | Metadata row cascades when member is deleted; Storage object is not a relational child FK | Database cascade can leave an unreferenced object in Storage. Do not assume object deletion or retention is coordinated by the FK. |
+
+The seven cascade dependencies remain: `v67_member_funds`, `v67_member_beneficiaries`, `v67_documents`, `v67_member_requests`, `v67_notification_outbox`, `v67_member_portal_credentials`, and `v67_member_portal_sessions`. The credential and session FKs are defined in separate portal migrations, not the core migration.
+
+### Required follow-up before implementation
+
+- Treat `v67_member_portal_events` as retained security evidence; credential deactivation and session revocation must not delete event history.
+- Design a document lifecycle that separately handles `v67_documents` metadata and Storage objects, including orphan detection, legal hold, and authorized purge. A member status change must not remove either.
+- Preserve application, payment, claim, levy, and profile references; test both restrictive/default FK behavior and `SET NULL` behavior in the isolated database suite.
+- Expand the runtime cascade test to all seven child tables, and separately prove that non-cascade historical tables remain intact and profile detachment is understood. Do not use a real project or real member records for these tests.
+
+### Migration replay hazard
+
+The repository also contains the historical migration `20261208030018_backup_and_reset_test_records_20261208.sql`, whose source includes DELETE statements against payments, levy rounds, claims, applications, and members. This is a migration-history hazard, not a routine lifecycle workflow. Never replay the full migration directory against an existing or production database without a separately reviewed, non-destructive migration plan and verified backup/restore procedure. The migration must remain explicitly classified as destructive in replay-safety documentation and tests.
+
