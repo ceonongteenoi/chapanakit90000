@@ -111,3 +111,7 @@ The seven cascade dependencies remain: `v67_member_funds`, `v67_member_beneficia
 - Preserve application, payment, claim, levy, and profile references; test both restrictive/default FK behavior and `SET NULL` behavior in the isolated database suite.
 - Expand the runtime cascade test to all seven child tables, and separately prove that non-cascade historical tables remain intact and profile detachment is understood. Do not use a real project or real member records for these tests.
 
+### Migration replay hazard
+
+The repository also contains the historical migration `20261208030018_backup_and_reset_test_records_20261208.sql`, whose source includes DELETE statements against payments, levy rounds, claims, applications, and members. This is a migration-history hazard, not a routine lifecycle workflow. Never replay the full migration directory against an existing or production database without a separately reviewed, non-destructive migration plan and verified backup/restore procedure. The migration must remain explicitly classified as destructive in replay-safety documentation and tests.
+
