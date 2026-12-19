@@ -1,0 +1,122 @@
+\set ON_ERROR_STOP on
+-- Disposable fixture only. GoTrue owns auth.users and issues the JWTs.
+do $roles$
+begin
+  if not exists (select 1 from pg_roles where rolname='v10194_pii_executor') then
+    create role v10194_pii_executor nologin nosuperuser nobypassrls;
+  end if;
+  if not exists (select 1 from pg_roles where rolname='authenticator') then
+    create role authenticator login noinherit password 'v10194_disposable_authenticator_password';
+  end if;
+end
+$roles$;
+alter role v10194_pii_executor nologin nosuperuser nobypassrls;
+alter role authenticator login noinherit password 'v10194_disposable_authenticator_password';
+grant anon, authenticated to authenticator;
+
+create or replace function auth.uid()
+returns uuid language sql stable
+as $function$
+  select coalesce(
+    nullif(current_setting('request.jwt.claim.sub', true), '')::uuid,
+    (nullif(current_setting('request.jwt.claims', true), '')::jsonb->>'sub')::uuid
+  )
+$function$;
+
+drop schema if exists v10194_fixture cascade;
+create schema v10194_fixture;
+revoke all on schema v10194_fixture from public;
+grant usage on schema v10194_fixture to authenticated, v10194_pii_executor, authenticator;
+
+create table v10194_fixture.profiles (
+  user_id uuid primary key, app_role text not null, is_active boolean not null,
+  tambon_id uuid, permission_overrides jsonb not null default '{}'::jsonb
+);
+create table v10194_fixture.applications (
+  id uuid primary key, tambon_id uuid not null, application_no text not null,
+  applicant_data jsonb not null
+);
+create table v10194_fixture.audit_events (
+  id bigint generated always as identity primary key, actor_id uuid not null,
+  action text not null, entity_id text not null, prev_hash text not null, event_hash text not null
+);
+insert into v10194_fixture.applications values
+ ('99999999-9999-4999-8999-999999999999','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'APP-SYN-004','{"first":"Synthetic","idc":"1234567890123","health":"SYNTHETIC-SECRET","phone":"0000000000"}');
+
+alter table v10194_fixture.profiles enable row level security;
+alter table v10194_fixture.profiles force row level security;
+alter table v10194_fixture.applications enable row level security;
+alter table v10194_fixture.applications force row level security;
+alter table v10194_fixture.audit_events enable row level security;
+alter table v10194_fixture.audit_events force row level security;
+grant select on v10194_fixture.profiles, v10194_fixture.applications to v10194_pii_executor;
+grant select, insert on v10194_fixture.audit_events to v10194_pii_executor;
+grant usage, select on sequence v10194_fixture.audit_events_id_seq to v10194_pii_executor;
+grant usage on schema auth, extensions to v10194_pii_executor;
+grant execute on function auth.uid() to v10194_pii_executor;
+grant execute on function extensions.digest(bytea,text) to v10194_pii_executor;
+
+create policy executor_reads_own_active_profile on v10194_fixture.profiles
+for select to v10194_pii_executor using (user_id=auth.uid() and is_active=true);
+create policy executor_reads_authorized_application on v10194_fixture.applications
+for select to v10194_pii_executor using (
+  exists (
+    select 1 from v10194_fixture.profiles p
+    where p.user_id=auth.uid() and p.is_active=true
+      and (p.app_role='admin' or
+        (p.app_role='registrar' and p.permission_overrides->>'applications.read'='true'
+         and p.tambon_id=applications.tambon_id))
+  )
+);
+create policy executor_reads_audit_chain on v10194_fixture.audit_events
+for select to v10194_pii_executor using (true);
+create policy executor_appends_own_pii_read on v10194_fixture.audit_events
+for insert to v10194_pii_executor with check (actor_id=auth.uid() and action='PII_READ');
+
+create function v10194_fixture.read_application(p_application_id uuid)
+returns jsonb language plpgsql security definer set search_path=''
+as $fn$
+declare
+  v_actor uuid := auth.uid();
+  v_app v10194_fixture.applications%rowtype;
+  v_prev text;
+  v_hash text;
+begin
+  if v_actor is null then raise insufficient_privilege using message='authenticated_actor_required'; end if;
+  select a.* into v_app from v10194_fixture.applications a where a.id=p_application_id;
+  if not found then raise insufficient_privilege using message='application_scope_denied'; end if;
+  perform pg_advisory_xact_lock(hashtext('v67_audit_chain'));
+  select e.event_hash into v_prev from v10194_fixture.audit_events e order by e.id desc limit 1;
+  v_prev := coalesce(v_prev,'GENESIS');
+  v_hash := encode(extensions.digest(convert_to(
+    v_prev || '|' || v_actor::text || '|PII_READ|' || v_app.id::text,'UTF8'),'sha256'),'hex');
+  insert into v10194_fixture.audit_events(actor_id,action,entity_id,prev_hash,event_hash)
+  values(v_actor,'PII_READ',v_app.id::text,v_prev,v_hash);
+  return jsonb_build_object(
+    'id',v_app.id,'applicationNo',v_app.application_no,
+    'idCardLast4',right(regexp_replace(coalesce(v_app.applicant_data->>'idc',''),'\\D','','g'),4)
+  );
+end
+$fn$;
+
+grant create on schema v10194_fixture to v10194_pii_executor;
+alter function v10194_fixture.read_application(uuid) owner to v10194_pii_executor;
+revoke create on schema v10194_fixture from v10194_pii_executor;
+revoke all on function v10194_fixture.read_application(uuid) from public;
+grant execute on function v10194_fixture.read_application(uuid) to authenticated;
+
+do $assert$
+begin
+  if has_table_privilege('authenticated','v10194_fixture.applications','SELECT') then
+    raise exception 'authenticated must not have direct application table SELECT';
+  end if;
+  if has_table_privilege('authenticated','v10194_fixture.audit_events','SELECT') then
+    raise exception 'authenticated must not have direct audit table SELECT';
+  end if;
+  if exists (select 1 from pg_roles where rolname='v10194_pii_executor'
+    and (rolcanlogin or rolsuper or rolbypassrls)) then
+    raise exception 'executor role attributes are not least privilege';
+  end if;
+end
+$assert$;
