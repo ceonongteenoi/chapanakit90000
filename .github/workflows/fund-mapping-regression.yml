@@ -26,6 +26,8 @@ jobs:
           node-version: 20
       - name: Run fund mapping and per-fund arrears regression
         run: node tests/fund-mapping-regression.mjs
+      - name: Run V101.68 production finance arrears parity tests
+        run: node --test tests/finance-arrears-regression.test.mjs
       - name: Run V101.27 atomic command readiness regression
         run: node --test tests/v101-atomic-command-implementation-blueprint.test.mjs
       - name: Run V101.28 direct API write boundary regression
