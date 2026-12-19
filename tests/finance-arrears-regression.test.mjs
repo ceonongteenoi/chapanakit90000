@@ -22,6 +22,8 @@ function makeFinance({ payments = [], funds = [], levies = [], settings = {}, ye
     Y: year,
     isSettledPayment: payment => !!payment && !payment.voided &&
       (payment.paymentStatus == null || payment.paymentStatus === 'paid'),
+    isCollectionOnlyFund: id => String(id || '') === 'F5',
+    isMembershipFund: id => !!id && String(id) !== 'F5',
     sum: (items, pick) => items.reduce((total, item) => total + (Number(pick(item)) || 0), 0),
     fundEntryFee: id => {
       const fund = context.IDX.f.get(id);
