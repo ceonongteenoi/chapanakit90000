@@ -470,3 +470,201 @@ end
 $v101$;
 
 -- End of isolated RLS smoke assertions (kept separate from Production migrations).
+
+
+-- Parent-member DELETE currently cascades through member-fund links.
+-- The parent row is audited, but the child relationship has no row-audit trigger.
+-- Keep the entire reproduction in a transaction and roll it back.
+begin;
+select set_config(
+  'test.cascade_member_id',
+  (select id::text from public.v67_members
+   where first_name='Fixture' and last_name='BanLao'),
+  true
+);
+select set_config(
+  'test.cascade_link_id',
+  (select id::text from public.v67_member_funds
+   where member_id = (select id from public.v67_members
+                      where first_name='Fixture' and last_name='BanLao')
+   order by created_at
+   limit 1),
+  true
+);
+select set_config(
+  'test.cascade_parent_audit_before',
+  (select count(*)::text from public.v67_audit_events
+   where entity_type='v67_members'
+     and entity_id=current_setting('test.cascade_member_id')
+     and action='DELETE'),
+  true
+);
+select set_config(
+  'test.cascade_child_audit_before',
+  (select count(*)::text from public.v67_audit_events
+   where entity_type='v67_member_funds'
+     and entity_id=current_setting('test.cascade_link_id')
+     and action='DELETE'),
+  true
+);
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+do $v101cascade$
+declare
+  v_member_id uuid := current_setting('test.cascade_member_id')::uuid;
+  v_link_id uuid := current_setting('test.cascade_link_id')::uuid;
+  v_parent_audit_after bigint;
+  v_child_audit_after bigint;
+begin
+  if v_member_id is null or v_link_id is null then
+    raise exception 'Expected synthetic member and member-fund link fixtures';
+  end if;
+
+  delete from public.v67_members where id = v_member_id;
+
+  if exists (select 1 from public.v67_members where id = v_member_id) then
+    raise exception 'Admin parent-member DELETE did not remove the synthetic member';
+  end if;
+
+  if exists (select 1 from public.v67_member_funds where id = v_link_id) then
+    raise exception 'Expected ON DELETE CASCADE to remove the member-fund link';
+  end if;
+
+  select count(*) into v_parent_audit_after
+  from public.v67_audit_events
+  where entity_type='v67_members'
+    and entity_id=v_member_id::text
+    and action='DELETE';
+
+  select count(*) into v_child_audit_after
+  from public.v67_audit_events
+  where entity_type='v67_member_funds'
+    and entity_id=v_link_id::text
+    and action='DELETE';
+
+  if v_parent_audit_after <> current_setting('test.cascade_parent_audit_before')::bigint + 1 then
+    raise exception 'Expected the parent member DELETE to emit one attributed audit event';
+  end if;
+
+  if v_child_audit_after <> current_setting('test.cascade_child_audit_before')::bigint then
+    raise exception 'Expected current cascade gap: child relationship DELETE has no row-audit event';
+  end if;
+
+  raise notice 'KNOWN GAP CONFIRMED: Admin parent DELETE cascades member-fund history without a child audit event';
+end
+$v101cascade$;
+rollback;
+
+
+-- V101.35 dependency matrix: exercise every confirmed member ON DELETE CASCADE.
+-- All rows are synthetic, created in this disposable PostgreSQL test, and rolled back.
+begin;
+insert into public.v67_members (first_name, last_name, tambon_id, member_status)
+values ('Fixture', 'CascadeMatrix', (select id from public.v67_tambons where code='BAN_LAO'), 'active');
+select set_config('test.cascade_matrix_member_id',
+  (select id::text from public.v67_members where first_name='Fixture' and last_name='CascadeMatrix'), true);
+
+insert into public.v67_member_funds (member_id, fund_id, status)
+values (current_setting('test.cascade_matrix_member_id')::uuid,
+        (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO'), 'active');
+insert into public.v67_member_beneficiaries (member_id, full_name)
+values (current_setting('test.cascade_matrix_member_id')::uuid, 'Synthetic Cascade Beneficiary');
+insert into public.v67_documents (member_id, document_type, storage_path)
+values (current_setting('test.cascade_matrix_member_id')::uuid, 'test', 'ephemeral/cascade-matrix');
+insert into public.v67_member_requests (member_id, request_type, request_data)
+values (current_setting('test.cascade_matrix_member_id')::uuid, 'test', '{"fixture":true}'::jsonb);
+insert into public.v67_notification_outbox (recipient_member_id, channel, title, body)
+values (current_setting('test.cascade_matrix_member_id')::uuid, 'in_app', 'Synthetic test', 'Synthetic test');
+insert into public.v67_member_portal_credentials (member_id, pin_salt, pin_hash)
+values (current_setting('test.cascade_matrix_member_id')::uuid, 'test-salt', 'test-hash');
+insert into public.v67_member_portal_sessions (member_id, token_hash, expires_at)
+values (current_setting('test.cascade_matrix_member_id')::uuid, 'cascade-matrix-session-token', now() + interval '1 hour');
+
+select set_config('test.cascade_matrix_child_audit_before',
+  (select count(*)::text from public.v67_audit_events
+   where entity_type = any(array[
+     'v67_member_funds','v67_member_beneficiaries','v67_documents',
+     'v67_member_requests','v67_notification_outbox',
+     'v67_member_portal_credentials','v67_member_portal_sessions'
+   ])), true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+do $v101matrix$
+declare
+  v_member_id uuid := current_setting('test.cascade_matrix_member_id')::uuid;
+  v_child_audit_after bigint;
+begin
+  delete from public.v67_members where id = v_member_id;
+
+  if exists (select 1 from public.v67_members where id = v_member_id) then
+    raise exception 'Synthetic cascade-matrix parent member was not deleted';
+  end if;
+
+  if exists (select 1 from public.v67_member_funds where member_id = v_member_id)
+     or exists (select 1 from public.v67_member_beneficiaries where member_id = v_member_id)
+     or exists (select 1 from public.v67_documents where member_id = v_member_id)
+     or exists (select 1 from public.v67_member_requests where member_id = v_member_id)
+     or exists (select 1 from public.v67_notification_outbox where recipient_member_id = v_member_id)
+     or exists (select 1 from public.v67_member_portal_credentials where member_id = v_member_id)
+     or exists (select 1 from public.v67_member_portal_sessions where member_id = v_member_id) then
+    raise exception 'One or more of the seven expected ON DELETE CASCADE dependents remain';
+  end if;
+
+  select count(*) into v_child_audit_after
+  from public.v67_audit_events
+  where entity_type = any(array[
+    'v67_member_funds','v67_member_beneficiaries','v67_documents',
+    'v67_member_requests','v67_notification_outbox',
+    'v67_member_portal_credentials','v67_member_portal_sessions'
+  ]);
+
+  if v_child_audit_after <> current_setting('test.cascade_matrix_child_audit_before')::bigint then
+    raise exception 'Unexpected child audit event count change during cascade';
+  end if;
+
+  if not exists (
+    select 1 from public.v67_audit_events
+    where entity_type='v67_members'
+      and entity_id=v_member_id::text
+      and action='DELETE'
+      and actor_id='11111111-1111-4111-8111-111111111111'
+  ) then
+    raise exception 'Parent member DELETE must emit an attributed audit event';
+  end if;
+
+  raise notice 'KNOWN GAP CONFIRMED: all seven dependent rows cascade without individual child audit events';
+end
+$v101matrix$;
+rollback;
+
+-- A NO ACTION member reference must protect application history from parent deletion.
+begin;
+insert into public.v67_members (first_name, last_name, tambon_id, member_status)
+values ('Fixture', 'RestrictHistory', (select id from public.v67_tambons where code='BAN_LAO'), 'active');
+select set_config('test.restrict_history_member_id',
+  (select id::text from public.v67_members where first_name='Fixture' and last_name='RestrictHistory'), true);
+insert into public.v67_applications (application_no, applicant_member_id, applicant_data, tambon_id, status)
+values ('RLS-RESTRICT-HISTORY', current_setting('test.restrict_history_member_id')::uuid,
+        '{"fixture":true}'::jsonb, (select id from public.v67_tambons where code='BAN_LAO'), 'submitted');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+do $v101restrict$
+declare
+  v_member_id uuid := current_setting('test.restrict_history_member_id')::uuid;
+begin
+  begin
+    delete from public.v67_members where id = v_member_id;
+    raise exception 'Parent DELETE unexpectedly removed a member referenced by application history';
+  exception when foreign_key_violation then
+    null;
+  end;
+
+  if not exists (select 1 from public.v67_members where id = v_member_id)
+     or not exists (select 1 from public.v67_applications
+                    where application_no='RLS-RESTRICT-HISTORY'
+                      and applicant_member_id=v_member_id) then
+    raise exception 'NO ACTION application reference did not preserve member and application history';
+  end if;
+end
+$v101restrict$;
+rollback;
