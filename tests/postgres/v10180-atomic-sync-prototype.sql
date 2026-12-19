@@ -31,6 +31,8 @@ create table v10180_fixture.audit_events (
 create table v10180_fixture.operation_ledger (
   operation_key text primary key,
   payload_hash text not null,
+  actor_id uuid not null,
+  scope_key text not null,
   status text not null check (status in ('processing','completed')),
   response jsonb
 );
@@ -49,7 +51,9 @@ grant select, insert, update on v10180_fixture.operation_ledger to v10180_sync_e
 grant usage, select on sequence v10180_fixture.audit_events_event_id_seq to v10180_sync_executor;
 
 insert into v10180_fixture.actor_scopes(actor_id, scope_key)
-values ('11111111-1111-4111-8111-111111111111', 'TAMBON-A');
+values
+  ('11111111-1111-4111-8111-111111111111', 'TAMBON-A'),
+  ('22222222-2222-4222-8222-222222222222', 'TAMBON-B');
 
 create function v10180_fixture.write_audit_event()
 returns trigger
@@ -88,6 +92,8 @@ declare
   v_scope text;
   v_hash text;
   v_existing_hash text;
+  v_existing_actor uuid;
+  v_existing_scope text;
   v_status text;
   v_response jsonb;
 begin
@@ -111,19 +117,21 @@ begin
   end if;
 
   perform set_config('v10180.scope_key', v_scope, true);
-  v_hash := md5(p_payload::text);
+  v_hash := encode(digest(convert_to(p_payload::text, 'UTF8'), 'sha256'), 'hex');
 
-  insert into v10180_fixture.operation_ledger(operation_key, payload_hash, status)
-  values (p_operation_key, v_hash, 'processing')
+  insert into v10180_fixture.operation_ledger(operation_key, payload_hash, actor_id, scope_key, status)
+  values (p_operation_key, v_hash, v_actor, v_scope, 'processing')
   on conflict (operation_key) do nothing;
 
-  select payload_hash, status, response
-    into v_existing_hash, v_status, v_response
+  select payload_hash, actor_id, scope_key, status, response
+    into v_existing_hash, v_existing_actor, v_existing_scope, v_status, v_response
   from v10180_fixture.operation_ledger
   where operation_key = p_operation_key
   for update;
 
-  if v_existing_hash <> v_hash then
+  if v_existing_hash <> v_hash
+     or v_existing_actor <> v_actor
+     or v_existing_scope <> v_scope then
     raise exception 'idempotency_key_payload_conflict' using errcode = '22000';
   end if;
 
@@ -154,6 +162,8 @@ $fn$;
 
 alter function v10180_fixture.execute_command(text, jsonb, boolean)
   owner to v10180_sync_executor;
+revoke create on schema v10180_fixture from v10180_sync_executor;
+revoke all on function v10180_fixture.write_audit_event() from public;
 revoke all on function v10180_fixture.execute_command(text, jsonb, boolean) from public;
 grant execute on function v10180_fixture.execute_command(text, jsonb, boolean)
   to v10180_authenticated;
@@ -167,6 +177,9 @@ begin
     into r from pg_roles where rolname = 'v10180_sync_executor';
   if r.rolsuper or r.rolbypassrls or r.rolcanlogin then
     raise exception 'executor role must be NOLOGIN, NOSUPERUSER, NOBYPASSRLS';
+  end if;
+  if has_schema_privilege('v10180_sync_executor', 'v10180_fixture', 'CREATE') then
+    raise exception 'executor must not retain CREATE on fixture schema';
   end if;
   if exists (
     select 1 from pg_class c
@@ -206,6 +219,23 @@ begin
   end if;
 end
 $replay_assert$;
+
+
+-- An idempotency key is bound to its originating actor and tambon scope.
+begin;
+set local role v10180_authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
+do $cross_actor_replay$
+begin
+  begin
+    perform v10180_fixture.execute_command('op-001', '{"amount":125,"kind":"test"}'::jsonb, false);
+    raise exception 'cross-actor replay unexpectedly succeeded';
+  exception when sqlstate '22000' then
+    if sqlerrm <> 'idempotency_key_payload_conflict' then raise; end if;
+  end;
+end
+$cross_actor_replay$;
+rollback;
 
 -- Reusing an operation key with a different payload must fail closed.
 begin;

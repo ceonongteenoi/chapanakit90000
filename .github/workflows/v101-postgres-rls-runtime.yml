@@ -18,6 +18,7 @@ on:
       - "tests/v10155-admin-member-fund-correction.test.mjs"
       - "tests/v10154-member-fund-hardening.test.mjs"
       - "tests/postgres/**"
+      - "tests/postgres/v10180-atomic-sync-prototype.sql"
       - "supabase/functions/v70-sync/index.ts"
       - "tests/v10176-sync-fund-purpose-boundary.test.mjs"
       - "docs/V10176-sync-fund-purpose-readiness.md"
