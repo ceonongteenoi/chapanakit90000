@@ -164,6 +164,37 @@ jobs:
           cat /tmp/v10185-concurrent-a.log
           cat /tmp/v10185-concurrent-b.log
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10182-atomic-sync-concurrency.sql
+      - name: Verify concurrent Atomic Sync rejects conflicting payloads
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker cp tests/postgres/v10186-atomic-sync-conflict-setup.sql "$pg_container:/tmp/v10186-atomic-sync-conflict-setup.sql"
+          docker cp tests/postgres/v10186-atomic-sync-conflict-assertions.sql "$pg_container:/tmp/v10186-atomic-sync-conflict-assertions.sql"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10186-atomic-sync-conflict-setup.sql
+          request_a="begin; set local role v10180_authenticated; select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true); select v10180_fixture.execute_command('op-concurrent-conflict-v10186',jsonb_build_object('kind','concurrent-test','amount',111),false); commit;"
+          request_b="begin; set local role v10180_authenticated; select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true); select v10180_fixture.execute_command('op-concurrent-conflict-v10186',jsonb_build_object('kind','concurrent-test','amount',222),false); commit;"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "$request_a" > /tmp/v10186-conflict-a.log 2>&1 &
+          pid_a=$!
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "$request_b" > /tmp/v10186-conflict-b.log 2>&1 &
+          pid_b=$!
+          set +e
+          wait "$pid_a"
+          status_a=$?
+          wait "$pid_b"
+          status_b=$?
+          set -e
+          cat /tmp/v10186-conflict-a.log
+          cat /tmp/v10186-conflict-b.log
+          if [ "$status_a" -eq "$status_b" ]; then
+            echo "Expected exactly one successful request and one rejected conflict"
+            exit 1
+          fi
+          if ! grep -q "idempotency_key_payload_conflict" /tmp/v10186-conflict-a.log /tmp/v10186-conflict-b.log; then
+            echo "Expected the losing request to fail with idempotency_key_payload_conflict"
+            exit 1
+          fi
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10186-atomic-sync-conflict-assertions.sql
+
       - name: Verify concurrent Atomic Sync rejects cross-actor key reuse
         run: |
           set -euo pipefail
