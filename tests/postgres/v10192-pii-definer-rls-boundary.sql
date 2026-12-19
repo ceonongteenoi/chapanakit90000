@@ -3,10 +3,6 @@
 -- Disposable PostgreSQL only. auth.uid() is supplied by v101-bootstrap.sql.
 begin;
 
-create schema v10192_fixture;
-revoke all on schema v10192_fixture from public;
-grant usage on schema v10192_fixture to authenticated, v10192_pii_executor;
-
 do $roles$
 begin
   if not exists (select 1 from pg_roles where rolname='v10192_pii_executor') then
@@ -16,6 +12,9 @@ end
 $roles$;
 
 alter role v10192_pii_executor nologin nosuperuser nobypassrls;
+create schema v10192_fixture;
+revoke all on schema v10192_fixture from public;
+grant usage on schema v10192_fixture to authenticated, v10192_pii_executor;
 create table v10192_fixture.profiles (
   user_id uuid primary key,
   app_role text not null,
