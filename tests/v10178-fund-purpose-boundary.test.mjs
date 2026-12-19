@@ -49,6 +49,18 @@ test("negative tests cover unclassified, unknown, inactive, malformed, and no-li
   ]) assert.ok(sql.includes(phrase), phrase);
 });
 
+test("Admin-like and Registrar-like roles cannot bypass the purpose trigger with direct table grants", () => {
+  assert.match(sql, /create role v10178_admin nologin/);
+  assert.match(sql, /create role v10178_registrar nologin/);
+  assert.match(sql, /grant insert on v10178_fixture\.member_funds/);
+  assert.match(sql, /set local role v10178_admin/);
+  assert.match(sql, /set local role v10178_registrar/);
+  assert.match(sql, /Admin-like role bypassed collection-only purpose/);
+  assert.match(sql, /Registrar-like role bypassed collection-only purpose/);
+  assert.match(sql, /COL-ADMIN/);
+  assert.match(sql, /COL-REG/);
+});
+
 test("prototype documents unresolved historical eligibility and is not represented as Production enforcement", () => {
   assert.match(design, /not an integration test of the current Supabase tables/i);
   assert.match(design, /historical payment\/claim eligibility decision/i);
