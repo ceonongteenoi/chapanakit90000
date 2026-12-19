@@ -91,6 +91,20 @@ test("runtime suite exercises positive scope and cross-tambon/central denial", (
   assert.match(runtimeSql, /Cross-tambon fund reassignment unexpectedly succeeded/);
 });
 
+test("four-tambon fixture covers all seven application roles", () => {
+  for (const code of ["BAN_LAO", "NONG_BUA", "PA_FAEK", "DON_TAN"]) {
+    assert.ok(runtimeSql.includes(code), `missing tambon fixture: ${code}`);
+  }
+  for (const role of ["admin", "executive", "treasurer", "registrar", "collector", "auditor", "member"]) {
+    assert.ok(runtimeSql.includes(`"app_role":"${role}"`), `missing role fixture: ${role}`);
+  }
+  assert.match(runtimeSql, /NongBua Registrar must see only the NongBua application/);
+  assert.match(runtimeSql, /PaFaek Registrar must see only the PaFaek application/);
+  assert.match(runtimeSql, /DonTan Registrar must see only the DonTan application/);
+  assert.match(runtimeSql, /Collector must not have direct application-row access/);
+  assert.match(runtimeSql, /Member must not have direct application-row access/);
+});
+
 test("Admin remains cross-tambon; welfare remains collection-only", () => {
   assert.match(spec, /Admin retains broad operational authority/);
   assert.match(spec, /welfare fund remains collection-only/i);
