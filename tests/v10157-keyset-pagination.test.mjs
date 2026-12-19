@@ -20,10 +20,11 @@ test("V101.57 advances by the last key instead of increasing an offset", () => {
   assert.doesNotMatch(adapter, /start\s*\+=\s*page|Range:\x60\$\{start\}/);
 });
 
-test("V101.57 fails closed if the cursor cannot advance and keeps the row cap", () => {
+test("V101.57 fails closed on invalid cursor keys and keeps the row cap", () => {
   assert.ok(adapter, "V67Adapter all() loader must exist");
-  assert.match(adapter, /nextCursor===null\|\|nextCursor===undefined/);
-  assert.match(adapter, /String\(nextCursor\)===String\(cursor\)/);
+  assert.match(adapter, /value===null\|\|value===undefined/);
+  assert.match(adapter, /normalized<=String\(pageCursor\)/);
+  assert.match(adapter, /pageCursor=normalized/);
   assert.match(adapter, /out\.length>20000/);
   assert.match(adapter, /not a transaction snapshot|This is not a transaction snapshot/);
 });
