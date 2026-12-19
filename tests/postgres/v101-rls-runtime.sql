@@ -355,14 +355,14 @@ rollback;
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', true);
-do $
+do $$
 begin
   if (select count(*) from public.v67_applications) <> 1
      or not exists (select 1 from public.v67_applications where application_no='RLS-TEST-NONG-BUA') then
     raise exception 'NongBua Registrar must see only the NongBua application';
   end if;
 end
-$;
+$$;
 rollback;
 
 -- Registrar in PaFaek sees only the PaFaek application.
