@@ -1610,6 +1610,14 @@ table.t{font-size:13.4px}.t th{padding:11px 12px}.t td{padding:9px 12px}
 @media print{.v100-preview-banner{display:none!important}}
 </style>
 
+<style id="v10158-login-skeleton">
+.login-skeleton{display:grid;gap:9px;margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface,rgba(127,127,127,.04))}
+.login-skeleton-line{display:block;height:10px;width:72%;border-radius:999px;background:linear-gradient(90deg,rgba(127,127,127,.10) 25%,rgba(127,127,127,.22) 50%,rgba(127,127,127,.10) 75%);background-size:200% 100%;animation:v10158-shimmer 1.25s ease-in-out infinite}
+.login-skeleton-line.wide{width:94%}.login-skeleton-line.short{width:48%}
+.login-skeleton-caption{font-size:12px;color:var(--muted,#777);line-height:1.5}
+@keyframes v10158-shimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.login-skeleton-line{animation:none}}
+</style>
 </head>
 <body>
 <div class="bg"></div><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
@@ -5232,8 +5240,19 @@ F.staffLogin=async f=>{
   if(pw.length<6)return lm('<div class="bn bad" style="margin-top:12px">รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร</div>');
   try{const k=$('#v64rem');if(!k||k.checked)localStorage.setItem('v64email',em);else localStorage.removeItem('v64email')}catch(e){}
   if(!navigator.onLine)return lm('<div class="bn warn" style="margin-top:12px">ขณะนี้ออฟไลน์ ไม่สามารถยืนยันตัวตนกับ Supabase ได้ กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง</div>');
-  const ok=await sbStaffLogin(em,pw,false);
-  if(!ok)try{localStorage.removeItem('v64off')}catch(e){}
+  const button=f.querySelector('button[type="submit"]');
+  if(button&&button.disabled)return;
+  const originalLabel=button?button.textContent:'';
+  if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='กำลังตรวจสอบบัญชี…'}
+  f.setAttribute('aria-busy','true');
+  lm('<div class="login-skeleton" role="status" aria-live="polite" aria-label="กำลังตรวจสอบบัญชีและโหลดข้อมูล"><span class="login-skeleton-line wide"></span><span class="login-skeleton-line"></span><span class="login-skeleton-line short"></span><span class="login-skeleton-caption">กำลังยืนยันบัญชีและอ่านข้อมูลที่ได้รับอนุญาตจากระบบกลาง…</span></div>');
+  try{
+    const ok=await sbStaffLogin(em,pw,false);
+    if(!ok)try{localStorage.removeItem('v64off')}catch(e){}
+  }finally{
+    f.removeAttribute('aria-busy');
+    if(button){button.disabled=false;button.removeAttribute('aria-busy');button.textContent=originalLabel}
+  }
 };
 }
 
