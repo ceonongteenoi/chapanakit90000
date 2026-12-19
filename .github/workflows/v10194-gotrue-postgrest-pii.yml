@@ -66,7 +66,7 @@ jobs:
             -e API_EXTERNAL_URL=http://127.0.0.1:9999 \
             -e GOTRUE_API_EXTERNAL_URL=http://127.0.0.1:9999 \
             -e GOTRUE_DB_DRIVER=postgres \
-            -e GOTRUE_DB_DATABASE_URL="postgres://postgres:postgres@127.0.0.1:5432/app_test?sslmode=disable" \
+            -e GOTRUE_DB_DATABASE_URL="postgres://postgres:postgres@127.0.0.1:5432/app_test?sslmode=disable&options=-csearch_path%3Dauth%2Cpublic" \
             -e GOTRUE_DB_NAMESPACE=auth \
             -e GOTRUE_SITE_URL=http://localhost:3000 \
             -e GOTRUE_URI_ALLOW_LIST=http://localhost:3000 \
