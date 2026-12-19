@@ -1,0 +1,116 @@
+name: V101.93 PII PostgREST JWT integration
+
+on:
+  pull_request:
+    paths:
+      - "tests/postgres/v101-bootstrap.sql"
+      - "tests/postgres/v10193-pii-postgrest-jwt.sql"
+      - "tests/v10193-pii-postgrest-jwt.test.mjs"
+      - "docs/V10193-signed-jwt-postgrest-pii-integration.md"
+      - ".github/workflows/v10193-pii-postgrest-jwt.yml"
+  push:
+    branches:
+      - "test/v10193-pii-postgrest-jwt-integration"
+    paths:
+      - "tests/postgres/v101-bootstrap.sql"
+      - "tests/postgres/v10193-pii-postgrest-jwt.sql"
+      - "tests/v10193-pii-postgrest-jwt.test.mjs"
+      - "docs/V10193-signed-jwt-postgrest-pii-integration.md"
+      - ".github/workflows/v10193-pii-postgrest-jwt.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  postgrest-pii:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: app_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d app_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pgcrypto in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker exec --user root "$pg_container" bash -lc 'apt-get update && apt-get install -y postgresql-contrib-17'
+
+      - name: Bootstrap disposable Auth primitives and PII fixture
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker cp tests/postgres/v101-bootstrap.sql "$pg_container:/tmp/v101-bootstrap.sql"
+          docker cp tests/postgres/v10193-pii-postgrest-jwt.sql "$pg_container:/tmp/v10193-pii-postgrest-jwt.sql"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v101-bootstrap.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10193-pii-postgrest-jwt.sql
+
+      - name: Start disposable PostgREST with an ephemeral test signing secret
+        env:
+          PGRST_JWT_SECRET: v10193-disposable-ci-hmac-secret-with-at-least-32-bytes
+        run: |
+          set -euo pipefail
+          docker run -d --name postgrest-v10193 --network host \
+            -e PGRST_DB_URI="postgres://authenticator:v10193_disposable_authenticator_password@127.0.0.1:5432/app_test" \
+            -e PGRST_DB_SCHEMAS=v10193_fixture \
+            -e PGRST_DB_ANON_ROLE=anon \
+            -e PGRST_JWT_SECRET="$PGRST_JWT_SECRET" \
+            -e PGRST_SERVER_PORT=3000 \
+            postgrest/postgrest:v12.2.3
+
+          ready=false
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/ >/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != true ]; then
+            docker logs postgrest-v10193
+            exit 1
+          fi
+
+      - name: Verify signed JWT authorization, DTO privacy, and read audit
+        env:
+          PGRST_JWT_SECRET: v10193-disposable-ci-hmac-secret-with-at-least-32-bytes
+          POSTGREST_URL: http://127.0.0.1:3000
+        run: |
+          set -euo pipefail
+          node --test tests/v10193-pii-postgrest-jwt.test.mjs
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          audit_count="$(docker exec "$pg_container" psql -U postgres -d app_test -Atc "select count(*) from v10193_fixture.audit_events where action='PII_READ'")"
+          test "$audit_count" = "2"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "
+            do \$audit_chain\$
+            begin
+              if exists (
+                select 1
+                from (
+                  select prev_hash, lag(event_hash) over (order by id) as prior_hash,
+                         row_number() over (order by id) as rn
+                  from v10193_fixture.audit_events
+                ) chain
+                where (rn=1 and prev_hash<>'GENESIS')
+                   or (rn>1 and prev_hash<>prior_hash)
+              ) then raise exception 'PII_READ audit hash chain is discontinuous'; end if;
+            end
+            \$audit_chain\$;
+          "
+
+      - name: Stop disposable PostgREST
+        if: always()
+        run: docker rm -f postgrest-v10193 || true
