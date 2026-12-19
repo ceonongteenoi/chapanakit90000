@@ -122,3 +122,17 @@ Verified source behavior:
 5. Before runtime work, add tests for shell rendering with unavailable data, active overlays, badge state, role/tambon scoping, and failure/retry behavior in a disposable environment.
 
 No runtime files, Supabase objects, real data, Vercel Preview, or deployments are changed by this audit.
+
+
+## V101.64 — shared-shell dependency regression contract
+
+Added source-level regression coverage for the shared render dependencies identified in V101.63.
+
+The tests assert that:
+- Top bar and navigation continue to declare their notification, settings, backup, and badge data dependencies.
+- The common render sequence remains top bar → navigation → active page → DOM insertion → post-render processing → active drawer.
+- Members, application archive, and audit post-render hooks remain visible in the dependency contract.
+- Admin Intelligence continues to use its independent allowlisted exact-count path and does not substitute failed counts with zero.
+- Exact-count requests remain HEAD-only and fail closed when Supabase does not return a valid exact count.
+
+These are regression guards, not a page-level loading implementation. No runtime source, Supabase objects, real data, or deployment configuration is changed.
