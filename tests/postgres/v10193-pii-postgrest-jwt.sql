@@ -32,6 +32,7 @@ drop schema if exists v10193_fixture cascade;
 create schema v10193_fixture;
 revoke all on schema v10193_fixture from public;
 grant usage on schema v10193_fixture to authenticated, v10193_pii_executor;
+grant usage on schema v10193_fixture to authenticator;
 
 create table v10193_fixture.profiles (
   user_id uuid primary key,
