@@ -4575,10 +4575,13 @@ const V67Adapter = (() => {
     return out;
   }
   async function load() {
-    // Security-first projection: never use select=* on normalized tables.
-    // Exclude encrypted ID-card/bank fields, application applicant_data, document blobs,
-    // broad legacy_meta JSON, auth/profile secrets, and notification bodies from browser reads.
-    // This adapter remains read-only; write integration requires staging verification.
+    // Explicit column allowlists only; never use select=* on normalized tables.
+    // IMPORTANT: v67_applications currently includes raw applicant_data for the legacy review UI.
+    // This is a known broad browser PII read, NOT an approved PII access boundary or safe DTO.
+    // Do not treat this projection as privacy-minimized; PII review remains blocked until the
+    // narrowly scoped server-side read + append-only audit transaction is implemented and tested.
+    // Other excluded fields include encrypted ID-card/bank values, document blobs, broad
+    // legacy_meta JSON, auth/profile secrets, and notification bodies. Read-only is not PII-safe.
     const selectByTable={
       v67_tambons:'id,code,name,active',
       v67_funds:'id,legacy_id,fund_code,name,tambon_id,opening_balance,is_active,notes,monthly_contribution',

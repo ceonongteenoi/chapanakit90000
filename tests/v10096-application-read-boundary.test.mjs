@@ -40,3 +40,9 @@ test("V100.96 audit documentation does not claim remediation is complete", async
   assert.match(doc, /ไม่ใช่การแก้ไขหรือรับรองความปลอดภัย/);
   assert.match(doc, /Supabase Staging/);
 });
+
+test("V101.60 labels the direct applicant_data browser read as a known PII boundary gap", () => {
+  assert.match(frontend, /known broad browser PII read/);
+  assert.match(frontend, /NOT an approved PII access boundary/);
+  assert.match(frontend, /server-side read \+ append-only audit transaction/);
+});
