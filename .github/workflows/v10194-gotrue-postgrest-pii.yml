@@ -6,6 +6,9 @@ on:
       - "tests/postgres/v10194-gotrue-postgrest-pii.sql"
       - "tests/v10194-gotrue-postgrest-pii.test.mjs"
       - "docs/V10194-gotrue-postgrest-pii-integration.md"
+      - "tests/v10197-v67-audit-schema-parity.test.mjs"
+      - "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"
+      - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
       - ".github/workflows/v10194-gotrue-postgrest-pii.yml"
   push:
     branches:
@@ -14,6 +17,9 @@ on:
       - "tests/postgres/v10194-gotrue-postgrest-pii.sql"
       - "tests/v10194-gotrue-postgrest-pii.test.mjs"
       - "docs/V10194-gotrue-postgrest-pii-integration.md"
+      - "tests/v10197-v67-audit-schema-parity.test.mjs"
+      - "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"
+      - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
       - ".github/workflows/v10194-gotrue-postgrest-pii.yml"
 
 permissions:
@@ -39,6 +45,9 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v4
+
+      - name: Verify disposable PII fixture matches V67 production audit contract
+        run: node --test tests/v10197-v67-audit-schema-parity.test.mjs
 
       - name: Prepare disposable PostgreSQL roles and crypto extension
         run: |
