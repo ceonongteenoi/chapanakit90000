@@ -4587,7 +4587,13 @@ const V67Adapter = (() => {
     }));
     return out;
   }
+  // Per-attempt table status is diagnostic metadata only; it never substitutes
+  // missing/failed reads with empty arrays or authorizes partial state rendering.
+  let latestLoadStatus=Object.create(null);
+  const getLoadStatus=()=>Object.fromEntries(names.map(n=>[n,{status:latestLoadStatus[n]?.status||'not-requested',...(Number.isInteger(latestLoadStatus[n]?.rowCount)?{rowCount:latestLoadStatus[n].rowCount}:{})}]));
   async function load() {
+    const attempt=Object.fromEntries(names.map(n=>[n,{status:'loading'}]));
+    latestLoadStatus=attempt;
     // Explicit column allowlists only; never use select=* on normalized tables.
     // IMPORTANT: v67_applications currently includes raw applicant_data for the legacy review UI.
     // This is a known broad browser PII read, NOT an approved PII access boundary or safe DTO.
@@ -4616,8 +4622,16 @@ const V67Adapter = (() => {
     };
     const data=await Promise.all(names.map(n=>{
       const projection=selectByTable[n];
-      if(!projection)throw new Error('ไม่มี allowlist สำหรับตาราง '+n+' — ยกเลิกการอ่านเพื่อความปลอดภัย');
-      return all(n,projection);
+      if(!projection){attempt[n]={status:'failed'};throw new Error('ไม่มี allowlist สำหรับตาราง '+n+' — ยกเลิกการอ่านเพื่อความปลอดภัย');}
+      return all(n,projection).then(rows=>{
+        attempt[n]={status:'loaded',rowCount:rows.length};
+        return rows;
+      },error=>{
+        const statusText=String(error?.message||'');
+        const code=Number(error?.status??error?.statusCode??statusText.match(/^(401|403)\b/)?.[1]??0);
+        attempt[n]={status:code===401||code===403?'denied':'failed'};
+        throw error;
+      });
     }));
     const d=Object.fromEntries(names.map((n,i)=>[n,data[i]]));
     const tbName=new Map(d.v67_tambons.map(x=>[x.id,x.name]));
@@ -4658,7 +4672,7 @@ const V67Adapter = (() => {
     const maxSeq=(arr,prefix)=>arr.reduce((n,x)=>{const m=String(x.no||'').match(/(\d+)$/);return m?Math.max(n,Number(m[1])):n},0);
     return {version:67,createdAt:new Date().toISOString(),settings,funds,users:[],members,apps,pays,exps,claims,levies,audit,notes:notifications,views:[],counters:{member:members.length,receipt:maxSeq(pays),expense:maxSeq(exps),claim:maxSeq(claims),levy:levies.length,app:apps.length},_v70Counts:Object.fromEntries(names.map((n,i)=>[n,data[i].length])),_fundMappingDiagnostics:fundMappingDiagnostics};
   }
-  return {load,counts};
+  return {load,counts,getLoadStatus};
 })();
 
 async function v67LoadIntoState(){const next=await V67Adapter.load();S=next;reindex();return S;}
