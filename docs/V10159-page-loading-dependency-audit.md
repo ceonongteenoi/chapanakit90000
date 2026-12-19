@@ -56,6 +56,26 @@ This records direct `S.*` references in page renderers. It is **not** a complete
 6. Only then implement page-level loading behind a controlled feature gate, initially for a read-only low-risk page. Do not start with finance, claims, member enrollment, audit, or Admin Intelligence.
 7. Compare screens and counts against current full-load behavior in a disposable test environment. No Production writes or migrations are needed for this audit.
 
+## V101.62 — explicit per-table load-state contract
+
+The current full-table loader now exposes diagnostic state for each of its 17 required tables through `V67Adapter.getLoadStatus()`:
+
+- `not-requested`: no load attempt has started for the current diagnostic snapshot.
+- `loading`: the current full-load attempt has requested the table.
+- `loaded`: the table read completed and includes a `rowCount`.
+- `denied`: the read error explicitly reports HTTP 401 or 403.
+- `failed`: the read failed for another reason, or its explicit projection is missing.
+
+Safety properties:
+- All 17 tables remain required and are still requested through the existing `Promise.all` path.
+- A failed or denied read still rejects the full load. It is never converted into an empty array.
+- `v67LoadIntoState()` still awaits the complete adapter result before replacing global `S` and rebuilding indexes.
+- The status snapshot is diagnostic only. It does not enable partial rendering, change authorization, or alter the data projection.
+- Concurrent attempts only publish the latest attempt's diagnostic snapshot; earlier attempts cannot overwrite that snapshot.
+- The existing applicant-data PII warning and all Supabase security boundaries remain unchanged.
+
+This is a prerequisite for a future UI-level required/optional state contract, not yet page-level loading. No page fetch has been split and no runtime data access has been relaxed.
+
 ## Out of scope
 
 - No changes to `index.html` or runtime behavior.
