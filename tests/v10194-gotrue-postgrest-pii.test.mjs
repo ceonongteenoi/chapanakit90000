@@ -92,7 +92,7 @@ const allowed = await rpc(registrarA.token);
 assert.equal(allowed.status, 200, 'GoTrue-issued same-tambon Registrar JWT should be authorized');
 const dto = await allowed.json();
 assert.equal(dto.applicationNo, 'APP-SYN-004');
-assert.equal(dto.idCardLast4, '0123');
+assert.equal(dto.idCardLast4, '0123', 'formatted ID-card value must normalize to its final four digits');
 for (const field of ['health', 'phone', 'idc']) {
   assert.equal(field in dto, false, 'DTO must not expose ' + field);
 }

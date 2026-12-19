@@ -42,7 +42,7 @@ create table v10194_fixture.audit_events (
 );
 insert into v10194_fixture.applications values
  ('99999999-9999-4999-8999-999999999999','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-  'APP-SYN-004','{"first":"Synthetic","idc":"1234567890123","health":"SYNTHETIC-SECRET","phone":"0000000000"}');
+  'APP-SYN-004','{"first":"Synthetic","idc":"1-2345-67890-12-3","health":"SYNTHETIC-SECRET","phone":"0000000000"}');
 
 alter table v10194_fixture.profiles enable row level security;
 alter table v10194_fixture.profiles force row level security;
@@ -95,7 +95,7 @@ begin
   values(v_actor,'PII_READ',v_app.id::text,v_prev,v_hash);
   return jsonb_build_object(
     'id',v_app.id,'applicationNo',v_app.application_no,
-    'idCardLast4',right(regexp_replace(coalesce(v_app.applicant_data->>'idc',''),'\\D','','g'),4)
+    'idCardLast4',right(regexp_replace(coalesce(v_app.applicant_data->>'idc',''),'[^0-9]','','g'),4)
   );
 end
 $fn$;
