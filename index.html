@@ -4535,7 +4535,11 @@ const V67Adapter = (() => {
     // Every supported table must have a unique, immutable ordering key.
     // This is not a transaction snapshot: rows inserted after the cursor may still be observed.
     const orderKeyByTable={v67_profiles:'user_id',v67_app_settings:'setting_key'};
+    // Audit event IDs are PostgreSQL bigint; compare them as BigInt to avoid
+    // lexicographic ordering ("10" before "2") and Number precision loss.
+    const numericOrderKeyTables=new Set(['v67_audit_events']);
     const orderKey=orderKeyByTable[table]||'id';
+    const compareKeys=(a,b)=>numericOrderKeyTables.has(table)?BigInt(a)>BigInt(b):a>b;
     let cursor=null;
     for (;;) {
       const cursorFilter=cursor===null?'':`&${orderKey}=gt.${encodeURIComponent(cursor)}`;
@@ -4548,7 +4552,8 @@ const V67Adapter = (() => {
         const value=row?.[orderKey];
         if(value===null||value===undefined||String(value)==='') throw new Error(`ไม่พบ cursor key ในข้อมูล ${table}`);
         const normalized=String(value);
-        if(pageCursor!==null&&normalized<=String(pageCursor)) throw new Error(`ลำดับ cursor ของ ${table} ไม่เพิ่มขึ้นอย่างเคร่งครัด`);
+        if(numericOrderKeyTables.has(table)&&!/^\d+$/.test(normalized)) throw new Error(`รูปแบบ numeric cursor ของ ${table} ไม่ถูกต้อง`);
+        if(pageCursor!==null&&!compareKeys(normalized,String(pageCursor))) throw new Error(`ลำดับ cursor ของ ${table} ไม่เพิ่มขึ้นอย่างเคร่งครัด`);
         pageCursor=normalized;
       }
       out.push(...batch);
