@@ -13,7 +13,8 @@ This change adds a disposable Supabase GoTrue Auth service beside PostgreSQL and
 - Tampered signatures are rejected.
 - The DTO exposes only an allowlisted application identifier, application number, and last four ID-card digits.
 - Authenticated users cannot directly SELECT the application table.
-- Successful PII reads append audit events; CI checks the count and hash-chain continuity.
+- A failed audit append aborts the RPC and leaves no audit row.
+- Five concurrent authorized reads succeed; CI checks the resulting audit count and hash-chain continuity.
 
 ## Limitations
 
@@ -24,4 +25,4 @@ This change adds a disposable Supabase GoTrue Auth service beside PostgreSQL and
 
 ## Release gate
 
-Keep the Production PII review endpoint disabled. Before live implementation, verify the actual Supabase Auth signing mode and PostgREST configuration, then reproduce the exact role/policy/grant boundary in an isolated Supabase project or branch. Add all seven roles, four tambons, audit-failure rollback, concurrent audit-chain writes, and direct RPC/table denial tests. No Production writes, migrations, or frontend wiring are authorized by this test.
+Keep the Production PII review endpoint disabled. Before live implementation, verify the actual Supabase Auth signing mode and PostgREST configuration, then reproduce the exact role/policy/grant boundary in an isolated Supabase project or branch. Add the remaining production role matrix, four-tambon scope checks, and direct RPC/table denial tests. No Production writes, migrations, or frontend wiring are authorized by this test.
