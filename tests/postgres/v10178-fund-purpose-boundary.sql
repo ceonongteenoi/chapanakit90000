@@ -44,7 +44,7 @@ insert into v10178_fixture.funds(legacy_id,purpose,is_active) values
  ('SYN-WELFARE','collection_only',true),
  ('SYN-INACTIVE','membership',false),
  ('SYN-UNKNOWN','unclassified',true);
-insert into v10178_fixture.members values ('M-1');
+insert into v10178_fixture.members values ('M-1'),('M-2');
 
 create function v10178_fixture.require_membership_fund(p_legacy_id text)
 returns void language plpgsql security invoker
@@ -170,7 +170,7 @@ begin
     raise exception 'FAIL: unknown application fund unexpectedly accepted';
   exception when check_violation then null; end;
   begin
-    insert into v10178_fixture.member_payments values ('PAY-NOLINK','M-1','SYN-MEMBER');
+    insert into v10178_fixture.member_payments values ('PAY-NOLINK','M-2','SYN-MEMBER');
     raise exception 'FAIL: member payment without relationship unexpectedly accepted';
   exception when check_violation then null; end;
 end
