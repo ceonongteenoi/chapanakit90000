@@ -4541,13 +4541,21 @@ const V67Adapter = (() => {
       const cursorFilter=cursor===null?'':`&${orderKey}=gt.${encodeURIComponent(cursor)}`;
       const batch=await sbf(`/rest/v1/${table}?select=${encodeURIComponent(select)}&order=${orderKey}.asc${cursorFilter}`,{h:{Range:`0-${page-1}`,'Range-Unit':'items'}});
       if(!Array.isArray(batch)) throw new Error(`อ่าน ${table} ไม่สำเร็จ`);
+      // Validate every key, not only the final row: a malformed or non-advancing
+      // key anywhere in a full page must stop the read rather than skip records.
+      let pageCursor=cursor;
+      for(const row of batch){
+        const value=row?.[orderKey];
+        if(value===null||value===undefined||String(value)==='') throw new Error(`ไม่พบ cursor key ในข้อมูล ${table}`);
+        const normalized=String(value);
+        if(pageCursor!==null&&normalized<=String(pageCursor)) throw new Error(`ลำดับ cursor ของ ${table} ไม่เพิ่มขึ้นอย่างเคร่งครัด`);
+        pageCursor=normalized;
+      }
       out.push(...batch);
       if(out.length>20000) throw new Error(`ข้อมูล ${table} เกินขอบเขตที่กำหนด`);
       if(batch.length<page) break;
-      const nextCursor=batch[batch.length-1]?.[orderKey];
-      if(nextCursor===null||nextCursor===undefined||String(nextCursor)==='') throw new Error(`ไม่พบ cursor สำหรับอ่าน ${table} ต่อ`);
-      if(cursor!==null&&String(nextCursor)===String(cursor)) throw new Error(`cursor ของ ${table} ไม่เลื่อนตำแหน่ง`);
-      cursor=String(nextCursor);
+      if(pageCursor===null) throw new Error(`ไม่พบ cursor สำหรับอ่าน ${table} ต่อ`);
+      cursor=pageCursor;
     }
     return out;
   }
