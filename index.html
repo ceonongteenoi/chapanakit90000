@@ -4627,7 +4627,8 @@ const V67Adapter = (() => {
         attempt[n]={status:'loaded',rowCount:rows.length};
         return rows;
       },error=>{
-        const code=Number(error?.status??error?.statusCode??0);
+        const statusText=String(error?.message||'');
+        const code=Number(error?.status??error?.statusCode??statusText.match(/^(401|403)\\b/)?.[1]??0);
         attempt[n]={status:code===401||code===403?'denied':'failed'};
         throw error;
       });
