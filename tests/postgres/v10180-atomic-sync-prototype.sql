@@ -4,16 +4,8 @@
 
 begin;
 
-do $roles$
-begin
-  if not exists (select 1 from pg_roles where rolname = 'v10180_authenticated') then
-    create role v10180_authenticated nologin;
-  end if;
-  if not exists (select 1 from pg_roles where rolname = 'v10180_sync_executor') then
-    create role v10180_sync_executor nologin;
-  end if;
-end
-$roles$;
+create role v10180_authenticated nologin;
+create role v10180_sync_executor nologin;
 
 create schema v10180_fixture;
 revoke all on schema v10180_fixture from public;
