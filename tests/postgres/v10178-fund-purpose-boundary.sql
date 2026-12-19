@@ -156,7 +156,7 @@ begin
   begin
     insert into v10178_fixture.member_funds values ('M-1','DOES-NOT-EXIST','active');
     raise exception 'FAIL: unknown fund unexpectedly accepted';
-  exception when foreign_key_violation then null; end;
+  exception when check_violation then null; end;
   begin
     insert into v10178_fixture.member_funds values ('M-1','SYN-INACTIVE','active');
     raise exception 'FAIL: inactive fund unexpectedly accepted';
