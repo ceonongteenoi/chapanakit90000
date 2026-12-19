@@ -7,6 +7,7 @@ on:
     paths:
       - index.html
       - tests/fund-mapping-regression.mjs
+      - tests/finance-arrears-regression.test.mjs
       - tests/v101-atomic-command-implementation-blueprint.test.mjs
       - tests/v101-direct-api-write-boundary-audit.test.mjs
       - tests/v101-member-lifecycle-delete-remediation.test.mjs
