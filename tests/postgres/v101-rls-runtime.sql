@@ -7,7 +7,11 @@ insert into auth.users (id, raw_app_meta_data, raw_user_meta_data) values
   ('33333333-3333-4333-8333-333333333333', '{"app_role":"auditor"}', '{"display_name":"RLS Test Auditor"}'),
   ('44444444-4444-4444-8444-444444444444', '{"app_role":"executive"}', '{"display_name":"RLS Test Executive"}'),
   ('55555555-5555-4555-8555-555555555555', '{"app_role":"treasurer"}', '{"display_name":"RLS Test Treasurer BanLao"}'),
-  ('66666666-6666-4666-8666-666666666666', '{"app_role":"treasurer"}', '{"display_name":"RLS Test Treasurer NongBua"}');
+  ('66666666-6666-4666-8666-666666666666', '{"app_role":"treasurer"}', '{"display_name":"RLS Test Treasurer NongBua"}'),
+  ('77777777-7777-4777-8777-777777777777', '{"app_role":"registrar"}', '{"display_name":"RLS Test Registrar PaFaek"}'),
+  ('88888888-8888-4888-8888-888888888888', '{"app_role":"registrar"}', '{"display_name":"RLS Test Registrar DonTan"}'),
+  ('99999999-9999-4999-8999-999999999999', '{"app_role":"collector"}', '{"display_name":"RLS Test Collector"}'),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '{"app_role":"member"}', '{"display_name":"RLS Test Member"}');
 
 update public.v67_profiles
 set tambon_id = (select id from public.v67_tambons where code = 'BAN_LAO')
@@ -22,6 +26,14 @@ set tambon_id = (select id from public.v67_tambons where code = 'NONG_BUA'),
 where user_id = '66666666-6666-4666-8666-666666666666';
 
 update public.v67_profiles
+set tambon_id = (select id from public.v67_tambons where code = 'PA_FAEK')
+where user_id = '77777777-7777-4777-8777-777777777777';
+
+update public.v67_profiles
+set tambon_id = (select id from public.v67_tambons where code = 'DON_TAN')
+where user_id = '88888888-8888-4888-8888-888888888888';
+
+update public.v67_profiles
 set permission_overrides = '{"funds.update":true}'::jsonb
 where user_id = '55555555-5555-4555-8555-555555555555';
 
@@ -29,7 +41,9 @@ insert into public.v67_members (first_name, last_name, tambon_id, member_status)
 values
   ('Fixture', 'BanLao', (select id from public.v67_tambons where code = 'BAN_LAO'), 'active'),
   ('Fixture', 'BanLao2', (select id from public.v67_tambons where code = 'BAN_LAO'), 'active'),
-  ('Fixture', 'NongBua', (select id from public.v67_tambons where code = 'NONG_BUA'), 'active');
+  ('Fixture', 'NongBua', (select id from public.v67_tambons where code = 'NONG_BUA'), 'active'),
+  ('Fixture', 'PaFaek', (select id from public.v67_tambons where code = 'PA_FAEK'), 'active'),
+  ('Fixture', 'DonTan', (select id from public.v67_tambons where code = 'DON_TAN'), 'active');
 
 insert into public.v67_funds (fund_code, name, tambon_id, is_central, is_active)
 values
@@ -51,7 +65,9 @@ values
 insert into public.v67_applications (application_no, applicant_data, tambon_id, status)
 values
   ('RLS-TEST-BAN-LAO', '{"fixture":true}', (select id from public.v67_tambons where code = 'BAN_LAO'), 'submitted'),
-  ('RLS-TEST-NONG-BUA', '{"fixture":true}', (select id from public.v67_tambons where code = 'NONG_BUA'), 'submitted');
+  ('RLS-TEST-NONG-BUA', '{"fixture":true}', (select id from public.v67_tambons where code = 'NONG_BUA'), 'submitted'),
+  ('RLS-TEST-PA-FAEK', '{"fixture":true}', (select id from public.v67_tambons where code = 'PA_FAEK'), 'submitted'),
+  ('RLS-TEST-DON-TAN', '{"fixture":true}', (select id from public.v67_tambons where code = 'DON_TAN'), 'submitted');
 
 -- Registrar sees only members in the assigned tambon.
 begin;
@@ -72,7 +88,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
 do $$
 begin
-  if (select count(*) from public.v67_members) <> 3 then
+  if (select count(*) from public.v67_members) <> 5 then
     raise exception 'Admin must see members across all tambons';
   end if;
 end
@@ -299,7 +315,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
 do $$
 begin
-  if (select count(*) from public.v67_applications) <> 2 then
+  if (select count(*) from public.v67_applications) <> 4 then
     raise exception 'Admin must see applications across all tambons';
   end if;
 end
@@ -328,6 +344,55 @@ begin
   end if;
 end
 $$;
+rollback;
+
+-- Registrar in PaFaek sees only the PaFaek application.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '77777777-7777-4777-8777-777777777777', true);
+do $$
+begin
+  if (select count(*) from public.v67_applications) <> 1
+     or not exists (select 1 from public.v67_applications where application_no='RLS-TEST-PA-FAEK') then
+    raise exception 'PaFaek Registrar must see only the PaFaek application';
+  end if;
+end
+$$;
+rollback;
+
+-- Registrar in DonTan sees only the DonTan application.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '88888888-8888-4888-8888-888888888888', true);
+do $$
+begin
+  if (select count(*) from public.v67_applications) <> 1
+     or not exists (select 1 from public.v67_applications where application_no='RLS-TEST-DON-TAN') then
+    raise exception 'DonTan Registrar must see only the DonTan application';
+  end if;
+end
+$$;
+rollback;
+
+-- Collector and Member do not receive direct application-row access.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '99999999-9999-4999-8999-999999999999', true);
+do $$ begin
+  if (select count(*) from public.v67_applications) <> 0 then
+    raise exception 'Collector must not have direct application-row access';
+  end if;
+end $$;
+rollback;
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', true);
+do $$ begin
+  if (select count(*) from public.v67_applications) <> 0 then
+    raise exception 'Member must not have direct application-row access';
+  end if;
+end $$;
 rollback;
 
 -- Inactive staff profile fails closed.
