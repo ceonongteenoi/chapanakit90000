@@ -13,6 +13,7 @@ test("V101.62 exposes explicit per-table load states without empty fallbacks", (
   assert.ok(adapter.includes("status:'loading'"));
   assert.ok(adapter.includes("status:'loaded',rowCount:rows.length"));
   assert.ok(adapter.includes("status:code===401||code===403?'denied':'failed'"));
+  assert.ok(adapter.includes("statusText.match(/^(401|403)\\b/)"));
   assert.ok(adapter.includes("return {load,counts,getLoadStatus}"));
   assert.doesNotMatch(adapter, /catch\([^)]*\)\s*\{\s*return\s*\[\s*\]\s*;?/);
 });
