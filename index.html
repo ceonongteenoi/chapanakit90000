@@ -1968,8 +1968,9 @@ function finForFund(m,fundId){
 function fin(m,fundId){
   const allPays=IDX.pm.get(m.id)||[];
   const requestedFund=!!fundId;
-  const fundIds=(fundId?[fundId]:[...new Set([...(Array.isArray(m.funds)?m.funds:[]),...allPays.map(p=>p.fundId).filter(Boolean)])]).filter(isMembershipFund);
-  if(!fundIds.length&&!requestedFund)fundIds.push('F1');
+  const rawFundIds=fundId?[fundId]:[...new Set([...(Array.isArray(m.funds)?m.funds:[]),...allPays.map(p=>p.fundId).filter(Boolean)])];
+  const fundIds=rawFundIds.filter(isMembershipFund);
+  if(!fundIds.length&&!requestedFund&&!rawFundIds.length)fundIds.push('F1');
   const parts=fundIds.map(id=>finForFund(m,id)),pays=parts.flatMap(x=>x.pays);
   const owedByFund=parts.filter(x=>x.owedAmt>0).map(x=>({fundId:x.fundId,fundName:x.fundName,years:x.owed,details:x.owedDetails,entryOwed:x.entryOwed,amount:x.owedAmt,membershipStatus:x.membershipStatus}));
   const fundMembershipReview=parts.filter(x=>x.reviewRequired).map(x=>({fundId:x.fundId,fundName:x.fundName,status:x.membershipStatus,joinedAt:x.joinedAt}));
@@ -2410,7 +2411,7 @@ function fundEntry(id){return IDX.f&&IDX.f.get(id)||S.funds.find(x=>x.id===id)}
 function fundEntryFee(id){const f=fundEntry(id);return Number(f&&f.entryFee!=null?f.entryFee:S.settings.entry)||0}
 function selectedEntryTotal(ids){let legacy=false,total=0;(ids||[]).forEach(id=>{const f=fundEntry(id);if(f&&f.entryFee!=null)total+=Number(f.entryFee)||0;else if(!legacy){total+=Number(S.settings.entry)||0;legacy=true}});return total}
 function fundEntryLabel(id){const f=fundEntry(id);return f&&f.entryFee!=null?'ค่าสมัคร '+money0(Number(f.entryFee)||0)+' บาท':'ค่าสมัครกองทุนเดิม '+money0(S.settings.entry)+' บาท (คิดครั้งเดียวเมื่อเลือกหลายกองทุนเดิม)'}
-function memberActiveFundIds(m){if(Array.isArray(m&&m.fundMemberships))return m.fundMemberships.filter(x=>x.status==='active').map(x=>x.fundId);return Array.isArray(m&&m.funds)?m.funds:[]}
+function memberActiveFundIds(m){if(Array.isArray(m&&m.fundMemberships))return m.fundMemberships.filter(x=>x.status==='active'&&isMembershipFund(x.fundId)).map(x=>x.fundId);return Array.isArray(m&&m.funds)?m.funds.filter(isMembershipFund):[]}
 function fundRuleSummary(f){if(f.id!=='F5')return '<div class="xs fa">เกณฑ์และค่าธรรมเนียมตามข้อกำหนดของกองทุน</div>';return '<div class="bn info" style="margin-top:7px"><div><b>เงื่อนไขกองทุนลาดบัวขาว</b><br>อายุ 15–60 ปี · ค่าสมัคร 200 บาท · เรียกเก็บรายศพ 50 บาท · บำรุงรายปี 50 บาท (ทุกเดือนธันวาคม)<br>ผู้สมัครอายุครบ 60 ปี ต้องระบุผู้รับผลประโยชน์อย่างน้อย 1 คนเป็นผู้สมัครคู่ อายุไม่เกิน 45 ปี<br>รับสมัคร 1 ส.ค. 2569 – 31 มี.ค. 2570<br><b>เอกสาร:</b> สำเนาบัตรประชาชนและทะเบียนบ้านของผู้สมัคร 1 ชุด และผู้รับผลประโยชน์ 1 ชุด พร้อมรับรองสำเนาถูกต้อง<br><b>เริ่มคุ้มครอง:</b> วันที่ 1 ของเดือนถัดจากเดือนสมัคร เวลา 00.01 น. เมื่อผ่านหลักเกณฑ์<br><b>เงินฌาปนกิจตามใบสมัคร:</b><ul style="margin:4px 0 0;padding-left:18px"><li>สมาชิก 6 เดือน: โควิด 19 จำนวน 40,000 บาท</li><li>สมาชิก 6 เดือน: โรคทั่วไป 60,000 บาท</li><li>สมาชิก 12 เดือน: โรคทั่วไป 100,000 บาท</li><li>สมาชิก 30 เดือน: โรคมะเร็ง โรคหัวใจ โรคไต โรคเอดส์ โรคตับแข็ง เบาหวาน และโควิด 19 จำนวน 100,000 บาท</li><li>สมาชิก 5 ปี: ตามระเบียบและเงื่อนไขการเสียชีวิต จำนวน 110,000 บาท</li></ul><span class="xs fa">หมายเหตุ: แสดงเงื่อนไขตามใบสมัคร ยังไม่ใช้คำนวณสิทธิการจ่ายอัตโนมัติ</span><br><b>ข้อควรทราบ:</b> ไม่รับสมาชิกซ้ำซ้อน; หากไม่ชำระเงินบำรุงรายปีตามกำหนด อาจไม่ได้รับเงินสงเคราะห์; การลาออก/ยกเลิกไม่มีการคืนเงิน ตามข้อกำหนดกองทุน</div></div>'}
 /* ===== V76: source-faithful Lad Bua Khao application ===== */
 function appVal(v){return v&&String(v).trim()?'<span class="lb-entered">'+esc(String(v).trim())+'</span>':'&nbsp;'}
