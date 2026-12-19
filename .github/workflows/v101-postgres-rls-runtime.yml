@@ -18,6 +18,12 @@ on:
       - "tests/v10155-admin-member-fund-correction.test.mjs"
       - "tests/v10154-member-fund-hardening.test.mjs"
       - "tests/postgres/**"
+      - "supabase/functions/v70-sync/index.ts"
+      - "tests/v10176-sync-fund-purpose-boundary.test.mjs"
+      - "docs/V10176-sync-fund-purpose-readiness.md"
+      - "supabase/functions/v70-sync/index.ts"
+      - "tests/v10176-sync-fund-purpose-boundary.test.mjs"
+      - "docs/V10176-sync-fund-purpose-readiness.md"
       - "tests/v101-member-fund-rls-scope-contract.test.mjs"
       - ".github/workflows/v101-postgres-rls-runtime.yml"
   push:
