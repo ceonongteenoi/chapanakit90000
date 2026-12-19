@@ -121,6 +121,18 @@ $$;
 create trigger guard_application before insert or update on v10178_fixture.applications
 for each row execute function v10178_fixture.guard_application_funds();
 
+-- Explicit non-superuser roles prove that an Admin-like caller cannot bypass
+-- the database purpose trigger merely because it has broad table privileges.
+create role v10178_admin nologin;
+create role v10178_registrar nologin;
+grant usage on schema v10178_fixture to v10178_admin, v10178_registrar;
+grant select on v10178_fixture.funds, v10178_fixture.member_funds to v10178_admin, v10178_registrar;
+grant insert on v10178_fixture.member_funds, v10178_fixture.member_payments,
+  v10178_fixture.claims, v10178_fixture.applications,
+  v10178_fixture.fund_collections to v10178_admin, v10178_registrar;
+grant execute on function v10178_fixture.require_membership_fund(text)
+  to v10178_admin, v10178_registrar;
+
 -- Positive: membership fund relationship and linked operations.
 insert into v10178_fixture.member_funds values ('M-1','SYN-MEMBER','active');
 insert into v10178_fixture.member_payments values ('PAY-1','M-1','SYN-MEMBER');
@@ -175,6 +187,28 @@ begin
   exception when check_violation then null; end;
 end
 $$;
+
+-- The same purpose boundary must apply to every authenticated business role.
+-- These roles have direct INSERT grants; the trigger, not UI/Sync, rejects F5.
+set local role v10178_admin;
+do $ begin
+  begin
+    insert into v10178_fixture.member_funds values ('M-2','SYN-WELFARE','active');
+    raise exception 'FAIL: Admin-like role bypassed collection-only purpose';
+  exception when check_violation then null; end;
+  insert into v10178_fixture.fund_collections values ('COL-ADMIN','SYN-WELFARE');
+end $;
+reset role;
+
+set local role v10178_registrar;
+do $ begin
+  begin
+    insert into v10178_fixture.member_funds values ('M-2','SYN-WELFARE','active');
+    raise exception 'FAIL: Registrar-like role bypassed collection-only purpose';
+  exception when check_violation then null; end;
+  insert into v10178_fixture.fund_collections values ('COL-REG','SYN-WELFARE');
+end $;
+reset role;
 
 -- Historical ended relationship is retained and remains eligible in this
 -- prototype; this is a deliberately explicit test assumption, not a policy decision.
