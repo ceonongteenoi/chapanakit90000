@@ -147,6 +147,12 @@ jobs:
           docker cp tests/postgres/v10180-atomic-sync-prototype.sql "$pg_container:/tmp/v10180-atomic-sync-prototype.sql"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10180-atomic-sync-prototype.sql
 
+      - name: Verify concurrent Atomic Sync idempotency in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker cp tests/postgres/v10182-atomic-sync-concurrency.sql "$pg_container:/tmp/v10182-atomic-sync-concurrency.sql"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10182-atomic-sync-concurrency.sql --single-transaction
       - name: Verify V101.54 migration contract
         run: node --test tests/v10154-member-fund-hardening.test.mjs
 
