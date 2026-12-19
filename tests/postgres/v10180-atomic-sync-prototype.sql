@@ -10,6 +10,7 @@ create role v10180_sync_executor nologin;
 create schema v10180_fixture;
 revoke all on schema v10180_fixture from public;
 grant usage on schema v10180_fixture to v10180_authenticated, v10180_sync_executor;
+grant create on schema v10180_fixture to v10180_sync_executor;
 
 create table v10180_fixture.actor_scopes (
   actor_id uuid primary key,
