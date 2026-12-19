@@ -56,9 +56,9 @@ test("welfare fund remains collection-only and is rejected as an application tar
 });
 
 test("legacy rows are not auto-assigned to a fund", () => {
-  assert.match(spec, /Do not infer a fund from tambon alone/);
-  assert.match(spec, /Unmapped legacy rows remain visible/);
-  assert.match(spec, /quarantined; never auto-inferred/);
+  assert.match(spec, /do not infer a fund from tambon alone/i);
+  assert.match(spec, /quarantine ambiguous\/unmapped rows for authorized human review/i);
+  assert.match(spec, /Missing\/unverified fund_id on legacy row => quarantined; never auto-inferred/i);
 });
 
 test("writes require a single atomic server command, not generic sync CRUD", () => {
