@@ -23,6 +23,8 @@ function signJwt(sub, overrides = {}) {
     role: 'authenticated',
     sub,
     aud: 'authenticated',
+    iss: 'https://v10193-disposable.supabase.test/auth/v1',
+    iat: Math.floor(Date.now() / 1000),
     exp: Math.floor(Date.now() / 1000) + 300,
     ...overrides,
   }));
@@ -64,7 +66,9 @@ for (const [label, actor] of [
 const admin = await rpc(signJwt(actors.admin));
 assert.equal(admin.status, 200, 'Admin should be authorized across tambons');
 
-const invalid = signJwt(actors.admin).replace(/.$/, (last) => last === 'A' ? 'B' : 'A');
+const invalidParts = signJwt(actors.admin).split('.');
+invalidParts[2] = Buffer.alloc(32, 0).toString('base64url');
+const invalid = invalidParts.join('.');
 const invalidResponse = await rpc(invalid);
 assert.equal(invalidResponse.status, 401, 'invalid JWT signature must be rejected');
 
