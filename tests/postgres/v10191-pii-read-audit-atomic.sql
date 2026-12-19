@@ -152,7 +152,13 @@ begin
   if v_owner <> 'postgres' or not v_definer then
     raise exception 'function owner/SECURITY DEFINER contract mismatch';
   end if;
-  if has_function_privilege('public','v10191_fixture.read_application(uuid)','EXECUTE') then
+  if exists (
+    select 1
+    from pg_proc p,
+         lateral aclexplode(coalesce(p.proacl, acldefault('f',p.proowner))) acl
+    where p.oid='v10191_fixture.read_application(uuid)'::regprocedure
+      and acl.grantee=0 and acl.privilege_type='EXECUTE'
+  ) then
     raise exception 'PUBLIC must not execute PII review function';
   end if;
   if not has_function_privilege('authenticated','v10191_fixture.read_application(uuid)','EXECUTE') then
