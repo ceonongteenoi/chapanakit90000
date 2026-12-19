@@ -55,9 +55,9 @@ function uuid(value) {
 const seedSql = [
   "insert into v10194_fixture.profiles(user_id,app_role,is_active,tambon_id,permission_overrides) values",
   "('" + uuid(admin.id) + "','admin',true,null,'{}'),",
-  "('" + uuid(sameTambon.id) + "','registrar',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{\\"applications.read\\":true}'),",
-  "('" + uuid(otherTambon.id) + "','registrar',true,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','{\\"applications.read\\":true}'),",
-  "('" + uuid(inactive.id) + "','registrar',false,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{\\"applications.read\\":true}');"
+  "('" + uuid(sameTambon.id) + "','registrar',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',jsonb_build_object('applications.read',true)),",
+  "('" + uuid(otherTambon.id) + "','registrar',true,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',jsonb_build_object('applications.read',true)),",
+  "('" + uuid(inactive.id) + "','registrar',false,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',jsonb_build_object('applications.read',true));"
 ].join('\n');
 execFileSync('docker', [
   'exec', '-i', pgContainer, 'psql', '-U', 'postgres', '-d', 'app_test', '-v', 'ON_ERROR_STOP=1'
