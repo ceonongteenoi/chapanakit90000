@@ -61,6 +61,8 @@ const financeContext = {
   },
   S: { settings: { entry: 100, due: 50, levy: 20 }, levies: [] },
   isSettledPayment: p => !!p && !p.voided && (p.paymentStatus == null || p.paymentStatus === 'paid'),
+  isCollectionOnlyFund: id => String(id || '') === 'F5',
+  isMembershipFund: id => !!id && String(id) !== 'F5',
   Y: 2026,
   sum: (items, fn) => items.reduce((total, item) => total + (Number(fn(item)) || 0), 0),
   fundEntryFee: id => {
@@ -87,7 +89,7 @@ assert.deepEqual(Array.from(f5Only.owed), [2026], 'F5 arrears must start from it
 assert.equal(allFunds.owedAmt, 200, 'aggregate arrears must sum fund-specific amounts without mixing periods');
 assert.equal(allFunds.total, 280, 'aggregate paid total must exclude unassigned and voided records');
 assert.equal(allFunds.unassignedAmount, 999, 'unmapped payments must remain separately visible');
-assert.equal(allFunds.owedByFund.length, 2, 'aggregate result must retain a per-fund breakdown');
+assert.equal(allFunds.owedByFund.length, 1, 'aggregate result must include only membership-fund arrears');
 assert.equal(endedFund.owedAmt, 0, 'ended memberships must not accrue new annual arrears');
 assert.equal(endedFund.fundMembershipReview.length, 1, 'ended memberships must be flagged for manual review');
 assert.equal(allFunds.fundMembershipReview.length, 1, 'aggregate result must retain inactive membership review flags');
@@ -99,7 +101,7 @@ const activeFundEnd = source.indexOf('function fundRuleSummary(', activeFundStar
 assert.notEqual(activeFundStart, -1, 'active fund selector helper must exist');
 assert.notEqual(activeFundEnd, -1, 'active fund selector helper must have an end marker');
 const activeFundHelper = vm.runInNewContext(source.slice(activeFundStart, activeFundEnd) + '\nmemberActiveFundIds', {});
-assert.deepEqual(Array.from(activeFundHelper(member)), ['F1', 'F5'], 'ended fund memberships must not be selectable for claims');
+assert.deepEqual(Array.from(activeFundHelper(member)), ['F1'], 'collection-only and ended funds must not be selectable for claims');
 assert.ok(source.includes("S.funds.filter(f=>f.active&&memberActiveFundIds(m).includes(f.id))"), 'claim form must limit fund choices to active member-fund links');
 assert.ok(source.includes("!memberActiveFundIds(m).includes(f.fundId.value)"), 'claim submission must reject a fund the member is not active in');
 assert.ok(source.includes('function evaluate(m,dd,ck,fundId)'), 'claim eligibility must accept the selected fund');
