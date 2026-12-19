@@ -25,6 +25,7 @@ test("V101.57 fails closed on invalid cursor keys and keeps the row cap", () => 
   assert.match(adapter, /value===null\|\|value===undefined/);
   assert.ok(adapter.includes("new Set(['v67_audit_events'])"));
   assert.ok(adapter.includes("BigInt(a)>BigInt(b)"));
+  assert.ok(adapter.includes("!/^\\d+$/.test(normalized)"));
   assert.ok(adapter.includes("!compareKeys(normalized,String(pageCursor))"));
   assert.match(adapter, /pageCursor=normalized/);
   assert.match(adapter, /out\.length>20000/);
