@@ -23,7 +23,10 @@ test("V101.57 advances by the last key instead of increasing an offset", () => {
 test("V101.57 fails closed on invalid cursor keys and keeps the row cap", () => {
   assert.ok(adapter, "V67Adapter all() loader must exist");
   assert.match(adapter, /value===null\|\|value===undefined/);
-  assert.match(adapter, /normalized<=String\(pageCursor\)/);
+  assert.match(adapter, /numericOrderKeyTables=new Set\\(\\['v67_audit_events'\\]\\)/);
+  assert.match(adapter, /BigInt\\(a\\)>BigInt\\(b\\)/);
+  assert.match(adapter, /numericOrderKeyTables\\.has\\(table\\).*\\^\\\\d\\+\\$/);
+  assert.match(adapter, /!compareKeys\\(normalized,String\\(pageCursor\\)\\)/);
   assert.match(adapter, /pageCursor=normalized/);
   assert.match(adapter, /out\.length>20000/);
   assert.match(adapter, /not a transaction snapshot|This is not a transaction snapshot/);
@@ -34,6 +37,9 @@ test("V101.61 validates every row key and strict cursor progression", () => {
   assert.match(adapter, /for\(const row of batch\)/);
   assert.match(adapter, /row\?\.\[orderKey\]/);
   assert.match(adapter, /value===null\|\|value===undefined/);
-  assert.match(adapter, /normalized<=String\(pageCursor\)/);
+  assert.match(adapter, /numericOrderKeyTables=new Set\\(\\['v67_audit_events'\\]\\)/);
+  assert.match(adapter, /BigInt\\(a\\)>BigInt\\(b\\)/);
+  assert.match(adapter, /numericOrderKeyTables\\.has\\(table\\).*\\^\\\\d\\+\\$/);
+  assert.match(adapter, /!compareKeys\\(normalized,String\\(pageCursor\\)\\)/);
   assert.match(adapter, /pageCursor=normalized/);
 });
