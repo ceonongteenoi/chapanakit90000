@@ -49,7 +49,7 @@ test("V101.64 protects shared post-render dependencies", () => {
   assert.match(post, /ui\.page==='members'\)mTable\(\)/);
   assert.match(post, /ui\.page==='applications'&&ui\.ap\.tab==='archive'\)apBulk\(\)/);
   assert.match(post, /ui\.page==='audit'\)verifyChain\(true\)/);
-  assert.match(post, /counts\('\#view'\)/);
+  assert.match(post, /counts\(\$\('#view'\)\)/);
 });
 
 test("V101.64 keeps Admin Intelligence on its separate exact-count path", () => {
