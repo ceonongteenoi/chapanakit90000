@@ -9,6 +9,7 @@ on:
       - tests/fund-mapping-regression.mjs
       - tests/finance-arrears-regression.test.mjs
       - tests/v10173-collection-only-fund-guard.test.mjs
+      - tests/v10176-sync-fund-purpose-boundary.test.mjs
       - tests/v101-atomic-command-implementation-blueprint.test.mjs
       - tests/v101-direct-api-write-boundary-audit.test.mjs
       - tests/v101-member-lifecycle-delete-remediation.test.mjs
@@ -32,6 +33,8 @@ jobs:
         run: node --test tests/finance-arrears-regression.test.mjs
       - name: Run V101.73 collection-only fund boundary regression
         run: node --test tests/v10173-collection-only-fund-guard.test.mjs
+      - name: Run V101.76 Sync fund-purpose boundary source contract
+        run: node --test tests/v10176-sync-fund-purpose-boundary.test.mjs
       - name: Run V101.27 atomic command readiness regression
         run: node --test tests/v101-atomic-command-implementation-blueprint.test.mjs
       - name: Run V101.28 direct API write boundary regression
