@@ -158,7 +158,7 @@ jobs:
                         'UTF8'),'sha256'),'hex')
                    or action <> 'PII_READ'
                    or entity_type <> 'v67_applications'
-                   or changed_fields <> array['identity','contact','address','beneficiary']::text[]
+                   or changed_fields <> array['address','beneficiary','contact','identity']::text[]
               ) then raise exception 'PII_READ audit hash chain/format is invalid'; end if;
               if exists (
                 select 1 from v10194_fixture.audit_events
