@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-
 const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const start = source.indexOf('const resolveFund=');
 assert.notEqual(start, -1, 'fund resolver must exist');
@@ -16,7 +15,6 @@ const fundMappingDiagnostics = Object.create(null);
 const resolveFund = vm.runInNewContext('(' + expression + ')', {
   fundById, fundLegacy, fundMappingDiagnostics, Number, String
 });
-
 assert.deepEqual({ ...resolveFund(validId, 'payments', 100) }, { fundId: 'FUND-A', status: 'mapped' });
 assert.deepEqual({ ...resolveFund(null, 'payments', 25) }, { fundId: null, status: 'missing' });
 assert.deepEqual({ ...resolveFund('not-a-uuid', 'payments', 30) }, { fundId: null, status: 'invalid' });
@@ -26,7 +24,6 @@ assert.equal(fundMappingDiagnostics.payments.missing, 1);
 assert.equal(fundMappingDiagnostics.payments.invalid, 1);
 assert.equal(fundMappingDiagnostics.payments.unknown, 1);
 assert.equal(fundMappingDiagnostics.payments.unassignedAmount, 95);
-
 assert.match(source, /_fundMappingDiagnostics:fundMappingDiagnostics/);
 assert.match(source, /sourceTable:'v67_payments',sourceId:p\.id/);
 assert.match(source, /sourceTable:'v70_donations',sourceId:p\.id/);
@@ -36,8 +33,6 @@ assert.match(source, /รายการยังไม่ระบุกอง�
 assert.doesNotMatch(source, /fundId:p\.fund_id\?fundLegacy\.get\(p\.fund_id\):'F1'/);
 assert.doesNotMatch(source, /fundId:c\.fund_id\?fundLegacy\.get\(c\.fund_id\):'F1'/);
 assert.doesNotMatch(source, /fundId:e\.fund_id\?fundLegacy\.get\(e\.fund_id\):'F1'/);
-
-
 const finStart = source.indexOf('function finForFund(');
 const finEnd = source.indexOf('function fstat(', finStart);
 assert.notEqual(finStart, -1, 'per-fund finance calculator must exist');
@@ -81,13 +76,12 @@ const f1Only = financeFns.fin(member, 'F1');
 const f5Only = financeFns.fin(member, 'F5');
 const endedFund = financeFns.fin(member, 'F2');
 assert.equal(f1Only.pays.length, 2, 'F1 must not include F5 or unmapped payments');
-assert.equal(f5Only.pays.length, 2, 'F5 must not include F1 or unmapped payments');
+assert.equal(f5Only.pays.length, 0, 'collection-only F5 must not enter member finance calculations');
 assert.equal(f1Only.owedAmt, 50, 'F1 annual arrears must be calculated independently');
-assert.equal(f5Only.owedAmt, 150, 'F5 must retain partial annual arrears and partial entry fee');
-assert.equal(f5Only.owedDetails[0].remaining, 50, 'a partial annual payment must not clear the year');
-assert.deepEqual(Array.from(f5Only.owed), [2026], 'F5 arrears must start from its own joined_at date, not the member global coverage date');
-assert.equal(allFunds.owedAmt, 200, 'aggregate arrears must sum fund-specific amounts without mixing periods');
-assert.equal(allFunds.total, 280, 'aggregate paid total must exclude unassigned and voided records');
+assert.equal(f5Only.owedAmt, 0, 'collection-only F5 must never accrue membership dues or entry fees');
+assert.equal(financeFns.finForFund(member, 'F5').membershipStatus, 'collection_only');
+assert.equal(allFunds.owedAmt, 50, 'aggregate arrears must exclude collection-only F5 and ended memberships');
+assert.equal(allFunds.total, 150, 'aggregate paid total must exclude F5, unassigned and voided records');
 assert.equal(allFunds.unassignedAmount, 999, 'unmapped payments must remain separately visible');
 assert.equal(allFunds.owedByFund.length, 1, 'aggregate result must include only membership-fund arrears');
 assert.equal(endedFund.owedAmt, 0, 'ended memberships must not accrue new annual arrears');
@@ -106,6 +100,5 @@ assert.ok(source.includes("S.funds.filter(f=>f.active&&memberActiveFundIds(m).in
 assert.ok(source.includes("!memberActiveFundIds(m).includes(f.fundId.value)"), 'claim submission must reject a fund the member is not active in');
 assert.ok(source.includes('function evaluate(m,dd,ck,fundId)'), 'claim eligibility must accept the selected fund');
 assert.ok(source.includes('evaluate(m,f.deathDate.value,f.cause.value,f.fundId.value)'), 'claim form must calculate eligibility against its selected fund');
-
 console.log('Fund mapping regression: PASS');
 console.log('Covered: mapped, missing, unknown, invalid, diagnostic totals, source traceability, and no F1 fallback.');
