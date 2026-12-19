@@ -16,6 +16,33 @@ assert.notEqual(sourceEnd, -1, 'financial source status helper must end before i
 const snapshot = vm.runInNewContext('(' + html.slice(start, end).replace(/^function financialControlSnapshot/, 'function') + ')', {});
 const sourceStatus = vm.runInNewContext('(' + html.slice(sourceStart, sourceEnd).replace(/^function financialControlSourceStatus/, 'function') + ')', {});
 
+const openingStart = html.indexOf('function financialControlOpeningBalancesValid(rows){');
+const openingEnd = html.indexOf('\nasync function financialControlRefresh()', openingStart);
+assert.notEqual(openingStart, -1, 'opening-balance validator must exist');
+assert.notEqual(openingEnd, -1, 'opening-balance validator must be isolated');
+const openingBalancesValid = vm.runInNewContext('(' + html.slice(openingStart, openingEnd).replace(/^function financialControlOpeningBalancesValid/, 'function') + ')', {});
+
+test('financial report fails closed for missing or non-numeric fund opening balances', () => {
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:0}]), true, 'zero is a valid opening balance');
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:'125.50'}]), true, 'numeric database strings are valid');
+  assert.equal(openingBalancesValid([]), true, 'an empty visible fund set has no invalid opening values');
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:null}]), false);
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:undefined}]), false);
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:''}]), false);
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:'not-a-number'}]), false);
+  assert.equal(openingBalancesValid([{id:'F1',opening_balance:10},{id:'F2',opening_balance:null}]), false);
+  const refreshStart = html.indexOf('async function financialControlRefresh(){');
+  const refreshEnd = html.indexOf('\nfunction financialControlSourceStatus', refreshStart);
+  const refresh = html.slice(refreshStart, refreshEnd);
+  assert.ok(refresh.indexOf('financialControlOpeningBalancesValid(fundRows)') < refresh.indexOf('FIN_CONTROL.data=data'),
+    'invalid opening balances must block the report before publishing its snapshot');
+  assert.ok(refresh.includes('opening:Number(f.opening_balance)}'),
+    'validated opening balances must not silently fall back to zero');
+  assert.ok(refresh.includes('if(!fundRows.length)throw new Error('), 'an empty RLS-visible fund set must not be presented as zero financial totals');
+  assert.ok(html.includes('เฉพาะข้อมูลที่บัญชีนี้อ่านได้ตาม RLS'), 'financial KPI labels must disclose that totals are RLS-scoped');
+  assert.ok(html.includes('ยอดรับ–จ่ายจากข้อมูลที่บัญชีนี้อ่านได้ตาม RLS'), 'report heading must not imply organization-wide coverage');
+});
+
 test('financial totals are isolated by fund and include opening balances', () => {
   const result = snapshot({
     funds: [{id:'F1',name:'กองทุนหนึ่ง',opening:1000},{id:'F2',name:'กองทุนสอง',opening:200}],
@@ -328,9 +355,19 @@ test('legacy finance adapter preserves missing payment statuses without inventin
   );
 });
 
+test('financial report discloses independently-read table snapshots and scoped RLS coverage', () => {
+  const reportStart = html.indexOf("รายงานจาก Supabase Production · อ่านอย่างเดียว");
+  assert.notEqual(reportStart, -1, 'financial report disclosure must exist');
+  const report = html.slice(reportStart, reportStart + 1200);
+  assert.match(report, /แต่ละตารางถูกอ่านแยกคำขอ/);
+  assert.match(report, /ไม่ใช่ภาพข้อมูล ณ เวลาเดียวกัน/);
+  assert.match(report, /ไม่ใช่หลักฐานปิดบัญชีหรือการกระทบยอด/);
+  assert.match(report, /รายงานอาจไม่ใช่ภาพรวมทุกตำบล/);
+});
+
 
 const readTableStart = html.indexOf('async function financialControlReadTable(table,projection){');
-const readTableEnd = html.indexOf('\nasync function financialControlRefresh()', readTableStart);
+const readTableEnd = html.indexOf('\nfunction financialControlOpeningBalancesValid(rows){', readTableStart);
 assert.notEqual(readTableStart, -1, 'financial table reader must exist');
 assert.notEqual(readTableEnd, -1, 'financial table reader must end before refresh handler');
 const readTableSource = html.slice(readTableStart, readTableEnd);
