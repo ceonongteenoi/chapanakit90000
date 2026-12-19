@@ -4,6 +4,9 @@
 
 begin;
 
+-- Keep pgcrypto in a known schema because SECURITY DEFINER uses a restricted search_path.
+create extension if not exists pgcrypto with schema public;
+
 create role v10180_authenticated nologin;
 create role v10180_sync_executor nologin;
 
@@ -117,7 +120,7 @@ begin
   end if;
 
   perform set_config('v10180.scope_key', v_scope, true);
-  v_hash := encode(digest(convert_to(p_payload::text, 'UTF8'), 'sha256'), 'hex');
+  v_hash := encode(public.digest(convert_to(p_payload::text, 'UTF8'), 'sha256'), 'hex');
 
   insert into v10180_fixture.operation_ledger(operation_key, payload_hash, actor_id, scope_key, status)
   values (p_operation_key, v_hash, v_actor, v_scope, 'processing')
