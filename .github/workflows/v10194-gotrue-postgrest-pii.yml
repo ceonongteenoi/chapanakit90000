@@ -143,13 +143,27 @@ jobs:
               if exists (
                 select 1
                 from (
-                  select prev_hash, lag(event_hash) over (order by id) as prior_hash,
+                  select prev_hash,event_hash,event_at,actor_id,actor_role,action,
+                         entity_type,entity_id,changed_fields,
+                         lag(event_hash) over (order by id) as prior_hash,
                          row_number() over (order by id) as rn
                   from v10194_fixture.audit_events
                 ) chain
                 where (rn=1 and prev_hash<>'GENESIS')
                    or (rn>1 and prev_hash<>prior_hash)
-              ) then raise exception 'PII_READ audit hash chain is discontinuous'; end if;
+                   or event_hash <> encode(extensions.digest(convert_to(
+                        prev_hash || '|' || event_at::text || '|' || actor_id::text || '|' ||
+                        actor_role || '|' || action || '|' || entity_type || '|' ||
+                        entity_id || '|' || array_to_string(changed_fields,'|'),
+                        'UTF8'),'sha256'),'hex')
+                   or action <> 'PII_READ'
+                   or entity_type <> 'v67_applications'
+                   or changed_fields <> array['address','beneficiary','contact','identity']::text[]
+              ) then raise exception 'PII_READ audit hash chain/format is invalid'; end if;
+              if exists (
+                select 1 from v10194_fixture.audit_events
+                where metadata::text ~* '(1234567890123|0000000000|SYNTHETIC-SECRET)'
+              ) then raise exception 'PII data leaked into audit metadata'; end if;
             end
             \$audit_chain\$;
           "
