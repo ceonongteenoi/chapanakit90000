@@ -139,6 +139,13 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10178-fund-purpose-boundary.sql
           node --test tests/v10178-fund-purpose-boundary.test.mjs
 
+      - name: Verify disposable Atomic Sync transaction prototype
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker cp tests/postgres/v10180-atomic-sync-prototype.sql "$pg_container:/tmp/v10180-atomic-sync-prototype.sql"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10180-atomic-sync-prototype.sql
+
       - name: Verify V101.54 migration contract
         run: node --test tests/v10154-member-fund-hardening.test.mjs
 
