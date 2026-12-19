@@ -74,7 +74,7 @@ using (
         p.app_role='admin'
         or (p.app_role='registrar'
             and p.permission_overrides->>'applications.read'='true'
-            and p.tambon_id=v10192_fixture.applications.tambon_id)
+            and p.tambon_id=applications.tambon_id)
       )
   )
 );
