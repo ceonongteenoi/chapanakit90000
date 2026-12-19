@@ -37,8 +37,19 @@ create table v10194_fixture.applications (
   applicant_data jsonb not null
 );
 create table v10194_fixture.audit_events (
-  id bigint generated always as identity primary key, actor_id uuid not null,
-  action text not null, entity_id text not null, prev_hash text not null, event_hash text not null
+  id bigint generated always as identity primary key,
+  event_at timestamptz not null,
+  actor_id uuid not null,
+  actor_role text not null,
+  action text not null,
+  entity_type text not null,
+  entity_id text not null,
+  tambon_id uuid,
+  changed_fields text[] not null default '{}',
+  request_id text,
+  prev_hash text not null,
+  event_hash text not null,
+  metadata jsonb not null default '{}'::jsonb
 );
 insert into v10194_fixture.applications values
  ('99999999-9999-4999-8999-999999999999','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -79,20 +90,37 @@ returns jsonb language plpgsql security definer set search_path=''
 as $fn$
 declare
   v_actor uuid := auth.uid();
+  v_actor_role text;
   v_app v10194_fixture.applications%rowtype;
+  v_event_at timestamptz := clock_timestamp();
+  v_changed_fields text[] := array['address','beneficiary','contact','identity'];
   v_prev text;
   v_hash text;
 begin
   if v_actor is null then raise insufficient_privilege using message='authenticated_actor_required'; end if;
+  select p.app_role into v_actor_role
+  from v10194_fixture.profiles p
+  where p.user_id=v_actor and p.is_active=true;
+  if not found then raise insufficient_privilege using message='active_profile_required'; end if;
   select a.* into v_app from v10194_fixture.applications a where a.id=p_application_id;
   if not found then raise insufficient_privilege using message='application_scope_denied'; end if;
   perform pg_advisory_xact_lock(hashtext('v67_audit_chain'));
-  select e.event_hash into v_prev from v10194_fixture.audit_events e order by e.id desc limit 1;
-  v_prev := coalesce(v_prev,'GENESIS');
+  select coalesce(e.event_hash,'GENESIS') into v_prev
+  from v10194_fixture.audit_events e order by e.id desc limit 1;
+  if v_prev is null then v_prev := 'GENESIS'; end if;
   v_hash := encode(extensions.digest(convert_to(
-    v_prev || '|' || v_actor::text || '|PII_READ|' || v_app.id::text,'UTF8'),'sha256'),'hex');
-  insert into v10194_fixture.audit_events(actor_id,action,entity_id,prev_hash,event_hash)
-  values(v_actor,'PII_READ',v_app.id::text,v_prev,v_hash);
+    v_prev || '|' || v_event_at::text || '|' || coalesce(v_actor::text,'SYSTEM') || '|' ||
+    coalesce(v_actor_role,'') || '|PII_READ|v67_applications|' ||
+    coalesce(v_app.id::text,'') || '|' ||
+    array_to_string(coalesce(v_changed_fields,'{}'),'|'),
+    'UTF8'),'sha256'),'hex');
+  insert into v10194_fixture.audit_events(
+    event_at,actor_id,actor_role,action,entity_type,entity_id,tambon_id,
+    changed_fields,request_id,prev_hash,event_hash,metadata
+  ) values (
+    v_event_at,v_actor,v_actor_role,'PII_READ','v67_applications',v_app.id::text,
+    v_app.tambon_id,v_changed_fields,null,v_prev,v_hash,'{}'::jsonb
+  );
   return jsonb_build_object(
     'id',v_app.id,'applicationNo',v_app.application_no,
     'idCardLast4',right(regexp_replace(coalesce(v_app.applicant_data->>'idc',''),'[^0-9]','','g'),4)
