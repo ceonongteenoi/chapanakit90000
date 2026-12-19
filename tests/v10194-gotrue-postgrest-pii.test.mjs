@@ -8,6 +8,13 @@ const applicationId = '99999999-9999-4999-8999-999999999999';
 const password = 'V10194-Synthetic-Only-Password-2026!';
 assert.ok(pgContainer, 'PG_CONTAINER_ID must be set');
 
+function sql(query) {
+  return execFileSync('docker', [
+    'exec', '-i', pgContainer, 'psql', '-U', 'postgres', '-d', 'app_test',
+    '-v', 'ON_ERROR_STOP=1', '-Atc', query,
+  ], { encoding: 'utf8' }).trim();
+}
+
 function decodePayload(jwt) {
   const parts = jwt.split('.');
   assert.equal(parts.length, 3, 'GoTrue must return a JWT');
@@ -48,9 +55,9 @@ function uuid(value) {
 const seedSql = [
   "insert into v10194_fixture.profiles(user_id,app_role,is_active,tambon_id,permission_overrides) values",
   "('" + uuid(admin.id) + "','admin',true,null,'{}'),",
-  "('" + uuid(sameTambon.id) + "','registrar',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{\"applications.read\":true}'),",
-  "('" + uuid(otherTambon.id) + "','registrar',true,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','{\"applications.read\":true}'),",
-  "('" + uuid(inactive.id) + "','registrar',false,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{\"applications.read\":true}');"
+  "('" + uuid(sameTambon.id) + "','registrar',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{\\"applications.read\\":true}'),",
+  "('" + uuid(otherTambon.id) + "','registrar',true,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','{\\"applications.read\\":true}'),",
+  "('" + uuid(inactive.id) + "','registrar',false,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{\\"applications.read\\":true}');"
 ].join('\n');
 execFileSync('docker', [
   'exec', '-i', pgContainer, 'psql', '-U', 'postgres', '-d', 'app_test', '-v', 'ON_ERROR_STOP=1'
@@ -97,4 +104,20 @@ const directRead = await fetch(postgrestUrl + '/applications?id=eq.' + applicati
   },
 });
 assert.notEqual(directRead.status, 200, 'authenticated role must not read application table directly');
-process.stdout.write('V101.94 GoTrue-issued JWT integration passed.\\n');
+
+// A failed audit insert must abort the RPC and roll back the protected read.
+const auditBeforeFailure = Number(sql("select count(*) from v10194_fixture.audit_events where action='PII_READ'"));
+sql("create or replace function v10194_fixture.reject_audit_insert() returns trigger language plpgsql as $$ begin raise exception 'synthetic_audit_failure'; end $$; create trigger reject_audit_insert before insert on v10194_fixture.audit_events for each row execute function v10194_fixture.reject_audit_insert();");
+const auditFailure = await rpc(admin.token);
+assert.notEqual(auditFailure.status, 200, 'PII read must fail when audit append fails');
+const auditAfterFailure = Number(sql("select count(*) from v10194_fixture.audit_events where action='PII_READ'"));
+assert.equal(auditAfterFailure, auditBeforeFailure, 'failed audit append must not leave a PII_READ audit row');
+sql("drop trigger reject_audit_insert on v10194_fixture.audit_events; drop function v10194_fixture.reject_audit_insert();");
+
+// Concurrent reads must all succeed and serialize the append-only audit hash chain.
+const concurrentReads = await Promise.all(Array.from({ length: 5 }, () => rpc(sameTambon.token)));
+assert.ok(concurrentReads.every(response => response.status === 200), 'all concurrent authorized reads must succeed');
+const finalAuditCount = Number(sql("select count(*) from v10194_fixture.audit_events where action='PII_READ'"));
+assert.equal(finalAuditCount, 7, 'two initial reads plus five concurrent reads must produce seven audit rows');
+
+process.stdout.write('V101.94 GoTrue-issued JWT integration, audit rollback, and concurrency passed.\\n');
