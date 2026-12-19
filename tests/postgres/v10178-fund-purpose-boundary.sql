@@ -191,23 +191,23 @@ $$;
 -- The same purpose boundary must apply to every authenticated business role.
 -- These roles have direct INSERT grants; the trigger, not UI/Sync, rejects F5.
 set local role v10178_admin;
-do $ begin
+do $$ begin
   begin
     insert into v10178_fixture.member_funds values ('M-2','SYN-WELFARE','active');
     raise exception 'FAIL: Admin-like role bypassed collection-only purpose';
   exception when check_violation then null; end;
   insert into v10178_fixture.fund_collections values ('COL-ADMIN','SYN-WELFARE');
-end $;
+end $$;
 reset role;
 
 set local role v10178_registrar;
-do $ begin
+do $$ begin
   begin
     insert into v10178_fixture.member_funds values ('M-2','SYN-WELFARE','active');
     raise exception 'FAIL: Registrar-like role bypassed collection-only purpose';
   exception when check_violation then null; end;
   insert into v10178_fixture.fund_collections values ('COL-REG','SYN-WELFARE');
-end $;
+end $$;
 reset role;
 
 -- Historical ended relationship is retained and remains eligible in this
