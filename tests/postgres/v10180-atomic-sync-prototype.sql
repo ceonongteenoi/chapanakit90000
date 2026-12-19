@@ -7,6 +7,29 @@ begin;
 create role v10180_authenticated nologin;
 create role v10180_sync_executor nologin;
 
+-- The bootstrap may install pgcrypto outside public (for example, extensions).
+-- Discover its actual schema and grant only the executor the required access.
+do $pgcrypto_access$
+declare
+  v_schema text;
+begin
+  select n.nspname into v_schema
+  from pg_extension e
+  join pg_namespace n on n.oid = e.extnamespace
+  where e.extname = 'pgcrypto';
+
+  if v_schema is null then
+    raise exception 'pgcrypto_extension_not_installed';
+  end if;
+
+  execute format('grant usage on schema %I to v10180_sync_executor', v_schema);
+  execute format(
+    'grant execute on function %I.digest(bytea, text) to v10180_sync_executor',
+    v_schema
+  );
+end
+$pgcrypto_access$;
+
 create schema v10180_fixture;
 revoke all on schema v10180_fixture from public;
 grant usage on schema v10180_fixture to v10180_authenticated, v10180_sync_executor;
@@ -91,6 +114,7 @@ declare
   v_actor uuid;
   v_scope text;
   v_hash text;
+  v_digest_schema text;
   v_existing_hash text;
   v_existing_actor uuid;
   v_existing_scope text;
@@ -117,7 +141,18 @@ begin
   end if;
 
   perform set_config('v10180.scope_key', v_scope, true);
-  v_hash := encode(digest(convert_to(p_payload::text, 'UTF8'), 'sha256'), 'hex');
+  select n.nspname into v_digest_schema
+  from pg_extension e
+  join pg_namespace n on n.oid = e.extnamespace
+  where e.extname = 'pgcrypto';
+
+  if v_digest_schema is null then
+    raise exception 'pgcrypto_extension_not_installed';
+  end if;
+
+  execute format('select encode(%I.digest($1, $2), ''hex'')', v_digest_schema)
+    into v_hash
+    using convert_to(p_payload::text, 'UTF8'), 'sha256';
 
   insert into v10180_fixture.operation_ledger(operation_key, payload_hash, actor_id, scope_key, status)
   values (p_operation_key, v_hash, v_actor, v_scope, 'processing')
