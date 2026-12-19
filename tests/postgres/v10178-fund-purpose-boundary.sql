@@ -231,8 +231,8 @@ begin
   if (select count(*) from v10178_fixture.applications) <> 1 then
     raise exception 'Expected one membership application fixture';
   end if;
-  if (select count(*) from v10178_fixture.fund_collections) <> 1 then
-    raise exception 'Expected one collection-only fund collection fixture';
+  if (select count(*) from v10178_fixture.fund_collections) <> 3 then
+    raise exception 'Expected original and Admin/Registrar collection fixtures';
   end if;
 end
 $$;
