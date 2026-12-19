@@ -129,7 +129,9 @@ begin
 end
 $fn$;
 
+grant create on schema v10192_fixture to v10192_pii_executor;
 alter function v10192_fixture.read_application(uuid) owner to v10192_pii_executor;
+revoke create on schema v10192_fixture from v10192_pii_executor;
 revoke all on function v10192_fixture.read_application(uuid) from public;
 grant execute on function v10192_fixture.read_application(uuid) to authenticated;
 
