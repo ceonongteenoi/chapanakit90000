@@ -43,7 +43,7 @@ assert.notEqual(readEnd, -1, 'Disposable PII RPC fixture must terminate');
 const readFunction = fixture.slice(readStart, readEnd);
 assert.match(readFunction, /pg_advisory_xact_lock\(hashtext\('v67_audit_chain'\)\)/);
 assert.match(readFunction, /v_prev \|\| '\|' \|\| v_event_at::text \|\| '\|' \|\| coalesce\(v_actor::text,'SYSTEM'\)/);
-assert.match(readFunction, /coalesce\\(v_actor_role,''\\) \\|\\| '\\|PII_READ\\|v67_applications\\|'/);
+assert.match(readFunction, /coalesce\(v_actor_role,''\) \|\| '\|PII_READ\|v67_applications\|'/);
 assert.match(readFunction, /array_to_string\(coalesce\(v_changed_fields,'\{\}'\),'\|'\)/);
 assert.match(readFunction, /array\['address','beneficiary','contact','identity'\]/);
 assert.match(readFunction, /'v67_applications'/);
