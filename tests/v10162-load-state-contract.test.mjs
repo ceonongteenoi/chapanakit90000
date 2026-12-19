@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../index.html", import.meta.url), "utf8");
-const adapter = source.match(/const V67Adapter=\(\(\)=>\{[\s\S]*?\n\}\)\(\);/)?.[0];
+const adapter = source.match(/const V67Adapter\s*=\s*\(\(\)=>\{[\s\S]*?\n\}\)\(\);/)?.[0];
 const stateCommit = source.match(/async function v67LoadIntoState\(\)\{[^}]+\}/)?.[0];
 
 test("V101.62 exposes explicit per-table load states without empty fallbacks", () => {
