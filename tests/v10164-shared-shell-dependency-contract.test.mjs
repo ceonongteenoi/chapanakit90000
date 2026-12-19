@@ -18,7 +18,7 @@ const renderTop = block("function renderTop(){", "function render(){");
 const render = block("function render(){", "function post(){");
 const post = block("function post(){", "function loginStats(){");
 const adminRefresh = block("async function adminIntelRefresh(){", "V.adminIntel=function(){");
-const adminPage = block("V.adminIntel=function(){", "/* =====");
+const adminPage = block("V.adminIntel=function(){", "A.adminIntelRefresh=adminIntelRefresh;");
 
 test("V101.64 keeps shared shell dependencies explicit", () => {
   assert.match(renderTop, /S\.notes\.filter/);
