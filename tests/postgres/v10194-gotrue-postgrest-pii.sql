@@ -93,7 +93,7 @@ declare
   v_actor_role text;
   v_app v10194_fixture.applications%rowtype;
   v_event_at timestamptz := clock_timestamp();
-  v_changed_fields text[] := array['identity','contact','address','beneficiary'];
+  v_changed_fields text[] := array['address','beneficiary','contact','identity'];
   v_prev text;
   v_hash text;
 begin
