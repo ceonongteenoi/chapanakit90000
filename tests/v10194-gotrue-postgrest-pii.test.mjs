@@ -43,10 +43,15 @@ async function signUp(label) {
 }
 
 const actors = await Promise.all([
-  signUp('admin'), signUp('registrar-same'),
-  signUp('registrar-other'), signUp('registrar-inactive'),
+  signUp('admin'),
+  signUp('registrar-tambon-a'), signUp('registrar-tambon-b'),
+  signUp('registrar-tambon-c'), signUp('registrar-tambon-d'),
+  signUp('registrar-inactive'),
+  signUp('executive'), signUp('treasurer'), signUp('collector'),
+  signUp('auditor'), signUp('member'),
 ]);
-const admin = actors[0], sameTambon = actors[1], otherTambon = actors[2], inactive = actors[3];
+const [admin, registrarA, registrarB, registrarC, registrarD, inactive,
+  executive, treasurer, collector, auditor, member] = actors;
 
 function uuid(value) {
   assert.match(value, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
@@ -55,9 +60,16 @@ function uuid(value) {
 const seedSql = [
   "insert into v10194_fixture.profiles(user_id,app_role,is_active,tambon_id,permission_overrides) values",
   "('" + uuid(admin.id) + "','admin',true,null,'{}'),",
-  "('" + uuid(sameTambon.id) + "','registrar',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',jsonb_build_object('applications.read',true)),",
-  "('" + uuid(otherTambon.id) + "','registrar',true,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',jsonb_build_object('applications.read',true)),",
-  "('" + uuid(inactive.id) + "','registrar',false,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',jsonb_build_object('applications.read',true));"
+  "('" + uuid(registrarA.id) + "','registrar',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',jsonb_build_object('applications.read',true)),",
+  "('" + uuid(registrarB.id) + "','registrar',true,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',jsonb_build_object('applications.read',true)),",
+  "('" + uuid(registrarC.id) + "','registrar',true,'cccccccc-cccc-4ccc-8ccc-cccccccccccc',jsonb_build_object('applications.read',true)),",
+  "('" + uuid(registrarD.id) + "','registrar',true,'dddddddd-dddd-4ddd-8ddd-dddddddddddd',jsonb_build_object('applications.read',true)),",
+  "('" + uuid(inactive.id) + "','registrar',false,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',jsonb_build_object('applications.read',true)),",
+  "('" + uuid(executive.id) + "','executive',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',jsonb_build_object('applications.read',true)),",
+  "('" + uuid(treasurer.id) + "','treasurer',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',jsonb_build_object('applications.read',true)),",
+  "('" + uuid(collector.id) + "','collector',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',jsonb_build_object('applications.read',true)),",
+  "('" + uuid(auditor.id) + "','auditor',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',jsonb_build_object('applications.read',true)),",
+  "('" + uuid(member.id) + "','member',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',jsonb_build_object('applications.read',true));"
 ].join('\n');
 execFileSync('docker', [
   'exec', '-i', pgContainer, 'psql', '-U', 'postgres', '-d', 'app_test', '-v', 'ON_ERROR_STOP=1'
@@ -76,7 +88,7 @@ async function rpc(token) {
   });
 }
 
-const allowed = await rpc(sameTambon.token);
+const allowed = await rpc(registrarA.token);
 assert.equal(allowed.status, 200, 'GoTrue-issued same-tambon Registrar JWT should be authorized');
 const dto = await allowed.json();
 assert.equal(dto.applicationNo, 'APP-SYN-004');
@@ -84,14 +96,19 @@ assert.equal(dto.idCardLast4, '0123');
 for (const field of ['health', 'phone', 'idc']) {
   assert.equal(field in dto, false, 'DTO must not expose ' + field);
 }
-for (const [label, actor] of [['cross-tambon Registrar', otherTambon], ['inactive Registrar', inactive]]) {
+for (const [label, actor] of [
+  ['Registrar in tambon B', registrarB], ['Registrar in tambon C', registrarC],
+  ['Registrar in tambon D', registrarD], ['inactive Registrar', inactive],
+  ['Executive', executive], ['Treasurer', treasurer], ['Collector', collector],
+  ['Auditor', auditor], ['Member', member],
+]) {
   const response = await rpc(actor.token);
-  assert.notEqual(response.status, 200, label + ' must be denied');
+  assert.notEqual(response.status, 200, label + ' must be denied application PII access');
 }
 const adminResponse = await rpc(admin.token);
 assert.equal(adminResponse.status, 200, 'GoTrue-issued Admin JWT should be authorized');
 
-const tamperedParts = sameTambon.token.split('.');
+const tamperedParts = registrarA.token.split('.');
 tamperedParts[2] = Buffer.alloc(32, 0).toString('base64url');
 const invalidResponse = await rpc(tamperedParts.join('.'));
 assert.equal(invalidResponse.status, 401, 'tampered GoTrue-issued JWT must be rejected');
@@ -115,7 +132,7 @@ assert.equal(auditAfterFailure, auditBeforeFailure, 'failed audit append must no
 sql("drop trigger reject_audit_insert on v10194_fixture.audit_events; drop function v10194_fixture.reject_audit_insert();");
 
 // Concurrent reads must all succeed and serialize the append-only audit hash chain.
-const concurrentReads = await Promise.all(Array.from({ length: 5 }, () => rpc(sameTambon.token)));
+const concurrentReads = await Promise.all(Array.from({ length: 5 }, () => rpc(registrarA.token)));
 assert.ok(concurrentReads.every(response => response.status === 200), 'all concurrent authorized reads must succeed');
 const finalAuditCount = Number(sql("select count(*) from v10194_fixture.audit_events where action='PII_READ'"));
 assert.equal(finalAuditCount, 7, 'two initial reads plus five concurrent reads must produce seven audit rows');
