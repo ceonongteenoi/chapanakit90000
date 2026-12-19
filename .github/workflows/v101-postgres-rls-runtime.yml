@@ -147,6 +147,13 @@ jobs:
           docker cp tests/postgres/v10180-atomic-sync-prototype.sql "$pg_container:/tmp/v10180-atomic-sync-prototype.sql"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10180-atomic-sync-prototype.sql
 
+      - name: Verify disposable atomic PII read-and-audit transaction prototype
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker cp tests/postgres/v10191-pii-read-audit-atomic.sql "$pg_container:/tmp/v10191-pii-read-audit-atomic.sql"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10191-pii-read-audit-atomic.sql
+
       - name: Verify concurrent Atomic Sync idempotency in disposable PostgreSQL
         run: |
           set -euo pipefail
