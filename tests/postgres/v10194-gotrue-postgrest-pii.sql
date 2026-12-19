@@ -119,7 +119,7 @@ begin
     changed_fields,request_id,prev_hash,event_hash,metadata
   ) values (
     v_event_at,v_actor,v_actor_role,'PII_READ','v67_applications',v_app.id::text,
-    v_app.tambon_id,null,v_prev,v_hash,'{}'::jsonb
+    v_app.tambon_id,v_changed_fields,null,v_prev,v_hash,'{}'::jsonb
   );
   return jsonb_build_object(
     'id',v_app.id,'applicationNo',v_app.application_no,
