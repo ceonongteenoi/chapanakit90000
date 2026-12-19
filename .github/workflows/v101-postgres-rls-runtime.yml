@@ -131,6 +131,14 @@ jobs:
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v101-rls-runtime.sql
 
+      - name: Verify disposable fund-purpose boundary prototype
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker cp tests/postgres/v10178-fund-purpose-boundary.sql "$pg_container:/tmp/v10178-fund-purpose-boundary.sql"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10178-fund-purpose-boundary.sql
+          node --test tests/v10178-fund-purpose-boundary.test.mjs
+
       - name: Verify V101.54 migration contract
         run: node --test tests/v10154-member-fund-hardening.test.mjs
 
