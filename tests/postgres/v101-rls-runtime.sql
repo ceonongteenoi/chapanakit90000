@@ -11,7 +11,8 @@ insert into auth.users (id, raw_app_meta_data, raw_user_meta_data) values
   ('77777777-7777-4777-8777-777777777777', '{"app_role":"registrar"}', '{"display_name":"RLS Test Registrar PaFaek"}'),
   ('88888888-8888-4888-8888-888888888888', '{"app_role":"registrar"}', '{"display_name":"RLS Test Registrar DonTan"}'),
   ('99999999-9999-4999-8999-999999999999', '{"app_role":"collector"}', '{"display_name":"RLS Test Collector"}'),
-  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '{"app_role":"member"}', '{"display_name":"RLS Test Member"}');
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '{"app_role":"member"}', '{"display_name":"RLS Test Member"}'),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '{"app_role":"registrar"}', '{"display_name":"RLS Test Registrar NongBua"}');
 
 update public.v67_profiles
 set tambon_id = (select id from public.v67_tambons where code = 'BAN_LAO')
@@ -24,6 +25,10 @@ update public.v67_profiles
 set tambon_id = (select id from public.v67_tambons where code = 'NONG_BUA'),
     permission_overrides = '{"funds.update":true}'::jsonb
 where user_id = '66666666-6666-4666-8666-666666666666';
+
+update public.v67_profiles
+set tambon_id = (select id from public.v67_tambons where code = 'NONG_BUA')
+where user_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
 update public.v67_profiles
 set tambon_id = (select id from public.v67_tambons where code = 'PA_FAEK')
@@ -344,6 +349,20 @@ begin
   end if;
 end
 $$;
+rollback;
+
+-- Registrar in NongBua sees only the NongBua application.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', true);
+do $
+begin
+  if (select count(*) from public.v67_applications) <> 1
+     or not exists (select 1 from public.v67_applications where application_no='RLS-TEST-NONG-BUA') then
+    raise exception 'NongBua Registrar must see only the NongBua application';
+  end if;
+end
+$;
 rollback;
 
 -- Registrar in PaFaek sees only the PaFaek application.
