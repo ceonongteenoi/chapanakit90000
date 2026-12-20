@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - "audit/v101-migration-replay-safety"
+      - "feat/v10163-admin-correction-idempotency"
     paths:
       - "supabase/migrations/**"
       - "docs/v101-migration-replay-safety-inventory.md"
