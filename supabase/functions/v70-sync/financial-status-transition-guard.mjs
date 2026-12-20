@@ -1,12 +1,22 @@
 /**
- * Containment guard for the generic v70-sync CRUD endpoint.
+ * Containment guards for the generic v70-sync CRUD endpoint.
  *
- * This endpoint is not an atomic financial command. Until a dedicated
- * database-owned command binds authorization, approval, state transition,
- * audit and idempotency in one transaction, it must not confirm collections
- * or advance financial workflow statuses.
+ * Application lifecycle writes are disabled here until dedicated transactional
+ * commands exist. Financial workflow transitions are also denied until a
+ * database-owned command binds authorization, state transition, audit and
+ * idempotency in one transaction.
  */
 export function evaluateGenericFinancialStatusTransition({ operation, entity, payload = {} }) {
+  // The application entity has no normalized fund_id and no dedicated
+  // transactional workflow in this branch. Fail closed for insert/update/delete.
+  if (entity === "application") {
+    return {
+      allowed: false,
+      code: "APPLICATION_REQUIRES_DEDICATED_WORKFLOW",
+      message: "การบันทึกใบสมัครผ่าน Sync ทั่วไปถูกระงับชั่วคราวจนกว่าจะมี Workflow เฉพาะที่ตรวจสอบกองทุนและบันทึกประวัติอย่างปลอดภัย",
+    };
+  }
+
   const statusField = {
     payment: "payment_status",
     donation: "payment_status",
