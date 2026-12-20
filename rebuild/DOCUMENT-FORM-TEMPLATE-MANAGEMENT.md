@@ -223,3 +223,31 @@ The CAPA Effectiveness Review Center records whether an approved corrective/prev
 
 ### Acceptance gate
 Production enablement requires an approved CAPA policy, measurable acceptance criteria, independent-review authority matrix, server-side scope and authorization, immutable append-only review history, evidence verification, follow-up ownership and scheduling, recurrence handling, residual-risk acceptance, and end-to-end effectiveness drills. This contract does not authorize Production writes, source incident closure, actual corrective actions, deployment, or receipt issuance.
+
+
+## 31. Governance & Approval Workflow
+
+The Governance & Approval Workflow Center is a proposed approval register that coordinates decisions across Incident, RCA, CAPA planning, CAPA effectiveness, and incident-closure recommendations. The current UI uses synthetic fixtures and browser memory only. It does not grant real approval authority or mutate source records.
+
+### Request types and lifecycle
+- Support distinct request types: independent RCA review, CAPA plan approval, CAPA effectiveness sign-off, and incident-closure recommendation. Each request must link to the relevant incident and, where applicable, the RCA, CAPA action/version, evidence references, fund/tambon scope, severity, requester, owner, and decision criteria.
+- Proposed lifecycle: Draft → Submitted → In review → Approved / Rejected / Changes requested. A changes-requested item may be resubmitted as a new decision event. Approved and rejected decisions are terminal for that request version; a materially changed proposal requires a new linked version/request rather than rewriting the prior decision.
+- Every transition records actor, timestamp, action, reason, evidence references, request/version ID, scope, outcome, and correlation ID. Decision history is append-only. Corrections are new linked events and must not erase prior decisions.
+- A request to recommend incident closure is not incident closure. The incident's own authorized closure workflow remains separate and must verify RCA findings, CAPA disposition, residual-risk acceptance, required authority, and immutable incident audit.
+
+### Separation of duties and authority
+- The requester must not approve their own request. The RCA investigator must not independently approve their own RCA findings. The CAPA owner must not approve the CAPA plan or certify its effectiveness.
+- High/critical incidents require an independent reviewer and any additional records/security owner approval specified by the approved authority matrix. Severity does not itself grant authority.
+- Approval requires documented criteria, a reasoned decision, and verified evidence references appropriate to the request type. CAPA effectiveness approval requires evidence demonstrating the stated acceptance criteria; completion claims alone are insufficient.
+- Rejection and changes-requested decisions require explicit reasons and, where relevant, remediation criteria, owner, and due date.
+- Admin privileges do not bypass scope, separation of duties, evidence verification, reason capture, or audit controls. Production authority is resolved server-side from the authenticated actor, capabilities, fund/tambon scope, and approved delegation—not from client-submitted identity fields.
+
+### Data integrity, privacy, and integration
+- Keep approval requests and decisions separate from source Incident, RCA, CAPA, member, finance, receipt, and evidence records. Do not allow this center to close incidents, alter RCA findings, edit CAPA outcomes, issue receipts, change balances, or modify evidence.
+- Pin source record versions and evidence references at submission and revalidate them at decision time. If a source version changes, evidence is unavailable, a legal hold conflicts, or audit recording fails, pause/fail closed and require a new review.
+- Append immutable audit events for creation, submission, review start, approval, rejection, changes requested, resubmission, supersession, and withdrawal. Include actor, timestamp, reason, source/version references, scope, outcome, and correlation ID; never copy private document contents, national identifiers, credentials, tokens, or signed URLs into logs.
+- Integrate with Incident Review, RCA, CAPA Effectiveness, User Access Administration, Security Monitoring, Document Access Audit, Legal Hold, Evidence Chain of Custody, and Notification & Task Center. Enforce least privilege and privacy by fund/tambon scope and member self-only rules where applicable.
+- The browser Sandbox is not a secure approval mechanism. Client-side checks are illustrative only and can be bypassed. Production must verify identity, authorization, reviewer independence, source versions, evidence integrity, legal-hold state, and append-only audit server-side for every operation.
+
+### Acceptance gate
+Production enablement requires an approved authority/delegation matrix, request/version model, server-side state machine and authorization, independent-review rules, verified evidence and source-version pinning, immutable decision history, notification/acknowledgement, legal-hold and retention integration, failure handling, and end-to-end tests for each request type and scope. This contract does not authorize Production writes, incident closure, evidence modification, financial changes, receipt issuance, deployment, or merge.
