@@ -14,6 +14,8 @@ const authorizationAudit = await readFile(new URL("docs/V10216-payment-proof-aut
 const authorizationAudit17 = await readFile(new URL("docs/V10217-payment-proof-role-and-fund-scope-audit.md", root), "utf8");
 const storageAudit18 = await readFile(new URL("docs/V10218-payment-proof-storage-boundary-audit.md", root), "utf8");
 const storageMigration = await readFile(new URL("supabase/migrations/20261128042701_shared_auth_role_based_kv.sql", root), "utf8");
+const authTrigger = await readFile(new URL("supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql", root), "utf8");
+const jwtProfileAudit19 = await readFile(new URL("docs/V10219-payment-proof-jwt-profile-consistency-audit.md", root), "utf8");
 const storageInventory = await readFile(new URL("docs/V10166-storage-object-metadata-scope-audit.md", root), "utf8");
 const storageContract = await readFile(new URL("docs/V10183-storage-authorization-boundary-contract.md", root), "utf8");
 const coreRls = await readFile(new URL("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql", root), "utf8");
@@ -172,4 +174,20 @@ test("V102.18 Storage policies are bucket-role based and do not bind objects to 
   assert.match(storageContract, /Legacy KV blobs/);
   assert.match(storageAudit18, /Storage authorization and payment-row RLS are independent boundaries/);
   assert.match(storageAudit18, /No object path or file content was inspected/);
+});
+
+
+test("V102.19 distinguishes JWT app_metadata role from current database profile role", () => {
+  assert.match(storageMigration, /auth\.jwt\(\) -> 'app_metadata' ->> 'app_role'/);
+  assert.match(coreRls, /create or replace function private\.v67_profile_role\(\)[\s\S]*?from public\.v67_profiles p[\s\S]*?p\.user_id=\(select auth\.uid\(\)\) and p\.is_active=true/);
+  assert.match(coreRls, /create policy v67_profiles_read[\s\S]*?user_id=\(select auth\.uid\(\)\).*private\.v67_profile_role\(\)='admin'/);
+  assert.match(authTrigger, /new\.raw_app_meta_data->>'app_role'/);
+  assert.match(authTrigger, /on conflict\(user_id\) do nothing/);
+  assert.match(authTrigger, /after insert on auth\.users/);
+  assert.match(htmlSync, /admin\.auth\.getUser\(token\)/);
+  assert.match(htmlSync, /\.from\("v67_profiles"\)[\s\S]*?\.eq\("user_id", actor\.id\)/);
+  assert.match(htmlSync, /profile\.is_active !== true/);
+  assert.match(jwtProfileAudit19, /different role sources/);
+  assert.match(jwtProfileAudit19, /does not synchronize later role changes/);
+  assert.match(jwtProfileAudit19, /Do not use public\.app_role\(\)/);
 });
