@@ -165,3 +165,33 @@ The exception center is a proposed incident-intake and review workflow. The curr
 
 ### Acceptance gate
 Production enablement requires an approved incident classification/severity policy, designated incident and records owners, server-derived identity and scope, immutable event history, private evidence preservation, tested containment/release controls, legal-hold integration, independent resolution for high-impact cases, owner notification, backup/restore coverage, and an end-to-end incident drill. This contract does not authorize Production changes, actual quarantine, access revocation, file deletion, deployment, or receipt issuance.
+
+## 29. Evidence Investigation & Root Cause Analysis
+
+The RCA center is a proposed investigation workspace linked to an exception/incident and its immutable evidence references. The current UI uses synthetic records and browser memory only. It does not investigate real incidents, modify evidence, determine fault, or close a real incident.
+
+### Investigation record and evidence discipline
+- Every investigation links to an incident ID, affected evidence IDs and immutable versions where available, fund/tambon scope, investigator, record owner, opened timestamp, status, and a reason/reference.
+- Separate confirmed facts, working hypotheses, and unknowns/evidence gaps in distinct fields. A statement is not a fact merely because it appears in an investigation note; production records must link each material fact to a source evidence reference and reviewer assessment.
+- Record the evidence reviewed, evidence not available, collection limitations, relevant custody/access events, affected scope, impact, contributing factors, and residual uncertainty.
+- Use neutral, non-accusatory language. An exception or anomaly is not proof of negligence, misconduct, tampering, or intent. Do not infer motive or assign blame from incomplete records.
+- Optional methods such as 5 Whys and Fishbone may help structure analysis, but they are not substitutes for source evidence, independent review, or a documented alternative-hypothesis assessment.
+- Preserve source records and prior investigation versions. Corrections and new findings are additive, linked revisions; never rewrite incident, evidence, custody, or audit history.
+
+### Root-cause and CAPA workflow
+- Consider cause domains independently: process gap, technical/storage issue, handoff/custody, permission/access, data-entry/identity, and external/unknown cause. Multiple contributing factors may coexist; do not force a single cause when evidence is insufficient.
+- For each corrective and preventive action (CAPA), record the action, rationale, responsible owner, due date, affected scope, approval where required, completion evidence, residual risk, and a later effectiveness-review date and outcome.
+- Distinguish immediate containment/correction from long-term prevention. A proposed action in the RCA workspace does not execute containment, change permissions, alter storage, or update the source system.
+- Investigation lifecycle is proposed as Draft → Investigating → Independent review → Closed. Closure requires a supported conclusion or explicit unresolved status, documented CAPA/accepted residual risk, and reviewer sign-off. High/critical incidents require a reviewer independent from the investigator; the requester/investigator must not approve their own high-impact closure.
+- A closed investigation can be reopened only through a new linked, audited revision/case event. Prior conclusions and review history remain visible and immutable.
+
+### Human review, AI boundaries, and governance
+- AI may assist with organizing evidence references, summarizing supplied facts, listing plausible hypotheses, identifying contradictions, and surfacing missing information. It must label generated content as suggestions and cite the underlying evidence references for human verification.
+- AI must not determine guilt, misconduct, intent, disciplinary outcome, or legal responsibility; it must not invent facts, promote a hypothesis to a fact, approve CAPA, or close an incident.
+- A qualified human investigator owns the assessment. An independent reviewer challenges evidence sufficiency, alternative explanations, scope, and CAPA. High/critical cases require records/security owner oversight under an approved authority matrix.
+- Require server-derived actor identity, capability and fund/tambon scope for every read/write/review action. Never trust client-supplied actor, role, scope, incident severity, or reviewer identity.
+- Append immutable events for investigation creation, evidence reviewed/added, hypothesis changes, findings, CAPA assignment/completion, independent review, closure, and reopening. Record actor, timestamp, reason, source references, outcome, and correlation ID without copying sensitive document contents or secrets into logs.
+- Restrict access to the incident's authorized scope. Respect privacy, private storage, retention schedules, active legal/investigation holds, and chain-of-custody requirements. Fail closed if identity, scope, evidence version, hold state, reviewer independence, or audit integrity cannot be verified.
+
+### Acceptance gate
+Production enablement requires an approved investigation policy and authority matrix, incident/evidence linkage, source-referenced findings, immutable version history, server-side authorization, independent review for high/critical cases, CAPA ownership and effectiveness checks, legal-hold and retention integration, privacy/security review, and end-to-end tests with synthetic data. This contract does not authorize Production writes, real incident closure, evidence alteration, disciplinary decisions, deployment, or receipt issuance.
