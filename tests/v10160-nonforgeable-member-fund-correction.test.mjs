@@ -48,6 +48,7 @@ test("PostgreSQL regression covers forged Admin/Treasurer GUC attempts and audit
   assert.match(postgresTest, /Forged Treasurer custom-GUC identity update/i);
   assert.match(postgresTest, /v10160_forced_command_audit_failure/i);
   assert.match(postgresTest, /One or more audit events survived a failed command audit/i);
+  assert.match(postgresTest, /Active relationship was reassigned to an inactive fund/i);
 });
 
 test("active relationship fund changes lock and recheck the target fund", () => {
