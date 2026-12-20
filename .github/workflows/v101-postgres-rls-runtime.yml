@@ -50,6 +50,10 @@ on:
       - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"
       - "supabase/migrations/20261218090000_v10154_harden_member_fund_relationships.sql"
       - "supabase/migrations/20261218091500_v10155_admin_member_fund_correction.sql"
+      - "supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql"
+      - "supabase/migrations/20261220133000_v10163_admin_correction_idempotency.sql"
+      - "tests/v10163-admin-correction-idempotency.test.mjs"
+      - "tests/postgres/v10163-admin-correction-idempotency.sql"
       - "tests/v10155-admin-member-fund-correction.test.mjs"
       - "tests/v10154-member-fund-hardening.test.mjs"
       - "tests/postgres/**"
@@ -280,6 +284,13 @@ jobs:
           docker cp tests/postgres/v10160-nonforgeable-member-fund-correction.sql "$pg_container:/tmp/v10160-nonforgeable-member-fund-correction.sql"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10160-nonforgeable-member-fund-correction.sql
 
+      - name: Verify V101.61 Admin correction RPC catalog security
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10161-correction-rpc-catalog.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10162-capability-mismatch-replay.sql
+
       - name: Verify V101.63 idempotent Admin correction contract
         run: node --test tests/v10163-admin-correction-idempotency.test.mjs
 
@@ -289,10 +300,3 @@ jobs:
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261220133000_v10163_admin_correction_idempotency.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10163-admin-correction-idempotency.sql
-
-      - name: Verify V101.61 Admin correction RPC catalog security
-        run: |
-          set -euo pipefail
-          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10161-correction-rpc-catalog.sql
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10162-capability-mismatch-replay.sql
