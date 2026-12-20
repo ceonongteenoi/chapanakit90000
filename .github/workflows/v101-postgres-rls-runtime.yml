@@ -40,6 +40,7 @@ on:
       - "docs/V10214-payment-identity-and-legacy-mapping-gap.md"
       - "docs/V10215-payment-legacy-crosswalk-and-shared-proof-design.md"
       - "docs/V10216-payment-proof-authorization-inheritance-audit.md"
+      - "docs/V10217-payment-proof-role-and-fund-scope-audit.md"
       - "index.html"
       - ".github/workflows/v101-postgres-rls-runtime.yml"
   push:
