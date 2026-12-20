@@ -49,6 +49,9 @@ on:
       - "docs/V10223-collector-proof-upload-replace-capability-audit.md"
       - "docs/V10224-payment-proof-visibility-retention-audit.md"
       - "tests/v10224-payment-proof-visibility-retention.test.mjs"
+      - "tests/v10225-legacy-storage-role-revocation.test.mjs"
+      - "docs/V10225-legacy-storage-role-revocation-audit.md"
+      - "supabase/migrations/20261129150514_v67_seed_funds_profiles_and_indexes.sql"
       - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
       - "docs/V10166-storage-object-metadata-scope-audit.md"
       - "docs/V10183-storage-authorization-boundary-contract.md"
@@ -182,6 +185,9 @@ jobs:
 
       - name: Verify V102.24 proof visibility and retention contract
         run: node --test tests/v10224-payment-proof-visibility-retention.test.mjs
+
+      - name: Verify V102.25 legacy Storage role revocation contract
+        run: node --test tests/v10225-legacy-storage-role-revocation.test.mjs
 
       - name: Verify V102.15 crosswalk and shared-proof constraints in disposable PostgreSQL
         run: |
