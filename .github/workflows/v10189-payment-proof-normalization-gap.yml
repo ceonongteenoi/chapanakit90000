@@ -1,0 +1,25 @@
+name: V101.89 payment proof normalization gap
+
+on:
+  push:
+    branches:
+      - audit/v10189-payment-proof-normalization-gap
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "supabase/migrations/**"
+      - "docs/V10189-payment-proof-normalization-gap.md"
+      - "tests/v10189-payment-proof-normalization-gap.test.mjs"
+      - ".github/workflows/v10189-payment-proof-normalization-gap.yml"
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/v10189-payment-proof-normalization-gap.test.mjs
