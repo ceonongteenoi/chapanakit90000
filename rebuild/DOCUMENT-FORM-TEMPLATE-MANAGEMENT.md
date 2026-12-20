@@ -251,3 +251,31 @@ The Governance & Approval Workflow Center is a proposed approval register that c
 
 ### Acceptance gate
 Production enablement requires an approved authority/delegation matrix, request/version model, server-side state machine and authorization, independent-review rules, verified evidence and source-version pinning, immutable decision history, notification/acknowledgement, legal-hold and retention integration, failure handling, and end-to-end tests for each request type and scope. This contract does not authorize Production writes, incident closure, evidence modification, financial changes, receipt issuance, deployment, or merge.
+
+
+## 32. Approval Authority Matrix & Delegation
+
+This center defines a proposed authority matrix and a controlled, time-bounded delegation register for Governance requests. It is a policy design and browser-only Sandbox. It does not grant real permissions, create accounts, or authorize Production actions.
+
+### Authority matrix
+- Maintain a versioned matrix by request type, action, role/capability, fund scope, tambon scope, severity tier, required co-approval, and separation-of-duties constraints.
+- Proposed role mapping for review: Reviewer for independent RCA review and CAPA effectiveness; Approver for CAPA plan and incident-closure recommendation; Admin may administer the workflow and may act in an approval seat only when the same independence and scope checks pass. Registrar, Treasurer, Auditor, and Member do not gain Governance approval authority by default.
+- High/critical matters require independent review and additional co-approval where the approved policy requires it. A single user must not satisfy two required approval seats. Admin status does not bypass requester, investigator, CAPA-owner, evidence, scope, or dual-control constraints.
+- The matrix must be approved by the organization’s designated governing authority before Production use. The Sandbox table is illustrative and not an adopted legal or organizational policy.
+
+### Delegation lifecycle and constraints
+- A delegation request is limited to one request type, one fund scope, one tambon scope (or explicitly all tambons only when the delegator has verified authority across all of them), one named delegator, one named delegate, a start/end date, and a documented reason.
+- Proposed lifecycle: Draft → Submitted → Active / Rejected → Revoked / Expired. Every transition is a separate append-only event. Revisions create a new linked delegation request; they do not overwrite prior approval or revocation history.
+- Delegator and delegate must be different identities. Approval must be performed by a separately authorized actor who is neither delegator nor delegate. Revocation requires the delegator or an independently authorized administrator and a reason.
+- Delegation cannot create or elevate a role, add capabilities the delegate does not already possess, expand the delegator’s verified fund/tambon scope, exceed the delegator’s own authority, or be sub-delegated. It is valid only for the specified request type, scope, and effective dates.
+- A delegated actor remains subject to all separation-of-duties rules. Delegation cannot permit a requester to approve their own request, an investigator to approve their own RCA, or a CAPA owner to approve their own plan/effectiveness result. High/critical dual-control requirements remain in force.
+
+### Backend authorization and audit
+- Resolve actor identity, active account status, base role, capabilities, scope, authority-matrix version, delegation status, and effective time server-side for every action. Never trust client-side role labels, actor text fields, dates, or scope values.
+- Check that the delegator has the authority being delegated and that the delegate has the required base capability and scope. Check for overlapping/conflicting delegations, account suspension, revoked authority, and policy version changes at decision time.
+- Record immutable events for delegation creation, submission, approval, rejection, activation, expiry, revocation, and attempted use. Include actor, delegation ID/version, matrix version, request type, fund/tambon scope, effective dates, reason, outcome, and correlation ID.
+- Fail closed when identity, authority, scope, effective date, independence, audit integrity, or policy version cannot be verified. Notify the relevant parties through the controlled Notification & Task Center; do not expose details beyond authorized scope.
+- Provide periodic review and automatic expiry checks in the backend. The Sandbox's date/status display does not run scheduled expiry or revoke actual access.
+
+### Acceptance gate
+Production enablement requires formal approval of the authority matrix, server-side policy versioning, role/capability and scope checks, delegation approval and revocation endpoints, effective-date enforcement, conflict detection, separation-of-duties and dual-control tests, immutable audit, notifications, and end-to-end security testing. This contract does not authorize Production permission changes, account creation, deployment, merge, or live Supabase writes.
