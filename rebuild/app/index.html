@@ -12,7 +12,7 @@
 @media(max-width:720px){.app{display:block}.sidebar{display:none;position:fixed;z-index:5;inset:0 auto 0 0;width:270px;box-shadow:20px 0 50px #101b3333}.sidebar.open{display:flex}.topbar{height:60px;padding:0 16px}.mobile-menu{display:inline-flex}.crumb{font-size:11px}.content{padding:19px 14px 36px}.page-head{align-items:flex-start;flex-direction:column}.page-head h1{font-size:22px}.grid{gap:9px}.card{padding:13px}.stat-value{font-size:22px}.stat-top{font-size:10px}.notice{font-size:11px}.top-actions{gap:7px}.env{font-size:9px;padding:6px 8px}.section-grid{gap:10px}.filters input{min-width:100%;width:100%}.filters select{flex:1}.btn{padding:9px 11px}.bars{gap:6px}}
 
 .modal-backdrop{position:fixed;inset:0;background:#101b3377;display:none;place-items:center;padding:18px;z-index:20}.modal-backdrop.show{display:grid}.modal{width:min(520px,100%);background:#fff;border-radius:16px;padding:22px;box-shadow:0 25px 80px #101b3355}.modal h2{font-size:17px;margin:0 0 6px}.modal p{font-size:12px;color:var(--muted);line-height:1.6}.modal label{display:block;font-size:11px;font-weight:700;margin:13px 0 6px}.modal input,.modal select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.demo-result{margin-top:12px;padding:11px;border-radius:9px;background:#eef5ff;color:#315fce;font-size:11px;line-height:1.6}
-.review-check{width:auto!important;margin-right:7px;accent-color:var(--blue)}</style>
+.review-check{width:auto!important;margin-right:7px;accent-color:var(--blue)}\n.profile-section{border-top:1px solid var(--line);padding-top:10px;margin-top:12px;font-size:11px;color:var(--ink)}</style>
 </head>
 <body>
 <div class="app">
@@ -98,11 +98,12 @@ function openMemberDetail(code){
  '<div><label>ชื่อแสดงผล</label><div class="demo-result">'+m.name+'</div></div>'+
  '<div><label>ตำบล</label><div class="demo-result">'+m.tambon+'</div></div>'+
  '<div><label>สถานะ</label><div class="demo-result">'+m.status+'</div></div></div>'+
- '<label>สังกัดกองทุน</label><div class="demo-result">'+m.fund+'</div>'+
- '<label>ผู้รับผลประโยชน์</label><div class="demo-result">ส่วนนี้รอเทียบช่องข้อมูลจากเอกสารต้นฉบับก่อนกำหนดฟิลด์จริง</div>'+
- '<label>เอกสารประกอบ</label><div class="demo-result">ยังไม่มีไฟล์แนบใน Sandbox · ห้ามใช้เอกสารสมาชิกจริง</div>'+
- '<label>ประวัติการดำเนินการ</label><div class="demo-result">แสดงเฉพาะโครงสร้างตัวอย่าง · ยังไม่มี Audit Log ที่บันทึกจริง</div>'+
- '<label>ส่วนข้อมูลที่ต้องเทียบเอกสาร</label><div class="demo-result">ข้อมูลส่วนบุคคล ที่อยู่ วันเกิด ผู้รับผลประโยชน์ และเอกสารประจำตัว จะยังไม่กำหนดช่องกรอกจนกว่าจะตรวจใบสมัคร/ทะเบียนต้นฉบับครบถ้วน</div>';
+ '<div class="profile-section"><b>01 · สังกัดและสถานะกองทุน</b><div class="demo-result">'+m.fund+'<br>สถานะสมาชิก: '+m.status+'<br>วันที่เริ่มเป็นสมาชิก / เลขทะเบียน / ประเภทสมาชิก: รอเทียบทะเบียนต้นฉบับ</div></div>'+
+ '<div class="profile-section"><b>02 · ผู้รับผลประโยชน์</b><div class="demo-result">ยังไม่กำหนดช่องข้อมูลจนกว่าจะตรวจใบสมัครต้นฉบับ รวมถึงคำนำหน้า ชื่อ ความสัมพันธ์ และเงื่อนไขการเปลี่ยนแปลง</div></div>'+
+ '<div class="profile-section"><b>03 · เอกสารประกอบ</b><div class="demo-result">ไม่มีไฟล์แนบใน Sandbox<br>รายการเอกสารที่ต้องใช้และสถานะรับเอกสาร: รออนุมัติรายการจากเอกสารจริง</div></div>'+
+ '<div class="profile-section"><b>04 · ประวัติการดำเนินการ</b><div class="demo-result">โครงสร้างสำหรับบันทึกผู้ดำเนินการ เวลา การกระทำ และเหตุผล<br>ยังไม่มี Audit Log ที่บันทึกจริง</div></div>'+
+ '<div class="profile-section"><b>05 · ประวัติการชำระและยอดคงค้าง</b><div class="demo-result">ยังไม่แสดงยอดหรือประวัติทางการเงิน เพราะต้องเชื่อมกับบัญชีธุรกรรมที่ตรวจสอบได้ ห้ามสรุปยอดจากข้อมูลตัวอย่าง</div></div>'+
+ '<div class="profile-section"><b>06 · ข้อมูลที่รอเทียบต้นฉบับ</b><div class="demo-result">ข้อมูลส่วนบุคคล ที่อยู่ วันเกิด หมายเลขเอกสาร ผู้รับผลประโยชน์ และลายเซ็น จะยังไม่กำหนดช่องกรอกจนกว่าจะตรวจทะเบียนและใบสมัครฉบับจริงครบถ้วน</div></div>';
  document.getElementById("runDemo").style.display="none";
  demoModal.classList.add("show");
 }
