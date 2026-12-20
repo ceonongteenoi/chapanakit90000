@@ -92,6 +92,23 @@
  <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>ผู้ใช้ตัวอย่าง</th><th>บทบาท</th><th>กองทุน</th><th>ตำบล</th><th>สถานะ</th></tr></thead><tbody id="accessUsersBody"></tbody></table></div>
  <div class="profile-section"><b>ประวัติการเปลี่ยนแปลงสิทธิ์ (ตัวอย่าง)</b><div id="accessHistory" style="margin-top:8px;color:var(--muted)">ยังไม่มีการเปลี่ยนแปลงในรอบการทดลองนี้</div></div>
  </div>
+<div class="card table-card" id="auditCenter">
+ <div class="card-head"><h2>ศูนย์ประวัติการทำงาน · Audit Log</h2><span class="pill blue">Sandbox · เหตุการณ์ตัวอย่าง</span></div>
+ <p class="sub">ตรวจสอบว่าใครทำอะไร กับรายการประเภทใด เมื่อใด และผลเป็นอย่างไร ข้อมูลในตารางเป็นเหตุการณ์สังเคราะห์ ไม่ใช่ประวัติจริง</p>
+ <div class="filters" style="margin-top:14px">
+  <input id="auditSearch" placeholder="ค้นหารหัสเหตุการณ์ / ผู้กระทำ / รายการ" aria-label="ค้นหา Audit Log">
+  <select id="auditCategory" aria-label="กรองประเภทเหตุการณ์"><option value="all">ทุกประเภทเหตุการณ์</option><option value="member">ทะเบียนสมาชิก</option><option value="application">คำร้อง</option><option value="payment">การเงิน</option><option value="receipt">ใบเสร็จ</option><option value="access">สิทธิ์ผู้ใช้</option></select>
+  <select id="auditOutcome" aria-label="กรองผลการทำงาน"><option value="all">ทุกผลลัพธ์</option><option value="success">สำเร็จ</option><option value="denied">ปฏิเสธ</option><option value="review">รอตรวจสอบ</option></select>
+ </div>
+ <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0">
+  <div class="card"><div class="stat-top">เหตุการณ์ตัวอย่าง</div><div class="stat-value" id="auditTotal">6</div></div>
+  <div class="card"><div class="stat-top">สำเร็จ</div><div class="stat-value" id="auditSuccess">4</div></div>
+  <div class="card"><div class="stat-top">ปฏิเสธ/รอตรวจ</div><div class="stat-value" id="auditOther">2</div></div>
+ </div>
+ <div class="table-wrap"><table><thead><tr><th>เวลา (ตัวอย่าง)</th><th>ผู้กระทำ</th><th>การดำเนินการ</th><th>รายการอ้างอิง</th><th>ขอบเขต</th><th>ผลลัพธ์</th><th>รายละเอียด</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+ <div id="auditEmpty" class="empty hidden">ไม่พบเหตุการณ์ตามเงื่อนไขที่เลือก</div>
+ <div class="demo-result">หลักฐานที่ต้องเก็บในระบบจริง: actor, action, target reference, timestamp, reason, scope, outcome และ correlation ID โดยไม่บันทึกรหัสผ่าน token หรือเลขบัตรประชาชนเต็ม</div>
+ </div>
 <div class="card table-card"><div class="card-head"><h2>หลักการกำหนดสิทธิ์</h2><span class="pill amber">รอยืนยันจากเจ้าของระบบ</span></div>
 <div class="table-wrap"><table><thead><tr><th>บทบาท</th><th>ความสามารถหลัก</th><th>ขอบเขตเริ่มต้น</th><th>ข้อควบคุม</th></tr></thead><tbody>
 <tr><td>Admin</td><td>ทุกความสามารถที่กำหนดในระบบ</td><td>ทุกตำบล/กองทุน</td><td>ต้องมี capability ชัดเจนและบันทึก Audit ทุกการเปลี่ยนแปลง</td></tr>
@@ -191,6 +208,33 @@ document.getElementById("saveAccess").addEventListener("click",()=>{
  document.getElementById("accessResult").textContent="จำลองเปลี่ยนการกำหนดสิทธิ์แล้วในหน่วยความจำเท่านั้น — ไม่มีการเปลี่ยนบัญชีจริงหรือบันทึกลงฐานข้อมูล";
 });
 renderAccessUsers();loadAccessUser();
+
+const auditEvents=[
+ {time:"20 ธ.ค. 2569 08:42",actor:"DEMO-U002 · Registrar",category:"member",action:"แก้ไขข้อมูลสมาชิก",target:"DEMO-M003",scope:"ฌาปนกิจ · ทุ่งขวาง",outcome:"success",reason:"ปรับปรุงข้อมูลตัวอย่างตามเอกสาร"},
+ {time:"20 ธ.ค. 2569 09:05",actor:"DEMO-U002 · Registrar",category:"application",action:"ส่งคำร้องตรวจสอบ",target:"DEMO-APP-001",scope:"ฌาปนกิจ · ลาดบัวขาว",outcome:"review",reason:"ส่งเข้าคิวตรวจสอบ"},
+ {time:"20 ธ.ค. 2569 09:18",actor:"DEMO-U003 · Treasurer",category:"payment",action:"บันทึกรับชำระ (จำลอง)",target:"DEMO-PAY-014",scope:"สวัสดิการ · ลาดบัวขาว",outcome:"success",reason:"ทดสอบรูปแบบยอดรับชำระ"},
+ {time:"20 ธ.ค. 2569 09:24",actor:"DEMO-U003 · Treasurer",category:"receipt",action:"ขอจัดการใบเสร็จ",target:"DEMO-RCP-008",scope:"สวัสดิการ · ลาดบัวขาว",outcome:"denied",reason:"การจำลองไม่อนุญาตให้เปลี่ยนเอกสารจริง"},
+ {time:"20 ธ.ค. 2569 09:31",actor:"DEMO-U001 · Admin",category:"access",action:"เปลี่ยนขอบเขตสิทธิ์",target:"DEMO-U002",scope:"ฌาปนกิจ · ลาดบัวขาว",outcome:"success",reason:"ปรับขอบเขตงานตัวอย่าง"},
+ {time:"20 ธ.ค. 2569 09:44",actor:"DEMO-U001 · Admin",category:"application",action:"ตรวจสอบคำร้อง",target:"DEMO-APP-002",scope:"ฌาปนกิจ · หนองรี",outcome:"success",reason:"ตรวจสอบสถานะตัวอย่าง"}
+];
+const auditCategoryLabels={member:"ทะเบียนสมาชิก",application:"คำร้อง",payment:"การเงิน",receipt:"ใบเสร็จ",access:"สิทธิ์ผู้ใช้"};
+const auditOutcomeLabels={success:"สำเร็จ",denied:"ปฏิเสธ",review:"รอตรวจสอบ"};
+function renderAudit(){
+ const q=document.getElementById("auditSearch").value.trim().toLowerCase();
+ const cat=document.getElementById("auditCategory").value,out=document.getElementById("auditOutcome").value;
+ const rows=auditEvents.filter(e=>(cat==="all"||e.category===cat)&&(out==="all"||e.outcome===out)&&[e.time,e.actor,e.action,e.target,e.scope,e.reason].join(" ").toLowerCase().includes(q));
+ document.getElementById("auditRows").innerHTML=rows.map(e=>'<tr><td>'+e.time+'</td><td>'+e.actor+'</td><td>'+auditCategoryLabels[e.category]+' · '+e.action+'</td><td>'+e.target+'</td><td>'+e.scope+'</td><td><span class="status '+(e.outcome==="success"?"ok":e.outcome==="review"?"wait":"")+'">'+auditOutcomeLabels[e.outcome]+'</span></td><td><button class="btn" type="button" data-audit-detail="'+e.target+'">ดูเหตุผล</button></td></tr>').join("");
+ document.getElementById("auditTotal").textContent=rows.length;
+ document.getElementById("auditSuccess").textContent=rows.filter(e=>e.outcome==="success").length;
+ document.getElementById("auditOther").textContent=rows.filter(e=>e.outcome!=="success").length;
+ document.getElementById("auditEmpty").classList.toggle("hidden",rows.length!==0);
+ document.querySelectorAll("[data-audit-detail]").forEach(b=>b.addEventListener("click",()=>{const e=rows.find(x=>x.target===b.dataset.auditDetail);if(e)document.getElementById("auditDetailResult").textContent="เหตุผล: "+e.reason+" · รหัสอ้างอิง: "+e.target+" · ข้อมูลสังเคราะห์เท่านั้น"}));
+}
+document.getElementById("auditSearch").addEventListener("input",renderAudit);
+document.getElementById("auditCategory").addEventListener("change",renderAudit);
+document.getElementById("auditOutcome").addEventListener("change",renderAudit);
+document.getElementById("auditCenter").insertAdjacentHTML("beforeend",'<div id="auditDetailResult" class="demo-result" role="status">เลือก “ดูเหตุผล” เพื่อดูรายละเอียดเหตุการณ์ตัวอย่าง</div>');
+renderAudit();
 
 
 const demoModal=document.getElementById("demoModal");
