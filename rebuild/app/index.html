@@ -497,6 +497,29 @@
  <div class="profile-section"><b>ประวัติแจ้งเตือนจำลอง</b><div id="autoNotificationQueue" class="sub">ยังไม่มีรายการ</div><div id="autoHistory" class="sub" style="margin-top:8px">ยังไม่มีประวัติ</div></div>
 </div>
 
+<div class="card table-card" id="systemIntegrationReadiness">
+ <div class="card-head"><div><h2>System Integration &amp; API Readiness Center</h2><div class="sub">ทะเบียนจุดเชื่อมต่อ สัญญาข้อมูล และรายการตรวจความพร้อมก่อนเชื่อม Backend · Sandbox</div></div><span class="pill amber">ยังไม่เชื่อม API จริง</span></div>
+ <div class="notice"><span>ⓘ</span><div><b>หน้านี้ตรวจเอกสารและแบบจำลองเท่านั้น</b>ไม่มีการเรียก API, Supabase, LINE หรือบริการภายนอก และไม่ยืนยันว่า endpoint มีอยู่จริง ชื่อเส้นทางด้านล่างเป็นข้อเสนอสำหรับออกแบบ Backend ต้องตรวจเทียบ schema และระบบเดิมก่อนนำไปใช้</div></div>
+ <div class="profile-section"><b>ทะเบียนโมดูลและจุดเชื่อมต่อที่เสนอ</b>
+  <div class="table-wrap"><table><thead><tr><th>โมดูลต้นทาง</th><th>การเชื่อมต่อที่เสนอ</th><th>ข้อมูลสำคัญ</th><th>การควบคุม</th><th>สถานะออกแบบ</th></tr></thead><tbody id="intRegistryBody"></tbody></table></div>
+ </div>
+ <div class="profile-section"><b>ตรวจความครบถ้วนของสัญญา API (Static Contract Check)</b>
+  <div class="filters" style="margin-top:10px"><select id="intModule" aria-label="เลือกโมดูล"><option value="members">ทะเบียนสมาชิก</option><option value="applications">ใบสมัคร</option><option value="finance">การเงินและใบเสร็จ</option><option value="governance">Governance / Approval</option><option value="documents">เอกสารและหลักฐาน</option><option value="notifications">งานติดตามและแจ้งเตือน</option></select><button class="btn primary" id="intRunCheck">ตรวจสัญญา</button></div>
+  <div id="intCheckResult" class="demo-result" role="status">เลือกโมดูลแล้วกดตรวจสัญญา เพื่อดูข้อกำหนดที่ต้องมี การตรวจนี้ไม่เรียก API จริง</div>
+  <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>องค์ประกอบสัญญา</th><th>ข้อกำหนดขั้นต่ำ</th><th>ผลตรวจเอกสาร</th></tr></thead><tbody id="intContractBody"></tbody></table></div>
+ </div>
+ <div class="profile-section"><b>รายการความพร้อมก่อนเชื่อมระบบจริง</b>
+  <div class="sub">ทำเครื่องหมายได้เพื่อใช้ติดตามการเตรียมงานในหน้าจอนี้เท่านั้น ไม่ใช่หลักฐานว่าระบบจริงผ่านการตรวจแล้ว</div>
+  <div id="intReadinessList" class="filters" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px"></div>
+  <div id="intReadinessSummary" class="demo-result" role="status" style="margin-top:10px">ยังไม่ได้ทำเครื่องหมายรายการ</div>
+ </div>
+ <div class="profile-section"><b>หลักการเชื่อมต่อที่ต้องยึดถือ</b>
+  <p>ทุกคำสั่งต้องตรวจตัวตนและสิทธิ์ที่ Backend โดยอิง role, capability, fund scope และ tambon scope จากข้อมูลที่เชื่อถือได้ ห้ามเชื่อค่าบทบาทหรือขอบเขตที่ส่งมาจาก Browser</p>
+  <p>การแก้ไขข้อมูลสำคัญต้องรองรับ idempotency key, optimistic concurrency/version check, audit event และการปฏิเสธเมื่อข้อมูลต้นทางเปลี่ยนระหว่างตรวจสอบ การเงินและใบเสร็จต้องใช้ transaction และ reconciliation ที่ตรวจสอบย้อนหลังได้</p>
+  <p>กองทุนสวัสดิการยังคงเป็น collection-only: ห้ามเปิด endpoint สมัคร ตรวจ หรืออนุมัติใบสมัครโดยไม่ได้รับอนุมัติการเปลี่ยนนโยบาย</p>
+ </div>
+</div>
+
 </section>
 <div class="footer-note">Parallel Rebuild V1 · Sandbox UI · Synthetic data only · Not connected to Production</div>
 </div></main></div>
@@ -1213,6 +1236,36 @@ authRender();
  el("autoCaseStatus").addEventListener("change",renderCases);el("autoCaseSearch").addEventListener("input",renderCases);
  el("autoAcknowledge").addEventListener("click",()=>act("acknowledged"));el("autoEscalate").addEventListener("click",()=>act("escalated"));el("autoPause").addEventListener("click",()=>act("paused"));el("autoResume").addEventListener("click",()=>act("resumed"));el("autoResolve").addEventListener("click",()=>act("resolved"));
  renderRules();renderCases();
+})();
+
+
+/* System Integration & API Readiness — documentation-only checks */
+(()=>{
+ const el=id=>document.getElementById(id);
+ const modules={
+ members:{name:"ทะเบียนสมาชิก",rows:[["Identity & authentication","Actor จาก session ที่ตรวจสอบแล้ว"],["Authorization","role/capability + fund/tambon scope จาก Server"],["Validation","เลขสมาชิกและข้อมูลจำเป็นตาม schema จริง"],["Concurrency","version/ETag ป้องกันเขียนทับข้อมูลใหม่"],["Audit","actor, reason, timestamp, correlation ID"]]},
+ applications:{name:"ใบสมัคร",rows:[["Identity & authorization","ผู้ยื่น/ผู้ตรวจ/ผู้อนุมัติแยกหน้าที่"],["Duplicate control","ซ้ำกองทุนเดียวกันบล็อก; ข้ามกองทุนเตือน"],["State machine","ตรวจ transition และ source version"],["Welfare guard","ปิด submit/review/approve สำหรับ collection-only"],["Evidence & audit","หลักฐานอ้างอิงและเหตุผลครบถ้วน"]]},
+ finance:{name:"การเงินและใบเสร็จ",rows:[["Transaction","บันทึกยอดและรายการเคลื่อนไหวใน transaction"],["Idempotency","ป้องกันบันทึกรับเงินซ้ำ"],["Receipt sequence","เลขที่ใบเสร็จแยก scope ตามนโยบายที่อนุมัติ"],["Reconciliation","ยอดรวมต้องตรวจสอบย้อนกลับถึงรายการต้นทาง"],["Segregation & audit","ผู้รับเงิน/ผู้ยกเลิก/ผู้ตรวจสอบแยกหน้าที่"]]},
+ governance:{name:"Governance / Approval",rows:[["Authority matrix","ตรวจประเภทคำขอและอำนาจอนุมัติที่มีผล"],["Separation of duties","ผู้ร้อง/ผู้สอบสวน/เจ้าของ CAPA ห้ามอนุมัติเอง"],["Dual control","ระดับสูง/วิกฤตใช้ผู้อนุมัติอิสระตามนโยบาย"],["Source version","ตรวจ source version และ evidence ซ้ำ ณ เวลาตัดสินใจ"],["Immutable audit","บันทึกการตัดสินใจแบบ append-only"]]},
+ documents:{name:"เอกสารและหลักฐาน",rows:[["Access control","ตรวจสิทธิ์ก่อนอ่าน ดาวน์โหลด หรือเผยแพร่"],["Versioning","ระบุ document/template version ชัดเจน"],["Integrity","checksum/hash และ chain of custody"],["Retention & legal hold","ห้ามลบเมื่อมี legal hold"],["Privacy","ไม่บันทึกเลขบัตร/เนื้อหาเอกสาร/secret ลง log"]]},
+ notifications:{name:"งานติดตามและแจ้งเตือน",rows:[["Queue/outbox","ส่งผ่าน durable queue หลัง transaction สำเร็จ"],["Idempotency & cooldown","ป้องกันข้อความซ้ำและ retry ซ้ำ"],["Recipient scope","ตรวจ fund/tambon scope ก่อนส่ง"],["Delivery telemetry","แยก queued/sent/delivered/failed/acknowledged"],["Failure handling","retry, dead-letter และ audit เมื่อส่งไม่สำเร็จ"]]}
+ };
+ const registry=[
+ ["สมาชิก","GET/POST /api/v1/members (เสนอ)","Member profile / scope","Server auth + audit"],
+ ["ใบสมัคร","GET/POST /api/v1/applications (เสนอ)","Application + state/version","Duplicate + SoD"],
+ ["การเงิน","POST /api/v1/payments (เสนอ)","Payment ledger","Transaction + idempotency"],
+ ["ใบเสร็จ","POST /api/v1/receipts (เสนอ)","Receipt sequence / void","Approval + immutable audit"],
+ ["Governance","POST /api/v1/governance/requests (เสนอ)","Request / decision / evidence","Authority + dual control"],
+ ["เอกสาร","GET/POST /api/v1/documents (เสนอ)","Metadata / version / hash","Scope + retention"],
+ ["แจ้งเตือน","POST /api/v1/notifications/outbox (เสนอ)","Outbox / delivery state","Recipient scope + dedupe"]
+ ];
+ el("intRegistryBody").innerHTML=registry.map(r=>"<tr>"+r.map((v,i)=>"<td>"+v+"</td>").join("")+'<td><span class="status wait">รอออกแบบ/ตรวจระบบเดิม</span></td></tr>').join("");
+ const checks=["API inventory และ owner ของแต่ละ endpoint ได้รับการยืนยัน","Schema จริงและ migration plan ผ่านการทบทวน","Authentication และ server-side authorization ผ่าน security test","Fund/tambon scope และ welfare collection-only ผ่าน negative tests","Idempotency, transaction และ concurrency ผ่าน integration tests","Audit, retention, evidence integrity และ privacy ผ่านการทบทวน","Backup/restore และ rollback ผ่านการทดสอบ","Staging environment และ test data ที่ไม่ใช่ข้อมูลจริงพร้อมแล้ว","Monitoring, alerting, retry และ incident response พร้อมแล้ว","เจ้าของระบบอนุมัติ UAT และแผน cutover"];
+ el("intReadinessList").innerHTML=checks.map((x,i)=>'<label style="display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:8px"><input type="checkbox" data-int-ready="'+i+'" style="margin-top:3px"><span>'+x+'</span></label>').join("");
+ function renderSummary(){const done=el("intReadinessList").querySelectorAll("input:checked").length;el("intReadinessSummary").textContent="ทำเครื่องหมายแล้ว "+done+" / "+checks.length+" รายการ · เป็นบันทึกการเตรียมงานใน Sandbox เท่านั้น ไม่ใช่ผลรับรองระบบจริง";}
+ el("intReadinessList").addEventListener("change",renderSummary);
+ el("intRunCheck").addEventListener("click",()=>{const key=el("intModule").value,m=modules[key];el("intContractBody").innerHTML=m.rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+'</td><td><span class="status wait">ต้องตรวจใน Backend / Staging</span></td></tr>').join("");el("intCheckResult").textContent="ตรวจรายการเอกสารของโมดูล "+m.name+" จำนวน "+m.rows.length+" ประเด็นแล้ว · ยังไม่ใช่การทดสอบ endpoint, database หรือ authorization จริง";});
+ renderSummary();el("intRunCheck").click();
 })();
 
 </script>
