@@ -1,0 +1,27 @@
+name: V101.87 document lifecycle contract
+on:
+  push:
+    branches:
+      - audit/v10187-document-lifecycle-contract
+    paths:
+      - "supabase/migrations/**"
+      - "index.html"
+      - "tests/v10187-document-lifecycle-contract.test.mjs"
+      - ".github/workflows/v10187-document-lifecycle-contract.yml"
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "index.html"
+      - "tests/v10187-document-lifecycle-contract.test.mjs"
+      - ".github/workflows/v10187-document-lifecycle-contract.yml"
+permissions:
+  contents: read
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10187-document-lifecycle-contract.test.mjs
