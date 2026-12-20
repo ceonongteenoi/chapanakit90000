@@ -54,8 +54,9 @@ begin
       using errcode = '22023';
   end if;
 
-  -- Prefix is reserved for this command. The caller portion is capped so the
-  -- final key remains within v70_sync_operations.operation_key (128 chars).
+  -- The slash makes this namespace invalid under generic v70-sync's public
+  -- operation-key grammar, preventing browser Sync requests from squatting keys.
+  -- The caller portion is capped so the final key remains <= 128 characters.
   if p_operation_key is null
      or char_length(p_operation_key) < 8
      or char_length(p_operation_key) > 123
@@ -64,7 +65,7 @@ begin
       using errcode = '22023';
   end if;
 
-  v_operation_key := 'amfc:' || p_operation_key;
+  v_operation_key := 'amfc/' || p_operation_key;
   v_payload_hash := encode(extensions.digest(convert_to(
     jsonb_build_object(
       'command', 'v67_admin_correct_member_fund_relationship_v2',
