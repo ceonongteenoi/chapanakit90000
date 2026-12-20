@@ -26,6 +26,9 @@ test("Executive and Auditor row visibility does not establish proof Storage auth
   assert.match(documentRead, /'admin','executive','auditor'/);
   assert.match(storageRead, /'admin','treasurer','registrar','auditor'/);
   assert.doesNotMatch(storageRead, /'executive'/);
+  const roleFn = storage.slice(storage.indexOf("create or replace function public.app_role"), storage.indexOf("revoke all on function public.app_role"));
+  assert.match(roleFn, /auth\\.jwt\\(\\)\\s*->\\s*'app_metadata'\\s*->>\\s*'app_role'/);
+  assert.match(audit, /does not resolve the active v67_profiles row/i);
   assert.match(audit, /PostgreSQL row-read permission does not grant Storage object access/i);
 });
 
