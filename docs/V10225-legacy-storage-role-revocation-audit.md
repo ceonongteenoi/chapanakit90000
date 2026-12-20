@@ -44,7 +44,20 @@ Consequences:
 
 This is a verified source-level inconsistency and a legacy authorization exposure. It is not evidence that a specific user accessed a file or that the Production object was read.
 
-## 4. Required safe boundary
+## 4. Other deployed legacy account-admin endpoints
+
+The read-only Edge Function inventory also found two older active functions:
+
+| Function | Version | JWT gateway setting | Role source and mutation behavior |
+|---|---:|---|---|
+| `staff-admin` | 3 | `verify_jwt=true` | Authorizes from Auth `app_metadata`; creates/updates Auth metadata role and active flags; does not update `v67_profiles`. |
+| `admin-users` | 5 | `verify_jwt=false` | Performs its own `getUser(token)` validation and authorizes from Auth `app_metadata`; creates/updates Auth metadata and globally signs out on role/permission/active changes; does not update `v67_profiles`. |
+
+The current `index.html` account-management caller invokes `v67-user-admin`; no current caller reference to `staff-admin` or `admin-users` was found in that file. Both older functions nevertheless remain deployed and ACTIVE, so an older client or direct function caller could still reach them.
+
+These endpoints create the reverse mismatch risk: they can change Auth `app_metadata` without changing the authoritative V67 profile. The `admin-users` function requests global sign-out for role changes, but that does not synchronize the profile. The `staff-admin` function does not request global sign-out in its role update branch. Their current use by external/older clients was not established.
+
+## 5. Required safe boundary
 
 For the new normalized payment-proof endpoint:
 - Authenticate each request with Auth `getUser(token)`.
@@ -55,26 +68,28 @@ For the new normalized payment-proof endpoint:
 - Recheck the current profile before finalize, replace, restore, and signed-read URL issuance.
 - Do not use the legacy `docs` bucket for normalized proof bytes; do not rely on its existing role-only policy for proof authorization.
 
-## 5. Remediation options — not approved
+## 6. Remediation options — not approved
 
-A separate change proposal must choose and test a legacy role-consistency strategy. Candidates:
+A separate change proposal must choose and test a single authoritative role-management strategy across all still-deployed account-admin endpoints. Candidates:
+- Retire or hard-disable legacy Auth-metadata-only admin endpoints after verifying no external callers depend on them.
 - Update Auth `app_metadata.app_role` in the same controlled account-management operation as the profile role change, with rollback/error handling and audit.
 - Revoke sessions on role changes, while recognizing that global sign-out alone may not prove immediate invalidation of all already-issued access tokens.
 - Replace legacy Storage role-only authorization with a current-profile-aware policy or a trusted server-mediated access path, after compatibility tests for existing legacy documents and the single unmapped object.
 
 Do not implement these as part of this documentation audit. Any Production Auth/Storage/RLS change requires explicit approval and a tested rollback plan.
 
-## 6. Required disposable-environment tests
+## 7. Required disposable-environment tests
 
 Use synthetic users and objects only:
 - Admin JWT claim + downgraded active database profile: normalized proof endpoint denies according to the current profile.
 - Old JWT and newly issued JWT after a role-only downgrade: inspect the actual claim and legacy Storage result.
 - Profile deactivation: test refresh-token/session revocation and already-issued access-token behavior separately.
 - Role metadata update failure: ensure profile and Auth metadata cannot silently diverge without an actionable error/audit.
+- Invoke legacy `staff-admin` and `admin-users` with synthetic identities and verify their mismatch behavior; verify they are no longer reachable if formally retired.
 - Re-enable account: verify the expected Auth metadata and profile role are aligned before restoring access.
 - Legacy `docs` bucket behavior remains separately tested; it must not be mistaken for normalized proof authorization.
 
-## 7. Release decision
+## 8. Release decision
 
 **NO-GO for Production payment-proof rollout and legacy Storage policy changes.** The account-management source confirms that role-only profile updates do not synchronize `app_metadata.app_role` or globally sign out the target. Implement the new proof endpoint against the current active database profile. Keep legacy remediation separate until its compatibility and token-revocation behavior pass disposable Supabase tests.
 
