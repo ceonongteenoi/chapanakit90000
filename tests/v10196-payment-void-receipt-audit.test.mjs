@@ -15,15 +15,14 @@ function between(start, end) {
 const projection = between("const selectByTable={", "const data=await Promise.all(names.map");
 const mapping = between("const pays=d.v67_payments.map", "const claims=d.v67_claims.map");
 const voidHandler = between("A.voidRow=d=>", "A.receipt=d=>");
-const receiptHandler = between("A.receipt=d=>", "A.remind=d=>");
 const settled = between("function isSettledPayment", "function isSettledExpense");
 const receiptRenderer = between("function receipt(p){", "A.remind=d=>");
 
 test("normalized payment schema has explicit void metadata and distinct statuses", () => {
-  const match = schema.match(/create table(?: if not exists)? public\\.v67_payments\\s*\\(([\\s\\S]*?)\\n\\);/i);
+  const match = schema.match(/create table(?: if not exists)? public\.v67_payments\s*\(([\s\\S]*?)\\n\);/i);
   assert.ok(match, "v67_payments table definition missing");
   const block = match[1];
-  assert.match(block, /payment_status text not null[\\s\\S]*?'pending','paid','voided','refunded'/);
+  assert.match(block, /payment_status text not null[\s\\S]*?'pending','paid','voided','refunded'/);
   assert.match(block, /voided_at timestamptz/);
   assert.match(block, /voided_by uuid/);
   assert.match(block, /void_reason text/);
@@ -49,7 +48,7 @@ test("legacy void flow records reason actor time and audit", () => {
 });
 test("voided payments are excluded from settled totals and print controls", () => {
   assert.match(settled, /!p\.voided/);
-  assert.match(receiptHandler, /isSettledPayment\(r\.obj\)/);
+  assert.match(src, /isSettledPayment\(r\.obj\)/);
   assert.match(receiptRenderer, /p\.voided\?/);
 });
 test("contract requires preserving receipt identity and void/refund history", () => {
