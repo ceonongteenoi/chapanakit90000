@@ -17,3 +17,15 @@ Funeral assistance and welfare fund templates must have explicit fund scope and 
 
 ## Acceptance gate
 No template may be marked approved or published without an accessible source, page-by-page inventory, owner review, synthetic test data, print/mobile comparison, authorization checks, and audit trail. No Production storage, template publication, receipt issuance or numbering changes are authorized by this contract.
+
+
+## 22. Document Verification Workflow
+
+The verification workflow is a browser-only checklist for recording a synthetic review draft. It is not a document upload, OCR, source validation, legal review, approval, or publication service.
+
+- Capture a non-sensitive source reference, page count, reviewer role/identifier, findings, and reason.
+- Require source-origin confirmation, all-page review, wording/heading review, field/conditional review, signature/beneficiary review where applicable, fund-scope confirmation, and privacy-safe test notes.
+- A completed checklist only means ready for owner review. It never marks a template approved or published.
+- Do not enter national ID numbers, names, addresses, phone numbers, signatures, beneficiary details, or other member data in the Sandbox.
+- Backend implementation must verify reviewer capability and fund/tambon scope, keep source files private, preserve immutable review events, and separate reviewer from approver for high-impact templates.
+- Source file checksum, actual page-image evidence, version comparison, owner approval, and publication remain future backend requirements.
