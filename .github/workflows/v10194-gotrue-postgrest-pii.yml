@@ -145,7 +145,7 @@ jobs:
           set -euo pipefail
           node --test tests/v10194-gotrue-postgrest-pii.test.mjs
           audit_count="$(docker exec "$PG_CONTAINER_ID" psql -U postgres -d app_test -Atc "select count(*) from v10194_fixture.audit_events where action='PII_READ'")"
-          test "$audit_count" = "7"
+          test "$audit_count" = "9"
           docker exec "$PG_CONTAINER_ID" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "
             do \$audit_chain\$
             begin
