@@ -276,3 +276,29 @@
 | CORR-18 | Approved proposal is reversed | Uses linked compensating event; original audit history remains intact |
 
 หมายเหตุ: CORR-16 เป็นการตรวจ UI Sandbox เท่านั้น; CORR-01 ถึง CORR-15 และ CORR-17 ถึง CORR-18 ต้องทดสอบกับ Backend ที่ได้รับอนุมัติก่อนใช้ข้อมูลจริง
+
+
+## 17. System Health & Data Integrity Center
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| HLT-01 | Open Health Center Sandbox | Clearly labels all findings as synthetic; no claim of live health |
+| HLT-02 | Filter findings by severity | Visible rows and summary counts use the same filtered set |
+| HLT-03 | Filter findings by domain | Only matching domain findings remain visible |
+| HLT-04 | Search by finding ID or description | Search filters fixture rows without changing source data |
+| HLT-05 | Member/application orphan reference detected | Routes to Data Quality review; no automatic merge/delete |
+| HLT-06 | Same-fund duplicate candidate detected | Flags for review and preserves the same-fund blocking policy |
+| HLT-07 | Cross-fund candidate detected | Warns only and preserves fund separation |
+| HLT-08 | Financial amount mismatch detected | Routes to reconciliation; no automatic ledger adjustment |
+| HLT-09 | Access scope appears overly broad | Creates a review finding; does not silently change roles |
+| HLT-10 | Task exceeds due date | Shows overdue finding; does not auto-close or reassign |
+| HLT-11 | Backup/provider evidence unavailable | Reports Unknown, not Healthy |
+| HLT-12 | Scan is partial or stale | Shows coverage, checked_at, source watermark and skipped checks |
+| HLT-13 | Same scan is retried | Idempotency prevents duplicate findings for same rule/version/watermark |
+| HLT-14 | Finding is resolved | Retains finding history and appends resolution evidence |
+| HLT-15 | User requests out-of-scope findings | Backend denies or filters by trusted server-side scope |
+| HLT-16 | Welfare fund finance check runs | Checks collection records only; does not create application workflow |
+| HLT-17 | User exports findings | Requires explicit export permission and appends audit event |
+| HLT-18 | Sandbox detail is opened | Shows synthetic fixture detail only; no remediation or source mutation |
+
+หมายเหตุ: HLT-01 ถึง HLT-04 และ HLT-18 เป็นการตรวจ UI Sandbox; HLT-05 ถึง HLT-17 ต้องทดสอบกับ Backend/แหล่งข้อมูลจริงในสภาพแวดล้อมที่ได้รับอนุมัติก่อนใช้งาน
