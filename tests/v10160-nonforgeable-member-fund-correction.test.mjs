@@ -40,3 +40,12 @@ test("business update and both audit events remain transaction-bound", () => {
   assert.match(migration, /action, entity_type, entity_id/i);
   assert.match(migration, /begin;[\s\S]*commit;/i);
 });
+
+const postgresTest = await readFile(new URL("./postgres/v10160-nonforgeable-member-fund-correction.sql", import.meta.url), "utf8");
+
+test("PostgreSQL regression covers forged Admin/Treasurer GUC attempts and audit rollback", () => {
+  assert.match(postgresTest, /Forged Admin custom-GUC identity update/i);
+  assert.match(postgresTest, /Forged Treasurer custom-GUC identity update/i);
+  assert.match(postgresTest, /v10160_forced_command_audit_failure/i);
+  assert.match(postgresTest, /One or more audit events survived a failed command audit/i);
+});
