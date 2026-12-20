@@ -17,7 +17,11 @@ begin
     raise exception 'authenticated role has direct table access to protected fixture data';
   end if;
 
-  if has_function_privilege('public',v_function,'EXECUTE') then
+  if exists (
+    select 1 from pg_proc p,
+      lateral aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) acl
+    where p.oid=v_function and acl.grantee=0 and acl.privilege_type='EXECUTE'
+  ) then
     raise exception 'PUBLIC can execute the application command';
   end if;
   if not has_function_privilege('authenticated',v_function,'EXECUTE') then
@@ -32,7 +36,10 @@ begin
   if (select prosecdef from pg_proc where oid=v_function) is not true then
     raise exception 'command must execute with its controlled definer boundary';
   end if;
-  if (select proconfig from pg_proc where oid=v_function) is distinct from array['search_path='] then
+  if not exists (
+    select 1 from pg_proc p, unnest(coalesce(p.proconfig, array[]::text[])) setting
+    where p.oid=v_function and setting in ('search_path=""','search_path=')
+  ) then
     raise exception 'command search_path is not pinned to empty';
   end if;
 end
