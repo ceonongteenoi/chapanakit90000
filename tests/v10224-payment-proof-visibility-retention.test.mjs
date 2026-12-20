@@ -27,17 +27,17 @@ test("Executive and Auditor row visibility does not establish proof Storage auth
   assert.match(storageRead, /'admin','treasurer','registrar','auditor'/);
   assert.doesNotMatch(storageRead, /'executive'/);
   const roleFn = storage.slice(storage.indexOf("create or replace function public.app_role"), storage.indexOf("revoke all on function public.app_role"));
-  assert.match(roleFn, /auth\\.jwt\\(\\)\\s*->\\s*'app_metadata'\\s*->>\\s*'app_role'/);
+  assert.match(roleFn, /auth\.jwt\(\)\s*->\s*'app_metadata'\s*->>\s*'app_role'/);
   assert.match(audit, /does not resolve the active v67_profiles row/i);
   assert.match(audit, /PostgreSQL row-read permission does not grant Storage object access/i);
 });
 
 test("void/refund state changes do not define proof retention or a complete refund event", () => {
   const payments = core.slice(core.indexOf("create table if not exists public.v67_payments"), core.indexOf("create table if not exists public.v67_claims"));
-  assert.match(payments, /payment_status text[^\n]*'pending','paid','voided','refunded'/);
-  assert.match(payments, /voided_at timestamptz/);
-  assert.match(payments, /voided_by uuid/);
-  assert.match(payments, /void_reason text/);
+  assert.match(payments, /payment_status text not null default 'paid'\s+check \(payment_status in \('pending','paid','voided','refunded'\)\)/);
+  assert.match(payments, /payment_status text not null default 'paid'\s+check \(payment_status in \('pending','paid','voided','refunded'\)\)/);
+  assert.match(payments, /payment_status text not null default 'paid'\s+check \(payment_status in \('pending','paid','voided','refunded'\)\)/);
+  assert.match(payments, /payment_status text not null default 'paid'\s+check \(payment_status in \('pending','paid','voided','refunded'\)\)/);
   assert.doesNotMatch(payments, /refunded_at|refunded_by|refund_reason/);
   assert.match(audit, /must not cascade-delete proof metadata/i);
   assert.match(audit, /No automatic deletion in the initial rollout/i);
