@@ -77,6 +77,21 @@
  <div id="permissionResult" class="demo-result" role="status" aria-live="polite" style="margin-top:14px">เลือกเงื่อนไขเพื่อดูผลการจำลอง</div>
  <div class="modal-actions"><button class="btn primary" id="checkPermission" type="button">ตรวจสอบสิทธิ์ตัวอย่าง</button></div>
 </div>
+<div class="card table-card" id="userAccessPanel">
+ <div class="card-head"><h2>จัดการผู้ใช้และขอบเขตสิทธิ์ (ตัวอย่าง)</h2><span class="pill blue">ข้อมูลสังเคราะห์</span></div>
+ <p class="sub">จำลองการกำหนดบทบาท กองทุน ตำบล และสถานะบัญชี การเปลี่ยนแปลงอยู่ในหน่วยความจำของหน้านี้เท่านั้น</p>
+ <div class="filters" style="margin-top:14px">
+  <select id="accessUser" aria-label="เลือกผู้ใช้ตัวอย่าง"><option value="DEMO-U001">DEMO-U001 · ผู้ดูแลตัวอย่าง</option><option value="DEMO-U002">DEMO-U002 · เจ้าหน้าที่ทะเบียน</option><option value="DEMO-U003">DEMO-U003 · เจ้าหน้าที่การเงิน</option><option value="DEMO-U004">DEMO-U004 · สมาชิกตัวอย่าง</option></select>
+  <select id="accessRole" aria-label="กำหนดบทบาท"><option>Admin</option><option>Registrar</option><option>Reviewer</option><option>Approver</option><option>Treasurer</option><option>Auditor</option><option>Member</option></select>
+  <select id="accessFund" aria-label="ขอบเขตกองทุน"><option value="all">ทุกกองทุน</option><option value="funeral">ฌาปนกิจ 4 ตำบล</option><option value="welfare">กองทุนสวัสดิการลาดบัวขาว</option></select>
+  <select id="accessTambon" aria-label="ขอบเขตตำบล"><option value="all">ทุกตำบล</option><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select>
+  <select id="accessStatus" aria-label="สถานะบัญชี"><option value="active">เปิดใช้งาน</option><option value="suspended">ระงับบัญชี</option></select>
+ </div>
+ <div class="modal-actions"><button class="btn" id="validateAccess" type="button">ตรวจสอบการมอบหมายสิทธิ์</button><button class="btn primary" id="saveAccess" type="button">จำลองบันทึกการเปลี่ยนแปลง</button></div>
+ <div id="accessResult" class="demo-result" role="status" aria-live="polite">เลือกผู้ใช้เพื่อดูหรือปรับการมอบหมายใน Sandbox</div>
+ <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>ผู้ใช้ตัวอย่าง</th><th>บทบาท</th><th>กองทุน</th><th>ตำบล</th><th>สถานะ</th></tr></thead><tbody id="accessUsersBody"></tbody></table></div>
+ <div class="profile-section"><b>ประวัติการเปลี่ยนแปลงสิทธิ์ (ตัวอย่าง)</b><div id="accessHistory" style="margin-top:8px;color:var(--muted)">ยังไม่มีการเปลี่ยนแปลงในรอบการทดลองนี้</div></div>
+ </div>
 <div class="card table-card"><div class="card-head"><h2>หลักการกำหนดสิทธิ์</h2><span class="pill amber">รอยืนยันจากเจ้าของระบบ</span></div>
 <div class="table-wrap"><table><thead><tr><th>บทบาท</th><th>ความสามารถหลัก</th><th>ขอบเขตเริ่มต้น</th><th>ข้อควบคุม</th></tr></thead><tbody>
 <tr><td>Admin</td><td>ทุกความสามารถที่กำหนดในระบบ</td><td>ทุกตำบล/กองทุน</td><td>ต้องมี capability ชัดเจนและบันทึก Audit ทุกการเปลี่ยนแปลง</td></tr>
@@ -125,6 +140,57 @@ function checkPermissionDemo(){
  else{result.textContent="ผลจำลอง: ไม่อนุญาตบทบาท "+role+" ให้ใช้ความสามารถ “"+permissionLabels[cap]+"” ตาม Matrix เบื้องต้น"}
 }
 document.getElementById("checkPermission").addEventListener("click",checkPermissionDemo);
+
+const accessUsers=[
+ {id:"DEMO-U001",label:"ผู้ดูแลตัวอย่าง",role:"Admin",fund:"all",tambon:"all",status:"active"},
+ {id:"DEMO-U002",label:"เจ้าหน้าที่ทะเบียน",role:"Registrar",fund:"funeral",tambon:"ลาดบัวขาว",status:"active"},
+ {id:"DEMO-U003",label:"เจ้าหน้าที่การเงิน",role:"Treasurer",fund:"welfare",tambon:"ลาดบัวขาว",status:"active"},
+ {id:"DEMO-U004",label:"สมาชิกตัวอย่าง",role:"Member",fund:"funeral",tambon:"หนองรี",status:"active"}
+];
+const accessHistory=[];
+const accessFundLabels={all:"ทุกกองทุน",funeral:"ฌาปนกิจ 4 ตำบล",welfare:"กองทุนสวัสดิการลาดบัวขาว"};
+function renderAccessUsers(){
+ const body=document.getElementById("accessUsersBody");
+ if(!body)return;
+ body.innerHTML=accessUsers.map(u=>'<tr><td>'+u.id+' · '+u.label+'</td><td>'+u.role+'</td><td>'+accessFundLabels[u.fund]+'</td><td>'+u.tambon+'</td><td><span class="status '+(u.status==="active"?"ok":"")+'">'+(u.status==="active"?"เปิดใช้งาน":"ระงับบัญชี")+'</span></td></tr>').join("");
+ document.getElementById("accessHistory").innerHTML=accessHistory.length?accessHistory.slice().reverse().map(e=>'<div style="padding:7px 0;border-bottom:1px solid var(--line)">'+e+'</div>').join(""):"ยังไม่มีการเปลี่ยนแปลงในรอบการทดลองนี้";
+}
+function loadAccessUser(){
+ const u=accessUsers.find(x=>x.id===document.getElementById("accessUser").value);
+ if(!u)return;
+ document.getElementById("accessRole").value=u.role;
+ document.getElementById("accessFund").value=u.fund;
+ document.getElementById("accessTambon").value=u.tambon;
+ document.getElementById("accessStatus").value=u.status;
+ document.getElementById("accessResult").textContent="กำลังแก้ไข "+u.id+" · "+u.label+" (ข้อมูลตัวอย่าง)";
+}
+function validateAccessAssignment(){
+ const id=document.getElementById("accessUser").value,role=document.getElementById("accessRole").value;
+ const fund=document.getElementById("accessFund").value,tambon=document.getElementById("accessTambon").value;
+ const status=document.getElementById("accessStatus").value;
+ let issue="";
+ if(role==="Member"&&(fund==="all"||tambon==="all"))issue="Member ต้องจำกัดขอบเขตเป็นข้อมูลของตนเอง ไม่กำหนดสิทธิ์อ่านข้อมูลรวม";
+ else if(role!=="Admin"&&(fund==="all"||tambon==="all"))issue="บทบาทที่ไม่ใช่ Admin ต้องระบุกองทุนและตำบลที่ได้รับมอบหมายอย่างชัดเจน";
+ else if(role==="Treasurer"&&fund==="welfare")issue="Treasurer ในกองทุนสวัสดิการทำได้เฉพาะงานเก็บเงินตามขอบเขตที่อนุมัติ ห้ามเปิดสิทธิ์คำร้อง";
+ else if(status==="suspended")issue="บัญชีถูกระงับ: ต้องปฏิเสธการเข้าสู่ระบบและทุกคำสั่ง แม้ role ยังมี capability";
+ const result=document.getElementById("accessResult");
+ result.textContent=issue?"ไม่ผ่านการตรวจสอบ: "+issue:"ผ่านการตรวจสอบรูปแบบเบื้องต้นสำหรับ "+id+" · "+role+" · "+accessFundLabels[fund]+" · "+tambon+". ต้องตรวจสอบสิทธิ์จริงฝั่ง Server";
+ return !issue;
+}
+document.getElementById("accessUser").addEventListener("change",loadAccessUser);
+document.getElementById("validateAccess").addEventListener("click",validateAccessAssignment);
+document.getElementById("saveAccess").addEventListener("click",()=>{
+ if(!validateAccessAssignment())return;
+ const id=document.getElementById("accessUser").value,u=accessUsers.find(x=>x.id===id);
+ const before=u.role+"/"+u.fund+"/"+u.tambon+"/"+u.status;
+ u.role=document.getElementById("accessRole").value;u.fund=document.getElementById("accessFund").value;
+ u.tambon=document.getElementById("accessTambon").value;u.status=document.getElementById("accessStatus").value;
+ const after=u.role+"/"+u.fund+"/"+u.tambon+"/"+u.status;
+ accessHistory.push(new Date().toLocaleString("th-TH")+" · "+id+" · "+before+" → "+after+" · actor=DEMO-ADMIN · reason=Sandbox test");
+ renderAccessUsers();
+ document.getElementById("accessResult").textContent="จำลองเปลี่ยนการกำหนดสิทธิ์แล้วในหน่วยความจำเท่านั้น — ไม่มีการเปลี่ยนบัญชีจริงหรือบันทึกลงฐานข้อมูล";
+});
+renderAccessUsers();loadAccessUser();
 
 
 const demoModal=document.getElementById("demoModal");
