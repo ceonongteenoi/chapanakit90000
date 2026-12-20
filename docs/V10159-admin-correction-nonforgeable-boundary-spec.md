@@ -208,3 +208,17 @@ Do not combine beneficiary replacement with member-fund identity correction. Ben
 The capability design in this document has been implemented as a branch-only candidate migration at `supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql`, with Node source assertions and disposable PostgreSQL SQL assertions. The existing PostgreSQL 17 GitHub Actions workflow has been updated to include these files.
 
 This is not a passing test result. The updated workflow has not yet been run from this branch, and the migration remains unapproved for Production. Review the candidate SQL and workflow output before any merge or deployment.
+
+
+## 10. Final V101.60 validation update — 2026-12-20
+
+The branch candidate at `supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql` was validated in the disposable PostgreSQL 17 workflow attached to draft PR #235.
+
+In addition to the original capability tests, final hardening addresses a target-fund deactivation race:
+- The correction RPC locks the target fund row with `FOR SHARE` while validating `is_active`.
+- The lifecycle trigger rechecks and locks the fund row with `FOR SHARE` whenever an active relationship changes fund.
+- A regression manually seeds an exact capability and proves the trigger still rejects reassignment to an inactive fund.
+
+The final V101.60 PostgreSQL 17 job, migration inventory, source-safety, regression, and role-read policy checks all passed on PR #235. The Supabase Preview check was skipped because preview branches are disabled; no Preview database was created.
+
+This remains a disposable test result only. No Production migration was applied, no real data was used, and draft PR #235 remains unmerged pending explicit approval and independent review.
