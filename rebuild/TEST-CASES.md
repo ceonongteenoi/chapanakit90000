@@ -458,3 +458,29 @@
 | VAP-18 | Open workflow history in Sandbox | Shows synthetic drafts only; no immutable audit or publication claim |
 
 หมายเหตุ: VAP-01 ถึง VAP-08 และ VAP-18 เป็น UI Sandbox; VAP-09 ถึง VAP-17 ต้องทดสอบกับ Backend, private storage และระบบ Audit ที่ได้รับอนุมัติก่อนใช้งานจริง.
+
+
+## 25. Document Release & Distribution Center
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| REL-01 | Open release center | Shows sandbox-only status and no actual file actions |
+| REL-02 | Submit without version | Blocks request |
+| REL-03 | Submit without requester | Blocks request |
+| REL-04 | Submit without reason | Blocks request |
+| REL-05 | Select receipt template | Blocks request while receipt work is paused |
+| REL-06 | Submit a complete request | Stores browser-memory request only; no file or link is created |
+| REL-07 | Request a version without approval | Backend release gate denies publication |
+| REL-08 | Request member-specific document | Backend validates member identity and self-only access |
+| REL-09 | Staff requests outside assigned fund/tambon | Backend denies access |
+| REL-10 | Download private document | Uses short-lived authorized URL and records audit event |
+| REL-11 | Print private document | Requires permission and records actor, purpose, version and timestamp |
+| REL-12 | Share a permanent public URL | Prohibited for private/member documents |
+| REL-13 | Superseded version requested | Serves only current approved version unless an authorized archival workflow permits otherwise |
+| REL-14 | Approval revoked or version withdrawn | Release gate blocks new access and applies defined revocation policy |
+| REL-15 | User changes scope in browser | Server ignores client claim and recalculates access |
+| REL-16 | Audit service unavailable | Sensitive release fails closed; no unlogged download/print |
+| REL-17 | Bulk export requested | Requires separate elevated permission, reason, scope and audit |
+| REL-18 | Release request history opened | Displays synthetic requests only; no claim of actual publication |
+
+หมายเหตุ: REL-01 ถึง REL-06 และ REL-18 เป็น UI Sandbox; REL-07 ถึง REL-17 ต้องทดสอบกับ Backend, private storage, authorization และ Audit ก่อนใช้งานจริง.
