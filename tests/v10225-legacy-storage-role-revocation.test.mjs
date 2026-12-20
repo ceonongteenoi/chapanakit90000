@@ -43,7 +43,7 @@ test("V102.25 records the deployed role-downgrade mismatch, legacy endpoints, an
   assert.match(audit, /staff-admin.{0,30}\|\s*3/);
   assert.match(audit, /admin-users.{0,30}\|\s*5/);
   assert.match(audit, /reverse mismatch risk/);
-  assert.match(audit, /no current caller reference to staff-admin or admin-users/i);
+  assert.match(audit, /no current caller reference to .staff-admin. or .admin-users./i);
   assert.match(audit, /does \*\*not\*\* write app_metadata\.app_role/);
   assert.match(audit, /A role-only downgrade does not request global sign-out/i);
   assert.match(audit, /current database app_role/);
