@@ -15,7 +15,7 @@ Repository source review only. No SQL was executed, no PostgreSQL instance was s
 
 ## 2. Confirmed implementation/test mismatches
 
-### P0 — V101.55 correction test expects a row audit event that the inspected migration chain does not attach
+### P0 — V101.55 replaces the attached identity guard with a forgeable exception
 
 **Correction to the initial V101.58 finding:** the trigger gap described here was incorrect. Migration V101.54 (`20261218090000_v10154_harden_member_fund_relationships.sql`) explicitly creates both `v67_member_funds_lifecycle_guard` and `v67_member_funds_audit`. V101.55 uses `CREATE OR REPLACE FUNCTION` on the same lifecycle guard function, so the previously installed trigger remains bound to that function's OID and executes the replaced body. The V101.55 row-audit expectation is therefore supported by the V101.54 trigger installation.
 
@@ -23,9 +23,9 @@ The actual P0 is the replacement guard's trust in caller-settable custom GUC val
 
 Required proof: test trigger existence/enabled state and function identity in `pg_trigger`; then, while temporarily granting the identity columns inside a rolled-back test transaction, prove that both Admin and Treasurer direct updates remain denied even after setting the exact legacy GUC values. The dedicated Admin RPC must still succeed and emit both the row audit and reason-bearing command audit.
 
-### P0 — Identity guard is not active and the proposed exception can be forged
+### P0 — Identity guard is active, but the exception can be forged
 
-The lifecycle guard function is not attached. If attached as written, it trusts caller-settable custom settings `app.v67_member_fund_correction` and `app.v67_member_fund_correction_reason`. The existing correction RPC sets those settings, but the SQL source does not prevent an authenticated caller from setting the same custom settings before a direct UPDATE.
+The lifecycle guard is attached by V101.54 and remains attached when V101.55 replaces the function body. However, the V101.55 body authorizes identity changes when two caller-settable custom settings match expected values. An authenticated caller can set those same values before a direct UPDATE, so the trigger's exception is forgeable.
 
 Required proof: under the actual API roles, direct identity UPDATE must fail even after the caller sets both custom settings. The authorized correction command must still succeed through a database-enforced privileged boundary that cannot be recreated by the caller.
 
