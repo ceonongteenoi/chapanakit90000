@@ -1,0 +1,25 @@
+name: V101.85 document role parent matrix
+on:
+  push:
+    branches:
+      - audit/v10185-document-role-parent-matrix
+    paths:
+      - "supabase/migrations/**"
+      - "tests/v10185-document-role-parent-matrix.test.mjs"
+      - ".github/workflows/v10185-document-role-parent-matrix.yml"
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "tests/v10185-document-role-parent-matrix.test.mjs"
+      - ".github/workflows/v10185-document-role-parent-matrix.yml"
+permissions:
+  contents: read
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10185-document-role-parent-matrix.test.mjs
