@@ -6604,10 +6604,13 @@ function adminCorrectionReset(){
   Object.assign(ADMIN_CORRECTION,{busy:false,submitting:false,data:null,error:'',selectedId:'',search:'',newMemberId:'',newFundId:'',reason:'',preview:false,attempted:false,operationKey:'',result:null});
 }
 function adminCorrectionClearReview(){
+  // An attempted request may have committed despite a lost response. Never clear
+  // its payload/key or permit a new operation until the operator reloads and inspects.
+  if(ADMIN_CORRECTION.attempted)return false;
   ADMIN_CORRECTION.preview=false;
-  ADMIN_CORRECTION.attempted=false;
   ADMIN_CORRECTION.operationKey='';
   ADMIN_CORRECTION.result=null;
+  return true;
 }
 async function adminCorrectionVerifyActor(){
   if(!sess||sess.mode!=='staff'||sess.role!=='admin')throw new Error('การแก้ไขความสัมพันธ์สมาชิก–กองทุนอนุญาตเฉพาะ Admin');
@@ -6638,6 +6641,7 @@ async function adminCorrectionReadAll(table,select){
   return rows;
 }
 async function adminCorrectionLoad(){
+  if(ADMIN_CORRECTION.attempted)return toast('คำสั่งนี้เคยถูกส่งแล้ว ห้ามรีเฟรชทับข้อมูลระหว่างตรวจสอบผล ให้ Retry ด้วย Key เดิม หรือโหลดหน้าใหม่แล้วตรวจสอบความสัมพันธ์ก่อนเริ่มคำสั่งใหม่','warn');
   if(!V10164_ADMIN_CORRECTION_ENABLED)return toast('หน้าจอนี้ยังถูกล็อกจนกว่าจะอนุมัติและติดตั้ง Migration V101.63 บนฐานข้อมูลเป้าหมาย','warn');
   if(ADMIN_CORRECTION.busy)return;
   ADMIN_CORRECTION.busy=true;ADMIN_CORRECTION.error='';render();
@@ -6710,8 +6714,8 @@ V.adminCorrection=function(){
       '<div id="adminCorrectionRows">'+adminCorrectionRenderRows()+'</div></div>'+
     (selected?'<div class="card" style="margin-bottom:12px"><div class="ch"><h3>2. ระบุข้อมูลที่ถูกต้อง</h3><span class="pill p-warn">เลือกแล้ว</span></div>'+
       '<div class="grid g2"><div><label>ข้อมูลเดิม — สมาชิก</label><div class="bn">'+esc(adminCorrectionMemberLabel(oldMember))+'</div></div><div><label>ข้อมูลเดิม — กองทุน</label><div class="bn">'+esc(adminCorrectionFundLabel(oldFund))+'</div></div></div>'+
-      '<div class="fg" style="margin-top:12px"><div class="field"><label>สมาชิกที่ถูกต้อง</label><select id="acTargetMember" class="input" data-onchange="adminCorrectionMember">'+members+'</select></div><div class="field"><label>กองทุนที่ถูกต้อง</label><select id="acTargetFund" class="input" data-onchange="adminCorrectionFund">'+funds+'</select></div></div>'+
-      '<div class="field" style="margin-top:12px"><label>เหตุผลการแก้ไข (บังคับ)</label><textarea id="acReason" class="input" rows="3" maxlength="1000" placeholder="ระบุเหตุผลและหลักฐานอ้างอิงที่ตรวจสอบได้" data-oninput="adminCorrectionReason">'+esc(ADMIN_CORRECTION.reason)+'</textarea></div>'+
+      '<div class="fg" style="margin-top:12px"><div class="field"><label>สมาชิกที่ถูกต้อง</label><select id="acTargetMember" class="input" data-onchange="adminCorrectionMember" '+(ADMIN_CORRECTION.attempted?'disabled':'')+'>'+members+'</select></div><div class="field"><label>กองทุนที่ถูกต้อง</label><select id="acTargetFund" class="input" data-onchange="adminCorrectionFund" '+(ADMIN_CORRECTION.attempted?'disabled':'')+'>'+funds+'</select></div></div>'+
+      '<div class="field" style="margin-top:12px"><label>เหตุผลการแก้ไข (บังคับ)</label><textarea id="acReason" class="input" rows="3" maxlength="1000" placeholder="ระบุเหตุผลและหลักฐานอ้างอิงที่ตรวจสอบได้" data-oninput="adminCorrectionReason" '+(ADMIN_CORRECTION.attempted?'disabled':'')+'>'+esc(ADMIN_CORRECTION.reason)+'</textarea></div>'+
       '<div class="row wrap" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="adminCorrectionPreview">ตรวจทานก่อนยืนยัน</button></div></div>':'<div class="bn info">เลือกความสัมพันธ์จากรายการด้านบนเพื่อเริ่มตรวจทาน</div>')+
     (ADMIN_CORRECTION.preview&&selected?'<div class="card" style="border:1px solid var(--warn);margin-bottom:12px"><div class="ch"><h3>3. ยืนยันการแก้ไข</h3><span class="pill p-warn">รอการยืนยัน</span></div><div class="grid g2"><div><label>สมาชิกใหม่</label><div class="bn">'+esc(adminCorrectionMemberLabel(d.members.find(x=>x.id===ADMIN_CORRECTION.newMemberId)))+'</div></div><div><label>กองทุนใหม่</label><div class="bn">'+esc(adminCorrectionFundLabel(d.funds.find(x=>x.id===ADMIN_CORRECTION.newFundId)))+'</div></div></div><p class="sm"><b>เหตุผล:</b> '+esc(ADMIN_CORRECTION.reason)+'</p><p class="sm fa">Operation Key: <span class="mono">'+esc(ADMIN_CORRECTION.operationKey)+'</span> · Retry คำสั่งเดิมจะใช้ Key เดิม</p><div class="row wrap" style="justify-content:flex-end"><button class="btn ghost" data-act="adminCorrectionCancel">กลับไปแก้ข้อมูล</button><button class="btn danger" data-act="adminCorrectionSubmit" '+(ADMIN_CORRECTION.submitting?'disabled':'')+'>'+(ADMIN_CORRECTION.submitting?'กำลังส่งคำสั่ง…':'ยืนยันแก้ไขและบันทึก Audit')+'</button></div></div>':'')+
     (ADMIN_CORRECTION.result?'<div class="bn ok"><b>คำสั่งสำเร็จ</b><br>สถานะ: '+esc(ADMIN_CORRECTION.result.status||'completed')+' · Operation Key: '+esc(ADMIN_CORRECTION.result.operation_key||ADMIN_CORRECTION.operationKey)+'</div>':'')+
@@ -6719,18 +6723,20 @@ V.adminCorrection=function(){
 };
 A.adminCorrectionLoad=adminCorrectionLoad;
 A.adminCorrectionSelect=d=>{
+  if(ADMIN_CORRECTION.attempted)return toast('คำสั่งนี้เคยถูกส่งแล้ว ไม่สามารถเปลี่ยนรายการระหว่างรอการตรวจสอบผลได้','warn');
   const row=ADMIN_CORRECTION.data?.relationships?.find(x=>x.id===d.id);if(!row)return;
   ADMIN_CORRECTION.selectedId=row.id;ADMIN_CORRECTION.newMemberId=row.memberId;ADMIN_CORRECTION.newFundId=row.fundId;
   ADMIN_CORRECTION.reason='';ADMIN_CORRECTION.error='';adminCorrectionClearReview();render();
 };
 A.adminCorrectionPreview=()=>{
+  if(ADMIN_CORRECTION.attempted)return toast('คำสั่งนี้เคยถูกส่งแล้ว ต้อง Retry ด้วย Operation Key เดิม ห้ามสร้างคำสั่งใหม่','warn');
   const row=adminCorrectionSelected();if(!row)return toast('กรุณาเลือกความสัมพันธ์ก่อน','warn');
   const member=ADMIN_CORRECTION.newMemberId,fund=ADMIN_CORRECTION.newFundId,reason=String($('#acReason')?.value??ADMIN_CORRECTION.reason).trim();
   if(!member||!fund)return toast('กรุณาเลือกสมาชิกและกองทุนเป้าหมาย','warn');
   if(member===row.memberId&&fund===row.fundId)return toast('ข้อมูลเป้าหมายเหมือนข้อมูลเดิม ไม่มีรายการให้แก้ไข','warn');
-  if(reason.length<8)return toast('กรุณาระบุเหตุผลอย่างน้อย 8 ตัวอักษร','warn');
+  if(reason.length<10)return toast('กรุณาระบุเหตุผลอย่างน้อย 10 ตัวอักษร','warn');
   ADMIN_CORRECTION.reason=reason;ADMIN_CORRECTION.newMemberId=member;ADMIN_CORRECTION.newFundId=fund;
-  ADMIN_CORRECTION.operationKey=(crypto.randomUUID?crypto.randomUUID():('v10164-'+Date.now()+'-'+Math.random().toString(36).slice(2))).replace(/-/g,'').slice(0,32);
+  if(globalThis.crypto?.randomUUID){ADMIN_CORRECTION.operationKey=globalThis.crypto.randomUUID().replace(/-/g,'').slice(0,32)}else if(globalThis.crypto?.getRandomValues){const bytes=new Uint8Array(16);globalThis.crypto.getRandomValues(bytes);ADMIN_CORRECTION.operationKey=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}else{return toast('เบราว์เซอร์นี้ไม่มีตัวสร้างคีย์แบบสุ่มที่ปลอดภัย จึงไม่สามารถสร้างคำสั่งได้','bad')}
   ADMIN_CORRECTION.error='';ADMIN_CORRECTION.preview=true;render();
 };
 A.adminCorrectionCancel=()=>{if(ADMIN_CORRECTION.attempted)return toast('คำสั่งนี้เคยถูกส่งแล้ว หากผลตอบกลับขาดหายให้ Retry ด้วย Operation Key เดิม ห้ามยกเลิกแล้วสร้างคำสั่งใหม่','warn');adminCorrectionClearReview();render()};
@@ -6757,9 +6763,9 @@ A.adminCorrectionSubmit=async()=>{
   }finally{ADMIN_CORRECTION.submitting=false;render()}
 };
 IN.adminCorrectionSearch=el=>{ADMIN_CORRECTION.search=el.value;const root=$('#adminCorrectionRows');if(root)root.innerHTML=adminCorrectionRenderRows()};
-IN.adminCorrectionReason=el=>{ADMIN_CORRECTION.reason=el.value;};
-CHG.adminCorrectionMember=el=>{ADMIN_CORRECTION.newMemberId=el.value;adminCorrectionClearReview();};
-CHG.adminCorrectionFund=el=>{ADMIN_CORRECTION.newFundId=el.value;adminCorrectionClearReview();};
+IN.adminCorrectionReason=el=>{if(ADMIN_CORRECTION.attempted){el.value=ADMIN_CORRECTION.reason;return toast('ห้ามเปลี่ยนเหตุผลหลังส่งคำสั่งแล้ว ให้ Retry ด้วย Key เดิม','warn')}ADMIN_CORRECTION.reason=el.value;};
+CHG.adminCorrectionMember=el=>{if(ADMIN_CORRECTION.attempted){el.value=ADMIN_CORRECTION.newMemberId;return toast('ห้ามเปลี่ยนข้อมูลหลังส่งคำสั่งแล้ว ให้ Retry ด้วย Key เดิม','warn')}ADMIN_CORRECTION.newMemberId=el.value;adminCorrectionClearReview();};
+CHG.adminCorrectionFund=el=>{if(ADMIN_CORRECTION.attempted){el.value=ADMIN_CORRECTION.newFundId;return toast('ห้ามเปลี่ยนข้อมูลหลังส่งคำสั่งแล้ว ให้ Retry ด้วย Key เดิม','warn')}ADMIN_CORRECTION.newFundId=el.value;adminCorrectionClearReview();};
 if(!NAV.some(n=>n.p==='adminIntel'))NAV.splice(Math.max(0,NAV.findIndex(n=>n.p==='audit')),{p:'adminIntel',i:'brain-circuit',t:'Admin Intelligence Center',perm:'admin.intelligence'});
 setInterval(()=>{if(ADMIN_INTEL.lastReadAt){const age=Date.now()-Date.parse(ADMIN_INTEL.lastReadAt);if(!Number.isFinite(age)||age< -60000||age>300000){ADMIN_INTEL.data=null;ADMIN_INTEL.lastReadAt='';if(ui.page==='adminIntel')render()}}},30000);
 
