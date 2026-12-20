@@ -1,0 +1,48 @@
+name: V103.15 disposable application security boundary
+
+on:
+  push:
+    branches:
+      - test/v10315-application-security-boundary
+    paths:
+      - "tests/postgres/v10313-application-atomic-command.sql"
+      - "tests/postgres/v10315-application-security-boundary.sql"
+      - "tests/v10315-application-security-boundary.test.mjs"
+      - ".github/workflows/v10315-application-security-boundary.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  security-boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: app_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d app_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bootstrap disposable PostgreSQL Auth shim
+        run: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/postgres/v101-bootstrap.sql
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/app_test
+      - name: Run V103.15 static contract tests
+        run: node --test tests/v10315-application-security-boundary.test.mjs
+      - name: Build disposable fixture and run negative security checks
+        run: |
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -v keep_fixture=1 -f tests/postgres/v10313-application-atomic-command.sql
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/postgres/v10315-application-security-boundary.sql
+          psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -c 'drop schema if exists v10313_fixture cascade'
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/app_test
