@@ -306,3 +306,30 @@ This module defines configurable workflow reminders and escalation policy. The c
 
 ### Production acceptance gate
 Production requires approved SLA and escalation policy, server-side rule administration, scheduler/queue/outbox, idempotency and cooldown enforcement, recipient scope validation, delivery telemetry, immutable audit, pause/resume and reopen controls, incident severity routing, welfare collection-only constraints, privacy review, and end-to-end failure/retry/concurrency tests. This contract does not authorize Production writes, external notifications, Merge, Preview, or Deploy.
+
+
+## 34. System Integration & API Readiness Center
+
+This module is a design and readiness register, not an implementation or health check of live endpoints. Any route names shown in the Sandbox are proposed API shapes only and must be reconciled with the existing production application, database schema, authentication model, and migration history before implementation.
+
+### API contract baseline
+- Use a versioned API namespace and a consistent response envelope. A recommended success envelope is `{ data, meta, request_id }`; a recommended error envelope is `{ error: { code, message, details }, request_id }`. Do not expose stack traces, secrets, SQL, private identifiers, or internal authorization details.
+- Validate request schemas server-side, reject unknown or malformed state transitions, normalize dates/time zones, and return stable machine-readable error codes.
+- Derive actor identity from the authenticated server session/token. Derive role, capability, fund scope, and tambon scope from trusted authorization data; never trust browser-supplied identity or scope.
+- Apply idempotency keys to non-repeatable writes, optimistic concurrency/version checks to mutable records, transaction boundaries to financial operations, and correlation IDs across service boundaries.
+- Keep API contracts backward-compatible through explicit versioning and migration plans. Document ownership, read/write boundaries, pagination, filtering, rate limits, retry semantics, and data classification for every endpoint.
+
+### Module integration boundaries
+- Members: member identity/profile and scoped read/write operations; member self-service must remain self-only.
+- Applications: enforce same-fund duplicate blocking, cross-fund warning behavior, source-version validation, state-machine transitions, and independent review/approval. Welfare application commands remain disabled while the welfare fund is collection-only.
+- Finance and receipts: preserve ledger traceability, transactional posting, idempotent payment writes, controlled receipt numbering, void/reissue authorization, and reconciliation. Receipt sequence scope must be formally decided before production use.
+- Governance: enforce authority matrix, separation of duties, evidence/source-version revalidation, independent co-approval where required, and immutable decision events.
+- Documents/evidence: enforce scoped access, version/hash integrity, chain of custody, retention, and legal hold.
+- Notifications: use a transactional outbox/durable queue, idempotent delivery, recipient scope checks, retry/dead-letter handling, and distinct queued/sent/delivered/failed/acknowledged states.
+
+### Readiness and acceptance gates
+- Confirm the existing Production schema and migrations before creating or changing tables. No destructive migration, seed, reset, or bulk update is authorized by this contract.
+- Build contract tests, integration tests, authorization negative tests, concurrency/idempotency tests, financial reconciliation tests, evidence integrity tests, and failure/retry tests in a non-production environment with synthetic data.
+- Confirm backup/restore, rollback, monitoring, alerting, incident response, and operational ownership before cutover.
+- Obtain explicit owner approval for the API inventory, schema changes, security review, UAT, and deployment plan. A checked Sandbox readiness item is not evidence of actual system completion.
+- This contract does not authorize Production Supabase writes, API deployment, data migration, external notification delivery, Merge, Preview, or Deploy.
