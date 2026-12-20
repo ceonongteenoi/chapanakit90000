@@ -59,8 +59,9 @@ test("concurrent same-key requests assert one ledger reservation and one command
 
 test("concurrency workflow resolves synthetic fixture IDs before switching to RLS-limited authenticated role", () => {
   for (const variable of ["request_sql", "request_a", "request_b"]) {
-    const line = workflow.split("\n").find((entry) => entry.trimStart().startsWith(variable + "=\""));
-    assert.ok(line, `missing workflow command ${variable}`);
+    const operationKey = variable === "request_sql" ? "v10163-concurrent-key-001" : "v10163-conflict-key-001";
+    const line = workflow.split("\n").find((entry) => entry.trimStart().startsWith(variable + "=\"") && entry.includes(operationKey));
+    assert.ok(line, `missing workflow command ${variable} for ${operationKey}`);
     const roleIndex = line.indexOf("set local role authenticated");
     assert.ok(roleIndex > 0, `${variable} does not switch to authenticated role`);
     for (const key of ["relationship_id", "old_member_id", "old_fund_id", "new_member_id", "new_fund_id"]) {
