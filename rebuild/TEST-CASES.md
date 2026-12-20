@@ -842,3 +842,35 @@
 | API-30 | Complete API readiness checklist while endpoints remain design-only | Does not certify live integration, staging, security or Production readiness |
 
 หมายเหตุ: API-01 และ API-30 เป็นเอกสาร/การตรวจ Sandbox; API-02 ถึง API-29 ต้องทดสอบกับ implementation ใน isolated non-production environment ด้วย synthetic data, negative authorization, concurrency และ failure-injection ก่อนอนุมัติ staging.
+
+
+## API-MAP. API-to-Database Traceability Acceptance
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| API-MAP-01 | Review API-to-table mapping | Every API maps only to observed existing objects or is explicitly marked proposed |
+| API-MAP-02 | API references an unverified table/view | Implementation is blocked until read-only catalog inspection confirms it |
+| API-MAP-03 | API references an existing Edge Function by name only | No route is assumed equivalent without source and authorization review |
+| API-MAP-04 | Read overview aggregate | Server applies fund/tambon scope to every contributing domain |
+| API-MAP-05 | Read member list | DTO excludes national-ID material, full DOB, phone, address, notes and beneficiary data by default |
+| API-MAP-06 | Read member detail outside assigned scope | Returns denial/concealed not-found; no field leakage |
+| API-MAP-07 | Read application list | Raw applicant_data JSONB is never exposed |
+| API-MAP-08 | Resolve application fund | Uses approved relational mapping; does not trust browser-supplied fund_id |
+| API-MAP-09 | Submit same-fund applications concurrently | Exactly one active application succeeds |
+| API-MAP-10 | Submit cross-fund duplicate | Warning only; does not hard-block permitted cross-fund application |
+| API-MAP-11 | Invoke welfare application command through every write path | All paths reject while collection-only |
+| API-MAP-12 | Access private docs object without matching metadata | Storage and API deny access |
+| API-MAP-13 | Access matching document with wrong parent scope | Denied even if object path is guessed |
+| API-MAP-14 | Download legal-hold document for destructive action | Destructive operation denied and audited |
+| API-MAP-15 | Retry V70 sync after uncertain ledger finalization | Operation key and business state reconciled before retry |
+| API-MAP-16 | Record payment with concurrent identical idempotency key | One ledger effect and one receipt allocation |
+| API-MAP-17 | Record payment with same key but changed payload | IDEMPOTENCY_CONFLICT; no second mutation |
+| API-MAP-18 | Issue receipt across payments and donations | Sequence allocator prevents cross-source collision |
+| API-MAP-19 | Read notification belonging to another recipient | Denied unless explicit scoped Admin capability and audit |
+| API-MAP-20 | Generate report with out-of-scope filter | Rejected or safely redacted; no cross-scope aggregation |
+| API-MAP-21 | Admin user mutation through v67-user-admin | Active Admin profile verified server-side; legacy staff-admin authority ignored |
+| API-MAP-22 | Attempt to mark mapping complete without testing RLS | Remains unverified; no security certification implied |
+| API-MAP-23 | Schema changes after mapping snapshot | Re-run catalog/source inspection and update matrix before implementation |
+| API-MAP-24 | Complete mapping review | Design traceability only; does not certify live API, staging or Production readiness |
+
+หมายเหตุ: API-MAP-01 ถึง API-MAP-24 เป็นการตรวจเอกสาร/แผนทดสอบ; การยืนยันพฤติกรรมจริงต้องรันกับ implementation ใน isolated non-production environment.
