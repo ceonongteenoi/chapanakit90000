@@ -25,7 +25,7 @@ begin
 
   if (select count(*) from public.v70_sync_operations
       where user_id='11111111-1111-4111-8111-111111111111'
-        and operation_key='amfc:v10163-concurrent-key-001'
+        and operation_key='amfc/v10163-concurrent-key-001'
         and entity_type='member_fund'
         and operation_type='update'
         and entity_id=v_relationship
@@ -37,7 +37,7 @@ begin
       where entity_type='v67_member_funds'
         and entity_id=v_relationship::text
         and action='ADMIN_CORRECT'
-        and metadata->>'operation_key'='amfc:v10163-concurrent-key-001') <> 1 then
+        and metadata->>'operation_key'='amfc/v10163-concurrent-key-001') <> 1 then
     raise exception 'Concurrent same-key requests created more than one command audit event';
   end if;
 end
