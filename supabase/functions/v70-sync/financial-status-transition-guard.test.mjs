@@ -93,6 +93,16 @@ test("generic member lifecycle and tambon changes require a dedicated audited wo
   assert.equal(guard({ operation: "update", entity: "member", payload: { phone: "0812345678" } }).allowed, true);
 });
 
+test("member-fund inserts may only begin in the active state", () => {
+  assert.equal(guard({ operation: "insert", entity: "member_fund", payload: {} }).allowed, true);
+  assert.equal(guard({ operation: "insert", entity: "member_fund", payload: { status: "active" } }).allowed, true);
+  for (const status of ["inactive", "ended"]) {
+    const result = guard({ operation: "insert", entity: "member_fund", payload: { status } });
+    assert.equal(result.allowed, false);
+    assert.equal(result.code, "FINANCIAL_INSERT_REQUIRES_INITIAL_STATUS");
+  }
+});
+
 test("generic member-fund status changes require a dedicated audited workflow", () => {
   const result = guard({ operation: "update", entity: "member_fund", payload: { status: "inactive" } });
   assert.equal(result.allowed, false);
