@@ -554,3 +554,87 @@ end
 $v101$;
 
 -- End of isolated RLS smoke assertions (kept separate from Production migrations).
+
+
+-- Parent-member DELETE currently cascades through member-fund links.
+-- The parent row is audited, but the child relationship has no row-audit trigger.
+-- Keep the entire reproduction in a transaction and roll it back.
+begin;
+select set_config(
+  'test.cascade_member_id',
+  (select id::text from public.v67_members
+   where first_name='Fixture' and last_name='BanLao'),
+  true
+);
+select set_config(
+  'test.cascade_link_id',
+  (select id::text from public.v67_member_funds
+   where member_id = (select id from public.v67_members
+                      where first_name='Fixture' and last_name='BanLao')
+   order by created_at
+   limit 1),
+  true
+);
+select set_config(
+  'test.cascade_parent_audit_before',
+  (select count(*)::text from public.v67_audit_events
+   where entity_type='v67_members'
+     and entity_id=current_setting('test.cascade_member_id')
+     and action='DELETE'),
+  true
+);
+select set_config(
+  'test.cascade_child_audit_before',
+  (select count(*)::text from public.v67_audit_events
+   where entity_type='v67_member_funds'
+     and entity_id=current_setting('test.cascade_link_id')
+     and action='DELETE'),
+  true
+);
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+do $v101cascade$
+declare
+  v_member_id uuid := current_setting('test.cascade_member_id')::uuid;
+  v_link_id uuid := current_setting('test.cascade_link_id')::uuid;
+  v_parent_audit_after bigint;
+  v_child_audit_after bigint;
+begin
+  if v_member_id is null or v_link_id is null then
+    raise exception 'Expected synthetic member and member-fund link fixtures';
+  end if;
+
+  delete from public.v67_members where id = v_member_id;
+
+  if exists (select 1 from public.v67_members where id = v_member_id) then
+    raise exception 'Admin parent-member DELETE did not remove the synthetic member';
+  end if;
+
+  if exists (select 1 from public.v67_member_funds where id = v_link_id) then
+    raise exception 'Expected ON DELETE CASCADE to remove the member-fund link';
+  end if;
+
+  select count(*) into v_parent_audit_after
+  from public.v67_audit_events
+  where entity_type='v67_members'
+    and entity_id=v_member_id::text
+    and action='DELETE';
+
+  select count(*) into v_child_audit_after
+  from public.v67_audit_events
+  where entity_type='v67_member_funds'
+    and entity_id=v_link_id::text
+    and action='DELETE';
+
+  if v_parent_audit_after <> current_setting('test.cascade_parent_audit_before')::bigint + 1 then
+    raise exception 'Expected the parent member DELETE to emit one attributed audit event';
+  end if;
+
+  if v_child_audit_after <> current_setting('test.cascade_child_audit_before')::bigint then
+    raise exception 'Expected current cascade gap: child relationship DELETE has no row-audit event';
+  end if;
+
+  raise notice 'KNOWN GAP CONFIRMED: Admin parent DELETE cascades member-fund history without a child audit event';
+end
+$v101cascade$;
+rollback;
