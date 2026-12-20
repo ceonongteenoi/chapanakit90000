@@ -17,11 +17,11 @@ Repository source review only. No SQL was executed, no PostgreSQL instance was s
 
 ### P0 — V101.55 correction test expects a row audit event that the inspected migration chain does not attach
 
-The V101.55 SQL test asserts that an `UPDATE` event exists for `v67_member_funds` after the correction RPC. The inspected core audit-trigger migration creates row-audit triggers only for `v67_members`, `v67_profiles`, `v67_funds`, `v67_applications`, `v67_payments`, `v67_claims`, `v67_expenses`, `v67_approval_requests`, and `v67_member_requests`. `v67_member_funds` and `v67_member_beneficiaries` are absent from that trigger list.
+**Correction to the initial V101.58 finding:** the trigger gap described here was incorrect. Migration V101.54 (`20261218090000_v10154_harden_member_fund_relationships.sql`) explicitly creates both `v67_member_funds_lifecycle_guard` and `v67_member_funds_audit`. V101.55 uses `CREATE OR REPLACE FUNCTION` on the same lifecycle guard function, so the previously installed trigger remains bound to that function's OID and executes the replaced body. The V101.55 row-audit expectation is therefore supported by the V101.54 trigger installation.
 
-The V101.55 migration defines `private.v67_guard_member_fund_lifecycle()` but does not attach it with `CREATE TRIGGER`. It also does not attach the row-audit trigger. Therefore the test's expectation of a row-level `UPDATE` audit event is unsupported by the migration source currently under review.
+The actual P0 is the replacement guard's trust in caller-settable custom GUC values `app.v67_member_fund_correction` and `app.v67_member_fund_correction_reason`. An authenticated caller can set those values before a direct UPDATE; they do not prove that the Admin RPC authorized the mutation.
 
-Required proof: a disposable PostgreSQL test must inspect `pg_trigger` and assert both trigger existence, enabled state, and trigger function identity. The correction test must not assume an audit trigger exists merely because the trigger function is defined elsewhere.
+Required proof: test trigger existence/enabled state and function identity in `pg_trigger`; then, while temporarily granting the identity columns inside a rolled-back test transaction, prove that both Admin and Treasurer direct updates remain denied even after setting the exact legacy GUC values. The dedicated Admin RPC must still succeed and emit both the row audit and reason-bearing command audit.
 
 ### P0 — Identity guard is not active and the proposed exception can be forged
 
@@ -31,16 +31,15 @@ Required proof: under the actual API roles, direct identity UPDATE must fail eve
 
 ### P1 — Test coverage does not exercise direct-table mutation paths
 
-The current V101.55 SQL regression covers Treasurer denial, Admin RPC success, reason-bearing command audit, and stale expected identity. It does not test:
-- trigger installation and enabled state;
-- direct Admin/Treasurer `member_id` or `fund_id` updates;
-- direct DELETE denial;
-- forged custom GUC values;
-- inactive fund INSERT/reactivation and end-after-fund-deactivation;
-- duplicate-pair conflict;
-- audit failure rollback;
-- concurrent correction or audit-chain serialization;
-- idempotency replay and payload mismatch.
+The existing V101.54 PostgreSQL regression already tests inactive-fund INSERT/reactivation, ending a historical link, direct Treasurer identity UPDATE denial through column grants, hard DELETE denial, and an attributed row-audit event. The V101.55 SQL regression adds Treasurer RPC denial, Admin RPC success, reason-bearing command audit, and stale expected identity.
+
+The combined workflow still lacks these proofs:
+- catalog-level assertion that both triggers exist, are enabled, and reference the intended functions;
+- forged custom-GUC attempts by Admin and Treasurer, including direct UPDATE with temporary identity-column grants to exercise the trigger rather than only the ordinary grant boundary;
+- duplicate target-pair conflict for the correction RPC;
+- forced row-audit and command-audit failure rollback;
+- concurrent correction and audit-chain serialization;
+- idempotency replay and payload mismatch, if command idempotency is adopted.
 
 These tests are mandatory because disabling generic Sync writes does not disable direct PostgREST table writes.
 
@@ -103,9 +102,11 @@ Use a disposable PostgreSQL database and the exact migration chain required by t
 
 ## 4. Test harness discovery status
 
-The repository files inspected in this pass do not establish a complete root `package.json`, Supabase CLI config, or GitHub Actions PostgreSQL workflow at the queried paths. The current V101.55 Node test uses `node:test` and reads migration source; it is a source-pattern test, not proof that SQL executes successfully. The current SQL regression is a fixture-dependent script that states it runs after V101.54, but the exact reproducible command and disposable database bootstrap were not established in this review.
+The branch already contains `.github/workflows/v101-postgres-rls-runtime.yml`. It provisions an ephemeral PostgreSQL 17 service inside a GitHub-hosted Actions job, installs pgcrypto, loads `tests/postgres/v101-bootstrap.sql` (a minimal Auth compatibility shim, not a complete Supabase stack), applies a reviewed migration slice, and runs SQL assertions using synthetic fixtures. It includes V101.54 and V101.55 in the migration sequence.
 
-Before claiming an executable CI test, locate or create a documented disposable PostgreSQL bootstrap that applies the exact required migrations and synthetic fixtures, runs the SQL regression, and destroys the database. Do not add an assumed workflow command or silently introduce paid infrastructure.
+This is a reproducible disposable PostgreSQL harness, but it does not emulate the complete Supabase platform: it does not start GoTrue or PostgREST and does not validate HTTP/JWT gateway behavior. The role tests use PostgreSQL roles plus the `request.jwt.claim.sub` compatibility setting. Node tests use `node:test` and source assertions; they complement, but do not replace, SQL runtime tests.
+
+No root `package.json` or Supabase CLI config was established from the queried paths; neither is required for this specific SQL harness. Do not provision paid infrastructure.
 
 ## 5. Recommended implementation sequence
 
@@ -122,3 +123,17 @@ Before claiming an executable CI test, locate or create a documented disposable 
 **NO-GO for V101.55.** Do not apply or deploy the current correction migration. The next safe coding task is a redesigned migration plus a reproducible disposable PostgreSQL test harness. The current branch-level generic Sync guard remains containment only and does not secure direct PostgREST access.
 
 No user action is required. No Merge, Preview, Deploy, Production write, or Staging resource is authorized.
+
+## 7. V101.60 implementation update — 2026-12-20
+
+A branch-only remediation has now been added:
+- `supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql`
+- `tests/v10160-nonforgeable-member-fund-correction.test.mjs`
+- `tests/postgres/v10160-nonforgeable-member-fund-correction.sql`
+- Updated `.github/workflows/v101-postgres-rls-runtime.yml` to include the V101.60 migration and tests in the existing PostgreSQL 17 disposable workflow.
+
+V101.60 replaces the GUC bypass with a private capability row bound to `pg_current_xact_id()`, backend PID, authenticated actor, relationship, and exact old/new identity. The BEFORE trigger consumes the matching row once. The RPC validates Admin, reason, expected old identity, target existence, duplicate pair, and active-fund rule, then writes the row audit and reason-bearing command event in the same transaction.
+
+The SQL test explicitly attempts forged legacy GUC updates as Admin and Treasurer while temporarily granting identity-column UPDATE inside a rolled-back transaction. It also checks trigger catalog state, capability-table privileges, successful Admin RPC, both audit events, chain linkage, and capability consumption.
+
+**Not yet executed:** no GitHub Actions run has been triggered from this branch update. V101.60 is source-added only; its SQL correctness is not yet established. Keep V101.55 NO-GO until V101.60 passes the disposable workflow and independent review.
