@@ -57,3 +57,19 @@ The release center records synthetic requests in browser memory only. It does no
 - Bulk export requires separate elevated permission, explicit reason, scope checks, rate/volume controls, and auditable approval where appropriate.
 - Receipt release remains paused. No receipt numbering, issuance, or real document delivery is implemented.
 - Production rollout requires private-storage policy, retention, backup/restore, security review, and business-owner approval.
+
+ 
+## 25. Document Access Audit & Retention
+
+The center is a synthetic, browser-memory-only review surface. It does not connect to private storage, record real access events, set retention periods, archive files, or delete records.
+
+- Treat view, print, download, export, denied access, and administrative access as distinct auditable events.
+- Record actor, subject/recipient scope, document ID and immutable version, fund/tambon scope, purpose, timestamp, outcome, and correlation ID. Do not log document contents, national identifiers, passwords, tokens, or signed URL secrets.
+- Recalculate authorization server-side for each operation. Client filters, role labels, and user-supplied scope are never authoritative.
+- Keep audit events append-only with integrity protection, restricted access, monitoring, and backup/restore coverage. Retention of audit evidence must not silently erase the history required to explain prior access.
+- Retention schedules must be approved against applicable law, official rules, contractual duties, operational needs, and the responsible record owner. Do not invent a retention duration in the Sandbox.
+- Apply legal hold and investigation hold before any disposal review. Finance evidence, receipts, approvals, and audit records must not be deleted merely because a generic schedule elapsed.
+- Disposal is a separate controlled workflow: inventory exact records, confirm no hold, verify authority and scope, require independent approval where appropriate, record reason/evidence, execute through a controlled backend job, and retain a tamper-evident disposal certificate/event.
+- Archive, hold, review, and disposal proposal are not equivalent to execution. Fail closed if authorization, hold status, approval, or audit integrity cannot be verified.
+- Production rollout requires a record-class inventory, approved schedule, owner sign-off, legal/compliance review, server-side policy enforcement, private storage integration, and tested recovery.
+
