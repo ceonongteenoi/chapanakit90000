@@ -196,3 +196,96 @@ begin
 end
 $test$;
 rollback;
+
+
+-- A forced failure in the reason-bearing command audit must roll back the
+-- relationship mutation, row audit, and consumed capability as one unit.
+begin;
+create or replace function private.v10160_test_fail_admin_correct_audit()
+returns trigger
+language plpgsql
+as $function$
+begin
+  if new.action = 'ADMIN_CORRECT' then
+    raise exception 'v10160_forced_command_audit_failure';
+  end if;
+  return new;
+end;
+$function$;
+drop trigger if exists v10160_test_fail_admin_correct_audit on public.v67_audit_events;
+create trigger v10160_test_fail_admin_correct_audit
+before insert on public.v67_audit_events
+for each row execute function private.v10160_test_fail_admin_correct_audit();
+
+select set_config('test.v10160_relationship_id',
+  (select id::text from public.v67_member_funds
+   where member_id=(select id from public.v67_members where first_name='Fixture' and last_name='BanLao')
+     and fund_id=(select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO')), true);
+select set_config('test.v10160_old_member_id',
+  (select id::text from public.v67_members where first_name='Fixture' and last_name='BanLao'), true);
+select set_config('test.v10160_old_fund_id',
+  (select id::text from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO'), true);
+select set_config('test.v10160_new_member_id',
+  (select id::text from public.v67_members where first_name='Fixture' and last_name='BanLao2'), true);
+select set_config('test.v10160_new_fund_id',
+  (select id::text from public.v67_funds where fund_code='RLS-CENTRAL'), true);
+select set_config('test.v10160_reason', 'Forced audit failure rollback verification', true);
+select set_config('test.v10160_audit_before',
+  (select count(*)::text from public.v67_audit_events
+   where entity_type='v67_member_funds'
+     and entity_id=current_setting('test.v10160_relationship_id')), true);
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+do $test$
+declare
+  v_id uuid := current_setting('test.v10160_relationship_id')::uuid;
+  v_audit_after bigint;
+begin
+  begin
+    perform public.v67_admin_correct_member_fund_relationship(
+      v_id,
+      current_setting('test.v10160_old_member_id')::uuid,
+      current_setting('test.v10160_old_fund_id')::uuid,
+      current_setting('test.v10160_new_member_id')::uuid,
+      current_setting('test.v10160_new_fund_id')::uuid,
+      current_setting('test.v10160_reason')
+    );
+    raise exception 'V101.60 correction unexpectedly survived forced command-audit failure';
+  exception when raise_exception then
+    if sqlerrm <> 'v10160_forced_command_audit_failure' then
+      raise;
+    end if;
+  end;
+
+  if not exists (
+    select 1 from public.v67_member_funds
+    where id=v_id
+      and member_id=current_setting('test.v10160_old_member_id')::uuid
+      and fund_id=current_setting('test.v10160_old_fund_id')::uuid
+  ) then
+    raise exception 'Relationship identity survived a failed command audit';
+  end if;
+
+  select count(*) into v_audit_after
+  from public.v67_audit_events
+  where entity_type='v67_member_funds'
+    and entity_id=v_id::text;
+
+  if v_audit_after <> current_setting('test.v10160_audit_before')::bigint then
+    raise exception 'One or more audit events survived a failed command audit';
+  end if;
+
+  if exists (
+    select 1 from private.v67_member_fund_correction_capabilities
+    where transaction_id=pg_current_xact_id()
+      and backend_pid=pg_backend_pid()
+  ) then
+    raise exception 'Correction capability survived failed command transaction';
+  end if;
+end
+$test$;
+reset role;
+drop trigger v10160_test_fail_admin_correct_audit on public.v67_audit_events;
+drop function private.v10160_test_fail_admin_correct_audit();
+rollback;
