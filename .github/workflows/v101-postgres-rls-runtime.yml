@@ -47,6 +47,8 @@ on:
       - "docs/V10221-payment-proof-file-format-size-compatibility-audit.md"
       - "docs/V10222-treasurer-fund-assignment-decision-gate.md"
       - "docs/V10223-collector-proof-upload-replace-capability-audit.md"
+      - "docs/V10224-payment-proof-visibility-retention-audit.md"
+      - "tests/v10224-payment-proof-visibility-retention.test.mjs"
       - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
       - "docs/V10166-storage-object-metadata-scope-audit.md"
       - "docs/V10183-storage-authorization-boundary-contract.md"
@@ -177,6 +179,9 @@ jobs:
 
       - name: Verify V102.13 legacy payment-proof compatibility contract
         run: node --test tests/v10213-payment-proof-legacy-compatibility.test.mjs
+
+      - name: Verify V102.24 proof visibility and retention contract
+        run: node --test tests/v10224-payment-proof-visibility-retention.test.mjs
 
       - name: Verify V102.15 crosswalk and shared-proof constraints in disposable PostgreSQL
         run: |
