@@ -12,12 +12,12 @@ begin
     and fund_id=(select id from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA');
 
   select id into v_fund from public.v67_funds
-  where fund_code='RLS-LOCAL-BAN-LAO-2';
+  where fund_code='RLS-LOCAL-NONG-BUA';
 
   if v_relationship is null or not exists (
     select 1 from public.v67_member_funds
     where id=v_relationship
-      and member_id=(select id from public.v67_members where first_name='Fixture' and last_name='BanLao2')
+      and member_id=(select id from public.v67_members where first_name='Fixture' and last_name='PaFaek')
       and fund_id=v_fund
   ) then
     raise exception 'Concurrent fixture relationship did not reach expected target identity';
