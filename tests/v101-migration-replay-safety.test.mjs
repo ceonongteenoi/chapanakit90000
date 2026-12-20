@@ -50,6 +50,7 @@ const classes = {
     "20261218091500_v10155_admin_member_fund_correction.sql",
     // V101.60 is a schema/policy candidate; CI validates it only in the disposable PG17 slice.
     "20261220120000_v10160_nonforgeable_member_fund_correction.sql",
+    "20261220133000_v10163_admin_correction_idempotency.sql",
   ],
   reference_seed: ["20261129150434_v67_core_schema_and_rls.sql"],
   seed_data: ["20261129150514_v67_seed_funds_profiles_and_indexes.sql"],
@@ -72,7 +73,7 @@ const blocked = [
 ];
 
 test("all repository SQL migrations are explicitly classified exactly once", () => {
-  assert.equal(files.length, 48, "migration count changed; review and update this inventory");
+  assert.equal(files.length, 49, "migration count changed; review and update this inventory");
   assert.equal(unique.size, flattened.length, "a migration appears in multiple classes");
   assert.deepEqual([...files].sort(), [...flattened].sort(), "unclassified or stale migration inventory");
 });
