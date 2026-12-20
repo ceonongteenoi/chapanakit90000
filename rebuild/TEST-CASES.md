@@ -590,3 +590,28 @@
 | EIR-18 | Reopen a closed incident | Requires a new linked incident/reopen event; original closure history remains immutable |
 
 หมายเหตุ: EIR-01 ถึง EIR-12 เป็น UI Sandbox; EIR-13 ถึง EIR-18 ต้องทดสอบกับ Backend, private storage, identity, authorization, incident response และ Audit จริงก่อนเปิดใช้งาน.
+
+## 30. Evidence Investigation & Root Cause Analysis (RCA)
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| RCA-01 | Open the RCA center | Shows only synthetic investigation files and a Sandbox limitation notice |
+| RCA-02 | Filter by incident, cause domain, and status | Displays only matching synthetic investigation files |
+| RCA-03 | Open an investigation | Shows linked exception ID and separates facts, hypotheses, unknowns, factors, and CAPA |
+| RCA-04 | Save without investigator | Rejects the draft and requests an investigator |
+| RCA-05 | Save without a reason/reference | Rejects the save |
+| RCA-06 | Record a fact without supporting evidence reference | UI labels it as a fact field, while production review requires a supporting evidence reference |
+| RCA-07 | Record an unverified cause | Keeps it as a hypothesis and does not present it as a proven conclusion |
+| RCA-08 | Record unresolved information | Preserves an explicit unknown/evidence-gap field |
+| RCA-09 | Save high/critical incident RCA as closed without independent reviewer | Rejects closure |
+| RCA-10 | Set reviewer equal to investigator for high/critical incident | Rejects closure due to separation-of-duties requirement |
+| RCA-11 | Assign CAPA without owner or due date | Counts it as incomplete and requires completion before production sign-off |
+| RCA-12 | Save a complete investigation note | Appends a new note/history entry in browser memory |
+| RCA-13 | Update an existing investigation | Preserves prior note events; production must use immutable append-only revisions |
+| RCA-14 | Attempt to alter the source exception or evidence from RCA | No source incident/evidence record is changed |
+| RCA-15 | Use 5 Whys or Fishbone | Treats the method as an analysis aid, not proof or automated adjudication |
+| RCA-16 | Ask AI to decide misconduct or guilt | Prohibited; AI may only organize hypotheses and identify evidence gaps for human review |
+| RCA-17 | Check CAPA effectiveness | Production workflow requires a later effectiveness review and recorded outcome |
+| RCA-18 | Identity, scope, audit, or linked evidence cannot be verified | Production workflow fails closed and does not approve or close the investigation |
+
+หมายเหตุ: RCA-01 ถึง RCA-15 เป็น UI Sandbox/ข้อกำหนดเชิงทดสอบ; RCA-16 ถึง RCA-18 ต้องทดสอบกับ Backend, authorization, immutable audit, evidence registry และผู้ทบทวนอิสระก่อนใช้งานจริง.
