@@ -121,3 +121,17 @@ Admin is intended to have all system capabilities, consistent with the owner's r
 - Enforce separation of duties, authority matrix, evidence/source version revalidation, and immutable audit for Governance decisions.
 - Use a transactional outbox and durable queue for notifications; validate recipient scope and distinguish queued, sent, delivered, failed, and acknowledged states.
 - Do not perform schema changes, destructive migrations, data seeding, bulk updates, or Production writes without an explicit approved migration plan and owner authorization.
+
+
+## 11. Existing Supabase Backend Integration Baseline
+
+The live Supabase inventory observed on 2026-12-20 is the canonical discovery baseline for the parallel rebuild. The project is PostgreSQL 17.12, with 25 public tables observed and RLS enabled on each in the table inventory. Existing migration history includes V67 core schema, V70 scope/sync work and subsequent V100/V101 hardening through 2026-12-18.
+
+- Reuse existing V67/V70 tables and functions; do not create duplicate member/fund/application/payment/claim/expense/document/audit/outbox structures without a documented gap and approved migration.
+- Resolve actor, active status, role, capability, member identity and fund/tambon scope from trusted server-side data. Browser payloads cannot grant authority.
+- Preserve the existing hash-linked `v67_audit_events` history and append correction events; never reset or rewrite audit history.
+- Treat `v67_payments` and `v70_donations` as separate existing models until an explicit reconciliation proves their intended relationship. Do not reset receipt sequences until the numbering scope is approved.
+- Keep welfare collection-only; do not activate application lifecycle commands.
+- Treat the member-portal and admin-users functions as custom-auth boundaries because platform JWT verification is disabled for them; retain their explicit token validation and add negative tests before any protocol change.
+- Security Advisor findings (callable SECURITY DEFINER correction function, disabled leaked-password protection, and backup-schema RLS/no-policy notices) require reviewed remediation decisions; they do not authorize automatic Production changes.
+- All implementation, migration, data import and security-setting changes must first be rehearsed in a separate non-production environment with synthetic data and explicit approval.
