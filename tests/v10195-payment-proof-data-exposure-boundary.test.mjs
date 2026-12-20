@@ -8,7 +8,7 @@ const projection=between("const selectByTable={","const data=await Promise.all(n
 const mapping=between("const pays=d.v67_payments.map","const claims=d.v67_claims.map");
 const legacy=between("async function loadLegacyKvReadOnly(profile)","async function loadProductionReadState(profile)");
 const fallback=between("async function loadProductionReadState(profile)","async function blobIn(d)");
-const sync=between("async function sbSync(mode)","function sbMetaSave");
+const sync=between("async function sbSync(mode)","\n{const s0=save;SB.save0=s0;");
 const proof=between("A.proofView=d=>","A.proofSave=async d=>");
 test("normalized v67_payments projection has no proof field or relation",()=>{
  const line=projection.match(/v67_payments:'([^']+)'/);
