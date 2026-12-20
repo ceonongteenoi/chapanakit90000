@@ -120,8 +120,10 @@ Tests must cover Admin, Treasurer, Collector, Executive, Auditor, Registrar, Mem
 
 **Resolved — versioning cardinality:** the user selected option A. A payment has at most one current/active proof. Replacing it creates a new version; only after the new bytes are verified does the new version become active and the prior version become superseded. Prior versions remain retained and auditable; no simultaneous active proofs and no destructive overwrite.
 
+**Resolved — accepted formats:** the user selected option A: JPEG, PNG, WebP, and PDF only. The normalized flow must inspect actual bytes/signatures and verify MIME consistency; browser MIME and extension are hints only. Reject HEIC/HEIF, GIF, TIFF, and other unsupported formats with a clear Thai-language explanation. Do not silently convert unsupported formats. This policy does not alter legacy proof objects.
+
 **Still open:**
-1. Accepted formats and maximum source/stored sizes.
+1. Maximum image source bytes, PDF source bytes, and final stored-object bytes. Do not infer these from legacy client-side thresholds.
 2. Whether Collector may upload/replace.
 3. Whether members may view their own proofs.
 4. Retention after void/refund and whether every replacement requires a reason.
