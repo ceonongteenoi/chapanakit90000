@@ -380,3 +380,29 @@
 | POL-18 | User attempts to read or change another fund's policy | Backend enforces fund/tambon scope; client controls are not trusted |
 
 หมายเหตุ: POL-01 ถึง POL-12 เป็นการตรวจ UI Sandbox; POL-13 ถึง POL-18 ต้องทดสอบกับ Backend และกระบวนการอนุมัติที่ได้รับอนุญาตก่อนใช้จริง.
+
+
+## 21. Document & Form Template Management Center
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| TPL-01 | Open template inventory | Clearly labels entries as synthetic inventory; no official template is implied |
+| TPL-02 | Search by template code or category | Only matching inventory rows remain visible |
+| TPL-03 | Filter by fund | Shows only templates assigned to selected fund scope |
+| TPL-04 | Filter by lifecycle status | Visible rows and summary counts stay consistent |
+| TPL-05 | Open funeral application template | States source verification is pending; does not invent fields/headings |
+| TPL-06 | Open supporting document template | Requires source classification before field design |
+| TPL-07 | Open shared document entry | Requires exact document type, owner and source reference |
+| TPL-08 | Open receipt template entry | Clearly remains paused; no receipt number or format is generated |
+| TPL-09 | Attempt to publish without source verification | Backend must reject publication |
+| TPL-10 | Compare digital form with source | Every page, heading, field, condition and signature area is checked verbatim |
+| TPL-11 | Create a new template revision | Creates a new immutable version with reason, actor and source reference |
+| TPL-12 | Approve a high-impact template change | Enforces authorized approver and separation of duties |
+| TPL-13 | Access a private source document | Backend enforces role and fund/tambon scope; no public storage URL |
+| TPL-14 | Welfare application template is requested | Remains unavailable while welfare is collection-only |
+| TPL-15 | Print approved form | A4 output is compared with verified source and approved layout |
+| TPL-16 | Use template on mobile | Responsive input does not alter official wording or required fields |
+| TPL-17 | Supersede an approved template | Preserves old version and links the new version through audit history |
+| TPL-18 | User attempts to change another fund's template | Backend denies out-of-scope access regardless of client controls |
+
+หมายเหตุ: TPL-01 ถึง TPL-08 เป็น UI inventory fixture; TPL-09 ถึง TPL-18 ต้องทดสอบกับ Backend, private storage และเอกสารต้นฉบับที่ผ่านการยืนยัน.
