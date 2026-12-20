@@ -2,17 +2,19 @@
 
 ## Scope and safety boundary
 
-This is a repository-only policy clarification. It does not modify the live Supabase schema, Auth, RLS, Edge Functions, frontend behavior, member/application rows, or production settings. No migration, deployment, Preview, or merge is performed by this change.
+This is a repository-only policy clarification. It does not modify the live Supabase schema, Auth, RLS, Edge Functions, frontend behavior, member/application rows, or production settings. No migration, deployment, Preview, or production change is included.
 
 ## Verified legacy application inventory
 
 A read-only aggregate inspection of the legacy `public.kv` store found:
 
 - 460 legacy member rows.
-- 48 legacy application rows.
-- Application fund references: F1 (44 rows across statuses), F2 (6 approved rows), F3 (4 approved rows).
-- Application statuses include `approved`, `pending`, `draft`, `rejected`, `returned`, and `withdrawn`.
-- The same read-only inspection found 48 application rows with a 13-digit normalized ID-card value and no application row without a legacy fund selection.
+- 48 legacy application records.
+- All 48 application records contain at least one legacy fund reference.
+- The application records contain 58 total fund references across their `funds` arrays. These are fund-reference occurrences, not 58 separate applications.
+- Grouped fund-reference counts: F1 = 48, F2 = 6, F3 = 4. These counts can overlap because one application record may reference more than one fund; they must not be added and described as unique application records.
+- Application status counts: `pending` = 18, `approved` = 20, `returned` = 2, `draft` = 4, `rejected` = 2, `withdrawn` = 2.
+- All 48 application records had a normalized 13-digit ID-card value in the aggregate validation.
 
 Only aggregate counts are recorded here. No names, ID-card numbers, or other applicant data are included.
 
@@ -44,7 +46,7 @@ This is a safe provisional default, not a claim that the association has approve
 
 ## Remaining release gates
 
-- Verify the exact F1/F2/F3 application definitions against approved original forms and current fund register.
+- Verify the exact F1/F2/F3 application definitions against approved original forms and current fund register. F5 welfare collection-only remains excluded from application logic.
 - Verify which legacy application statuses correspond to each V67 status.
 - Establish the server-only keyed HMAC identity service and rotation procedure.
 - Implement a transactional, idempotent submission command with same-fund concurrency protection.

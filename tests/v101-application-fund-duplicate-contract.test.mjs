@@ -3,10 +3,11 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [core, edge, spec] = await Promise.all([
+const [core, edge, spec, returnedPolicy] = await Promise.all([
   read("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"),
   read("supabase/functions/v70-sync/index.ts"),
   read("docs/v101-application-fund-duplicate-contract.md"),
+  read("docs/V10198-returned-application-status-policy.md"),
 ]);
 
 test("current application schema has no normalized fund_id and applicant_member_id is nullable", () => {
@@ -55,9 +56,9 @@ test("welfare fund remains collection-only and is rejected as an application tar
 });
 
 test("legacy rows are not auto-assigned to a fund", () => {
-  assert.match(spec, /Do not infer a fund from tambon alone/);
-  assert.match(spec, /Unmapped legacy rows remain visible/);
-  assert.match(spec, /quarantined; never auto-inferred/);
+  assert.match(spec, /do not infer a fund from tambon alone/i);
+  assert.match(spec, /quarantine ambiguous\/unmapped rows for authorized human review/i);
+  assert.match(spec, /Missing\/unverified fund_id on legacy row => quarantined; never auto-inferred/i);
 });
 
 test("writes require a single atomic server command, not generic sync CRUD", () => {
@@ -69,4 +70,25 @@ test("writes require a single atomic server command, not generic sync CRUD", () 
 test("cross-fund warning does not disclose other applicants' records", () => {
   assert.match(spec, /minimal warning such as \`other_fund_relationship_exists: true\`/);
   assert.match(spec, /do not reveal another fund's application details/);
+});
+
+
+test("legacy application inventory distinguishes records from fund-reference occurrences", () => {
+  assert.match(returnedPolicy, /48 legacy application records/);
+  assert.match(returnedPolicy, /58 total fund references/);
+  assert.match(returnedPolicy, /F1 = 48, F2 = 6, F3 = 4/);
+  assert.match(returnedPolicy, /must not be added and described as unique application records/);
+  for (const [status, count] of [["pending",18],["approved",20],["returned",2],["draft",4],["rejected",2],["withdrawn",2]]) {
+    assert.match(returnedPolicy, new RegExp(String.fromCharCode(96)+status+String.fromCharCode(96)+"\\s*=\\s*"+count));
+  }
+});
+
+test("returned status policy remains explicitly provisional and separate from implementation", () => {
+  const tick = String.fromCharCode(96);
+  assert.ok(returnedPolicy.includes("| "+tick+"returned"+tick+" | Block |"));
+  assert.ok(returnedPolicy.includes("| "+tick+"draft"+tick+" | Do not block |"));
+  assert.ok(returnedPolicy.includes("| "+tick+"rejected"+tick+" | Do not block |"));
+  assert.ok(returnedPolicy.includes("| "+tick+"withdrawn"+tick+" | Do not block |"));
+  assert.match(returnedPolicy, /safe provisional default/);
+  assert.match(returnedPolicy, /Production application writes remain disabled/);
 });

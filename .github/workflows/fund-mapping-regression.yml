@@ -43,6 +43,8 @@ jobs:
         run: node --test tests/v101-direct-api-write-boundary-audit.test.mjs
       - name: Run V101.34 member lifecycle cascade remediation regression
         run: node --test tests/v101-member-lifecycle-delete-remediation.test.mjs
+      - name: Run V101.99 application inventory and provisional duplicate policy tests
+        run: node --test tests/v101-application-fund-duplicate-contract.test.mjs
       - name: Verify V101.50 reconciliation SQL is read-only
         run: node --test tests/v10150-read-only-fund-reconciliation.test.mjs
       - name: Verify V101.52 PostgREST privilege inventory is read-only
