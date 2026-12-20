@@ -640,3 +640,29 @@
 | CAPA-18 | Verify long-term effectiveness | Production requires a later independent effectiveness check and immutable audit record |
 
 หมายเหตุ: CAPA-01 ถึง CAPA-15 เป็น UI Sandbox; CAPA-16 ถึง CAPA-18 ต้องทดสอบกับ Backend, immutable audit, evidence registry, authorization และกระบวนการติดตามจริงก่อนใช้งาน.
+
+
+## GOV. Governance & Approval Workflow Center
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| GOV-01 | Create an RCA review request without an incident reference | Rejects the incomplete request |
+| GOV-02 | Create an RCA review request without an RCA reference | Rejects the incomplete request |
+| GOV-03 | Create a CAPA approval request without a CAPA reference | Rejects the incomplete request |
+| GOV-04 | Create a CAPA effectiveness request without evidence reference | Rejects the request |
+| GOV-05 | Create a request without requester, criteria, title, or reason | Rejects the incomplete request |
+| GOV-06 | Requester attempts to approve their own request | Rejects the approval |
+| GOV-07 | RCA investigator attempts to approve the same RCA review | Rejects the approval |
+| GOV-08 | CAPA owner attempts to approve the CAPA plan | Rejects the approval |
+| GOV-09 | CAPA owner attempts to certify their own effectiveness review | Rejects the approval |
+| GOV-10 | High/critical request has no evidence reference | Rejects the approval |
+| GOV-11 | Reject or request changes without a reason | Rejects the decision |
+| GOV-12 | Attempt an invalid state transition | Keeps the prior state unchanged |
+| GOV-13 | Approve a request from a non-review state | Rejects the transition |
+| GOV-14 | Resubmit a request that is not in changes state | Rejects the transition |
+| GOV-15 | Record a valid decision | Appends actor, action, reason, timestamp, and evidence reference to history |
+| GOV-16 | Create or decide on a request | Does not mutate the source Incident, RCA, or CAPA record |
+| GOV-17 | Propose incident closure | Records a recommendation only; does not close the source incident |
+| GOV-18 | Attempt production use without server identity, scope, authority, evidence verification, and immutable audit | Fails closed; Sandbox approval is not treated as a real approval |
+
+หมายเหตุ: GOV-01 ถึง GOV-17 เป็นการตรวจสอบ UI Sandbox ด้วยข้อมูลสังเคราะห์; GOV-18 ต้องทดสอบ Backend และระบบสิทธิ์จริงก่อนเปิดใช้งาน.
