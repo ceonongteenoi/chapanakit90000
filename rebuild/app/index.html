@@ -106,7 +106,48 @@
    <tr data-ops-application data-fund="ฌาปนกิจ 4 ตำบล" data-tambon="หนองขาม" data-status="approved"><td>DEMO-APP-003</td><td>หนองขาม</td><td>ฌาปนกิจ 4 ตำบล</td><td><span class="status ok">อนุมัติ</span></td></tr>
   </tbody></table></div></div>
  </div>
- <div class="footer-note">ไม่มีการเปิดเผยเลขบัตรประชาชนหรือข้อมูลผู้รับผลประโยชน์ · รายงานจริงต้องใช้ข้อมูลต้นทางและสิทธิ์ฝั่ง Server</div>
+ 
+<div class="card table-card" id="governanceApprovalCenter">
+ <div class="card-head"><div><h2>Governance &amp; Approval Workflow Center</h2><div class="sub">ศูนย์กำกับดูแลคำขออนุมัติ เชื่อมโยง Incident, RCA และ CAPA · ข้อมูลสังเคราะห์</div></div><span class="pill amber">Sandbox</span></div>
+ <div class="notice"><span>ⓘ</span><div><b>การอนุมัติจำลองเท่านั้น</b>สถานะและประวัติถูกเก็บในหน่วยความจำของเบราว์เซอร์ ไม่ใช่สิทธิ์อนุมัติจริง และไม่เปลี่ยนสถานะ Incident, RCA หรือ CAPA ต้นทาง</div></div>
+ <div class="grid">
+  <div class="card"><div class="stat-top">คำขอทั้งหมด</div><div class="stat-value" id="govTotal">0</div><div class="stat-foot">รายการใน Sandbox</div></div>
+  <div class="card"><div class="stat-top">รอพิจารณา</div><div class="stat-value" id="govPending">0</div><div class="stat-foot">ส่งคำขอแล้ว / อยู่ระหว่างตรวจ</div></div>
+  <div class="card"><div class="stat-top">อนุมัติ</div><div class="stat-value" id="govApproved">0</div><div class="stat-foot">ไม่ใช่การอนุมัติในระบบจริง</div></div>
+  <div class="card"><div class="stat-top">ต้องแก้ไข / ไม่อนุมัติ</div><div class="stat-value" id="govReturned">0</div><div class="stat-foot">ต้องติดตามตามเหตุผล</div></div>
+ </div>
+ <div class="profile-section"><b>สร้างคำขอกำกับดูแล</b>
+  <div class="filters" style="margin-top:10px">
+   <select id="govType" aria-label="ประเภทคำขอ"><option value="RCA_REVIEW">ทบทวนผล RCA</option><option value="CAPA_APPROVAL">อนุมัติแผน CAPA</option><option value="CAPA_EFFECTIVENESS">รับรองผลประสิทธิผล CAPA</option><option value="INCIDENT_CLOSURE_RECOMMENDATION">เสนอปิดเหตุการณ์ (ไม่ปิดจริง)</option></select>
+   <select id="govScope" aria-label="ขอบเขตกองทุน"><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select>
+   <select id="govSeverity" aria-label="ระดับความรุนแรง"><option value="low">ต่ำ</option><option value="medium">ปานกลาง</option><option value="high">สูง</option><option value="critical">วิกฤต</option></select>
+  </div>
+  <div class="filters">
+   <input id="govIncident" placeholder="รหัส Incident เช่น DEMO-EX-001" aria-label="รหัส Incident">
+   <input id="govRca" placeholder="รหัส RCA (ถ้ามี)" aria-label="รหัส RCA">
+   <input id="govCapa" placeholder="รหัส CAPA (ถ้ามี)" aria-label="รหัส CAPA">
+  </div>
+  <div class="filters">
+   <input id="govTitle" placeholder="หัวข้อคำขอ" aria-label="หัวข้อคำขอ">
+   <input id="govRequester" placeholder="ผู้ร้องขอ / ผู้จัดทำ" aria-label="ผู้ร้องขอ">
+   <input id="govInvestigator" placeholder="ผู้สอบสวน (ถ้ามี)" aria-label="ผู้สอบสวน">
+   <input id="govOwner" placeholder="เจ้าของ CAPA (ถ้ามี)" aria-label="เจ้าของ CAPA">
+  </div>
+  <div class="filters"><input id="govCriteria" placeholder="เกณฑ์/ประเด็นที่ต้องพิจารณา" aria-label="เกณฑ์การพิจารณา"><input id="govEvidence" placeholder="เลขอ้างอิงหลักฐาน (ถ้ามี)" aria-label="หลักฐานอ้างอิง"><input id="govCreateReason" placeholder="เหตุผลที่เสนอคำขอ" aria-label="เหตุผลที่เสนอคำขอ"></div>
+  <button class="btn primary" id="govCreate">＋ บันทึกคำขอร่าง</button><span id="govCreateResult" class="sub" aria-live="polite"></span>
+ </div>
+ <div class="profile-section"><b>คิวคำขอและการตัดสินใจ</b>
+  <div class="filters" style="margin-top:10px"><input id="govSearch" placeholder="ค้นหารหัส / Incident / RCA / CAPA / หัวข้อ" aria-label="ค้นหาคำขอ"><select id="govStatus"><option value="all">ทุกสถานะ</option><option value="draft">ร่าง</option><option value="submitted">ส่งแล้ว</option><option value="in_review">กำลังพิจารณา</option><option value="approved">อนุมัติ</option><option value="rejected">ไม่อนุมัติ</option><option value="changes">ขอแก้ไข</option></select><select id="govScopeFilter"><option value="all">ทุกขอบเขต</option><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select></div>
+  <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ประเภท</th><th>เรื่อง</th><th>เชื่อมโยง</th><th>ขอบเขต</th><th>สถานะ</th><th>ดำเนินการ</th></tr></thead><tbody id="govRows"></tbody></table></div>
+ </div>
+ <div class="profile-section"><b>ดำเนินการกับคำขอที่เลือก</b>
+  <div class="filters" style="margin-top:10px"><select id="govAction"><option value="submit">ส่งเข้าคิว</option><option value="review">เริ่มพิจารณา</option><option value="approve">อนุมัติ</option><option value="reject">ไม่อนุมัติ</option><option value="changes">ขอแก้ไข</option><option value="resubmit">ส่งกลับเข้าพิจารณา</option></select><input id="govActor" placeholder="ผู้ดำเนินการ" aria-label="ผู้ดำเนินการ"><input id="govDecisionEvidence" placeholder="หลักฐาน / เอกสารอ้างอิง" aria-label="หลักฐานประกอบการตัดสินใจ"><input id="govDecisionReason" placeholder="เหตุผล / ความเห็น" aria-label="เหตุผลการตัดสินใจ"><button class="btn primary" id="govApply">บันทึกการดำเนินการ</button></div>
+  <div id="govDetail" class="demo-result">เลือกรายการจากคิวเพื่อดูรายละเอียดและประวัติ</div>
+ </div>
+ <div class="profile-section"><b>หลักควบคุม</b><p>ผู้ร้องขอห้ามอนุมัติคำขอของตนเอง ผู้สอบสวนห้ามรับรองผล RCA ของตนเอง เจ้าของ CAPA ห้ามอนุมัติแผนหรือรับรองผล CAPA ของตนเอง กรณีความรุนแรงสูง/วิกฤตต้องมีผู้ทบทวนอิสระและหลักฐานที่ตรวจสอบได้ การอนุมัติทุกประเภทต้องมีเหตุผลและขอบเขตชัดเจน</p><p>สถานะ “เสนอปิดเหตุการณ์” เป็นเพียงข้อเสนอ ไม่ปิด Incident จริง การอนุมัติในหน้านี้ไม่แก้ไขข้อมูลต้นทางและไม่แทนการอนุมัติจาก Backend</p></div>
+</div>
+
+<div class="footer-note">ไม่มีการเปิดเผยเลขบัตรประชาชนหรือข้อมูลผู้รับผลประโยชน์ · รายงานจริงต้องใช้ข้อมูลต้นทางและสิทธิ์ฝั่ง Server</div>
 </div>
 <div class="card table-card" id="financeReportPanel">
  <div class="card-head"><div><h2>Admin Intelligence · รายงานการเงินและความโปร่งใส</h2><div class="sub">แยกกองทุน/ตำบล และแยกยอดยืนยันแล้วออกจากยอดรอตรวจสอบ</div></div><span class="status wait">ข้อมูลสังเคราะห์</span></div>
@@ -941,6 +982,71 @@ document.getElementById("capaSave").addEventListener("click",()=>{
 });
 ["capaSearch","capaOutcomeFilter","capaScopeFilter"].forEach(id=>document.getElementById(id).addEventListener("input",renderCapa));
 renderCapa();selectCapa("DEMO-CAPA-001");
+
+
+/* Governance & Approval Workflow Center — synthetic browser-memory workflow */
+const govRequests=[
+ {id:"DEMO-GOV-001",type:"RCA_REVIEW",scope:"funeral",severity:"high",incident:"DEMO-EX-001",rca:"DEMO-RCA-001",capa:"DEMO-CAPA-001",title:"ทบทวนผลสอบสวนเหตุส่งมอบหลักฐานไม่ครบ",requester:"DEMO-INV-01",investigator:"DEMO-INV-01",owner:"DEMO-OWNER-01",criteria:"ตรวจสอบข้อเท็จจริง ช่องว่างหลักฐาน และสาเหตุร่วม",evidence:"DEMO-EVD-REF-001",reason:"ขอทบทวนโดยผู้เป็นอิสระ",status:"submitted",history:[{actor:"DEMO-INV-01",action:"submitted",reason:"ส่งคำขอเพื่อทบทวน",at:"20/12/2569 09:00"}]},
+ {id:"DEMO-GOV-002",type:"CAPA_APPROVAL",scope:"shared",severity:"medium",incident:"DEMO-EX-002",rca:"DEMO-RCA-002",capa:"DEMO-CAPA-002",title:"พิจารณาแผนป้องกันการเกิดซ้ำ",requester:"DEMO-OWNER-02",investigator:"DEMO-INV-02",owner:"DEMO-OWNER-02",criteria:"ตรวจความเหมาะสม ผู้รับผิดชอบ กำหนดเวลา และความเสี่ยงคงเหลือ",evidence:"DEMO-EVD-REF-002",reason:"เสนอแผนป้องกัน",status:"in_review",history:[{actor:"DEMO-OWNER-02",action:"submitted",reason:"ส่งแผน",at:"20/12/2569 09:15"},{actor:"DEMO-REVIEW-01",action:"review",reason:"เริ่มตรวจเอกสาร",at:"20/12/2569 09:30"}]},
+ {id:"DEMO-GOV-003",type:"CAPA_EFFECTIVENESS",scope:"funeral",severity:"critical",incident:"DEMO-EX-003",rca:"DEMO-RCA-003",capa:"DEMO-CAPA-003",title:"รับรองผลตรวจประสิทธิผลมาตรการ",requester:"DEMO-OWNER-03",investigator:"DEMO-INV-03",owner:"DEMO-OWNER-03",criteria:"ต้องมีหลักฐานยืนยันผลตามเกณฑ์และประเมินความเสี่ยงคงเหลือ",evidence:"",reason:"รอผู้ทบทวนอิสระ",status:"submitted",history:[{actor:"DEMO-OWNER-03",action:"submitted",reason:"เสนอผลเพื่อทบทวน",at:"20/12/2569 09:45"}]}
+];
+let govSelectedId="DEMO-GOV-001";
+const govTypeNames={RCA_REVIEW:"ทบทวน RCA",CAPA_APPROVAL:"อนุมัติแผน CAPA",CAPA_EFFECTIVENESS:"รับรองผล CAPA",INCIDENT_CLOSURE_RECOMMENDATION:"เสนอปิดเหตุการณ์"};
+const govScopeNames={funeral:"ฌาปนกิจ",welfare:"สวัสดิการ",shared:"ส่วนกลาง"};
+const govStatusNames={draft:"ร่าง",submitted:"ส่งแล้ว",in_review:"กำลังพิจารณา",approved:"อนุมัติ",rejected:"ไม่อนุมัติ",changes:"ขอแก้ไข"};
+function govEl(id){return document.getElementById(id);}
+function govText(value){return value==null||value===""?"—":String(value);}
+function govRender(){
+ const q=govEl("govSearch").value.trim().toLowerCase(),status=govEl("govStatus").value,scope=govEl("govScopeFilter").value;
+ const rows=govRequests.filter(x=>(status==="all"||x.status===status)&&(scope==="all"||x.scope===scope)&&[x.id,x.incident,x.rca,x.capa,x.title].join(" ").toLowerCase().includes(q));
+ govEl("govTotal").textContent=govRequests.length;
+ govEl("govPending").textContent=govRequests.filter(x=>["submitted","in_review"].includes(x.status)).length;
+ govEl("govApproved").textContent=govRequests.filter(x=>x.status==="approved").length;
+ govEl("govReturned").textContent=govRequests.filter(x=>["changes","rejected"].includes(x.status)).length;
+ const body=govEl("govRows");body.textContent="";
+ rows.forEach(x=>{const tr=document.createElement("tr");[x.id,govTypeNames[x.type],x.title,[x.incident,x.rca,x.capa].filter(Boolean).join(" / "),govScopeNames[x.scope],govStatusNames[x.status]].forEach(v=>{const td=document.createElement("td");td.textContent=govText(v);tr.appendChild(td);});const td=document.createElement("td"),b=document.createElement("button");b.className="btn";b.type="button";b.textContent="เลือก";b.dataset.govSelect=x.id;td.appendChild(b);tr.appendChild(td);body.appendChild(tr);});
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="ไม่พบคำขอตามตัวกรอง";tr.appendChild(td);body.appendChild(tr);}
+ if(govSelectedId&&!govRequests.some(x=>x.id===govSelectedId))govSelectedId=govRequests[0]?.id||null;
+ govShowDetail();
+}
+function govShowDetail(){
+ const x=govRequests.find(v=>v.id===govSelectedId),box=govEl("govDetail");box.textContent="";
+ if(!x){box.textContent="ยังไม่มีคำขอที่เลือก";return;}
+ const fields=[["รหัส",x.id],["ประเภท",govTypeNames[x.type]],["หัวข้อ",x.title],["สถานะ",govStatusNames[x.status]],["Incident / RCA / CAPA",[x.incident,x.rca,x.capa].filter(Boolean).join(" / ")],["ผู้ร้องขอ",x.requester],["ผู้สอบสวน",x.investigator],["เจ้าของ CAPA",x.owner],["เกณฑ์",x.criteria],["หลักฐาน",x.evidence],["เหตุผลเสนอ",x.reason]];
+ fields.forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+govText(v);box.appendChild(p);});
+ const h=document.createElement("p");h.textContent="ประวัติการตัดสินใจ";box.appendChild(h);
+ x.history.forEach(e=>{const p=document.createElement("p");p.textContent=[e.at,e.actor,e.action,e.reason].map(govText).join(" · ");box.appendChild(p);});
+}
+govEl("govCreate").addEventListener("click",()=>{
+ const type=govEl("govType").value,scope=govEl("govScope").value,severity=govEl("govSeverity").value,incident=govEl("govIncident").value.trim(),rca=govEl("govRca").value.trim(),capa=govEl("govCapa").value.trim(),title=govEl("govTitle").value.trim(),requester=govEl("govRequester").value.trim(),investigator=govEl("govInvestigator").value.trim(),owner=govEl("govOwner").value.trim(),criteria=govEl("govCriteria").value.trim(),evidence=govEl("govEvidence").value.trim(),reason=govEl("govCreateReason").value.trim(),out=govEl("govCreateResult");
+ if(!title||!requester||!criteria||!reason||!incident){out.textContent="กรุณาระบุหัวข้อ ผู้ร้องขอ Incident เกณฑ์พิจารณา และเหตุผลให้ครบ";return;}
+ if(type==="RCA_REVIEW"&&!rca){out.textContent="คำขอทบทวน RCA ต้องระบุรหัส RCA";return;}
+ if(["CAPA_APPROVAL","CAPA_EFFECTIVENESS"].includes(type)&&!capa){out.textContent="คำขอเกี่ยวกับ CAPA ต้องระบุรหัส CAPA";return;}
+ if(type==="CAPA_EFFECTIVENESS"&&!evidence){out.textContent="การรับรองผลประสิทธิผลต้องมีเลขอ้างอิงหลักฐาน";return;}
+ if(scope==="welfare"&&type!=="INCIDENT_CLOSURE_RECOMMENDATION"&&!incident){out.textContent="ตรวจสอบขอบเขตและความเชื่อมโยงให้ครบ";return;}
+ const id="DEMO-GOV-"+String(govRequests.length+1).padStart(3,"0"),x={id,type,scope,severity,incident,rca,capa,title,requester,investigator,owner,criteria,evidence,reason,status:"draft",history:[{actor:requester,action:"draft_created",reason,at:new Date().toLocaleString("th-TH")}]};
+ govRequests.push(x);govSelectedId=id;govRender();out.textContent=id+" · สร้างคำขอร่างในหน่วยความจำเบราว์เซอร์แล้ว";
+});
+govEl("govApply").addEventListener("click",()=>{
+ const x=govRequests.find(v=>v.id===govSelectedId),action=govEl("govAction").value,actor=govEl("govActor").value.trim(),reason=govEl("govDecisionReason").value.trim(),evidence=govEl("govDecisionEvidence").value.trim(),box=govEl("govDetail");
+ if(!x){box.textContent="กรุณาเลือกรายการก่อน";return;}
+ if(!actor||!reason){box.textContent="ทุกการดำเนินการต้องระบุผู้ดำเนินการและเหตุผล";return;}
+ const allowed={submit:["draft","changes"],review:["submitted"],approve:["in_review"],reject:["in_review"],changes:["in_review"],resubmit:["changes"]};
+ if(!allowed[action]?.includes(x.status)){box.textContent="ไม่อนุญาตให้เปลี่ยนสถานะจาก "+govStatusNames[x.status]+" ด้วยคำสั่งนี้";return;}
+ if(action==="approve"){
+  if(actor===x.requester){box.textContent="ผู้ร้องขอห้ามอนุมัติคำขอของตนเอง";return;}
+  if(x.type==="RCA_REVIEW"&&actor===x.investigator){box.textContent="ผู้สอบสวนห้ามเป็นผู้อนุมัติ/รับรองผล RCA ของตนเอง";return;}
+  if(["CAPA_APPROVAL","CAPA_EFFECTIVENESS"].includes(x.type)&&actor===x.owner){box.textContent="เจ้าของ CAPA ห้ามอนุมัติแผนหรือรับรองผลของตนเอง";return;}
+  if(["high","critical"].includes(x.severity)&&(!x.evidence||!evidence)){box.textContent="คำขอความรุนแรงสูง/วิกฤตต้องมีหลักฐานอ้างอิงเดิมและหลักฐานประกอบการตัดสินใจ";return;}
+  if(x.type==="CAPA_EFFECTIVENESS"&&!evidence){box.textContent="การรับรองประสิทธิผลต้องมีหลักฐานประกอบ";return;}
+ }
+ const next={submit:"submitted",review:"in_review",approve:"approved",reject:"rejected",changes:"changes",resubmit:"submitted"}[action];
+ x.status=next;x.history.push({actor,action,reason:reason+(evidence?" · Evidence: "+evidence:""),at:new Date().toLocaleString("th-TH")});
+ govRender();
+});
+govEl("govRows").addEventListener("click",e=>{const b=e.target.closest("[data-gov-select]");if(!b)return;govSelectedId=b.dataset.govSelect;govShowDetail();});
+["govSearch","govStatus","govScopeFilter"].forEach(id=>govEl(id).addEventListener("input",govRender));
+govRender();
 
 </script>
 </body></html>
