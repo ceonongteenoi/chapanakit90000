@@ -804,3 +804,41 @@
 | DBM-22 | Read notification outbox as another recipient | RLS denies recipient data not owned by the current user/member, except explicitly authorized Admin scope |
 | DBM-23 | Read audit history as ordinary member/collector | RLS denies broad audit access |
 | DBM-24 | Complete code-to-schema checklist | No direct browser PostgREST write path; DTOs, scope, audit and transactional commands are reviewed |
+
+
+## API. Server-side API Contract & Security Acceptance
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| API-01 | Inspect proposed route registry | Every route is labelled proposed/inactive; no live endpoint is implied |
+| API-02 | Call staff API without bearer token | Returns AUTH_REQUIRED; no data or mutation |
+| API-03 | Call staff API with expired/revoked/inactive profile | Rejects before reading protected data or mutating |
+| API-04 | Supply forged actor_id, role or tambon_id | Server ignores/rejects client authority fields and derives trusted identity/scope |
+| API-05 | Member portal requests another member ID | Session-derived member identity prevails; other-member data is denied |
+| API-06 | Request member list | Returns minimal list DTO; excludes national-ID material, full DOB, phone, address, notes and beneficiary bank data |
+| API-07 | Request member detail without sensitive-field capability/purpose | Sensitive fields omitted or denied and access is audited |
+| API-08 | Request application list | Never returns raw applicant_data JSONB; returns approved list projection only |
+| API-09 | Request application detail with unapproved form-template version | Rejects or requires approved template mapping; unknown JSON keys are not exposed |
+| API-10 | Submit unknown DTO field or malformed payload | Returns VALIDATION_ERROR/UNKNOWN_FIELD; no partial mutation |
+| API-11 | Submit application with browser-forged fund_id | Server resolves fund from trusted mapping or rejects |
+| API-12 | Concurrently submit same member/fund active applications | Exactly one command succeeds; other returns DUPLICATE_APPLICATION |
+| API-13 | Submit permitted cross-fund duplicate | Returns warning; does not hard-block solely on cross-fund match |
+| API-14 | Submit/review/approve welfare application while collection-only | Returns WORKFLOW_DISABLED at server boundary |
+| API-15 | Reviewer/Registrar attempts unauthorized final approval | Returns ROLE_FORBIDDEN or SEPARATION_OF_DUTIES |
+| API-16 | Submit command with stale expected_version | Returns VERSION_CONFLICT; no silent overwrite |
+| API-17 | Retry command_id with identical canonical payload | Returns original result; no duplicate side effect |
+| API-18 | Reuse command_id with different payload | Returns IDEMPOTENCY_CONFLICT; no mutation |
+| API-19 | Payment/receipt command fails during ledger/audit/outbox write | Entire transaction rolls back or returns a formally recoverable uncertain state; no duplicate receipt |
+| API-20 | Retry after uncertain financial outcome | Server reconciles command ledger first; never blindly repeats write |
+| API-21 | Issue receipt across payment and donation sources | Approved global sequence scope prevents collision across both sources |
+| API-22 | Attempt receipt-number reset without reconciliation approval | Operation is not exposed/allowed |
+| API-23 | Correct or void issued payment/receipt | Uses reasoned reversal/void lineage; original history remains immutable |
+| API-24 | Request arbitrary Storage path | Denied; API accepts document ID and verifies metadata/parent scope |
+| API-25 | Download out-of-scope or legal-hold document | Denied regardless of metadata list visibility |
+| API-26 | Upload unsupported MIME, oversized, unscanned or mismatched object | Rejects/quarantines; no trusted document binding is created |
+| API-27 | Enqueue notification to out-of-scope recipient | Denied and audited; delivery worker revalidates recipient scope |
+| API-28 | Generate report/export with unauthorized columns or unbounded filters | Rejects or redacts; export request and artifact are audited |
+| API-29 | Attempt client edit/delete of audit history | Denied; protected mutation fails if audit append cannot be committed |
+| API-30 | Complete API readiness checklist while endpoints remain design-only | Does not certify live integration, staging, security or Production readiness |
+
+หมายเหตุ: API-01 และ API-30 เป็นเอกสาร/การตรวจ Sandbox; API-02 ถึง API-29 ต้องทดสอบกับ implementation ใน isolated non-production environment ด้วย synthetic data, negative authorization, concurrency และ failure-injection ก่อนอนุมัติ staging.
