@@ -13,7 +13,7 @@ test('V101.65 revokes only the legacy six-argument RPC from all API roles', () =
 });
 
 test('CI reproduces Production default ACL before creating legacy RPC and verifies after V101.65', () => {
-  const fixture = workflow.indexOf('alter default privileges for role postgres in schema public grant execute on functions to service_role;');
+  const fixture = workflow.toLowerCase().indexOf('alter default privileges for role postgres in schema public grant execute on functions to service_role;');
   const v10155 = workflow.indexOf('-f /tmp/20261218091500_v10155_admin_member_fund_correction.sql');
   const v10165 = workflow.indexOf('-f /tmp/20261220150000_v10165_revoke_legacy_admin_correction_service_role.sql');
   const verify = workflow.indexOf('-f /tmp/v10165-legacy-rpc-privilege.sql');
