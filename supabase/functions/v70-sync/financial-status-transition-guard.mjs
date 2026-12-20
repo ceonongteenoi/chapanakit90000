@@ -43,6 +43,7 @@ export function evaluateGenericFinancialStatusTransition({ operation, entity, pa
     donation: "payment_status",
     expense: "status",
     claim: "claim_status",
+    member_fund: "status",
   }[entity];
 
   if (!statusField) return { allowed: true, code: "NO_FINANCIAL_STATUS_FIELD" };
@@ -56,6 +57,7 @@ export function evaluateGenericFinancialStatusTransition({ operation, entity, pa
       donation: "pending",
       expense: "pending",
       claim: "submitted",
+      member_fund: "active",
     }[entity];
 
     if (payload[statusField] === initialStatus) {
