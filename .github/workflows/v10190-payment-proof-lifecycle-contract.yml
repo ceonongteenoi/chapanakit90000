@@ -1,0 +1,25 @@
+name: V101.90 payment proof lifecycle contract
+
+on:
+  push:
+    branches:
+      - audit/v10190-payment-proof-lifecycle-contract
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "supabase/migrations/**"
+      - "docs/V10190-payment-proof-lifecycle-and-retention-contract.md"
+      - "tests/v10190-payment-proof-lifecycle-contract.test.mjs"
+      - ".github/workflows/v10190-payment-proof-lifecycle-contract.yml"
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/v10190-payment-proof-lifecycle-contract.test.mjs
