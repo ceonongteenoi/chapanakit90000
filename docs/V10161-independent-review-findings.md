@@ -59,3 +59,27 @@ Required action: before Production approval, perform a separately authorized, no
 The V101.60 merge into GitHub `main` is recorded, but merging source is not equivalent to applying the SQL migration. Do not run the migration against Production, change Production grants/RLS, deploy Edge Functions, create a Vercel Preview, or deploy the website until the follow-up findings are closed and the user explicitly approves the exact action.
 
 No application UI, member data, payment data, receipts, welfare-fund workflows, or beneficiary model is changed by this review.
+
+## V101.61/V101.62 follow-up — 2026-12-20
+
+### Verified CI evidence
+
+- V101.61 catalog assertions were added in PR #238 and its GitHub Actions PostgreSQL 17 job completed successfully.
+- PR #238 is reported by GitHub as merged to main at merge commit 2f6b61cea42b055dd8d47071290e33455e96c16b.
+- The catalog assertions verify the RPC exists with the expected argument types, is SECURITY DEFINER, pins an empty search_path, has a trusted owner, grants EXECUTE to authenticated, and denies EXECUTE to anon, service_role, and PUBLIC.
+- V101.62 adds the capability mismatch/replay matrix in Draft PR #239. Its disposable PostgreSQL 17 job completed successfully, including wrong actor, backend, transaction, relationship, old identity, new identity, and replay-after-consumption cases. Fund mapping regression also passed.
+- PR #239 remains Draft and unmerged. Its test evidence is available on the PR branch only until merged.
+
+These results demonstrate the specified tests passed in the disposable PostgreSQL 17 workflow. They do not establish full Supabase/PostgREST/JWT runtime behavior or Production migration state.
+
+### Finding disposition
+
+- F1 — Correction scope: resolved as an explicit operating rule from the user's existing instruction that Admin has full system authority. Admin correction may span all four tambons and central funds. A reason and same-transaction audit remain mandatory. No second-person approval is added by default. This is an Admin-only exception; Treasurer and other scoped roles do not gain cross-tambon correction rights.
+- F3 — Capability mismatch/replay matrix: test coverage added in V101.62; disposable PostgreSQL CI passed. Keep PR #239 Draft pending review/approval.
+- F4 — RPC catalog security: catalog assertions added in V101.61; disposable PostgreSQL CI passed and merged via PR #238.
+- F2 — Idempotency: remains a P2 reliability enhancement. Current expected-old-identity check prevents a stale retry from silently reapplying, but the command does not return the original result for a same-key replay. Design an actor-bound idempotency key before adding client retry behavior.
+- F5 — Full Supabase runtime: remains open. The user declined a separate staging environment because of cost. Do not create one without renewed approval. Production remains NO-GO until an authorized safe integration route is available and reviewed.
+
+### Current release gate
+
+HOLD — no Production migration or deployment approval. GitHub merge status does not mean the V101.60 SQL has been applied to Supabase Production. No Production database, Storage, Edge Function, Vercel Preview, or live member/financial data was changed by these follow-up tests.
