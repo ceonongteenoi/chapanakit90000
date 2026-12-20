@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const core = await readFile(new URL("../supabase/migrations/20261129150434_v67_core_schema_and_rls.sql", import.meta.url), "utf8");
+const doc = await readFile(new URL("../docs/V10193-fund-assignment-model-contract.md", import.meta.url), "utf8");
+function table(name) { const at=core.indexOf("create table if not exists public."+name); assert.ok(at>=0,"missing "+name); const end=core.indexOf("\n);",at); assert.ok(end>at); return core.slice(at,end); }
+test("current profile has tambon scope but no explicit fund assignment relation",()=>{ const p=table("v67_profiles"); assert.match(p,/tambon_id uuid references public\.v67_tambons/); assert.doesNotMatch(p,/fund_id|fund_ids|fund_assignment/); assert.doesNotMatch(core,/create table if not exists public\.v67_profile_fund_assignments/); });
+test("current fund model distinguishes local tambon and central funds",()=>{ const f=table("v67_funds"); assert.match(f,/tambon_id uuid references public\.v67_tambons/); assert.match(f,/is_central boolean/); });
+test("contract requires exact fund assignment and same-tambon isolation",()=>{ assert.match(doc,/active assignment to the exact `fund_id`/); assert.match(doc,/Same-tambon funds remain distinct/); assert.match(doc,/Central funds require an explicit assignment/); });
+test("contract defines fail-closed and effective-date behavior",()=>{ assert.match(doc,/Null `fund_id`, missing assignment, inactive assignment, inactive fund, invalid date range/); assert.match(doc,/valid_from <= now/); assert.match(doc,/valid_until IS NULL OR now < valid_until/); });
+test("contract preserves Admin-wide authority with audit and does not implement policy",()=>{ assert.match(doc,/Admin retains broad authority across all four tambons and central funds/); assert.match(doc,/reason and audit/); assert.match(doc,/No SQL migration, RLS\/Storage policy/); });
+test("contract requires runtime Storage and metadata parity tests",()=>{ assert.match(doc,/Metadata SELECT, upload, finalization, signed download, replacement, and export/); assert.match(doc,/disposable Supabase environment with real JWT\/PostgREST\/Storage paths/); });
