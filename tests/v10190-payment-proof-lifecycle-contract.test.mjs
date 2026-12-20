@@ -8,17 +8,17 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const contract = await readFile(new URL("../docs/V10190-payment-proof-lifecycle-and-retention-contract.md", import.meta.url), "utf8");
 
 function tableBody(source, tableName) {
-  const start = source.indexOf(\`create table if not exists public.\${tableName}\`);
-  assert.ok(start >= 0, \`missing table \${tableName}\`);
+  const start = source.indexOf("create table if not exists public." + tableName);
+  assert.ok(start >= 0, "missing table " + tableName);
   const end = source.indexOf("\n);", start);
-  assert.ok(end > start, \`missing table terminator for \${tableName}\`);
+  assert.ok(end > start, "missing table terminator for " + tableName);
   return source.slice(start, end);
 }
 
 test("payment parent carries payment identity, member/fund and void/refund lifecycle fields", () => {
   const payments = tableBody(core, "v67_payments");
   for (const field of ["id uuid primary key", "member_id uuid not null", "fund_id uuid", "payment_status text", "voided_at", "void_reason"]) {
-    assert.ok(payments.includes(field), \`missing payment field \${field}\`);
+    assert.ok(payments.includes(field), "missing payment field " + field);
   }
   assert.doesNotMatch(payments, /proof|storage_path|document_id/i);
 });
