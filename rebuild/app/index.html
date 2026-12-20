@@ -853,15 +853,19 @@ function renderRca(){
 }
 function selectRca(id){
  const x=rcaItems.find(v=>v.id===id);if(!x)return;rcaSelectedId=id;
+ document.getElementById("rcaIncident").value=x.incident;document.getElementById("rcaCause").value=x.domain;
+ document.getElementById("rcaFacts").value=x.facts||"";document.getElementById("rcaHypothesis").value=x.hypothesis||"";document.getElementById("rcaUnknown").value=x.unknown||"";document.getElementById("rcaFactors").value=x.factors||"";document.getElementById("rcaCapa").value=x.capa||"";document.getElementById("rcaInvestigator").value=x.investigator||"";document.getElementById("rcaReviewer").value=x.reviewer||"";document.getElementById("rcaOwner").value=x.owner||"";document.getElementById("rcaDue").value=x.due||"";document.getElementById("rcaNewStatus").value=x.status;
  const box=document.getElementById("rcaDetail");box.replaceChildren();
  [["แฟ้ม",x.id],["เหตุการณ์ต้นทาง",x.incident],["ประเภทสาเหตุ",rcaDomainLabel[x.domain]],["ข้อเท็จจริง",x.facts],["สมมติฐาน",x.hypothesis],["ยังไม่ทราบ",x.unknown],["ปัจจัยร่วม/ผลกระทบ",x.factors],["CAPA",x.capa],["ผู้สืบค้น",x.investigator],["ผู้ทบทวนอิสระ",x.reviewer],["เจ้าของมาตรการ",x.owner],["กำหนดเสร็จ",x.due],["สถานะ",rcaStatusLabel[x.status]],["เหตุผล",x.reason]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+(v||"—");box.appendChild(p);});
- const h=document.createElement("p");h.textContent="ประวัติเพิ่มเติม: "+(x.history.length?x.history.map(v=>v.actor+" · "+v.reason+" · "+v.at).join(" | "):"ยังไม่มี");box.appendChild(h);
+ const h=document.createElement("p");h.textContent="ประวัติเพิ่มเติม: "+(x.history.length?x.history.map(v=>v.actor+" · "+v.reason+" · "+v.at+(v.snapshot?" · เก็บฉบับก่อนหน้า: "+(v.snapshot.facts||"ไม่มีข้อเท็จจริงที่บันทึก"):"")).join(" | "):"ยังไม่มี");box.appendChild(h);
 }
 document.getElementById("rcaSave").addEventListener("click",()=>{
  const incident=document.getElementById("rcaIncident").value,investigator=document.getElementById("rcaInvestigator").value.trim(),reviewer=document.getElementById("rcaReviewer").value.trim(),reason=document.getElementById("rcaReason").value.trim(),status=document.getElementById("rcaNewStatus").value,existing=rcaItems.find(x=>x.id===rcaSelectedId),severityHigh=incident==="DEMO-EX-001"||incident==="DEMO-EX-002",result=document.getElementById("rcaResult");
  if(!investigator||!reason){result.textContent="กรุณาระบุผู้สืบค้นและเหตุผล";return;}
  if(severityHigh&&status==="closed"&&(!reviewer||reviewer===investigator)){result.textContent="เหตุระดับสูง/วิกฤตต้องมีผู้ทบทวนอิสระที่ไม่ใช่ผู้สืบค้นก่อนปิดแฟ้ม";return;}
+ if(existing&&existing.status==="closed"){result.textContent="แฟ้มสืบค้นที่ปิดแล้วแก้ไขไม่ได้ ต้องเปิดแฟ้มฉบับใหม่ที่เชื่อมโยงและมีเหตุผล";return;}
  const record=existing||{id:"DEMO-RCA-"+String(rcaItems.length+1).padStart(3,"0"),history:[],at:new Date().toLocaleString("th-TH")};
+ if(existing)record.history.push({actor:existing.investigator||"ไม่ระบุ",reason:"เก็บฉบับก่อนแก้ไข",snapshot:{incident:existing.incident,domain:existing.domain,status:existing.status,facts:existing.facts,hypothesis:existing.hypothesis,unknown:existing.unknown,factors:existing.factors,capa:existing.capa,owner:existing.owner,due:existing.due},at:new Date().toLocaleString("th-TH")});
  Object.assign(record,{incident,domain:document.getElementById("rcaCause").value,status,facts:document.getElementById("rcaFacts").value.trim(),hypothesis:document.getElementById("rcaHypothesis").value.trim(),unknown:document.getElementById("rcaUnknown").value.trim(),factors:document.getElementById("rcaFactors").value.trim(),capa:document.getElementById("rcaCapa").value.trim(),investigator,reviewer,owner:document.getElementById("rcaOwner").value.trim(),due:document.getElementById("rcaDue").value,reason});
  record.history.push({actor:investigator,reason,status,at:new Date().toLocaleString("th-TH")});if(!existing)rcaItems.push(record);
  rcaSelectedId=record.id;renderRca();selectRca(record.id);result.textContent=record.id+" · บันทึกแฟ้มสืบค้นจำลองแล้ว · ไม่เปลี่ยนเหตุการณ์หรือหลักฐานต้นทาง";
