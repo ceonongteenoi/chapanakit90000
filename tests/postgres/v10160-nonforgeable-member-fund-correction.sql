@@ -238,13 +238,10 @@ select set_config('test.v10160_audit_before',
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
 do $test$
-declare
-  v_id uuid := current_setting('test.v10160_relationship_id')::uuid;
-  v_audit_after bigint;
 begin
   begin
     perform public.v67_admin_correct_member_fund_relationship(
-      v_id,
+      current_setting('test.v10160_relationship_id')::uuid,
       current_setting('test.v10160_old_member_id')::uuid,
       current_setting('test.v10160_old_fund_id')::uuid,
       current_setting('test.v10160_new_member_id')::uuid,
@@ -257,7 +254,15 @@ begin
       raise;
     end if;
   end;
+end
+$test$;
+reset role;
 
+do $test$
+declare
+  v_id uuid := current_setting('test.v10160_relationship_id')::uuid;
+  v_audit_after bigint;
+begin
   if not exists (
     select 1 from public.v67_member_funds
     where id=v_id
@@ -285,7 +290,6 @@ begin
   end if;
 end
 $test$;
-reset role;
 drop trigger v10160_test_fail_admin_correct_audit on public.v67_audit_events;
 drop function private.v10160_test_fail_admin_correct_audit();
 rollback;
