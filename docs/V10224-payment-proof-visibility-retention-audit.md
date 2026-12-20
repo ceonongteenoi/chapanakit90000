@@ -20,8 +20,8 @@ Repository-only source audit and proposed decision gates. No runtime code, SQL, 
 
 - The current payment SELECT policy has a broad role branch for `admin`, `executive`, and `auditor`.
 - The current document SELECT policy also has a broad role branch for `admin`, `executive`, and `auditor`.
-- The existing `docs` Storage read policy is a separate boundary and does not include Executive; it includes Auditor, Treasurer, Registrar, and Admin according to the reviewed migration.
-- A PostgreSQL row-read permission does not grant Storage object access, and neither current policy is a payment-proof-specific rule.
+- The existing `docs` Storage read policy's legacy JWT-role predicate lists Auditor, Treasurer, Registrar, and Admin, but not Executive. Because it reads `app_metadata.app_role` rather than the active V67 profile, this is a separate legacy authorization source and must not be treated as the normalized proof role model.
+- A PostgreSQL row-read permission does not grant Storage object access. The legacy Storage policy also trusts a different role source (JWT app metadata), and neither current policy is a payment-proof-specific rule.
 
 **Conclusion:** Executive/Auditor payment-row oversight must not automatically grant proof-byte access. Keep normalized proof reads denied by default for both roles until a separate proof-read capability, purpose, scope, and audit policy is selected. Admin retains cross-scope authority under the existing reason-and-audit rule.
 
