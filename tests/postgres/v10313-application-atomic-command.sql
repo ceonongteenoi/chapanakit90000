@@ -81,7 +81,8 @@ create function v10313_fixture.submit_application(
   p_operation_key text,
   p_expected_version integer,
   p_reason text default null,
-  p_fail_at text default null
+  p_fail_at text default null,
+  p_hold_seconds integer default 0
 ) returns jsonb
 language plpgsql
 security definer
@@ -106,6 +107,9 @@ begin
   end if;
   if p_reason is not null and char_length(p_reason)>500 then
     raise invalid_parameter_value using message='invalid_reason';
+  end if;
+  if p_hold_seconds < 0 or p_hold_seconds > 10 then
+    raise invalid_parameter_value using message='invalid_hold_seconds';
   end if;
 
   v_payload := jsonb_build_object(
@@ -163,6 +167,8 @@ begin
 
   -- Serialize same identity/fund submissions before checking duplicates.
   perform pg_advisory_xact_lock(hashtextextended(v_app.identity_token || ':' || v_app.fund_id::text,0));
+  -- Test-only pause used by the two-session concurrency runner.
+  if p_hold_seconds > 0 then perform pg_sleep(p_hold_seconds); end if;
 
   if exists (
     select 1 from v10313_fixture.applications other
@@ -223,8 +229,8 @@ begin
 end
 $fn$;
 
-revoke all on function v10313_fixture.submit_application(uuid,text,integer,text,text) from public;
-grant execute on function v10313_fixture.submit_application(uuid,text,integer,text,text) to authenticated;
+revoke all on function v10313_fixture.submit_application(uuid,text,integer,text,text,integer) from public;
+grant execute on function v10313_fixture.submit_application(uuid,text,integer,text,text,integer) to authenticated;
 revoke all on all tables in schema v10313_fixture from public, authenticated;
 
 -- Verify the function is narrowly granted and the command tables are not directly readable.
@@ -233,12 +239,12 @@ begin
   if exists (
     select 1 from pg_proc p,
       lateral aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) acl
-    where p.oid='v10313_fixture.submit_application(uuid,text,integer,text,text)'::regprocedure
+    where p.oid='v10313_fixture.submit_application(uuid,text,integer,text,text,integer)'::regprocedure
       and acl.grantee=0 and acl.privilege_type='EXECUTE'
   ) then
     raise exception 'PUBLIC must not execute application command';
   end if;
-  if not has_function_privilege('authenticated','v10313_fixture.submit_application(uuid,text,integer,text,text)','EXECUTE') then
+  if not has_function_privilege('authenticated','v10313_fixture.submit_application(uuid,text,integer,text,text,integer)','EXECUTE') then
     raise exception 'authenticated must execute application command';
   end if;
   if has_table_privilege('authenticated','v10313_fixture.commands','SELECT') then
@@ -411,5 +417,13 @@ begin
 end
 $rollback_assert$;
 
--- Synthetic fixture teardown; this schema is never part of a Supabase migration.
-drop schema v10313_fixture cascade;
+-- Synthetic fixture teardown; the concurrency runner can retain the fixture between setup and parallel sessions.
+\if :{?keep_fixture}
+  \if :keep_fixture
+    \echo 'V10313 fixture retained for concurrency runner'
+  \else
+    drop schema v10313_fixture cascade;
+  \endif
+\else
+  drop schema v10313_fixture cascade;
+\endif
