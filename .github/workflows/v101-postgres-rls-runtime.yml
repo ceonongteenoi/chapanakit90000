@@ -37,6 +37,7 @@ on:
       - "tests/v10211-payment-proof-readiness.test.mjs"
       - "tests/v10213-payment-proof-legacy-compatibility.test.mjs"
       - "docs/V10213-payment-proof-legacy-compatibility-map.md"
+      - "docs/V10214-payment-identity-and-legacy-mapping-gap.md"
       - "index.html"
       - ".github/workflows/v101-postgres-rls-runtime.yml"
   push:
