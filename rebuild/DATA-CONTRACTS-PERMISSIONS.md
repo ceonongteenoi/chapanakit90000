@@ -1,0 +1,92 @@
+# Parallel Rebuild V1 — Data Contracts and Permission Matrix
+
+**Status:** design contract, not a database migration. All examples are synthetic.
+**Security principle:** deny by default; UI visibility is not authorization.
+
+## 1. Data contract boundaries
+
+| Domain | Primary record | Sensitive fields | List projection | Detail projection |
+|---|---|---|---|---|
+| Members | Member | National ID, birth date, contact, address | Internal ID, masked display name, tambon, status, fund badges | Minimum required identity/contact fields for authorized purpose |
+| Applications | Application | Applicant identity payload, attachments, beneficiary data | Application ID, date, fund, tambon, status | Approved form fields and authorized document references |
+| Funds | Fund | Usually configuration; financial rules are controlled | Name, purpose, active state | Eligibility, period, fee and scope configuration |
+| Payments | Payment | Payer identity, account references | Receipt ref, fund, date, amount, status | Allocation and reconciliation evidence |
+| Receipts | Receipt | Member details and payment details | Receipt number, fund, date, amount, state | Issued snapshot, void/reissue history |
+| Claims | Claim | Beneficiary identity and supporting documents | Claim ref, fund, tambon, state | Evidence and decision data by capability |
+| Audit | Audit event | Actor and potentially sensitive target references | Timestamp, actor role, action, target type | Redacted before/after diff when authorized |
+
+Never return national ID, full birth date, full address, raw applicant JSON, or document URLs in broad list endpoints.
+
+## 2. Permission dimensions
+
+Every permission decision evaluates:
+- actor identity and active account status
+- capability (verb + resource)
+- tambon scope
+- fund scope
+- record ownership/assignment where relevant
+- field sensitivity
+- record state and allowed transition
+- separation-of-duty constraints
+
+An Admin can administer all configured scopes, but privileged actions remain explicit and audited. Administrative visibility does not bypass validation, transaction integrity, or audit requirements.
+
+## 3. Provisional capability matrix
+
+| Capability | Admin | Registrar | Reviewer | Approver | Treasurer | Auditor | Member |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| View member list | All scopes | Assigned | Assigned | Assigned | Minimum | Read scope | Own only |
+| View sensitive member detail | Explicit | Purpose-bound | Purpose-bound | Purpose-bound | No by default | Redacted | Own only |
+| Create/update member | All scopes | Assigned | No | No | No | No | Request only |
+| Submit application | All scopes | Assigned | No | No | No | No | Own only |
+| Review application | All scopes | No | Assigned | Assigned | No | Read scope | Own status |
+| Approve/reject | Explicit | No | No | Assigned | No | No | No |
+| Record payment | Explicit | No | No | No | Assigned | No | No |
+| Void/reissue receipt | Explicit | No | No | No | Assigned + reason | Read scope | No |
+| Manage funds/config | All scopes | No | No | No | No | Read scope | No |
+| Manage users/roles | All scopes | No | No | No | No | Read scope | No |
+| View audit | All scopes | Own actions | Assigned scope | Assigned scope | Finance scope | Assigned read scope | Own events only |
+
+This matrix is a starting proposal. Do not implement grants until the organization confirms real job titles, approval delegation, and tambon/fund assignments.
+
+## 4. Application duplicate policy
+
+- Same person + same fund + overlapping active application: block submission and show the existing application reference to an authorized operator.
+- Same person + different fund: warning only; allow continuation if that fund's own rules permit.
+- Identity matching must use a protected server-side matching service. Never expose raw national ID in browser logs or list DTOs.
+- Concurrent submissions must be serialized or protected by a database uniqueness strategy that reflects the business rule.
+- Welfare fund remains collection-only; application submission is denied until policy is explicitly changed.
+
+## 5. State transitions
+
+Application: draft → submitted → under_review → returned_for_correction / approved / rejected → withdrawn (where policy allows).
+
+Every transition must validate the current state and actor capability server-side. Store an immutable event with actor, timestamp, reason, and correlation/idempotency key.
+
+Payment: pending → posted → reversed (with reason and linked reversal). Never delete or overwrite a posted payment.
+
+Receipt: issued → voided → reissued (new receipt number, linked to original, reason required). Never reuse a voided receipt number.
+
+## 6. Required security and reliability tests
+
+- Cross-tambon read and write denial.
+- Cross-fund scope denial.
+- Member cannot read another member's sensitive details.
+- Reviewer cannot approve unless separately assigned approval capability.
+- Treasurer cannot change member eligibility or approve applications.
+- Admin actions create audit events.
+- Duplicate same-fund concurrent submission yields one accepted application.
+- Cross-fund duplicate produces warning and is not blocked solely by cross-fund match.
+- Welfare application command is denied while collection-only.
+- Payment posting and receipt sequence allocation are atomic.
+- Idempotent retries do not duplicate payments or receipts.
+- Denied, failed, or partially loaded datasets never render as zero/empty success.
+
+## 7. Acceptance gate
+
+No production connection or real-data migration until:
+1. The business owner signs off on field definitions and permission matrix.
+2. A separate non-production backend is verified.
+3. RLS and server-side command tests pass using synthetic accounts.
+4. Audit and rollback tests pass.
+5. A privacy-preserving reconciliation plan is approved.
