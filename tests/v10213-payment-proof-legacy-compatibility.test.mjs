@@ -198,7 +198,7 @@ test("V102.20 defines a server-authorized payment proof API and fail-closed life
   assert.match(paymentProofApi20, /Candidate function name: `v67-payment-proof`/);
   assert.match(paymentProofApi20, /Validate the token with Supabase Auth `getUser\(token\)`/);
   assert.match(paymentProofApi20, /Do not authorize from JWT `app_metadata\.app_role`/);
-  assert.match(paymentProofApi20, /resolve the canonical payment row by `payment_id`/);
+  assert.match(paymentProofApi20, /Resolve the canonical payment row by `payment_id`/i);
   assert.match(paymentProofApi20, /server-generated opaque object key/i);
   assert.match(paymentProofApi20, /pending or quarantined proof must never receive a read URL/i);
   assert.match(paymentProofApi20, /Same actor\/key\/same payload replays the same result/);
