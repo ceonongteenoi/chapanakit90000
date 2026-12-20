@@ -69,7 +69,7 @@ const titles={overview:"ภาพรวมระบบ",members:"ทะเบี
 function showPage(key){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("hidden",p.id!==key));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===key));document.getElementById("crumb").textContent=titles[key]||"ภาพรวมระบบ";document.getElementById("sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
-document.querySelectorAll("[data-demo]").forEach(b=>b.addEventListener("click",()=>alert("นี่คือหน้าจอ Sandbox เท่านั้น: "+b.dataset.demo+" ยังไม่เชื่อมต่อฐานข้อมูลและไม่มีการบันทึกข้อมูลจริง")));
+
 document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
 document.getElementById("refreshBtn").addEventListener("click",()=>{const b=document.getElementById("refreshBtn");b.textContent="✓ ข้อมูลตัวอย่างเป็นปัจจุบัน";setTimeout(()=>b.textContent="↻ รีเฟรชตัวอย่าง",1500)});
 
@@ -81,7 +81,29 @@ function openDemo(mode){demoMode=mode;modalResult.innerHTML="";document.getEleme
 document.querySelectorAll("[data-demo]").forEach(b=>b.addEventListener("click",()=>openDemo(b.dataset.demo)));
 document.getElementById("closeModal").addEventListener("click",()=>demoModal.classList.remove("show"));
 demoModal.addEventListener("click",e=>{if(e.target===demoModal)demoModal.classList.remove("show")});
-document.getElementById("runDemo").addEventListener("click",()=>{modalResult.innerHTML='<div class="demo-result">✓ ผ่านการตรวจสอบหน้าจอตัวอย่างแล้ว<br>ไม่มีการบันทึกหรือเปลี่ยนแปลงข้อมูลใด ๆ</div>'});
+document.getElementById("runDemo").addEventListener("click",()=>{
+ const fields=[...modalFields.querySelectorAll("input,select")];
+ const value=fields[0]?.value.trim()||"";
+ let message="", tone="info";
+ if(demoMode==="เพิ่มสมาชิก"){
+   if(!value){message="กรุณาระบุรหัสตัวอย่างก่อนตรวจสอบ";tone="error"}
+   else if(["DEMO-M001","DEMO-M002","DEMO-M003"].includes(value.toUpperCase())){message="พบรหัสซ้ำในชุดข้อมูลสมาชิกตัวอย่าง — ควรหยุดรายการและตรวจสอบก่อนดำเนินการ";tone="error"}
+   else{message="ไม่พบรหัสซ้ำในชุดข้อมูลตัวอย่างนี้ สามารถไปขั้นตอนตรวจสอบข้อมูลอื่นต่อได้ (ยังไม่บันทึก)"}
+ }else if(demoMode==="สร้างใบสมัคร"){
+   const fund=document.getElementById("demoFund")?.value||"";
+   if(!value){message="กรุณาระบุรหัสผู้สมัครตัวอย่าง";tone="error"}
+   else if(fund==="กองทุนสวัสดิการลาดบัวขาว"){message="กองทุนสวัสดิการอยู่ในสถานะเก็บเงินเท่านั้น ยังไม่เปิดรับใบสมัคร จึงไม่สามารถสร้างคำร้องได้";tone="error"}
+   else if(value.toUpperCase()==="DEMO-M001"){message="พบคำร้องเดิมของสมาชิกตัวอย่างรายนี้ในกองทุนฌาปนกิจ 4 ตำบล — บล็อกการสมัครซ้ำในกองทุนเดียวกัน";tone="error"}
+   else if(value.toUpperCase()==="DEMO-M002"){message="พบความเกี่ยวข้องกับอีกกองทุนหนึ่ง — แสดงคำเตือนเพื่อให้เจ้าหน้าที่ตรวจสอบ ไม่บล็อกโดยอัตโนมัติ";tone="info"}
+   else{message="ไม่พบรายการซ้ำในชุดข้อมูลตัวอย่างที่กำหนด ต้องตรวจเงื่อนไขและเอกสารก่อนอนุมัติ"}
+ }else{
+   const amount=Number(fields[1]?.value);
+   if(!value){message="กรุณาระบุรหัสสมาชิกตัวอย่าง";tone="error"}
+   else if(!Number.isFinite(amount)||amount<=0){message="จำนวนเงินต้องเป็นตัวเลขที่มากกว่า 0";tone="error"}
+   else{message="รูปแบบจำนวนเงินผ่านการตรวจสอบตัวอย่าง ("+amount.toLocaleString("th-TH")+" บาท) ยังไม่สร้างธุรกรรมหรือใบเสร็จ"}
+ }
+ modalResult.innerHTML='<div class="demo-result" role="status" style="'+(tone==="error"?'background:#fff0f0;color:#a83240':'')+'">'+(tone==="error"?'⚠ ':'✓ ')+message+'<br><b>Sandbox เท่านั้น — ไม่มีการบันทึกข้อมูล</b></div>';
+});
 document.querySelectorAll(".filters input").forEach(input=>input.addEventListener("input",()=>{const table=input.closest(".card")?.querySelector("tbody");if(!table)return;const q=input.value.trim().toLowerCase();[...table.rows].forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q))}));
 
 </script>
