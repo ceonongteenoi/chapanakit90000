@@ -72,7 +72,7 @@ Canonical project: `yskgbuytmmwhpdgdvgzz`
 |---|---|---|---|
 | `v67-user-admin` | Staff account administration; verifies JWT and checks active Admin in `v67_profiles` | Candidate backend for admin-user commands | Verify full request schema, audit behavior and error contract before Rebuild integration |
 | `member-portal` | Separate member authentication/session and own-member portal operations | Keep as isolated member API boundary | Do not accept caller-supplied member identity; test expiry, revocation, rate limits and enumeration resistance |
-| `v70-sync` | Allowlisted sync command and operation ledger | Do not use as general domain API without hardening | Ledger and business write are separate requests; current client allowlist omits application; uncertain outcome recovery needed |
+| `v70-sync` | Allowlisted sync command and operation ledger | Do not use as general domain API without hardening | Ledger and business write are separate requests; application is present in the deployed v70-sync entity allowlist, but generic status writes lack a dedicated state machine; uncertain outcome recovery is still needed |
 | `staff-admin` | Legacy staff admin using Auth app_metadata role | Excluded from new design | Competing role authority versus `v67_profiles`; reconcile before any use |
 | `admin-users` | Listed active function; request-authentication path requires separate inspection | No assumed role in new API until code review | Name/inventory alone does not establish endpoint semantics or authorization safety |
 
