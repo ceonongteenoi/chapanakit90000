@@ -1,0 +1,27 @@
+name: V101.96 Payment void and receipt consistency contract
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'supabase/migrations/**'
+      - 'docs/V10196-payment-void-receipt-audit.md'
+      - 'tests/v10196-payment-void-receipt-audit.test.mjs'
+      - '.github/workflows/v10196-payment-void-receipt-audit.yml'
+  push:
+    branches:
+      - 'audit/v10196-payment-void-receipt-audit'
+    paths:
+      - 'index.html'
+      - 'supabase/migrations/**'
+      - 'docs/V10196-payment-void-receipt-audit.md'
+      - 'tests/v10196-payment-void-receipt-audit.test.mjs'
+      - '.github/workflows/v10196-payment-void-receipt-audit.yml'
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10196-payment-void-receipt-audit.test.mjs
