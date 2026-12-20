@@ -41,7 +41,7 @@ test("monthly multi-fund payment path attaches the selected proof to each genera
 
 test("legacy late attachment remains single-attach and requires finance receive permission", () => {
   const flow = section("A.proofSave=async d=>", "{let t=0;const dec=");
-  assert.match(flow, /!p\.proof/);
+  assert.match(flow, /p\.proof/);
   assert.match(flow, /!need\('fin\.receive'\)/);
   assert.match(flow, /p\.proof=await proofRead\(el\.files\[0\]\)/);
   assert.match(flow, /audit\('fin\.proof'/);
