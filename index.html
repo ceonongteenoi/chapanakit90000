@@ -6598,9 +6598,10 @@ A.adminIntelRefresh=adminIntelRefresh;
    UI and RPC client are deliberately release-gated. Do not enable until the
    V101.63 migration has been separately approved and applied to the target DB. */
 const V10164_ADMIN_CORRECTION_ENABLED=false;
-const ADMIN_CORRECTION={busy:false,submitting:false,data:null,error:'',selectedId:'',search:'',newMemberId:'',newFundId:'',reason:'',preview:false,operationKey:'',result:null};
+const ADMIN_CORRECTION={busy:false,submitting:false,data:null,error:'',selectedId:'',search:'',newMemberId:'',newFundId:'',reason:'',preview:false,attempted:false,operationKey:'',result:null};
 function adminCorrectionClearReview(){
   ADMIN_CORRECTION.preview=false;
+  ADMIN_CORRECTION.attempted=false;
   ADMIN_CORRECTION.operationKey='';
   ADMIN_CORRECTION.result=null;
 }
@@ -6728,12 +6729,12 @@ A.adminCorrectionPreview=()=>{
   ADMIN_CORRECTION.operationKey=(crypto.randomUUID?crypto.randomUUID():('v10164-'+Date.now()+'-'+Math.random().toString(36).slice(2))).replace(/-/g,'').slice(0,32);
   ADMIN_CORRECTION.error='';ADMIN_CORRECTION.preview=true;render();
 };
-A.adminCorrectionCancel=()=>{adminCorrectionClearReview();render()};
+A.adminCorrectionCancel=()=>{if(ADMIN_CORRECTION.attempted)return toast('คำสั่งนี้เคยถูกส่งแล้ว หากผลตอบกลับขาดหายให้ Retry ด้วย Operation Key เดิม ห้ามยกเลิกแล้วสร้างคำสั่งใหม่','warn');adminCorrectionClearReview();render()};
 A.adminCorrectionSubmit=async()=>{
   if(!V10164_ADMIN_CORRECTION_ENABLED)return toast('การส่งคำสั่งยังถูกปิดไว้จนกว่าจะผ่าน Release Gate','warn');
   if(ADMIN_CORRECTION.submitting||!ADMIN_CORRECTION.preview)return;
   const row=adminCorrectionSelected();if(!row)return toast('ไม่พบความสัมพันธ์เดิม กรุณาโหลดข้อมูลใหม่','bad');
-  ADMIN_CORRECTION.submitting=true;ADMIN_CORRECTION.error='';render();
+  ADMIN_CORRECTION.submitting=true;ADMIN_CORRECTION.attempted=true;ADMIN_CORRECTION.error='';render();
   try{
     await adminCorrectionVerifyActor();
     const result=await sbf('/rest/v1/rpc/v67_admin_correct_member_fund_relationship_v2',{
