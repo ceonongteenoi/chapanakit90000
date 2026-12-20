@@ -109,3 +109,15 @@ These are demonstration defaults, not approved production grants. Assigned fund/
 ## 9. Admin control principle
 
 Admin is intended to have all system capabilities, consistent with the owner's requirement that Admin can perform all system tasks. This does not mean silent bypass: privileged changes, approvals, financial corrections, role changes, and receipt void/reissue must retain reason, actor, timestamp, scope, and audit trail. Production implementation must enforce this in trusted server-side code and database policies.
+
+
+## 10. API integration baseline
+
+- API route examples in the Sandbox are proposals only; confirm the existing production routes, schema, migrations, and authentication model before implementation.
+- Use versioned contracts, server-side schema validation, stable error codes, request/correlation IDs, pagination rules, and documented retry semantics.
+- Derive actor identity and role/capability/fund/tambon scope from trusted server-side authentication and authorization data. Never trust client-supplied actor or scope values.
+- Require idempotency keys for non-repeatable writes, optimistic concurrency/version checks for mutable records, and database transactions for financial operations.
+- Preserve the same-fund duplicate blocking and cross-fund warning rule. Keep welfare application submit/review/approve commands disabled while the welfare fund is collection-only.
+- Enforce separation of duties, authority matrix, evidence/source version revalidation, and immutable audit for Governance decisions.
+- Use a transactional outbox and durable queue for notifications; validate recipient scope and distinguish queued, sent, delivered, failed, and acknowledged states.
+- Do not perform schema changes, destructive migrations, data seeding, bulk updates, or Production writes without an explicit approved migration plan and owner authorization.
