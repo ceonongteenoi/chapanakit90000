@@ -432,3 +432,29 @@
 | DV-18 | Publish template after review | Requires owner approval, authorized approver, version and release gate |
 
 หมายเหตุ: DV-01 ถึง DV-09 เป็น UI Sandbox; DV-10 ถึง DV-18 ต้องทดสอบกับ Backend, ระบบจัดเก็บเอกสารส่วนตัว และกระบวนการอนุมัติจริง.
+
+
+## 24. Document Version Control & Approval Workflow
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| VAP-01 | Open version workflow | Clearly labels all entries as synthetic browser-only drafts |
+| VAP-02 | Save without proposed version | Blocks save and identifies missing version |
+| VAP-03 | Save without source reference | Blocks save; no source verification is inferred |
+| VAP-04 | Save without actor | Blocks save |
+| VAP-05 | Save without reason/change description | Blocks save |
+| VAP-06 | Select receipt template | Keeps receipt workflow paused; no version/numbering action is created |
+| VAP-07 | Submit a new-version proposal | Stores browser-memory draft only and labels it unapproved |
+| VAP-08 | Submit an approval action | Does not grant approval; requires separate authorized approver in backend |
+| VAP-09 | Proposer attempts self-approval | Backend denies self-approval for high-impact changes |
+| VAP-10 | Reviewer is outside fund/tambon scope | Backend denies review regardless of UI selection |
+| VAP-11 | Approved version is edited | Rejects in-place mutation; requires a new immutable version |
+| VAP-12 | Source checksum changes after verification | Invalidates prior verification and requires re-review |
+| VAP-13 | Two proposals target same current version | Optimistic version check detects conflict; no silent overwrite |
+| VAP-14 | Supersede an approved version | Creates a new linked release event; preserves prior version |
+| VAP-15 | Roll back a release | Creates a new audited release event referencing the prior approved version |
+| VAP-16 | Publish without owner sign-off | Backend blocks publication |
+| VAP-17 | User requests another fund's template history | Backend enforces server-side fund/tambon scope |
+| VAP-18 | Open workflow history in Sandbox | Shows synthetic drafts only; no immutable audit or publication claim |
+
+หมายเหตุ: VAP-01 ถึง VAP-08 และ VAP-18 เป็น UI Sandbox; VAP-09 ถึง VAP-17 ต้องทดสอบกับ Backend, private storage และระบบ Audit ที่ได้รับอนุมัติก่อนใช้งานจริง.
