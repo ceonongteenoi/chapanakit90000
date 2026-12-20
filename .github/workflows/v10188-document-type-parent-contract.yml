@@ -1,0 +1,25 @@
+name: V101.88 document type parent contract
+
+on:
+  push:
+    branches:
+      - audit/v10188-document-type-parent-contract
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "supabase/migrations/**"
+      - "docs/V10188-document-type-parent-compatibility-contract.md"
+      - "tests/v10188-document-type-parent-contract.test.mjs"
+      - ".github/workflows/v10188-document-type-parent-contract.yml"
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/v10188-document-type-parent-contract.test.mjs
