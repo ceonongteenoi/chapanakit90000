@@ -28,6 +28,15 @@ test("legacy initial payment flow shares one selected proof across all newly cre
   assert.match(flow, /nw\.forEach\(p=>p\.proof=pr\)/);
 });
 
+
+test("monthly multi-fund payment path attaches the selected proof to each generated fund payment", () => {
+  const flow = section("const fp2=F.pay;", "ui.mo={");
+  assert.match(flow, /f\.type\.value!=='month'/);
+  assert.match(flow, /fs\.map\(fd=>/);
+  assert.match(flow, /if\(pr\)p\.proof=pr/);
+  assert.match(flow, /S\.pays\.push\(p\)/);
+});
+
 test("legacy late attachment remains single-attach and requires finance receive permission", () => {
   const flow = section("A.proofSave=async d=>", "{let t=0;const dec=");
   assert.match(flow, /!p\.proof/);
