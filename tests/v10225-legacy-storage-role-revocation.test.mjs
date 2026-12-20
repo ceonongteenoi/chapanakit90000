@@ -38,8 +38,12 @@ test("browser account-management caller uses the dedicated deployed user-admin f
   assert.match(audit, /The deployed function source is not checked into this repository branch/);
 });
 
-test("V102.25 records the deployed role-downgrade mismatch and safe normalized-proof boundary", () => {
+test("V102.25 records the deployed role-downgrade mismatch, legacy endpoints, and safe normalized-proof boundary", () => {
   assert.match(audit, /version 9/);
+  assert.match(audit, /`staff-admin`.*`3`/);
+  assert.match(audit, /`admin-users`.*`5`/);
+  assert.match(audit, /reverse mismatch risk/);
+  assert.match(audit, /no current caller reference to `staff-admin` or `admin-users`/i);
   assert.match(audit, /does \*\*not\*\* write `app_metadata\.app_role`/);
   assert.match(audit, /role-only downgrade does \*\*not\*\* call global `signOut`/);
   assert.match(audit, /current database `app_role`/);
