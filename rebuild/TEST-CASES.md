@@ -354,3 +354,29 @@
 | SEC-18 | Session revocation or account suspension is requested | Requires authorized backend workflow, reason and immutable audit event; Sandbox performs no real action |
 
 หมายเหตุ: SEC-01 ถึง SEC-07 และ SEC-11 เป็นการตรวจ UI fixture; SEC-08 ถึง SEC-10 และ SEC-12 ถึง SEC-18 ต้องทดสอบกับ Backend/identity/logging ที่ได้รับอนุมัติก่อนใช้ข้อมูลจริง.
+
+
+## 20. System Configuration & Policy Center
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| POL-01 | Open Policy Center | Clearly labels all settings as Sandbox drafts; no live policy claim |
+| POL-02 | Enter valid age range | Format validation passes without asserting regulatory correctness |
+| POL-03 | Minimum age exceeds maximum age | Validation rejects the draft |
+| POL-04 | Age value is outside allowed numeric range | Validation rejects the draft |
+| POL-05 | Opening date is after closing date | Validation rejects the draft |
+| POL-06 | Set mode to open without both dates | Validation rejects the draft |
+| POL-07 | Save a valid draft without reason | Save is blocked |
+| POL-08 | Save a valid draft with reason | Updates Browser-memory draft only and shows clear boundary notice |
+| POL-09 | Reset draft | Restores initial unset values without changing a stored policy |
+| POL-10 | Review same-fund duplicate rule | Remains blocked and cannot be relaxed in Sandbox controls |
+| POL-11 | Review cross-fund duplicate rule | Remains warning-only and cannot be changed in Sandbox controls |
+| POL-12 | Review welfare fund application capability | Submission, review and approval remain disabled |
+| POL-13 | Admin proposes a policy change | Real backend must verify Admin capability and scope |
+| POL-14 | Proposer attempts to approve own high-impact policy | Backend enforces separation of duties |
+| POL-15 | Publish a policy version | Requires approved source, approver, effective date and deployment gate |
+| POL-16 | Concurrent policy edits occur | Version check prevents silent overwrite and records conflict |
+| POL-17 | Policy is rolled back | Creates a new superseding version and append-only audit event |
+| POL-18 | User attempts to read or change another fund's policy | Backend enforces fund/tambon scope; client controls are not trusted |
+
+หมายเหตุ: POL-01 ถึง POL-12 เป็นการตรวจ UI Sandbox; POL-13 ถึง POL-18 ต้องทดสอบกับ Backend และกระบวนการอนุมัติที่ได้รับอนุญาตก่อนใช้จริง.
