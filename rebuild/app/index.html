@@ -279,6 +279,48 @@
  </div>
 </div>
 
+<div class="card table-card" id="evidenceExceptionCenter">
+ <div class="card-head"><div><h2>Evidence Exception &amp; Incident Review Center</h2><div class="sub">ศูนย์รับแจ้งและทบทวนเหตุผิดปกติของหลักฐาน · ข้อมูลสังเคราะห์เท่านั้น</div></div><span class="pill amber">Sandbox</span></div>
+ <div class="notice"><div><b>ขอบเขตการทดลอง</b>บันทึกในหน่วยความจำเบราว์เซอร์เท่านั้น ไม่ได้กักกันไฟล์ ปิดสิทธิ์ผู้ใช้ แจ้งเตือนเจ้าของข้อมูล หรือเปิด Incident จริง การควบคุมจริงต้องทำที่ Backend และระบบจัดเก็บเอกสาร</div></div>
+ <div class="grid">
+  <div class="card"><div class="stat-top">เหตุการณ์ทั้งหมด</div><div class="stat-value" id="exTotal">0</div><div class="stat-foot">รายการตัวอย่าง</div></div>
+  <div class="card"><div class="stat-top">ระดับสูง/วิกฤต</div><div class="stat-value" id="exHigh">0</div><div class="stat-foot">ต้องประเมินเร่งด่วน</div></div>
+  <div class="card"><div class="stat-top">ยังไม่ปิด</div><div class="stat-value" id="exOpen">0</div><div class="stat-foot">รวมรอทบทวนและควบคุม</div></div>
+  <div class="card"><div class="stat-top">ปิดเหตุการณ์แล้ว</div><div class="stat-value" id="exClosed">0</div><div class="stat-foot">ปิดในข้อมูลจำลอง</div></div>
+ </div>
+ <div class="section-grid">
+  <div class="card">
+   <div class="card-head"><h2>แจ้งเหตุผิดปกติใหม่</h2></div>
+   <div class="filters"><input id="exEvidence" placeholder="รหัสหลักฐาน (ถ้ามี)"><select id="exType"><option value="missing">หลักฐานสูญหาย/ไม่พบ</option><option value="handoff">ส่งมอบไม่ครบ/โต้แย้ง</option><option value="integrity">Checksum/ความสมบูรณ์ผิดปกติ</option><option value="access">เข้าถึงโดยไม่คาดหมาย</option><option value="duplicate">รหัสหลักฐานซ้ำ</option><option value="scope">ขอบเขตสิทธิ์ไม่ตรง</option><option value="other">อื่น ๆ</option></select></div>
+   <div class="filters"><select id="exSeverity"><option value="critical">วิกฤต</option><option value="high">สูง</option><option value="medium" selected>ปานกลาง</option><option value="low">ต่ำ</option></select><select id="exScope"><option value="funeral">ฌาปนกิจสงเคราะห์</option><option value="welfare">กองทุนสวัสดิการ</option><option value="shared">ส่วนกลาง</option></select></div>
+   <div class="filters"><input id="exReporter" placeholder="ผู้แจ้ง/บทบาท"><input id="exReference" placeholder="เลขอ้างอิง/แหล่งข้อมูล"></div>
+   <div class="filters"><input id="exDescription" placeholder="รายละเอียดเหตุการณ์ (ห้ามใส่ข้อมูลส่วนบุคคล)"></div>
+   <div class="filters"><input id="exImpact" placeholder="ผลกระทบ/สิ่งที่ต้องตรวจสอบ"></div>
+   <button class="btn primary" id="exCreate">＋ ส่งรายงานเหตุการณ์จำลอง</button><button class="btn" id="exReset">ล้างแบบฟอร์ม</button>
+   <div class="demo-result" id="exResult">กรุณาระบุผู้แจ้ง รายละเอียด และผลกระทบให้ครบ</div>
+  </div>
+  <div class="card">
+   <div class="card-head"><h2>แนวทางตอบสนอง</h2></div>
+   <div class="task"><div class="task-icon">1</div><div><strong>รับแจ้งและจัดระดับ</strong><small>บันทึกหลักฐานอ้างอิง เวลา ผู้แจ้ง และขอบเขตที่ได้รับผลกระทบ</small></div></div>
+   <div class="task"><div class="task-icon">2</div><div><strong>รักษาสภาพหลักฐาน</strong><small>Production ต้องคงต้นฉบับและประวัติ ห้ามเขียนทับหรือลบ</small></div></div>
+   <div class="task"><div class="task-icon">3</div><div><strong>ควบคุมความเสี่ยง</strong><small>ผู้มีอำนาจพิจารณาจำกัดการเข้าถึง/กักกันผ่าน Backend</small></div></div>
+   <div class="task"><div class="task-icon">4</div><div><strong>ทบทวนและปิดเหตุ</strong><small>ผู้ทบทวนอิสระระบุผลตรวจ หลักฐานประกอบ และเหตุผล</small></div></div>
+   <div class="demo-result">หากสงสัยว่าหลักฐานถูกแก้ไขหรือเข้าถึงผิดขอบเขต ให้หยุดการเผยแพร่หลักฐานนั้นในระบบจริง และส่งต่อผู้รับผิดชอบที่ได้รับมอบหมายทันที</div>
+  </div>
+ </div>
+ <div class="card table-card">
+  <div class="card-head"><h2>คิวเหตุการณ์และตัวกรอง</h2></div>
+  <div class="filters"><input id="exSearch" placeholder="ค้นหารหัสเหตุการณ์/หลักฐาน/ผู้แจ้ง"><select id="exFilterSeverity"><option value="all">ทุกระดับ</option><option value="critical">วิกฤต</option><option value="high">สูง</option><option value="medium">ปานกลาง</option><option value="low">ต่ำ</option></select><select id="exFilterStatus"><option value="all">ทุกสถานะ</option><option value="reported">รับแจ้ง</option><option value="triage">กำลังทบทวน</option><option value="contained">ควบคุมความเสี่ยงแล้ว</option><option value="resolved">แก้ไขแล้ว</option><option value="closed">ปิดเหตุการณ์</option></select><select id="exFilterScope"><option value="all">ทุกขอบเขต</option><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select></div>
+  <div class="table-wrap"><table><thead><tr><th>รหัสเหตุ</th><th>หลักฐาน</th><th>ประเภท</th><th>ระดับ</th><th>ขอบเขต</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="exRows"></tbody></table></div>
+ </div>
+ <div class="card table-card">
+  <div class="card-head"><h2>รายละเอียดและประวัติการทบทวน</h2></div>
+  <div id="exDetail" class="demo-result">เลือกรายการเพื่อดูรายละเอียดและประวัติ (ข้อมูลสังเคราะห์)</div>
+  <div class="filters"><input id="exActor" placeholder="ผู้ทบทวน/ผู้ดำเนินการ"><input id="exActionReason" placeholder="เหตุผลและผลการตรวจสอบ"></div>
+  <div class="filters"><select id="exNextStatus"><option value="triage">กำลังทบทวน</option><option value="contained">ควบคุมความเสี่ยงแล้ว</option><option value="resolved">แก้ไขแล้ว</option><option value="closed">ปิดเหตุการณ์</option></select><button class="btn primary" id="exAdvance">บันทึกขั้นตอนทบทวนจำลอง</button></div>
+  <div class="demo-result" id="exActionResult">การเปลี่ยนสถานะทุกครั้งต้องมีผู้ดำเนินการและเหตุผล</div>
+ </div>
+</div>
 </div></div></section>
 <div class="footer-note">Parallel Rebuild V1 · Sandbox UI · Synthetic data only · Not connected to Production</div>
 </div></main></div>
@@ -713,6 +755,51 @@ document.getElementById("evReset").addEventListener("click",()=>{["evId","evOrig
 ["evSearch","evFilterClass","evFilterScope"].forEach(id=>document.getElementById(id).addEventListener("input",renderEvidence));
 ["coSearch","coFilterEvent","coFilterScope"].forEach(id=>document.getElementById(id).addEventListener("input",renderCustody));
 refreshEvidenceSelect();renderEvidence();renderCustody();
+
+
+// Evidence exception and incident review: synthetic browser-memory sandbox only.
+const exItems=[
+ {id:"DEMO-EX-001",evidence:"DEMO-EV-001",type:"handoff",severity:"high",scope:"funeral",reporter:"ผู้ดูแลตัวอย่าง",reference:"REF-EX-001",description:"ตัวอย่างการส่งมอบที่ยังไม่มีผู้รับยืนยัน",impact:"ต้องตรวจสอบการรับมอบและประวัติที่เกี่ยวข้อง",status:"reported",at:new Date().toLocaleString("th-TH"),history:[{status:"reported",actor:"ผู้ดูแลตัวอย่าง",reason:"รับแจ้งเหตุจำลอง",at:new Date().toLocaleString("th-TH")}]},
+ {id:"DEMO-EX-002",evidence:"DEMO-EV-002",type:"integrity",severity:"critical",scope:"welfare",reporter:"ผู้ตรวจสอบตัวอย่าง",reference:"REF-EX-002",description:"ตัวอย่างแจ้งเตือนความสมบูรณ์ของไฟล์ที่ต้องตรวจซ้ำ",impact:"พักการเผยแพร่จนกว่าจะตรวจต้นฉบับและ checksum จากบริการจริง",status:"triage",at:new Date().toLocaleString("th-TH"),history:[{status:"reported",actor:"ผู้ตรวจสอบตัวอย่าง",reason:"รับแจ้งเหตุจำลอง",at:new Date().toLocaleString("th-TH")},{status:"triage",actor:"ผู้ทบทวนตัวอย่าง",reason:"เริ่มทบทวนข้อมูลจำลอง",at:new Date().toLocaleString("th-TH")}]},
+ {id:"DEMO-EX-003",evidence:"ไม่ระบุ",type:"access",severity:"medium",scope:"shared",reporter:"ผู้ดูแลระบบตัวอย่าง",reference:"REF-EX-003",description:"ตัวอย่างการเข้าถึงที่ไม่ตรงกับขอบเขตที่คาดหมาย",impact:"ตรวจสอบสิทธิ์และเหตุการณ์ Audit",status:"closed",at:new Date().toLocaleString("th-TH"),history:[{status:"reported",actor:"ผู้ดูแลระบบตัวอย่าง",reason:"รับแจ้งเหตุจำลอง",at:new Date().toLocaleString("th-TH")},{status:"closed",actor:"ผู้ทบทวนตัวอย่าง",reason:"ปิดรายการทดสอบตัวอย่าง",at:new Date().toLocaleString("th-TH")}]}
+];
+let exSelectedId="";
+const exTypeLabel={missing:"หลักฐานสูญหาย/ไม่พบ",handoff:"ส่งมอบไม่ครบ/โต้แย้ง",integrity:"ความสมบูรณ์ผิดปกติ",access:"เข้าถึงโดยไม่คาดหมาย",duplicate:"รหัสหลักฐานซ้ำ",scope:"ขอบเขตสิทธิ์ไม่ตรง",other:"อื่น ๆ"};
+const exSeverityLabel={critical:"วิกฤต",high:"สูง",medium:"ปานกลาง",low:"ต่ำ"};
+const exStatusLabel={reported:"รับแจ้ง",triage:"กำลังทบทวน",contained:"ควบคุมความเสี่ยงแล้ว",resolved:"แก้ไขแล้ว",closed:"ปิดเหตุการณ์"};
+const exScopeLabel={funeral:"ฌาปนกิจ",welfare:"สวัสดิการ",shared:"ส่วนกลาง"};
+function exTd(tr,value){const td=document.createElement("td");td.textContent=value||"—";tr.appendChild(td);return td;}
+function renderEx(){
+ const q=document.getElementById("exSearch").value.trim().toLowerCase(),sev=document.getElementById("exFilterSeverity").value,status=document.getElementById("exFilterStatus").value,scope=document.getElementById("exFilterScope").value,tbody=document.getElementById("exRows");tbody.replaceChildren();
+ const visible=exItems.filter(e=>(sev==="all"||e.severity===sev)&&(status==="all"||e.status===status)&&(scope==="all"||e.scope===scope)&&[e.id,e.evidence,e.reporter,e.reference,e.description,e.impact].join(" ").toLowerCase().includes(q));
+ visible.forEach(e=>{const tr=document.createElement("tr");exTd(tr,e.id);exTd(tr,e.evidence);exTd(tr,exTypeLabel[e.type]);exTd(tr,exSeverityLabel[e.severity]);exTd(tr,exScopeLabel[e.scope]);exTd(tr,exStatusLabel[e.status]);const td=exTd(tr,"");const b=document.createElement("button");b.className="btn";b.textContent="เปิดทบทวน";b.addEventListener("click",()=>selectEx(e.id));td.appendChild(b);tbody.appendChild(tr);});
+ if(!visible.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="ไม่พบเหตุการณ์ในตัวกรอง";tr.appendChild(td);tbody.appendChild(tr);}
+ document.getElementById("exTotal").textContent=exItems.length;document.getElementById("exHigh").textContent=exItems.filter(e=>e.severity==="critical"||e.severity==="high").length;document.getElementById("exOpen").textContent=exItems.filter(e=>e.status!=="closed").length;document.getElementById("exClosed").textContent=exItems.filter(e=>e.status==="closed").length;
+}
+function selectEx(id){
+ exSelectedId=id;const e=exItems.find(x=>x.id===id);if(!e)return;
+ const box=document.getElementById("exDetail");box.replaceChildren();
+ [["รหัสเหตุการณ์",e.id],["หลักฐาน",e.evidence],["ประเภท",exTypeLabel[e.type]],["ระดับ",exSeverityLabel[e.severity]],["ขอบเขต",exScopeLabel[e.scope]],["ผู้แจ้ง",e.reporter],["อ้างอิง",e.reference],["รายละเอียด",e.description],["ผลกระทบ",e.impact],["สถานะ",exStatusLabel[e.status]]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+(v||"—");box.appendChild(p);});
+ const h=document.createElement("p");h.textContent="ประวัติ: "+e.history.map(x=>exStatusLabel[x.status]+" · "+x.actor+" · "+x.reason+" · "+x.at).join(" | ");box.appendChild(h);
+ document.getElementById("exNextStatus").value=e.status==="closed"?"closed":e.status==="reported"?"triage":e.status==="triage"?"contained":e.status==="contained"?"resolved":"closed";
+}
+document.getElementById("exCreate").addEventListener("click",()=>{
+ const reporter=document.getElementById("exReporter").value.trim(),description=document.getElementById("exDescription").value.trim(),impact=document.getElementById("exImpact").value.trim(),reference=document.getElementById("exReference").value.trim(),result=document.getElementById("exResult");
+ if(!reporter||!description||!impact){result.textContent="กรุณาระบุผู้แจ้ง รายละเอียดเหตุการณ์ และผลกระทบให้ครบ";return;}
+ const id="DEMO-EX-"+String(exItems.length+1).padStart(3,"0"),at=new Date().toLocaleString("th-TH");
+ const e={id,evidence:document.getElementById("exEvidence").value.trim()||"ไม่ระบุ",type:document.getElementById("exType").value,severity:document.getElementById("exSeverity").value,scope:document.getElementById("exScope").value,reporter,reference,description,impact,status:"reported",at,history:[{status:"reported",actor:reporter,reason:"รับแจ้ง: "+description,at}]};
+ exItems.push(e);exSelectedId=id;renderEx();selectEx(id);result.textContent=id+" · เพิ่มเหตุการณ์จำลองแล้ว ไม่มีการกักกันหรือแจ้งเตือนจริง";
+});
+document.getElementById("exReset").addEventListener("click",()=>{["exEvidence","exReporter","exReference","exDescription","exImpact"].forEach(id=>document.getElementById(id).value="");document.getElementById("exType").value="missing";document.getElementById("exSeverity").value="medium";document.getElementById("exScope").value="funeral";document.getElementById("exResult").textContent="ล้างแบบฟอร์มแล้ว";});
+document.getElementById("exAdvance").addEventListener("click",()=>{
+ const e=exItems.find(x=>x.id===exSelectedId),actor=document.getElementById("exActor").value.trim(),reason=document.getElementById("exActionReason").value.trim(),next=document.getElementById("exNextStatus").value,result=document.getElementById("exActionResult");
+ if(!e){result.textContent="กรุณาเลือกรายการเหตุการณ์ก่อน";return;}if(!actor||!reason){result.textContent="กรุณาระบุผู้ดำเนินการและเหตุผล";return;}if(e.status==="closed"){result.textContent="รายการปิดแล้ว ไม่อนุญาตให้แก้ประวัติเดิม";return;}
+ const allowed={reported:["triage"],triage:["contained","resolved"],contained:["resolved","triage"],resolved:["closed","triage"],closed:[]};
+ if(!(allowed[e.status]||[]).includes(next)){result.textContent="ลำดับสถานะไม่ถูกต้องสำหรับขั้นตอนปัจจุบัน";return;}
+ e.status=next;e.history.push({status:next,actor,reason,at:new Date().toLocaleString("th-TH")});renderEx();selectEx(e.id);result.textContent="เพิ่มประวัติทบทวนจำลองแล้ว · "+exStatusLabel[next]+" · ไม่มีการเปลี่ยนแปลงระบบจริง";
+});
+["exSearch","exFilterSeverity","exFilterStatus","exFilterScope"].forEach(id=>document.getElementById(id).addEventListener("input",renderEx));
+renderEx();selectEx("DEMO-EX-001");
 
 </script>
 </body></html>
