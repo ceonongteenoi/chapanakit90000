@@ -1,0 +1,25 @@
+name: V101.67 Storage file-flow source contract
+on:
+  push:
+    branches:
+      - audit/v10167-storage-file-flow-compatibility
+    paths:
+      - "index.html"
+      - "tests/v10167-storage-file-flow-inventory.test.mjs"
+      - ".github/workflows/v10167-storage-file-flow-inventory.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/v10167-storage-file-flow-inventory.test.mjs"
+      - ".github/workflows/v10167-storage-file-flow-inventory.yml"
+permissions:
+  contents: read
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10167-storage-file-flow-inventory.test.mjs
