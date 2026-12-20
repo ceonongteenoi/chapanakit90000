@@ -71,9 +71,16 @@ test("non-status metadata updates remain available through the existing generic 
   ]) assert.equal(guard({ operation: "update", entity, payload }).allowed, true);
 });
 
-test("unrelated entities are not affected", () => {
+test("application writes are denied through generic Sync until dedicated workflow exists", () => {
+  for (const operation of ["insert", "update", "delete"]) {
+    const result = guard({ operation, entity: "application", payload: operation === "delete" ? {} : { status: "approved" } });
+    assert.equal(result.allowed, false, operation);
+    assert.equal(result.code, "APPLICATION_REQUIRES_DEDICATED_WORKFLOW");
+  }
+});
+
+test("unrelated non-workflow entities are not affected", () => {
   assert.equal(guard({ operation: "update", entity: "member", payload: { member_status: "active" } }).allowed, true);
-  assert.equal(guard({ operation: "update", entity: "application", payload: { status: "approved" } }).allowed, true);
 });
 
 test("the Sync handler invokes the guard before reserving an operation ledger row", async () => {
