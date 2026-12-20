@@ -42,6 +42,8 @@ on:
       - "docs/V10216-payment-proof-authorization-inheritance-audit.md"
       - "docs/V10217-payment-proof-role-and-fund-scope-audit.md"
       - "docs/V10218-payment-proof-storage-boundary-audit.md"
+      - "docs/V10219-payment-proof-jwt-profile-consistency-audit.md"
+      - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
       - "docs/V10166-storage-object-metadata-scope-audit.md"
       - "docs/V10183-storage-authorization-boundary-contract.md"
       - "supabase/migrations/20261128042701_shared_auth_role_based_kv.sql"
