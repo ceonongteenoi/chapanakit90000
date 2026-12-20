@@ -1,0 +1,26 @@
+name: V101.91 payment proof role access matrix
+
+on:
+  push:
+    branches:
+      - audit/v10191-payment-proof-role-access-matrix
+  pull_request:
+    branches:
+      - main
+    paths:
+      - index.html
+      - docs/V10185-document-role-parent-authorization-matrix.md
+      - docs/V10190-payment-proof-lifecycle-and-retention-contract.md
+      - docs/V10191-payment-proof-role-access-matrix.md
+      - tests/v10191-payment-proof-role-access-matrix.test.mjs
+      - .github/workflows/v10191-payment-proof-role-access-matrix.yml
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10191-payment-proof-role-access-matrix.test.mjs
