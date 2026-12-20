@@ -128,3 +128,8 @@ See `CODE-TO-SCHEMA-MAPPING.md` for the source-backed page/table map and blocker
 ## 11. Server-side API Contract & Security Design
 
 See `SERVER-SIDE-API-CONTRACT.md` for the proposed route registry, minimal DTO contracts, server-derived authorization, application invariants, transactional finance/receipt commands, Storage authorization, idempotency, error model and implementation gates. These contracts are design-only; no endpoint is live or connected to Rebuild V1.
+
+
+## 12. API-to-Database Implementation Matrix
+
+See `API-TO-DATABASE-IMPLEMENTATION-MATRIX.md` for route-by-route mapping to existing V67/V70 tables, current Edge Functions, proposed transactional commands, RLS checkpoints, blockers and implementation gates. The matrix is traceability/design only; no API or database change is implied.
