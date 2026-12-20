@@ -77,7 +77,7 @@ const demoModal=document.getElementById("demoModal");
 const modalFields=document.getElementById("modalFields");
 const modalResult=document.getElementById("modalResult");
 let demoMode="";
-function openDemo(mode){demoMode=mode;modalResult.innerHTML="";document.getElementById("modalTitle").textContent=mode==="เพิ่มสมาชิก"?"ทดลองตรวจสอบข้อมูลสมาชิก":mode==="สร้างใบสมัคร"?"ทดลองตรวจสอบใบสมัคร":"ทดลองตรวจสอบการรับชำระ";modalFields.innerHTML=mode==="เพิ่มสมาชิก"?'<label>รหัสตัวอย่าง</label><input value="DEMO-M004"><label>ตำบล</label><select><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select>':mode==="สร้างใบสมัคร"?'<label>รหัสผู้สมัครตัวอย่าง</label><input value="DEMO-M001"><label>กองทุน</label><select id="demoFund"><option>ฌาปนกิจ 4 ตำบล</option><option>กองทุนสวัสดิการลาดบัวขาว</option></select>':'<label>รหัสสมาชิกตัวอย่าง</label><input value="DEMO-M001"><label>จำนวนเงินตัวอย่าง</label><input value="500" inputmode="decimal">';demoModal.classList.add("show")}
+function openDemo(mode){demoMode=mode;modalResult.innerHTML="";document.getElementById("modalTitle").textContent=mode==="เพิ่มสมาชิก"?"ทดลองตรวจสอบข้อมูลสมาชิก":mode==="สร้างใบสมัคร"?"ทดลองตรวจสอบใบสมัคร":"ทดลองตรวจสอบการรับชำระ";modalFields.innerHTML=mode==="เพิ่มสมาชิก"?'<div class="demo-result">แบบฟอร์มนี้เป็นโครงสร้างทดลอง ไม่ใช่แบบฟอร์มสมัครจริง</div><label>รหัสสมาชิกตัวอย่าง *</label><input id="demoMemberCode" value="DEMO-M004" autocomplete="off"><label>ชื่อแสดงผลสมมติ *</label><input id="demoMemberName" value="สมาชิกทดลอง 004"><label>ตำบล *</label><select id="demoTambon"><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select><label>หมายเหตุการตรวจสอบ</label><input id="demoMemberNote" placeholder="ไม่ใส่ข้อมูลส่วนบุคคลจริง">':mode==="สร้างใบสมัคร"?'<div class="demo-result">หัวข้อและช่องข้อมูลจริงจะต้องเทียบกับใบสมัครต้นฉบับก่อนใช้งาน</div><label>รหัสผู้สมัครตัวอย่าง *</label><input id="demoApplicantCode" value="DEMO-M001" autocomplete="off"><label>กองทุน *</label><select id="demoFund"><option>ฌาปนกิจ 4 ตำบล</option><option>กองทุนสวัสดิการลาดบัวขาว</option></select><label>ตำบล *</label><select id="demoApplicationTambon"><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select>':'<label>รหัสสมาชิกตัวอย่าง *</label><input value="DEMO-M001"><label>จำนวนเงินตัวอย่าง *</label><input value="500" inputmode="decimal">';demoModal.classList.add("show")}
 document.querySelectorAll("[data-demo]").forEach(b=>b.addEventListener("click",()=>openDemo(b.dataset.demo)));
 document.getElementById("closeModal").addEventListener("click",()=>demoModal.classList.remove("show"));
 demoModal.addEventListener("click",e=>{if(e.target===demoModal)demoModal.classList.remove("show")});
@@ -86,12 +86,14 @@ document.getElementById("runDemo").addEventListener("click",()=>{
  const value=fields[0]?.value.trim()||"";
  let message="", tone="info";
  if(demoMode==="เพิ่มสมาชิก"){
-   if(!value){message="กรุณาระบุรหัสตัวอย่างก่อนตรวจสอบ";tone="error"}
+   const memberName=document.getElementById("demoMemberName")?.value.trim()||"";
+   if(!value||!memberName){message="กรุณากรอกรหัสสมาชิกและชื่อแสดงผลสมมติให้ครบ";tone="error"}
    else if(["DEMO-M001","DEMO-M002","DEMO-M003"].includes(value.toUpperCase())){message="พบรหัสซ้ำในชุดข้อมูลสมาชิกตัวอย่าง — ควรหยุดรายการและตรวจสอบก่อนดำเนินการ";tone="error"}
-   else{message="ไม่พบรหัสซ้ำในชุดข้อมูลตัวอย่างนี้ สามารถไปขั้นตอนตรวจสอบข้อมูลอื่นต่อได้ (ยังไม่บันทึก)"}
+   else{message="ข้อมูลพื้นฐานตัวอย่างครบ และไม่พบรหัสซ้ำในชุดข้อมูลจำลอง สามารถไปตรวจเอกสารและเงื่อนไขต่อได้ (ยังไม่บันทึก)"}
  }else if(demoMode==="สร้างใบสมัคร"){
    const fund=document.getElementById("demoFund")?.value||"";
-   if(!value){message="กรุณาระบุรหัสผู้สมัครตัวอย่าง";tone="error"}
+   const tambon=document.getElementById("demoApplicationTambon")?.value||"";
+   if(!value||!tambon){message="กรุณาระบุรหัสผู้สมัครและตำบล";tone="error"}
    else if(fund==="กองทุนสวัสดิการลาดบัวขาว"){message="กองทุนสวัสดิการอยู่ในสถานะเก็บเงินเท่านั้น ยังไม่เปิดรับใบสมัคร จึงไม่สามารถสร้างคำร้องได้";tone="error"}
    else if(value.toUpperCase()==="DEMO-M001"){message="พบคำร้องเดิมของสมาชิกตัวอย่างรายนี้ในกองทุนฌาปนกิจ 4 ตำบล — บล็อกการสมัครซ้ำในกองทุนเดียวกัน";tone="error"}
    else if(value.toUpperCase()==="DEMO-M002"){message="พบความเกี่ยวข้องกับอีกกองทุนหนึ่ง — แสดงคำเตือนเพื่อให้เจ้าหน้าที่ตรวจสอบ ไม่บล็อกโดยอัตโนมัติ";tone="info"}
