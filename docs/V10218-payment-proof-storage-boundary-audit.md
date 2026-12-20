@@ -34,7 +34,7 @@ The policy predicates check bucket_id = 'docs' and public.app_role(). The public
 5. A private bucket is not the same as a parent-scoped bucket. Private status prevents public access but does not narrow access among authenticated roles allowed by these policies.
 6. A client-side payment_proof.read check is not a server-side Storage authorization control.
 
-These are source-policy findings, not evidence that a particular object was accessed improperly.
+Storage authorization and payment-row RLS are independent boundaries. These are source-policy findings, not evidence that a particular object was accessed improperly.
 
 ## Legacy compatibility constraints
 
