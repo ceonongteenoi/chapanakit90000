@@ -93,21 +93,28 @@ test("generic member lifecycle and tambon changes require a dedicated audited wo
   assert.equal(guard({ operation: "update", entity: "member", payload: { phone: "0812345678" } }).allowed, true);
 });
 
-test("member-fund inserts may only begin in the active state", () => {
-  assert.equal(guard({ operation: "insert", entity: "member_fund", payload: {} }).allowed, true);
-  assert.equal(guard({ operation: "insert", entity: "member_fund", payload: { status: "active" } }).allowed, true);
-  for (const status of ["inactive", "ended"]) {
-    const result = guard({ operation: "insert", entity: "member_fund", payload: { status } });
+test("member-fund writes require an audited workflow", () => {
+  for (const operation of ["insert", "update", "delete"]) {
+    const result = guard({
+      operation,
+      entity: "member_fund",
+      payload: operation === "delete" ? {} : { status: "active" },
+    });
     assert.equal(result.allowed, false);
-    assert.equal(result.code, "FINANCIAL_INSERT_REQUIRES_INITIAL_STATUS");
+    assert.equal(result.code, "MEMBER_FUND_REQUIRES_AUDITED_WORKFLOW");
   }
 });
 
-test("generic member-fund status changes require a dedicated audited workflow", () => {
-  const result = guard({ operation: "update", entity: "member_fund", payload: { status: "inactive" } });
-  assert.equal(result.allowed, false);
-  assert.equal(result.code, "MEMBER_FUND_STATUS_REQUIRES_DEDICATED_WORKFLOW");
-  assert.equal(guard({ operation: "update", entity: "member_fund", payload: { joined_at: "2026-12-20" } }).allowed, true);
+test("beneficiary writes require an audited workflow", () => {
+  for (const operation of ["insert", "update", "delete"]) {
+    const result = guard({
+      operation,
+      entity: "beneficiary",
+      payload: operation === "delete" ? {} : { full_name: "ตัวอย่าง" },
+    });
+    assert.equal(result.allowed, false);
+    assert.equal(result.code, "BENEFICIARY_REQUIRES_AUDITED_WORKFLOW");
+  }
 });
 
 test("the Sync handler invokes the guard before reserving an operation ledger row", async () => {
