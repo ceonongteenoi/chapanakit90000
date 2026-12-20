@@ -84,6 +84,30 @@
 </div></section>
 <section id="receipts" class="page hidden"><div class="page-head"><div><div class="eyebrow">Receipts & documents</div><h1>ใบเสร็จและเอกสาร</h1><div class="sub">กำหนดรูปแบบและเลขที่ใบเสร็จหลังยืนยันแบบฟอร์มจริง</div></div></div><div class="card"><div class="empty">ยังไม่เปิดใช้งานการออกใบเสร็จใน Sandbox<br><br>ขั้นตอนถัดไปคือออกแบบต้นฉบับตามแบบใบเสร็จจริงของแต่ละกลุ่มและกองทุน และทดสอบเลขที่แยกชุดก่อนเปิดใช้</div></div></section>
 <section id="reports" class="page hidden"><div class="page-head"><div><div class="eyebrow">Reports & intelligence</div><h1>รายงานและวิเคราะห์</h1><div class="sub">พื้นที่รวมรายงานการดำเนินงานและข้อมูลตรวจสอบ</div></div></div><div class="grid"><div class="card"><div class="stat-top">รายงานสมาชิก</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">แยกตำบลและกองทุน</div></div><div class="card"><div class="stat-top">รายงานใบสมัคร</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">สถานะและระยะเวลาดำเนินการ</div></div><div class="card"><div class="stat-top">รายงานการเงิน</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">รับชำระและค่าใช้จ่าย</div></div><div class="card"><div class="stat-top">Admin Intelligence</div><div class="stat-value">V1</div><div class="stat-foot">วิเคราะห์จากข้อมูลที่มีสิทธิ์เท่านั้น</div></div></div>
+<div class="card table-card" id="operationsReportPanel">
+ <div class="card-head"><div><h2>Admin Intelligence · รายงานทะเบียนสมาชิกและใบสมัคร</h2><div class="sub">ภาพรวมสถานะงานตามกองทุนและตำบล โดยไม่เปิดเผยข้อมูลส่วนบุคคล</div></div><span class="status wait">ข้อมูลสังเคราะห์</span></div>
+ <div class="notice" style="margin:0 0 14px"><div><b>Sandbox เท่านั้น</b>รายการและตัวเลขทั้งหมดเป็นข้อมูลจำลองสำหรับทดสอบการกรองและการสรุปผล ไม่ใช่ทะเบียนสมาชิกหรือสถิติจริง</div></div>
+ <div class="filters"><select id="opsRepFund" aria-label="กรองกองทุนรายงานสมาชิกและใบสมัคร"><option value="">ทุกกองทุน</option><option value="ฌาปนกิจ 4 ตำบล">ฌาปนกิจ 4 ตำบล</option><option value="กองทุนสวัสดิการลาดบัวขาว">กองทุนสวัสดิการลาดบัวขาว</option></select><select id="opsRepTambon" aria-label="กรองตำบลรายงานสมาชิกและใบสมัคร"><option value="">ทุกตำบล</option><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select></div>
+ <div class="grid" style="margin-bottom:14px">
+  <div class="card"><div class="stat-top">สมาชิกในผลกรอง</div><div class="stat-value" id="opsMemberTotal">0</div><div class="stat-foot">นับรหัสสมาชิกไม่ซ้ำ</div></div>
+  <div class="card"><div class="stat-top">สมาชิกสถานะปกติ</div><div class="stat-value" id="opsMemberActive">0</div><div class="stat-foot">เฉพาะสถานะปกติ</div></div>
+  <div class="card"><div class="stat-top">ใบสมัครในผลกรอง</div><div class="stat-value" id="opsApplicationTotal">0</div><div class="stat-foot">นับเลขคำร้องไม่ซ้ำ</div></div>
+  <div class="card"><div class="stat-top">ใบสมัครรอตรวจสอบ</div><div class="stat-value" id="opsApplicationPending">0</div><div class="stat-foot">ยังไม่ถือว่าอนุมัติ</div></div>
+ </div>
+ <div class="section-grid" style="margin-top:0">
+  <div class="card"><div class="card-head"><h2>ทะเบียนสมาชิก</h2><span class="sub">สถานะสมาชิกตัวอย่าง</span></div><div class="table-wrap"><table id="opsMemberTable"><thead><tr><th>รหัสตัวอย่าง</th><th>ตำบล</th><th>กองทุน</th><th>สถานะ</th></tr></thead><tbody>
+   <tr data-ops-member data-fund="ฌาปนกิจ 4 ตำบล" data-tambon="ลาดบัวขาว" data-status="active"><td>DEMO-M001</td><td>ลาดบัวขาว</td><td>ฌาปนกิจ 4 ตำบล</td><td><span class="status ok">ปกติ</span></td></tr>
+   <tr data-ops-member data-fund="ฌาปนกิจ 4 ตำบล" data-tambon="หนองรี" data-status="active"><td>DEMO-M002</td><td>หนองรี</td><td>ฌาปนกิจ 4 ตำบล</td><td><span class="status ok">ปกติ</span></td></tr>
+   <tr data-ops-member data-fund="ฌาปนกิจ 4 ตำบล" data-tambon="ทุ่งขวาง" data-status="pending"><td>DEMO-M003</td><td>ทุ่งขวาง</td><td>ฌาปนกิจ 4 ตำบล</td><td><span class="status">รอตรวจสอบ</span></td></tr>
+  </tbody></table></div></div>
+  <div class="card"><div class="card-head"><h2>ใบสมัครและคำร้อง</h2><span class="sub">สถานะการดำเนินงานตัวอย่าง</span></div><div class="table-wrap"><table id="opsApplicationTable"><thead><tr><th>เลขที่ตัวอย่าง</th><th>ตำบล</th><th>กองทุน</th><th>สถานะ</th></tr></thead><tbody>
+   <tr data-ops-application data-fund="ฌาปนกิจ 4 ตำบล" data-tambon="ลาดบัวขาว" data-status="pending"><td>DEMO-APP-001</td><td>ลาดบัวขาว</td><td>ฌาปนกิจ 4 ตำบล</td><td><span class="status">รอตรวจสอบ</span></td></tr>
+   <tr data-ops-application data-fund="ฌาปนกิจ 4 ตำบล" data-tambon="หนองรี" data-status="returned"><td>DEMO-APP-002</td><td>หนองรี</td><td>ฌาปนกิจ 4 ตำบล</td><td><span class="status wait">ส่งกลับแก้ไข</span></td></tr>
+   <tr data-ops-application data-fund="ฌาปนกิจ 4 ตำบล" data-tambon="หนองขาม" data-status="approved"><td>DEMO-APP-003</td><td>หนองขาม</td><td>ฌาปนกิจ 4 ตำบล</td><td><span class="status ok">อนุมัติ</span></td></tr>
+  </tbody></table></div></div>
+ </div>
+ <div class="footer-note">ไม่มีการเปิดเผยเลขบัตรประชาชนหรือข้อมูลผู้รับผลประโยชน์ · รายงานจริงต้องใช้ข้อมูลต้นทางและสิทธิ์ฝั่ง Server</div>
+</div>
 <div class="card table-card" id="financeReportPanel">
  <div class="card-head"><div><h2>Admin Intelligence · รายงานการเงินและความโปร่งใส</h2><div class="sub">แยกกองทุน/ตำบล และแยกยอดยืนยันแล้วออกจากยอดรอตรวจสอบ</div></div><span class="status wait">ข้อมูลสังเคราะห์</span></div>
  <div class="notice" style="margin:0 0 14px"><div><b>ข้อควรทราบ</b>ยอดด้านล่างเป็นชุดข้อมูลจำลองเพื่อทดสอบสูตรรายงาน ไม่ใช่ยอดรับ–จ่ายจริง และไม่ควรนำไปใช้อ้างอิงทางบัญชี</div></div>
@@ -472,6 +496,26 @@ function filterFinancialReport(){
 }
 ["finRepFund","finRepTambon","finRepStatus"].forEach(id=>document.getElementById(id)?.addEventListener("change",filterFinancialReport));
 filterFinancialReport();
+
+
+function filterOperationsReport(){
+ const fund=document.getElementById("opsRepFund").value,tambon=document.getElementById("opsRepTambon").value;
+ let members=0,active=0,applications=0,pending=0;
+ document.querySelectorAll("#opsMemberTable tbody tr[data-ops-member]").forEach(row=>{
+  const match=(!fund||row.dataset.fund===fund)&&(!tambon||row.dataset.tambon===tambon);row.hidden=!match;
+  if(match){members++;if(row.dataset.status==="active")active++;}
+ });
+ document.querySelectorAll("#opsApplicationTable tbody tr[data-ops-application]").forEach(row=>{
+  const match=(!fund||row.dataset.fund===fund)&&(!tambon||row.dataset.tambon===tambon);row.hidden=!match;
+  if(match){applications++;if(row.dataset.status==="pending")pending++;}
+ });
+ document.getElementById("opsMemberTotal").textContent=members;
+ document.getElementById("opsMemberActive").textContent=active;
+ document.getElementById("opsApplicationTotal").textContent=applications;
+ document.getElementById("opsApplicationPending").textContent=pending;
+}
+["opsRepFund","opsRepTambon"].forEach(id=>document.getElementById(id)?.addEventListener("change",filterOperationsReport));
+filterOperationsReport();
 
 </script>
 </body></html>
