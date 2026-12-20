@@ -146,3 +146,16 @@ The live Supabase inventory observed on 2026-12-20 is the canonical discovery ba
 - V70 sync records idempotency in `v70_sync_operations`, but ledger and domain writes are separate requests. Treat uncertain ledger-finalization responses as an unresolved command state; inspect the existing operation key before retry.
 - `v67_payments.receipt_no` has a unique index; `v70_donations.receipt_no` does not have a matching unique index in the observed index inventory. Do not assume a cross-source receipt-number guarantee.
 - Use `v67_profiles` as the approved staff role source. Do not use the legacy `staff-admin` app_metadata authority path for new integration until the two paths are reconciled.
+
+
+## 13. Server-side API contract requirements
+
+The proposed trusted API boundary is specified in `SERVER-SIDE-API-CONTRACT.md`. Key requirements:
+- Derive staff identity/role from the validated Supabase session and active `v67_profiles`; derive member identity from the dedicated member-portal session.
+- Use minimal list/detail DTOs; never return raw `applicant_data` JSONB in list responses or expose broad PII by default.
+- Treat route names as proposed, not live; no generic browser table-write or arbitrary SQL endpoint.
+- Enforce fund/tambon/object scope on every request; browser-supplied actor, role and scope are non-authoritative.
+- Enforce same-fund duplicate application invariants at a concurrency-safe transaction boundary; cross-fund matches warn only; welfare application commands remain disabled while collection-only.
+- Commit financial ledger, receipt snapshot, idempotency result, audit and outbox atomically; uncertain outcomes require reconciliation before retry.
+- Authorize Storage object access against matching document metadata, parent scope, purpose, version and legal hold.
+- Keep Rebuild V1 synthetic until all non-production security, transaction, backup/restore and UAT gates pass and separate approval is granted.
