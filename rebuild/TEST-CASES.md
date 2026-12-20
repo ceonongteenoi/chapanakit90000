@@ -920,3 +920,51 @@
 | SEC-38 | Release review checks P0 remediation | Rebuild remains blocked until Storage scope, workflow state transitions and financial deletion controls pass |
 
 หมายเหตุ: SEC-01 ถึง SEC-38 เป็น acceptance criteria; ยังไม่ได้รันทดสอบ impersonation/negative access กับบัญชีจริงหรือแก้ policy บน Production.
+
+
+## P0. Staging remediation implementation acceptance
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| P0-01 | Create staging project for remediation | Project ref and environment are independently verified; no Production credentials/data are copied |
+| P0-02 | Restore schema backup into disposable project | Restore completes and schema/grants/policies are reconciled |
+| P0-03 | Create upload intent for in-scope member document | Server derives actor and parent scope; intent is short-lived and single-use |
+| P0-04 | Create upload intent for out-of-scope member | Denied before signed upload authorization is issued |
+| P0-05 | Upload to guessed or unissued object path | Denied by Storage policy |
+| P0-06 | Upload with MIME header inconsistent with file signature | Rejected/quarantined |
+| P0-07 | Upload oversized document | Rejected by both bucket and server limits |
+| P0-08 | Finalize an object with expired/consumed intent | Denied; no trusted metadata row is created |
+| P0-09 | Finalize object against different parent than intent | Denied and security event recorded |
+| P0-10 | Download using raw object path instead of document ID | API rejects path-based request |
+| P0-11 | Download document belonging to another tambon | Denied at server and Storage layer |
+| P0-12 | List bucket objects as Registrar/Auditor | Only explicitly approved list behavior is available; no broad object enumeration |
+| P0-13 | Delete/replace legal-hold document | Denied and audited |
+| P0-14 | Generic v70-sync application update includes status/decision fields | Rejected before ledger business mutation |
+| P0-15 | Direct PostgREST application status update | Denied by database privilege/transition guard |
+| P0-16 | Generic v70-sync claim update includes claim_status/approved_at/paid_at | Rejected |
+| P0-17 | Direct PostgREST claim workflow update | Denied |
+| P0-18 | Generic v70-sync expense update includes status/approved_by/paid_by | Rejected |
+| P0-19 | Direct PostgREST expense workflow update | Denied |
+| P0-20 | Application decision with wrong role or tambon | Denied; no state or audit inconsistency |
+| P0-21 | Requester attempts to approve own application/claim/expense | Denied by separation-of-duties rule |
+| P0-22 | Approver attempts payout where independent payer required | Denied |
+| P0-23 | Command uses stale expected_version | VERSION_CONFLICT; no partial update |
+| P0-24 | Same idempotency key and same canonical payload retried | Original result returned; no duplicate write |
+| P0-25 | Same idempotency key reused with changed payload | IDEMPOTENCY_CONFLICT; no write |
+| P0-26 | Audit insert fails during workflow transition | State transition rolls back or enters explicitly recoverable command state; never silently succeeds |
+| P0-27 | Welfare application submit/review/approve attempted | Server rejects while collection-only flag remains active |
+| P0-28 | Admin attempts hard-delete posted expense | Denied; reasoned reversal/archive is available |
+| P0-29 | Treasurer attempts hard-delete posted expense | Denied |
+| P0-30 | Admin or Treasurer attempts hard-delete fund with dependencies | Denied; deactivate/archive only |
+| P0-31 | Admin attempts hard-delete posted donation | Denied; reversal lineage required |
+| P0-32 | Direct REST DELETE bypasses Edge Function UI | Denied by effective grants and RLS |
+| P0-33 | Reversal is created for a posted payment/expense/donation | Original row remains unchanged and linked reversal is audited |
+| P0-34 | Fund is archived while active member/financial references exist | Blocked with dependency report |
+| P0-35 | Registrar/treasurer from each tambon attempts cross-tambon object access | All out-of-scope attempts denied |
+| P0-36 | Test suite executed only with Admin | Release gate remains incomplete |
+| P0-37 | Storage object metadata has no matching document record | Object remains untrusted and cannot be downloaded |
+| P0-38 | Bucket MIME/size limits are unset | Release gate fails |
+| P0-39 | Security-definer command has default PUBLIC execute or mutable search_path | Release gate fails |
+| P0-40 | Restore and rollback rehearsal | Restored isolated project passes schema, authorization, workflow and finance smoke tests |
+
+หมายเหตุ: P0-01 ถึง P0-40 เป็น acceptance criteria สำหรับ isolated staging เท่านั้น ยังไม่ได้รันทดสอบหรือเปลี่ยน Production.
