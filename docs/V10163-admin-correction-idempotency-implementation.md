@@ -8,7 +8,7 @@ This branch adds a versioned Admin member-fund correction RPC and disposable Pos
 ## Verified implementation choices
 
 - Reuses the existing `public.v70_sync_operations` table; no new ledger table is introduced.
-- Uses a reserved `amfc:` key namespace. Caller-supplied operation keys are 8–123 characters so the namespaced value remains within the existing 128-character column limit.
+- Uses a reserved `amfc/` key namespace. Caller-supplied operation keys are 8–123 characters so the namespaced value remains within the existing 128-character column limit.
 - Computes SHA-256 inside PostgreSQL over JSONB containing command/version, relationship ID, expected old member/fund IDs, target member/fund IDs, and the trimmed reason.
 - Reserves the ledger row, locks/replays an existing row, performs the V101.60 one-use capability update, writes both audit events, stores the response, and marks the ledger completed inside one RPC transaction.
 - Same actor/key/payload completed replay returns the stored JSONB response before checking the now-stale expected identity.
