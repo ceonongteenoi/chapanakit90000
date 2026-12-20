@@ -130,7 +130,8 @@ jobs:
             tests/postgres/v10163-admin-correction-concurrent.sql \
             tests/postgres/v10163-admin-correction-conflict-concurrent.sql \
             tests/postgres/v10165-legacy-rpc-privilege.sql \
-            tests/postgres/v10162-capability-mismatch-replay.sql
+            tests/postgres/v10162-capability-mismatch-replay.sql \
+            tests/postgres/v10215-crosswalk-shared-proof.sql
           do
             docker cp "$file" "$pg_container:/tmp/$(basename "$file")"
           done
@@ -164,6 +165,12 @@ jobs:
 
       - name: Verify V102.13 legacy payment-proof compatibility contract
         run: node --test tests/v10213-payment-proof-legacy-compatibility.test.mjs
+
+      - name: Verify V102.15 crosswalk and shared-proof constraints in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10215-crosswalk-shared-proof.sql
 
       - name: Verify RLS, fund/tambon isolation, application visibility, and audit controls
         run: |
