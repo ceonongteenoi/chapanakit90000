@@ -103,7 +103,16 @@ function openMemberDetail(code){
  '<div class="profile-section"><b>03 · เอกสารประกอบ</b><div class="demo-result">ไม่มีไฟล์แนบใน Sandbox<br>รายการเอกสารที่ต้องใช้และสถานะรับเอกสาร: รออนุมัติรายการจากเอกสารจริง</div></div>'+
  '<div class="profile-section"><b>04 · ประวัติการดำเนินการ</b><div class="demo-result">โครงสร้างสำหรับบันทึกผู้ดำเนินการ เวลา การกระทำ และเหตุผล<br>ยังไม่มี Audit Log ที่บันทึกจริง</div></div>'+
  '<div class="profile-section"><b>05 · ประวัติการชำระและยอดคงค้าง</b><div class="demo-result">ยังไม่แสดงยอดหรือประวัติทางการเงิน เพราะต้องเชื่อมกับบัญชีธุรกรรมที่ตรวจสอบได้ ห้ามสรุปยอดจากข้อมูลตัวอย่าง</div></div>'+
- '<div class="profile-section"><b>06 · ข้อมูลที่รอเทียบต้นฉบับ</b><div class="demo-result">ข้อมูลส่วนบุคคล ที่อยู่ วันเกิด หมายเลขเอกสาร ผู้รับผลประโยชน์ และลายเซ็น จะยังไม่กำหนดช่องกรอกจนกว่าจะตรวจทะเบียนและใบสมัครฉบับจริงครบถ้วน</div></div>';
+ '<div class="profile-section"><b>06 · ข้อมูลที่รอเทียบต้นฉบับ</b><div class="demo-result">ข้อมูลส่วนบุคคล ที่อยู่ วันเกิด หมายเลขเอกสาร ผู้รับผลประโยชน์ และลายเซ็น จะยังไม่กำหนดช่องกรอกจนกว่าจะตรวจทะเบียนและใบสมัครฉบับจริงครบถ้วน</div></div>'+
+ '<div class="profile-section"><b>07 · คำร้องที่เชื่อมโยงกับสมาชิก</b><div class="demo-result">แสดงความสัมพันธ์จากข้อมูลสังเคราะห์เท่านั้น · ไม่ใช่ประวัติจริง</div><div id="memberRelatedApplications" style="display:grid;gap:8px;margin-top:8px"></div></div>';
+ const related={
+ "DEMO-M001":[{id:"DEMO-APP-001",fund:"ฌาปนกิจสงเคราะห์ 4 ตำบล",status:"รอตรวจสอบ"}],
+ "DEMO-M002":[{id:"DEMO-APP-002",fund:"ฌาปนกิจสงเคราะห์ 4 ตำบล",status:"ส่งกลับแก้ไข"}],
+ "DEMO-M003":[{id:"DEMO-APP-003",fund:"ฌาปนกิจสงเคราะห์ 4 ตำบล",status:"อนุมัติ"}]
+ };
+ const relatedHost=document.getElementById("memberRelatedApplications");
+ relatedHost.innerHTML=(related[code]||[]).map(a=>'<div style="border:1px solid var(--line);border-radius:9px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+a.id+'</b><div style="font-size:10px;color:var(--muted);margin-top:4px">'+a.fund+' · '+a.status+'</div></div><button class="btn" type="button" data-related-review="'+a.id+'">เปิดคำร้อง</button></div>').join("")||'<div class="demo-result">ไม่พบคำร้องที่เชื่อมโยงในชุดข้อมูลตัวอย่าง</div>';
+ relatedHost.querySelectorAll("[data-related-review]").forEach(button=>button.addEventListener("click",()=>openReview(button.dataset.relatedReview)));
  document.getElementById("runDemo").style.display="none";
  demoModal.classList.add("show");
 }
