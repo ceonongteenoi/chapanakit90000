@@ -19,7 +19,7 @@ test("production boots an empty authenticated shell without reading local snapsh
 
 test("production login requires an active Admin profile and loads normalized cloud data", () => {
   assert.match(source, /if\(p\.role!=='admin'\)throw new Error\('ขณะนี้กำลังกู้คืนการอ่านข้อมูล Production/);
-  assert.match(source, /const productionCloudState=APP_IS_PRODUCTION\?await V67Adapter\.load\(\):null/);
+  assert.match(source, /const productionCloudState=APP_IS_PRODUCTION\?await loadProductionReadState\(p\):null/);
   assert.match(source, /if\(productionCloudState\)\{S=productionCloudState;reindex\(\);\}/);
   assert.match(source, /if\(!APP_IS_PRODUCTION\)SB\.save0\(\)/, "Production must not persist the cloud snapshot into browser-local storage");
 });
@@ -51,6 +51,6 @@ test("restored Production sessions are revalidated and reload cloud state", () =
   const end = source.indexOf("async function sbStaffLogin", start);
   const fn = source.slice(start, end);
   assert.match(fn, /if\(APP_IS_PRODUCTION&&p\.role!=='admin'\)throw new Error/);
-  assert.match(fn, /const productionCloudState=APP_IS_PRODUCTION\?await V67Adapter\.load\(\):null/);
+  assert.match(fn, /const productionCloudState=APP_IS_PRODUCTION\?await loadProductionReadState\(p\):null/);
   assert.match(fn, /if\(productionCloudState\)\{S=productionCloudState;reindex\(\)\}render\(\)/);
 });
