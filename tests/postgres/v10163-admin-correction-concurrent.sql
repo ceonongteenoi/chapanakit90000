@@ -4,7 +4,6 @@
 do $test$
 declare
   v_relationship uuid;
-  v_member uuid;
   v_fund uuid;
 begin
   select id into v_relationship
@@ -12,15 +11,13 @@ begin
   where member_id=(select id from public.v67_members where first_name='Fixture' and last_name='BanLao2')
     and fund_id=(select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-2');
 
-  select id into v_member from public.v67_members
-  where first_name='Fixture' and last_name='BanLao2';
   select id into v_fund from public.v67_funds
   where fund_code='RLS-LOCAL-BAN-LAO-2';
 
   if v_relationship is null or not exists (
     select 1 from public.v67_member_funds
     where id=v_relationship
-      and member_id=(select id from public.v67_members where first_name='Fixture' and last_name='BanLao')
+      and member_id=(select id from public.v67_members where first_name='Fixture' and last_name='BanLao2')
       and fund_id=v_fund
   ) then
     raise exception 'Concurrent fixture relationship did not reach expected target identity';
