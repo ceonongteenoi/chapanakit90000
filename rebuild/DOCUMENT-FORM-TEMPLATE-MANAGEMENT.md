@@ -195,3 +195,31 @@ The RCA center is a proposed investigation workspace linked to an exception/inci
 
 ### Acceptance gate
 Production enablement requires an approved investigation policy and authority matrix, incident/evidence linkage, source-referenced findings, immutable version history, server-side authorization, independent review for high/critical cases, CAPA ownership and effectiveness checks, legal-hold and retention integration, privacy/security review, and end-to-end tests with synthetic data. This contract does not authorize Production writes, real incident closure, evidence alteration, disciplinary decisions, deployment, or receipt issuance.
+
+## 30. CAPA Effectiveness Review and Follow-up
+
+The CAPA Effectiveness Review Center records whether an approved corrective/preventive action achieved its stated acceptance criteria. It is separate from incident closure and from authority to execute the corrective action. The current UI uses synthetic data and browser memory only.
+
+### Required review record
+- Link each review to the originating RCA, incident, CAPA action/version, fund/tambon scope, and relevant evidence references.
+- Record the action as implemented, the review method, measurable acceptance criteria, evidence/reference IDs, reviewer findings, limitations, residual risk, review date, next review date where needed, action owner, independent reviewer, recording actor, and reason/approval reference.
+- Keep outcomes distinct: Pending/insufficient evidence, Effective, Partially effective, and Ineffective/recurrence. Pending is never treated as passed.
+- An Effective outcome requires verified evidence against the defined criteria. A reviewer must not mark an action effective based only on an assertion that the action was completed.
+- Partially effective or ineffective outcomes require a documented follow-up action, accountable owner, due/next-review date, and reassessment of residual risk. Recurrence triggers a new or revised CAPA linked to the prior action; it must not overwrite the earlier result.
+- Record the effectiveness window and sample/population examined where relevant. A one-time check may not establish sustained effectiveness; schedule a later review when the risk or control requires it.
+- A new review is an append-only event. Corrections are new linked review entries; prior results, evidence references, and sign-offs remain immutable.
+
+### Independence and separation of duties
+- The reviewer must be independent from the CAPA owner and the person recording the result. High/critical incident reviews require an independent reviewer under the approved authority matrix and any additional security/records owner oversight.
+- The CAPA center cannot execute permissions changes, delete or alter evidence, change finance records, approve a receipt, or close the originating incident. Those actions remain in their respective authorized workflows.
+- Incident closure remains a separate decision requiring supported RCA findings, CAPA disposition, residual-risk acceptance, required approvals, and immutable incident audit history.
+
+### Security, evidence, and governance
+- Resolve actor identity, reviewer identity, permissions, and fund/tambon scope server-side. Do not trust client-supplied actor, role, scope, outcome, or evidence references.
+- Verify that evidence is authentic, accessible within scope, version-pinned, and not under a conflicting legal hold. Record evidence references and verification outcomes without copying sensitive contents into logs.
+- Append immutable events for review creation, evidence checked, outcome, reviewer sign-off, follow-up assignment, re-review, and supersession. Include actor, timestamp, reason, scope, evidence references, outcome, and correlation ID.
+- Fail closed when identity, reviewer independence, evidence verification, audit integrity, or authority cannot be established. Do not represent an unverified result as effective.
+- Apply privacy, retention, legal-hold, chain-of-custody, and backup controls to review records and evidence references.
+
+### Acceptance gate
+Production enablement requires an approved CAPA policy, measurable acceptance criteria, independent-review authority matrix, server-side scope and authorization, immutable append-only review history, evidence verification, follow-up ownership and scheduling, recurrence handling, residual-risk acceptance, and end-to-end effectiveness drills. This contract does not authorize Production writes, source incident closure, actual corrective actions, deployment, or receipt issuance.
