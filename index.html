@@ -3191,6 +3191,7 @@ const NAV=[{g:'งานประจำวัน'},{p:'dashboard',i:'dash',t:'�
  {p:'finance',i:'wallet',t:'การเงินกองทุน',perm:'fin.view',badge:()=>S.members.filter(m=>m.status==='ปกติ'&&fin(m).owedAmt>0).length},
  {p:'claims',i:'claim',t:'เคลมฌาปนกิจ',perm:'claim.view',badge:()=>S.claims.filter(c=>['submitted','verified','approved'].includes(c.status)).length,hot:true},
  {g:'ตรวจสอบและตั้งค่า'},{p:'reports',i:'chart',t:'รายงาน/เอกสาร',perm:'report.export'},{p:'v85center',i:'shield',t:'ศูนย์ควบคุม V86',perm:'report.export'},{p:'audit',i:'shield',t:'บันทึกตรวจสอบ',perm:'audit.view'},
+ {p:'adminCorrection',i:'shield',t:'แก้ไขความสัมพันธ์สมาชิก–กองทุน',perm:'admin.correction.view'},
  {p:'settings',i:'gear',t:'ตั้งค่าระบบ',perm:'settings.manage'},{p:'gap',i:'gap',t:'ตรวจช่องว่าง v49→v52',badge:()=>GAPS.length}];
 function renderNav(){
   $('#side').innerHTML=NAV.map(n=>{if(n.g)return '<div class="ng">'+n.g+'</div>';if(n.perm&&!can(n.perm))return '';const b=n.badge?n.badge():0;
@@ -6592,6 +6593,165 @@ V.adminIntel=function(){
     '<div class="row" style="justify-content:space-between;align-items:center"><span class="sm fa">Supabase Production · Admin only · Read-only · หมดอายุใน 5 นาที</span><button class="btn s" data-act="adminIntelRefresh" '+(ADMIN_INTEL.busy?'disabled':'')+'>รีเฟรชข้อมูล</button></div>';
 };
 A.adminIntelRefresh=adminIntelRefresh;
+
+/* ===== V101.64 Admin member-fund identity correction UI =====
+   UI and RPC client are deliberately release-gated. Do not enable until the
+   V101.63 migration has been separately approved and applied to the target DB. */
+const V10164_ADMIN_CORRECTION_ENABLED=false;
+const ADMIN_CORRECTION={busy:false,submitting:false,data:null,error:'',selectedId:'',search:'',newMemberId:'',newFundId:'',reason:'',preview:false,operationKey:'',result:null};
+function adminCorrectionClearReview(){
+  ADMIN_CORRECTION.preview=false;
+  ADMIN_CORRECTION.operationKey='';
+  ADMIN_CORRECTION.result=null;
+}
+async function adminCorrectionVerifyActor(){
+  if(!sess||sess.mode!=='staff'||sess.role!=='admin')throw new Error('การแก้ไขความสัมพันธ์สมาชิก–กองทุนอนุญาตเฉพาะ Admin');
+  if(!SB.cfg.sess)throw new Error('กรุณาเข้าสู่ระบบ Supabase ก่อน');
+  await sbAuth();
+  const user=await sbf('/auth/v1/user');
+  if(!user||typeof user.id!=='string'||!user.id)throw new Error('ไม่สามารถยืนยันตัวตน Supabase ได้');
+  const profiles=await sbf('/rest/v1/v67_profiles?select=app_role,is_active&user_id=eq.'+encodeURIComponent(user.id));
+  if(!Array.isArray(profiles)||profiles.length!==1||profiles[0].app_role!=='admin'||profiles[0].is_active!==true)
+    throw new Error('บัญชี Supabase นี้ไม่มีสิทธิ์ Admin ที่ใช้งานอยู่');
+  return user;
+}
+async function adminCorrectionReadAll(table,select){
+  const rows=[],page=500;
+  let cursor=null;
+  for(;;){
+    const filter=cursor===null?'':'&id=gt.'+encodeURIComponent(cursor);
+    const batch=await sbf('/rest/v1/'+table+'?select='+encodeURIComponent(select)+'&order=id.asc'+filter,
+      {h:{Range:'0-'+(page-1),'Range-Unit':'items'}});
+    if(!Array.isArray(batch))throw new Error('รูปแบบข้อมูล '+table+' ไม่ถูกต้อง');
+    rows.push(...batch);
+    if(rows.length>20000)throw new Error('ข้อมูล '+table+' เกินขอบเขตการอ่านที่กำหนด');
+    if(batch.length<page)break;
+    const next=batch[batch.length-1]?.id;
+    if(!next||next===cursor)throw new Error('ไม่สามารถเลื่อน cursor ของ '+table+' ได้');
+    cursor=next;
+  }
+  return rows;
+}
+async function adminCorrectionLoad(){
+  if(!V10164_ADMIN_CORRECTION_ENABLED)return toast('หน้าจอนี้ยังถูกล็อกจนกว่าจะอนุมัติและติดตั้ง Migration V101.63 บนฐานข้อมูลเป้าหมาย','warn');
+  if(ADMIN_CORRECTION.busy)return;
+  ADMIN_CORRECTION.busy=true;ADMIN_CORRECTION.error='';render();
+  try{
+    await adminCorrectionVerifyActor();
+    const [relationships,members,funds,tambons]=await Promise.all([
+      adminCorrectionReadAll('v67_member_funds','id,member_id,fund_id,status,joined_at'),
+      adminCorrectionReadAll('v67_members','id,member_code,full_name,first_name,last_name,member_status,tambon_id'),
+      adminCorrectionReadAll('v67_funds','id,fund_code,name,is_active,tambon_id'),
+      adminCorrectionReadAll('v67_tambons','id,name')
+    ]);
+    const memberById=new Map(members.map(x=>[x.id,x]));
+    const fundById=new Map(funds.map(x=>[x.id,x]));
+    const tambonById=new Map(tambons.map(x=>[x.id,x.name]));
+    ADMIN_CORRECTION.data={relationships:relationships.map(x=>({
+      id:x.id,memberId:x.member_id,fundId:x.fund_id,status:x.status,joinedAt:x.joined_at||'',
+      member:memberById.get(x.member_id)||null,fund:fundById.get(x.fund_id)||null
+    })),members,funds,tambons,tambonById};
+    ADMIN_CORRECTION.selectedId='';
+    ADMIN_CORRECTION.result=null;
+  }catch(e){
+    ADMIN_CORRECTION.data=null;
+    ADMIN_CORRECTION.error=String(e&&e.message||e).slice(0,240);
+  }finally{ADMIN_CORRECTION.busy=false;render()}
+}
+function adminCorrectionMemberLabel(m){
+  return m?[(m.member_code||'ไม่มีรหัส'),(m.full_name||[m.first_name,m.last_name].filter(Boolean).join(' ')),(ADMIN_CORRECTION.data?.tambonById?.get(m.tambon_id)||'ไม่ระบุตำบล'),(m.member_status||'ไม่ระบุสถานะ')].filter(Boolean).join(' · '):'ไม่พบสมาชิก';
+}
+function adminCorrectionFundLabel(f){
+  return f?[(f.fund_code||'ไม่มีรหัสกองทุน'),f.name||'ไม่ระบุชื่อกองทุน',f.is_active?'ใช้งาน':'ไม่ใช้งาน',(ADMIN_CORRECTION.data?.tambonById?.get(f.tambon_id)||'กองทุนส่วนกลาง')].join(' · '):'ไม่พบกองทุน';
+}
+function adminCorrectionSelected(){
+  return ADMIN_CORRECTION.data?.relationships?.find(x=>x.id===ADMIN_CORRECTION.selectedId)||null;
+}
+function adminCorrectionRenderRows(){
+  const d=ADMIN_CORRECTION.data;if(!d)return '';
+  const q=String(ADMIN_CORRECTION.search||'').trim().toLowerCase();
+  const rows=d.relationships.filter(x=>{
+    const text=[x.id,x.status,x.member?.member_code,x.member?.full_name,x.member?.first_name,x.member?.last_name,x.fund?.fund_code,x.fund?.name,d.tambonById.get(x.member?.tambon_id),d.tambonById.get(x.fund?.tambon_id)].join(' ').toLowerCase();
+    return !q||text.includes(q);
+  });
+  if(!rows.length)return '<div class="bn warn">ไม่พบความสัมพันธ์สมาชิก–กองทุนตามคำค้นนี้</div>';
+  return '<div class="tw"><table><thead><tr><th>สมาชิก</th><th>กองทุน</th><th>ตำบล</th><th>สถานะ</th><th></th></tr></thead><tbody>'+
+    rows.slice(0,250).map(x=>'<tr class="'+(x.id===ADMIN_CORRECTION.selectedId?'sel':'')+'"><td><b>'+esc(x.member?.full_name||[x.member?.first_name,x.member?.last_name].filter(Boolean).join(' ')||'ไม่พบสมาชิก')+'</b><div class="xs fa mono">'+esc(x.member?.member_code||x.memberId)+'</div></td><td>'+esc(x.fund?.name||'ไม่พบกองทุน')+'<div class="xs fa mono">'+esc(x.fund?.fund_code||x.fundId)+'</div></td><td>'+esc(d.tambonById.get(x.member?.tambon_id)||'—')+'</td><td>'+esc(x.status||'ไม่ระบุ')+'</td><td><button class="btn s '+(x.id===ADMIN_CORRECTION.selectedId?'primary':'')+'" data-act="adminCorrectionSelect" data-id="'+esc(x.id)+'">เลือก</button></td></tr>').join('')+
+    '</tbody></table></div><p class="sm fa">แสดง '+Math.min(rows.length,250)+' จาก '+rows.length+' รายการที่ตรงกับคำค้น · ไม่แสดงเลขบัตร ที่อยู่ หรือเบอร์โทร</p>';
+}
+V.adminCorrection=function(){
+  if(!sess||sess.mode!=='staff'||sess.role!=='admin')return head('แก้ไขความสัมพันธ์สมาชิก–กองทุน','จำกัดสิทธิ์เฉพาะ Admin')+'<div class="bn bad"><b>ไม่มีสิทธิ์เข้าถึง</b><br>การแก้ไขข้อมูลประจำตัวความสัมพันธ์ต้องใช้สิทธิ์ Admin และบันทึกเหตุผลใน Audit</div>';
+  if(!V10164_ADMIN_CORRECTION_ENABLED){
+    return head('แก้ไขความสัมพันธ์สมาชิก–กองทุน','Admin-only · ใช้คำสั่ง V101.63 แบบมีเหตุผลและ Idempotency')+
+      '<div class="bn warn" style="margin-bottom:13px"><b>ปิดการเชื่อมต่อไว้เพื่อความปลอดภัย</b><br>หน้าจอและ RPC client ถูกเตรียมไว้แล้ว แต่ยังไม่อ่านข้อมูลสมาชิกและยังไม่ส่งคำสั่งแก้ไข จนกว่าจะมีการอนุมัติ Migration V101.63 และตรวจสอบการติดตั้งบนฐานข้อมูลเป้าหมาย</div>'+
+      '<div class="grid g3"><div class="kpi"><div class="lb">สิทธิ์</div><div class="vl">Admin</div><div class="dt">ตรวจซ้ำจาก Supabase Auth และ v67_profiles</div></div><div class="kpi"><div class="lb">เหตุผล</div><div class="vl">บังคับ</div><div class="dt">บันทึกพร้อม Audit ในธุรกรรมเดียวกัน</div></div><div class="kpi"><div class="lb">คำสั่งซ้ำ</div><div class="vl">Idempotent</div><div class="dt">ใช้ Operation Key เดิมเมื่อ Retry</div></div></div>'+
+      '<div class="card"><h3>เงื่อนไขก่อนเปิดใช้งาน</h3><ul class="sm"><li>ตรวจสอบ Migration V101.60 และ V101.63 ในฐานข้อมูลเป้าหมาย</li><li>ยืนยัน RPC V2, SECURITY DEFINER, search_path ว่าง และ EXECUTE เฉพาะ authenticated</li><li>ยืนยันว่าการแก้ไขถูกจำกัดไว้ที่ Admin ที่ active เท่านั้น</li><li>ทดสอบ replay, payload conflict, rollback และ Audit ในสภาพแวดล้อมที่อนุมัติ</li></ul><p class="sm fa">ไม่มีการเปลี่ยนข้อมูลจริงจากหน้านี้ในสถานะปัจจุบัน</p></div>';
+  }
+  const d=ADMIN_CORRECTION.data,selected=adminCorrectionSelected();
+  if(!d)return head('แก้ไขความสัมพันธ์สมาชิก–กองทุน','Admin-only · ตรวจสอบก่อนแก้ไขทุกครั้ง')+
+    '<div class="bn '+(ADMIN_CORRECTION.error?'bad':'info')+'">'+(ADMIN_CORRECTION.error?esc(ADMIN_CORRECTION.error):'โหลดข้อมูลเฉพาะที่จำเป็นต่อการเลือกความสัมพันธ์ โดยไม่อ่านเลขบัตร ที่อยู่ หรือเบอร์โทร')+'</div>'+
+    '<button class="btn primary" data-act="adminCorrectionLoad" '+(ADMIN_CORRECTION.busy?'disabled':'')+'>'+(ADMIN_CORRECTION.busy?'กำลังตรวจสอบสิทธิ์และโหลดข้อมูล…':'โหลดรายการความสัมพันธ์')+'</button>';
+  const members=d.members.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===ADMIN_CORRECTION.newMemberId?' selected':'')+'>'+esc(adminCorrectionMemberLabel(x))+'</option>').join('');
+  const funds=d.funds.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===ADMIN_CORRECTION.newFundId?' selected':'')+'>'+esc(adminCorrectionFundLabel(x))+'</option>').join('');
+  const oldMember=selected?.member,oldFund=selected?.fund;
+  return head('แก้ไขความสัมพันธ์สมาชิก–กองทุน','Admin-only · ครอบคลุม 4 ตำบลและกองทุนส่วนกลาง · ทุกคำสั่งต้องมีเหตุผลและ Audit',
+      '<button class="btn s" data-act="adminCorrectionLoad" '+(ADMIN_CORRECTION.busy?'disabled':'')+'>รีเฟรชข้อมูล</button>')+
+    '<div class="bn warn" style="margin-bottom:12px"><b>การแก้ไขนี้เปลี่ยนเฉพาะตัวตนสมาชิก/กองทุนของความสัมพันธ์เดิม</b><br>ไม่ลบประวัติ ไม่แก้ยอดเงิน และไม่แก้รายการรับ–จ่าย การตรวจสิทธิ์สุดท้ายทำใน RPC ฝั่งฐานข้อมูล</div>'+
+    '<div class="card" style="margin-bottom:12px"><div class="ch"><h3>1. เลือกความสัมพันธ์ที่ต้องการแก้ไข</h3><span class="pill p-info">'+d.relationships.length.toLocaleString('th-TH')+' รายการ</span></div>'+
+      '<input class="input" style="width:100%;margin-bottom:10px" placeholder="ค้นหาชื่อ รหัสสมาชิก หรือกองทุน" value="'+esc(ADMIN_CORRECTION.search)+'" data-oninput="adminCorrectionSearch">'+
+      '<div id="adminCorrectionRows">'+adminCorrectionRenderRows()+'</div></div>'+
+    (selected?'<div class="card" style="margin-bottom:12px"><div class="ch"><h3>2. ระบุข้อมูลที่ถูกต้อง</h3><span class="pill p-warn">เลือกแล้ว</span></div>'+
+      '<div class="grid g2"><div><label>ข้อมูลเดิม — สมาชิก</label><div class="bn">'+esc(adminCorrectionMemberLabel(oldMember))+'</div></div><div><label>ข้อมูลเดิม — กองทุน</label><div class="bn">'+esc(adminCorrectionFundLabel(oldFund))+'</div></div></div>'+
+      '<div class="fg" style="margin-top:12px"><div class="field"><label>สมาชิกที่ถูกต้อง</label><select id="acTargetMember" class="input" data-onchange="adminCorrectionMember">'+members+'</select></div><div class="field"><label>กองทุนที่ถูกต้อง</label><select id="acTargetFund" class="input" data-onchange="adminCorrectionFund">'+funds+'</select></div></div>'+
+      '<div class="field" style="margin-top:12px"><label>เหตุผลการแก้ไข (บังคับ)</label><textarea id="acReason" class="input" rows="3" maxlength="1000" placeholder="ระบุเหตุผลและหลักฐานอ้างอิงที่ตรวจสอบได้" data-oninput="adminCorrectionReason">'+esc(ADMIN_CORRECTION.reason)+'</textarea></div>'+
+      '<div class="row wrap" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="adminCorrectionPreview">ตรวจทานก่อนยืนยัน</button></div></div>':'<div class="bn info">เลือกความสัมพันธ์จากรายการด้านบนเพื่อเริ่มตรวจทาน</div>')+
+    (ADMIN_CORRECTION.preview&&selected?'<div class="card" style="border:1px solid var(--warn);margin-bottom:12px"><div class="ch"><h3>3. ยืนยันการแก้ไข</h3><span class="pill p-warn">รอการยืนยัน</span></div><div class="grid g2"><div><label>สมาชิกใหม่</label><div class="bn">'+esc(adminCorrectionMemberLabel(d.members.find(x=>x.id===ADMIN_CORRECTION.newMemberId)))+'</div></div><div><label>กองทุนใหม่</label><div class="bn">'+esc(adminCorrectionFundLabel(d.funds.find(x=>x.id===ADMIN_CORRECTION.newFundId)))+'</div></div></div><p class="sm"><b>เหตุผล:</b> '+esc(ADMIN_CORRECTION.reason)+'</p><p class="sm fa">Operation Key: <span class="mono">'+esc(ADMIN_CORRECTION.operationKey)+'</span> · Retry คำสั่งเดิมจะใช้ Key เดิม</p><div class="row wrap" style="justify-content:flex-end"><button class="btn ghost" data-act="adminCorrectionCancel">กลับไปแก้ข้อมูล</button><button class="btn danger" data-act="adminCorrectionSubmit" '+(ADMIN_CORRECTION.submitting?'disabled':'')+'>'+(ADMIN_CORRECTION.submitting?'กำลังส่งคำสั่ง…':'ยืนยันแก้ไขและบันทึก Audit')+'</button></div></div>':'')+
+    (ADMIN_CORRECTION.result?'<div class="bn ok"><b>คำสั่งสำเร็จ</b><br>สถานะ: '+esc(ADMIN_CORRECTION.result.status||'completed')+' · Operation Key: '+esc(ADMIN_CORRECTION.result.operation_key||ADMIN_CORRECTION.operationKey)+'</div>':'')+
+    (ADMIN_CORRECTION.error?'<div class="bn bad" style="margin-top:10px">'+esc(ADMIN_CORRECTION.error)+'</div>':'');
+};
+A.adminCorrectionLoad=adminCorrectionLoad;
+A.adminCorrectionSelect=d=>{
+  const row=ADMIN_CORRECTION.data?.relationships?.find(x=>x.id===d.id);if(!row)return;
+  ADMIN_CORRECTION.selectedId=row.id;ADMIN_CORRECTION.newMemberId=row.memberId;ADMIN_CORRECTION.newFundId=row.fundId;
+  ADMIN_CORRECTION.reason='';ADMIN_CORRECTION.error='';adminCorrectionClearReview();render();
+};
+A.adminCorrectionPreview=()=>{
+  const row=adminCorrectionSelected();if(!row)return toast('กรุณาเลือกความสัมพันธ์ก่อน','warn');
+  const member=ADMIN_CORRECTION.newMemberId,fund=ADMIN_CORRECTION.newFundId,reason=String($('#acReason')?.value??ADMIN_CORRECTION.reason).trim();
+  if(!member||!fund)return toast('กรุณาเลือกสมาชิกและกองทุนเป้าหมาย','warn');
+  if(member===row.memberId&&fund===row.fundId)return toast('ข้อมูลเป้าหมายเหมือนข้อมูลเดิม ไม่มีรายการให้แก้ไข','warn');
+  if(reason.length<8)return toast('กรุณาระบุเหตุผลอย่างน้อย 8 ตัวอักษร','warn');
+  ADMIN_CORRECTION.reason=reason;ADMIN_CORRECTION.newMemberId=member;ADMIN_CORRECTION.newFundId=fund;
+  ADMIN_CORRECTION.operationKey=crypto.randomUUID().replace(/-/g,'').slice(0,32);
+  ADMIN_CORRECTION.error='';ADMIN_CORRECTION.preview=true;render();
+};
+A.adminCorrectionCancel=()=>{adminCorrectionClearReview();render()};
+A.adminCorrectionSubmit=async()=>{
+  if(!V10164_ADMIN_CORRECTION_ENABLED)return toast('การส่งคำสั่งยังถูกปิดไว้จนกว่าจะผ่าน Release Gate','warn');
+  if(ADMIN_CORRECTION.submitting||!ADMIN_CORRECTION.preview)return;
+  const row=adminCorrectionSelected();if(!row)return toast('ไม่พบความสัมพันธ์เดิม กรุณาโหลดข้อมูลใหม่','bad');
+  ADMIN_CORRECTION.submitting=true;ADMIN_CORRECTION.error='';render();
+  try{
+    await adminCorrectionVerifyActor();
+    const result=await sbf('/rest/v1/rpc/v67_admin_correct_member_fund_relationship_v2',{
+      m:'POST',b:JSON.stringify({
+        p_relationship_id:row.id,p_expected_member_id:row.memberId,p_expected_fund_id:row.fundId,
+        p_new_member_id:ADMIN_CORRECTION.newMemberId,p_new_fund_id:ADMIN_CORRECTION.newFundId,
+        p_reason:ADMIN_CORRECTION.reason,p_operation_key:ADMIN_CORRECTION.operationKey
+      })
+    });
+    if(!result||result.status!=='completed')throw new Error('RPC ไม่ยืนยันผลสำเร็จ กรุณาตรวจสอบ Operation Key เดิมก่อนทำรายการซ้ำ');
+    ADMIN_CORRECTION.result=result;ADMIN_CORRECTION.error='';ADMIN_CORRECTION.data=null;
+    toast('แก้ไขความสัมพันธ์สำเร็จและบันทึก Audit แล้ว','ok');
+  }catch(e){
+    ADMIN_CORRECTION.error=String(e&&e.message||e).slice(0,240);
+    // Keep the same operation key and payload on retry; never silently mint a new key.
+  }finally{ADMIN_CORRECTION.submitting=false;render()}
+};
+IN.adminCorrectionSearch=el=>{ADMIN_CORRECTION.search=el.value;const root=$('#adminCorrectionRows');if(root)root.innerHTML=adminCorrectionRenderRows()};
+IN.adminCorrectionReason=el=>{ADMIN_CORRECTION.reason=el.value;};
+CHG.adminCorrectionMember=el=>{ADMIN_CORRECTION.newMemberId=el.value;adminCorrectionClearReview();};
+CHG.adminCorrectionFund=el=>{ADMIN_CORRECTION.newFundId=el.value;adminCorrectionClearReview();};
 if(!NAV.some(n=>n.p==='adminIntel'))NAV.splice(Math.max(0,NAV.findIndex(n=>n.p==='audit')),{p:'adminIntel',i:'brain-circuit',t:'Admin Intelligence Center',perm:'admin.intelligence'});
 setInterval(()=>{if(ADMIN_INTEL.lastReadAt){const age=Date.now()-Date.parse(ADMIN_INTEL.lastReadAt);if(!Number.isFinite(age)||age< -60000||age>300000){ADMIN_INTEL.data=null;ADMIN_INTEL.lastReadAt='';if(ui.page==='adminIntel')render()}}},30000);
 
