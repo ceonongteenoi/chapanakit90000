@@ -44,7 +44,7 @@ test("V101.64 calls only the idempotent V2 RPC with expected identity and operat
 });
 
 test("UI requires a review step, a reason, and a confirmed result", () => {
-  assert.match(source, /reason\.length<8/);
+  assert.match(source, /reason\.length<10/);
   assert.match(source, /adminCorrectionPreview/);
   assert.match(source, /adminCorrectionSubmit/);
   assert.match(source, /result\.status!=='completed'/);
@@ -54,6 +54,32 @@ test("ambiguous submission retries preserve the original key and block cancel-an
   assert.match(source, /ADMIN_CORRECTION\.attempted=true/);
   assert.match(source, /if\(ADMIN_CORRECTION\.attempted\)return toast/);
   assert.match(source, /Keep the same operation key and payload on retry/);
+});
+
+test("an attempted correction locks the payload, key, selection and refresh path", () => {
+  assert.match(source, /function adminCorrectionClearReview\(\)[\s\S]*?if\(ADMIN_CORRECTION\.attempted\)return false/);
+  assert.match(source, /if\(ADMIN_CORRECTION\.attempted\)return toast\([^\n]*ห้ามรีเฟรช/);
+  assert.match(source, /if\(ADMIN_CORRECTION\.attempted\)return toast\([^\n]*ไม่สามารถเปลี่ยนรายการ/);
+  assert.match(source, /if\(ADMIN_CORRECTION\.attempted\)return toast\([^\n]*ห้ามสร้างคำสั่งใหม่/);
+  assert.match(source, /CHG\.adminCorrectionMember=el=>\{if\(ADMIN_CORRECTION\.attempted\)/);
+  assert.match(source, /CHG\.adminCorrectionFund=el=>\{if\(ADMIN_CORRECTION\.attempted\)/);
+  assert.match(source, /IN\.adminCorrectionReason=el=>\{if\(ADMIN_CORRECTION\.attempted\)/);
+  assert.match(source, /ADMIN_CORRECTION\.attempted\?'disabled'/);
+});
+
+test("operation keys use cryptographically secure randomness only", () => {
+  assert.match(source, /globalThis\.crypto\?\.randomUUID/);
+  assert.match(source, /globalThis\.crypto\?\.getRandomValues/);
+  assert.match(source, /ไม่มีตัวสร้างคีย์แบบสุ่มที่ปลอดภัย/);
+  const keyGeneration = source.match(/if\(globalThis\.crypto\?\.randomUUID\)[\s\S]*?ADMIN_CORRECTION\.error=/)?.[0] || "";
+  assert.ok(keyGeneration, "expected operation-key generation block");
+  assert.doesNotMatch(keyGeneration, /Math\.random\(\)/);
+});
+
+test("only a confirmed completed RPC releases the retry lock", () => {
+  assert.match(source, /result\.status!=='completed'[\s\S]*?ADMIN_CORRECTION\.result=result;ADMIN_CORRECTION\.error='';ADMIN_CORRECTION\.attempted=false;ADMIN_CORRECTION\.data=null/);
+  assert.match(source, /ADMIN_CORRECTION\.busy\|\|ADMIN_CORRECTION\.attempted\?'disabled'/);
+  assert.ok(source.includes(`data-act="adminCorrectionPreview" '+(ADMIN_CORRECTION.attempted?'disabled':'')+'>`));
 });
 
 test("Admin correction in-memory records and operation key are cleared on logout", () => {
