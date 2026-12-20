@@ -328,3 +328,29 @@
 | BDR-18 | Sandbox detail is opened | Displays fixture information only; no backup, restore or credential action occurs |
 
 หมายเหตุ: BDR-01 ถึง BDR-04 และ BDR-18 เป็นการตรวจ UI Sandbox; BDR-05 ถึง BDR-17 ต้องทดสอบกับบริการและ Backend ในสภาพแวดล้อมที่ได้รับอนุมัติ
+
+
+## 19. Security & Access Monitoring Center
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| SEC-01 | Open Security Center Sandbox | Clearly labels all events as synthetic; no live security claim |
+| SEC-02 | Filter by severity | Visible rows and summary counts use the same filtered set |
+| SEC-03 | Filter by event type | Only matching event fixtures remain visible |
+| SEC-04 | Filter by review status | Rows and review count remain consistent |
+| SEC-05 | Search by event/account ID | Search filters fixture rows only |
+| SEC-06 | Repeated failed-login fixture appears | Shows a review alert without exposing credentials or suggesting evasion |
+| SEC-07 | Suspended-account attempt appears | Shows denied/contained fixture; no real account is changed |
+| SEC-08 | Fund/tambon scope mismatch appears | Shows a high-priority review item; real enforcement must occur server-side |
+| SEC-09 | Role change is recorded | Requires actor, before/after reference, scope, reason and audit linkage in the real backend |
+| SEC-10 | Privileged action lacks a reason | Real backend blocks confirmation until a reason is supplied |
+| SEC-11 | Admin activity is reviewed | Does not treat Admin activity as exempt from audit or review |
+| SEC-12 | Security event is stored | Append-only audit record preserves actor, timestamp, scope, outcome and correlation ID |
+| SEC-13 | Event logging receives a password/token | Secret is excluded; never stored in logs or UI |
+| SEC-14 | Member requests staff security queue | Backend denies access; member remains self-only |
+| SEC-15 | User requests an event outside assigned scope | Backend enforces trusted server-side scope regardless of client filters |
+| SEC-16 | Duplicate event delivery occurs | Idempotency prevents duplicate alert/event processing |
+| SEC-17 | Risk signal may be a false positive | Routes to human review; no automatic suspension or role change |
+| SEC-18 | Session revocation or account suspension is requested | Requires authorized backend workflow, reason and immutable audit event; Sandbox performs no real action |
+
+หมายเหตุ: SEC-01 ถึง SEC-07 และ SEC-11 เป็นการตรวจ UI fixture; SEC-08 ถึง SEC-10 และ SEC-12 ถึง SEC-18 ต้องทดสอบกับ Backend/identity/logging ที่ได้รับอนุมัติก่อนใช้ข้อมูลจริง.
