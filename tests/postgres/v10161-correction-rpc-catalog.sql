@@ -15,8 +15,13 @@ begin
   join pg_roles r on r.oid = p.proowner
   where n.nspname = 'public'
     and p.proname = 'v67_admin_correct_member_fund_relationship'
-    and pg_get_function_identity_arguments(p.oid) =
-      'uuid, uuid, uuid, uuid, uuid, text';
+    and p.pronargs = 6
+    and p.proargtypes[0] = 'uuid'::regtype
+    and p.proargtypes[1] = 'uuid'::regtype
+    and p.proargtypes[2] = 'uuid'::regtype
+    and p.proargtypes[3] = 'uuid'::regtype
+    and p.proargtypes[4] = 'uuid'::regtype
+    and p.proargtypes[5] = 'text'::regtype;
 
   if v_proc is null then
     raise exception 'V101.60 Admin correction RPC is missing from pg_proc';
