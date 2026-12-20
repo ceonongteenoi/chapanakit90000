@@ -204,3 +204,27 @@
 | OPSREP-14 | สร้างรายงานย้อนหลัง | ใช้ cutoff, timezone และ source watermark เพื่อให้ตรวจสอบซ้ำได้ |
 
 หมายเหตุ: OPSREP-01 ถึง OPSREP-09 เป็นการตรวจ fixture/filter ใน Sandbox; OPSREP-10 ถึง OPSREP-14 ต้องทดสอบกับ Backend/identity ที่ได้รับอนุมัติ
+
+
+## 14. Member 360° Profile & Relationship
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| M360-01 | Open a member profile in Sandbox | Clearly labels all profile content as synthetic fixtures |
+| M360-02 | Member has multiple fund memberships | Shows each membership separately with its own fund scope and status |
+| M360-03 | Member has multiple applications | Lists distinct application IDs and preserves each application's fund and status |
+| M360-04 | Join member, applications and ledger rows | Prevents join fan-out and counts distinct domain IDs |
+| M360-05 | Similar names appear on two member records | Does not auto-merge without verified identity resolution |
+| M360-06 | Same-fund duplicate application is submitted | Blocks according to the established duplicate policy |
+| M360-07 | Cross-fund duplicate application is found | Warns only; does not automatically block |
+| M360-08 | Welfare fund appears in Member 360 | Shows collection-only information; no application workflow |
+| M360-09 | Member role opens another member profile | Backend denies access; member remains self-only |
+| M360-10 | Staff requests a fund outside assigned scope | Backend denies or omits the restricted section |
+| M360-11 | Financial history includes pending/reversed rows | Separates pending and reversed entries from posted confirmed totals |
+| M360-12 | User opens a document | Backend checks access and serves a short-lived signed URL from private storage |
+| M360-13 | Timeline event is corrected | Appends a compensating event; original event remains immutable |
+| M360-14 | Historical profile is regenerated | Uses server timestamp, timezone and source watermark/cutoff |
+| M360-15 | Profile export is requested | Requires explicit export permission and writes an audit event |
+| M360-16 | Client sends forged member/fund scope | Backend ignores client-supplied authority and checks trusted identity/scope |
+
+หมายเหตุ: M360-01 ถึง M360-03 เป็นโครงหน้าจอ Sandbox; M360-04 ถึง M360-16 ต้องทดสอบกับ Backend/identity/storage แยกที่ได้รับอนุมัติ
