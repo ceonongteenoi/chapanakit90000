@@ -138,3 +138,8 @@ See `API-TO-DATABASE-IMPLEMENTATION-MATRIX.md` for route-by-route mapping to exi
 ## 13. RLS and Edge Function security audit
 
 See `RLS-EDGE-SECURITY-AUDIT.md` for current read-only inspection of deployed function source, RLS policies, grants, Storage object policies and release blockers. Key P0 findings: Storage object policies do not bind objects to document metadata/parent scope; generic sync accepts application, claim and expense workflow status fields; and Treasurer/Admin hard-delete policies conflict with immutable financial history. This is a static audit only, not runtime authorization proof.
+
+
+## 14. P0 remediation execution plan
+
+The concrete, non-production-only sequence is documented in `P0-SECURITY-REMEDIATION-PLAN.md`. Do not create migrations or deploy functions from this document directly. First establish an isolated staging project, restore a schema-only backup, generate migration filenames with the Supabase CLI, implement Storage intent/finalize/download, dedicated workflow commands and financial reversal/archive, then run P0-01..P0-40. Production remains gated by separate explicit approval.
