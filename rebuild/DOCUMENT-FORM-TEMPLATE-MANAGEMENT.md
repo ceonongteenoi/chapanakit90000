@@ -333,3 +333,29 @@ This module is a design and readiness register, not an implementation or health 
 - Confirm backup/restore, rollback, monitoring, alerting, incident response, and operational ownership before cutover.
 - Obtain explicit owner approval for the API inventory, schema changes, security review, UAT, and deployment plan. A checked Sandbox readiness item is not evidence of actual system completion.
 - This contract does not authorize Production Supabase writes, API deployment, data migration, external notification delivery, Merge, Preview, or Deploy.
+
+
+## 35. Backend & Database Integration Blueprint
+
+The backend integration blueprint is grounded in a read-only inventory of the existing Supabase project. It is a design artifact only; no production SQL, schema, data, Auth, Storage, Edge Function, Preview, Merge or deployment changes are authorized by it.
+
+### Existing schema reuse
+- Reuse the existing `v67_tambons`, `v67_members`, `v67_profiles`, `v67_funds`, `v67_member_funds`, `v67_applications`, `v67_payments`, `v70_donations`, `v67_claims`, `v67_expenses`, `v67_documents`, `v67_approval_requests`, `v67_audit_events`, `v67_notification_outbox`, `v67_member_portal_*`, and `v70_sync_operations` objects.
+- Do not create parallel member, fund, application, payment, receipt, audit, or notification tables until the code-to-schema mapping proves a genuine gap and the owner approves it.
+- Preserve the distinction between `v67_payments` and `v70_donations`; receipt sequence scope remains unresolved.
+- Keep welfare application operations disabled while the welfare process is collection-only.
+
+### Integration controls
+- Browser payloads are untrusted. Resolve identity, role, capability, fund/tambon scope and member ownership server-side.
+- Use transactional/idempotent financial operations, optimistic concurrency, immutable audit events and a transactional notification outbox.
+- Keep member portal credential/session/event tables denied to direct browser access; custom Edge Function authentication must receive explicit security tests.
+- Verify storage privacy, function grants, API exposure, backup/restore, and policy behavior before implementation.
+
+### Security review gate
+- Security Advisor reported one callable `SECURITY DEFINER` member-fund correction function; its inspected body enforces Admin identity, a reason, stale-value checks and a transactional audit event. Verify exact grants and negative tests before production integration; do not change grants from this Sandbox.
+- Advisor reported leaked-password protection disabled; assess and test sign-in/reset impact in non-production before an approved Auth setting change.
+- Advisor reported RLS-enabled tables without policies in the `maintenance_backup` schema; keep it unexposed and verify grants rather than adding permissive policies.
+- The `member-portal` and `admin-users` Edge Functions use `verify_jwt=false` with custom authentication logic. Preserve the protocol until reviewed; test invalid tokens, inactive users, scope, CORS and rate limits.
+
+### Acceptance gate
+Complete code-to-schema mapping, original application-field mapping, storage/function grant review, non-production authorization-negative tests, financial concurrency/idempotency tests, audit/outbox tests, backup restore and rollback rehearsal. No Production schema/data changes, Merge, Preview or Deploy follow from this blueprint.
