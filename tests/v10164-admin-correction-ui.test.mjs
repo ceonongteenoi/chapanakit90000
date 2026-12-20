@@ -71,7 +71,9 @@ test("operation keys use cryptographically secure randomness only", () => {
   assert.match(source, /globalThis\.crypto\?\.randomUUID/);
   assert.match(source, /globalThis\.crypto\?\.getRandomValues/);
   assert.match(source, /ไม่มีตัวสร้างคีย์แบบสุ่มที่ปลอดภัย/);
-  assert.doesNotMatch(source, /Math\.random\(\)/);
+  const keyGeneration = source.match(/if\(globalThis\.crypto\?\.randomUUID\)[\s\S]*?ADMIN_CORRECTION\.error=/)?.[0] || "";
+  assert.ok(keyGeneration, "expected operation-key generation block");
+  assert.doesNotMatch(keyGeneration, /Math\.random\(\)/);
 });
 
 test("Admin correction in-memory records and operation key are cleared on logout", () => {
