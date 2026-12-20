@@ -135,3 +135,21 @@ test("compatibility map forbids guessing payment mappings and preserves legacy e
   assert.match(map, /No Production data or proof contents were read/i);
   assert.match(map, /five business decisions/i);
 });
+
+
+test("V102.17 audit accounts for later payment-scope migrations and fund predicates", async () => {
+  const paymentScope = await readFile(new URL("supabase/migrations/20261201011426_v70_scope_payments_claims_member_funds_and_levy_items.sql", root), "utf8");
+  const fundScope = await readFile(new URL("supabase/migrations/20261201023222_v70_enforce_fund_and_levy_write_permissions.sql", root), "utf8");
+  const readScope = await readFile(new URL("supabase/migrations/20261201014533_v70_scope_member_funds_reads_by_tambon.sql", root), "utf8");
+  const paymentUpdate = paymentScope.slice(paymentScope.indexOf("create policy v67_payments_update"), paymentScope.indexOf("drop policy if exists v67_claims_update"));
+  assert.match(paymentUpdate, /private\.v67_profile_role\(\) = 'treasurer'/);
+  assert.match(paymentUpdate, /m\.tambon_id = private\.v67_profile_tambon\(\)/);
+  assert.doesNotMatch(paymentUpdate, /v67_funds|is_central|fund_assignment/i);
+  assert.match(fundScope, /f\.tambon_id = private\.v67_profile_tambon\(\)/);
+  assert.match(fundScope, /f\.is_central = false/);
+  assert.match(readScope, /f\.tambon_id = private\.v67_profile_tambon\(\)/);
+  assert.match(readScope, /f\.is_central = false/);
+  assert.match(authorizationAudit, /20261201011426_v70_scope_payments_claims_member_funds_and_levy_items\.sql/);
+  assert.match(authorizationAudit, /tambon-based, not fund-assignment-based/);
+  assert.match(authorizationAudit, /broad Executive\/Auditor payment SELECT branch/);
+});
