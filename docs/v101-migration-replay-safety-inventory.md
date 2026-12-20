@@ -4,7 +4,7 @@ Status: repository-only safety inventory. This is not a migration runner and app
 
 ## Why this gate is necessary
 
-The repository contains 47 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
+The repository contains 48 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
 
 ## Migration classes
 
@@ -28,9 +28,15 @@ The regression test classifies every migration path into exactly one of:
 | `20261208030018_backup_and_reset_test_records_20261208.sql` | destructive_reset | Copies existing records, updates expense references, then deletes payments, levy rounds, claims, applications and members. |
 | `20261217074016_backup_legacy_kv_before_migration_20261217.sql` | backup_only | Copies the full legacy key/value table into a maintenance backup schema. |
 
+## New migration classification
+
+| Migration | Classification | Reason |
+|---|---|---|
+| `20261220120000_v10160_nonforgeable_member_fund_correction.sql` | schema_or_policy | Adds a private transaction-bound one-use capability and an Admin correction RPC. Candidate only; tested in disposable PostgreSQL 17 and not approved for Production. |
+
 ## Runtime harness blockers discovered
 
-A plain `postgres:16` container is not a drop-in Supabase test environment for this migration set:
+A plain PostgreSQL container is not a drop-in Supabase test environment for the full migration set:
 
 1. The earliest legacy migration writes to `storage.buckets`, creates policies on `storage.objects`, and alters the `supabase_realtime` publication. Those Supabase-managed schemas/publication are not provisioned by vanilla PostgreSQL.
 2. The same migration revokes privileges on `public.rls_auto_enable()`, but repository-wide code search finds only that revoke statement, not a migration that defines the function. Its origin must be identified before replaying the legacy chain.
@@ -38,18 +44,20 @@ A plain `postgres:16` container is not a drop-in Supabase test environment for t
 4. The V67 core migration seeds four fixed tambon reference rows; this is now separately classified and guarded above.
 5. No `supabase/config.toml` or local Supabase bootstrap is present to prove the intended platform versions and service schemas.
 
-Therefore, do not claim that replaying the current 47-file chain is a valid runtime test. A future PostgreSQL suite must first choose and document a minimal, hand-reviewed migration slice, provision only the required Supabase-compatible test primitives in an ephemeral database, and prove that blocked data migrations cannot enter the execution list. It must test actual SQL behavior under distinct database roles and JWT claim settings; source-string assertions alone are not RLS verification.
+Therefore, do not claim that replaying the current 48-file chain is a valid runtime test. The repository now has a hand-reviewed disposable PostgreSQL 17 workflow at `.github/workflows/v101-postgres-rls-runtime.yml`. It provisions an ephemeral database, supplies a minimal Auth compatibility shim, applies a selected migration slice, and exercises synthetic role/JWT-claim cases. It is deliberately not a full Supabase stack: it does not run GoTrue, PostgREST, Storage, or the Supabase gateway. The six blocked migrations remain excluded from the runtime slice.
+
+The V101.60 correction candidate is classified as `schema_or_policy` and has its own Node and PostgreSQL regression tests in that workflow. A passing run proves behavior only for the reviewed PostgreSQL slice and fixture roles; it does not prove deployed Supabase/PostgREST behavior or authorize Production migration.
 
 ## Safe next step
 
 1. Keep the classification test as a CI guard so newly added migration files cannot silently bypass review.
-2. Build a no-cost, ephemeral PostgreSQL test only after a reviewed bootstrap plan supplies the required auth roles, schemas, extensions, and dependencies.
+2. Keep the existing no-cost, ephemeral PostgreSQL 17 workflow restricted to its reviewed migration slice; expand it only after reviewing new dependencies.
 3. Start with a reviewed migration slice and synthetic fixtures created only inside the disposable test database. Do not run the six blocked migrations.
 4. Never pass Production credentials, Supabase service-role keys, or any real user data into CI.
 5. Do not create paid infrastructure. GitHub Actions source tests are not a substitute for PostgreSQL RLS runtime tests.
 
 ## Scope and guarantees
 
-The accompanying Node test checks inventory completeness, the known blocked migration contents, and the fixed reference seed. It does not execute SQL, validate PostgreSQL syntax, or prove live RLS/PostgREST behavior.
+The accompanying Node test checks inventory completeness, the known blocked migration contents, and the fixed reference seed. The separate PostgreSQL 17 workflow executes a selected SQL slice against synthetic fixtures; neither test proves live Supabase/PostgREST behavior.
 
 No SQL migration, Supabase write, schema/RLS/Auth change, Edge Function deployment, Preview deployment, Production deployment, or merge is included.
