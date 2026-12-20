@@ -20,6 +20,7 @@ const paymentProofApi20 = await readFile(new URL("docs/V10220-payment-proof-api-
 const proofDesign10 = await readFile(new URL("docs/V10210-payment-proof-normalized-design-contract.md", root), "utf8");
 const proofReadiness11 = await readFile(new URL("docs/V10211-payment-proof-test-implementation-readiness.md", root), "utf8");
 const fileCompatibility21 = await readFile(new URL("docs/V10221-payment-proof-file-format-size-compatibility-audit.md", root), "utf8");
+const treasurerScope22 = await readFile(new URL("docs/V10222-treasurer-fund-assignment-decision-gate.md", root), "utf8");
 const storageInventory67 = await readFile(new URL("docs/V10167-storage-file-flow-compatibility-inventory.md", root), "utf8");
 const storageInventory = await readFile(new URL("docs/V10166-storage-object-metadata-scope-audit.md", root), "utf8");
 const storageContract = await readFile(new URL("docs/V10183-storage-authorization-boundary-contract.md", root), "utf8");
@@ -241,4 +242,13 @@ test("V102.21 records legacy proof format and size behavior without treating it 
   assert.ok(fileCompatibility21.includes("final object bytes stored in the private bucket"));
   assert.ok(storageInventory67.includes("accepts any `image/*` plus PDF"));
   assert.ok(fileCompatibility21.includes("Production rollout remains NO-GO"));
+});
+
+
+test("V102.22 keeps Treasurer proof access denied until fund assignment scope is selected", () => {
+  assert.match(treasurerScope22, /No per-user-to-fund assignment relation is present/i);
+  assert.match(treasurerScope22, /Option A[\\s\\S]*Option B[\\s\\S]*Option C/);
+  assert.match(treasurerScope22, /Treasurer payment-proof access remains denied until the scope model is selected/i);
+  assert.match(treasurerScope22, /Do not grant Treasurer access to central funds based only on tambon equality/i);
+  assert.match(treasurerScope22, /Production remains NO-GO/i);
 });
