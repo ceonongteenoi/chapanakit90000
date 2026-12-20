@@ -11,7 +11,7 @@ Design specification only. This is not executable SQL, does not authorize a migr
 
 ## 1. Problem statement
 
-V101.55 defines `private.v67_guard_member_fund_lifecycle()`, but does not attach it to `public.v67_member_funds`. The function's identity-change exception trusts caller-settable custom GUCs:
+Migration V101.54 attaches `private.v67_guard_member_fund_lifecycle()` to `public.v67_member_funds` and also installs the row-audit trigger. V101.55 uses `CREATE OR REPLACE FUNCTION` to replace the guard body while retaining the existing trigger binding. The actual defect is that the replacement identity-change exception trusts caller-settable custom GUCs:
 
 - `app.v67_member_fund_correction`
 - `app.v67_member_fund_correction_reason`
@@ -201,3 +201,10 @@ Do not combine beneficiary replacement with member-fund identity correction. Ben
 ## 8. Release decision
 
 **NO-GO for current V101.55.** This document is a design direction, not proof of correctness or authorization to apply SQL. Do not merge, deploy, create Preview, or change Production. The next implementation must include executable SQL plus tests that demonstrate the capability cannot be forged through authenticated PostgREST sessions.
+
+
+## 9. V101.60 branch implementation reference
+
+The capability design in this document has been implemented as a branch-only candidate migration at `supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql`, with Node source assertions and disposable PostgreSQL SQL assertions. The existing PostgreSQL 17 GitHub Actions workflow has been updated to include these files.
+
+This is not a passing test result. The updated workflow has not yet been run from this branch, and the migration remains unapproved for Production. Review the candidate SQL and workflow output before any merge or deployment.
