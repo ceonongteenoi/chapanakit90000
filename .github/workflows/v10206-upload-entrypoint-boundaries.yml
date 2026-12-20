@@ -1,0 +1,24 @@
+name: V102.06 upload entrypoint boundary tests
+
+on:
+  push:
+    branches:
+      - test/v10206-upload-entrypoint-boundaries
+  pull_request:
+    branches:
+      - main
+    paths:
+      - index.html
+      - docs/V10167-storage-file-flow-compatibility-inventory.md
+      - tests/v10206-upload-entrypoint-boundaries.test.mjs
+      - .github/workflows/v10206-upload-entrypoint-boundaries.yml
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10206-upload-entrypoint-boundaries.test.mjs
