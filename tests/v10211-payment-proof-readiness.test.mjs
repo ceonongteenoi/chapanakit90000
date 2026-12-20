@@ -44,6 +44,8 @@ test("fund and profile definitions contain the scope inputs required by the cont
 
 test("idempotency ledger is server-only and actor-bound", () => {
   assert.match(ledger, /user_id uuid not null references auth\.users\(id\)/i);
+  assert.ok(ledger.includes("create table public.v70_sync_operations"));
+  assert.ok(ledger.includes("constraint v70_sync_operations_user_key_unique unique (user_id, operation_key)"));
   assert.match(ledger, /unique \(user_id, operation_key\)/i);
   assert.match(ledger, /payload_hash text not null/i);
   assert.match(ledger, /revoke all on table public\.v70_sync_operations from anon, authenticated/i);
