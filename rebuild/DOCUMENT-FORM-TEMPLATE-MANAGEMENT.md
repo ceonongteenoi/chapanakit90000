@@ -99,3 +99,38 @@ This workflow is a proposed control model. The current UI is synthetic and brows
 ### Acceptance gate
 No production enablement until legal/records owners approve the authority matrix and lifecycle policy; backend enforcement and immutable audit are implemented; cross-fund/tambon scope and concurrent hold cases are tested; storage/backup/retention jobs cannot bypass holds; and an isolated end-to-end test is passed. This contract does not authorize Production changes, file deletion, retention jobs, deployment, or credential changes.
 
+
+
+## 27. Document Evidence & Chain of Custody
+
+The Evidence & Chain of Custody center is a proposed evidence-register and custody-event model. Its current interface uses synthetic examples and browser memory only; it does not receive or store real evidence, calculate checksums, prove integrity, or provide tamper-proof custody records.
+
+### Evidence identity and provenance
+- Assign each evidence item a stable, unique evidence ID. Preserve that identity across transfers, reviews, archival versions, and related cases.
+- Record document/evidence class, originating source, source authority or custodian, received-from and received-by identities, received timestamp, version/reference, fund and tambon scope, linked case/application where applicable, and the operational purpose.
+- Record provenance references without copying sensitive document contents into logs. Do not place national identifiers, member names, addresses, signatures, passwords, tokens, or private file URLs in the Sandbox.
+- A corrected or replaced source is a new immutable version linked to its predecessor; never overwrite the original evidence record or silently change its provenance.
+
+### Chain-of-custody events
+- Treat creation, receipt, transfer, review, sealing/restriction, access, return, archive, and authorized disposition as distinct events.
+- Each event records evidence ID and version, event type, actor identity derived by the server, from/to custodian where applicable, timestamp, purpose/reason, fund/tambon scope, outcome, and correlation/reference ID.
+- Transfers require both source and destination custodians and acknowledgement. A missing acknowledgement or disputed handoff creates an exception requiring independent review.
+- Keep events append-only. Corrections are new linked events that explain the correction; prior events must not be edited or deleted.
+- Maintain a current-custodian projection only as a derived view of the event history, not as a replacement for the history itself.
+
+### Integrity, access, and controls
+- Compute cryptographic checksums from the actual received file bytes in a trusted server-side service. Record algorithm, digest, file size, timestamp, service identity, and verification result. Never fabricate a digest or treat a client-provided hash as proof.
+- Re-verify checksums after transfer, storage migration, backup restore, and before evidentiary release where required. A mismatch creates a security/integrity incident; preserve the source and quarantine further processing pending review.
+- Store evidence in private storage with encryption, least-privilege access, fund/tambon authorization, member self-only rules where applicable, and short-lived access grants. Recalculate permissions server-side for every view, print, download, or export.
+- Record each access attempt, including denied access, with actor, evidence/version, purpose, scope, timestamp, outcome, and correlation ID. Do not log document contents or secret URLs.
+- Integrate retention and legal-hold checks before archive, return, export, or disposition. Active holds block deletion, overwrite, expiry jobs, and bulk operations.
+- Preserve financial evidence, receipt evidence, approvals, and audit history according to an approved records schedule. Do not invent retention periods or alter receipt numbering; receipt work remains paused.
+- Apply separation of duties for high-impact evidence release, integrity exception resolution, and disposition. The requester must not approve their own request. Admin privileges do not bypass evidence, reason, scope, or audit controls.
+
+### Incident and exception workflow
+- Route missing evidence, broken custody links, disputed transfers, checksum mismatch, unexpected access, duplicate IDs, and scope mismatch to a documented exception queue.
+- Preserve original bytes and event history, restrict further access where appropriate, notify the responsible record owner, capture investigation references, and require independent resolution.
+- Fail closed if identity, authorization, evidence version, hold state, integrity verification, or audit recording cannot be confirmed.
+
+### Acceptance gate
+Production enablement requires approved evidence classes and owners, verified source intake, server-derived identity and scope, private storage, server-side checksum calculation and re-verification, append-only audit, transfer acknowledgement, exception handling, retention/legal-hold integration, backup/restore tests, and owner/security approval. This contract does not authorize Production writes, real document uploads, deletion, release, deployment, or receipt issuance.
