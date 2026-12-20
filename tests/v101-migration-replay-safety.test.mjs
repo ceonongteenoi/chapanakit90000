@@ -48,6 +48,7 @@ const classes = {
     "20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql",
     "20261218090000_v10154_harden_member_fund_relationships.sql",
     "20261218091500_v10155_admin_member_fund_correction.sql",
+    // V101.60 is a schema/policy candidate; CI validates it only in the disposable PG17 slice.
     "20261220120000_v10160_nonforgeable_member_fund_correction.sql",
   ],
   reference_seed: ["20261129150434_v67_core_schema_and_rls.sql"],
