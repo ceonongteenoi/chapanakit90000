@@ -1,0 +1,29 @@
+name: V101.64 Admin correction UI safety
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/v10164-admin-correction-ui.test.mjs"
+      - ".github/workflows/v10164-admin-correction-ui.yml"
+  push:
+    branches:
+      - "feat/v10164-admin-correction-ui"
+    paths:
+      - "index.html"
+      - "tests/v10164-admin-correction-ui.test.mjs"
+      - ".github/workflows/v10164-admin-correction-ui.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ui-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Parse inline application scripts and verify correction UI safety contract
+        run: node --test tests/v10164-admin-correction-ui.test.mjs
