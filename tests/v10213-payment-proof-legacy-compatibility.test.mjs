@@ -19,6 +19,8 @@ const jwtProfileAudit19 = await readFile(new URL("docs/V10219-payment-proof-jwt-
 const paymentProofApi20 = await readFile(new URL("docs/V10220-payment-proof-api-server-boundary.md", root), "utf8");
 const proofDesign10 = await readFile(new URL("docs/V10210-payment-proof-normalized-design-contract.md", root), "utf8");
 const proofReadiness11 = await readFile(new URL("docs/V10211-payment-proof-test-implementation-readiness.md", root), "utf8");
+const fileCompatibility21 = await readFile(new URL("docs/V10221-payment-proof-file-format-size-compatibility-audit.md", root), "utf8");
+const storageInventory67 = await readFile(new URL("docs/V10167-storage-file-flow-compatibility-inventory.md", root), "utf8");
 const storageInventory = await readFile(new URL("docs/V10166-storage-object-metadata-scope-audit.md", root), "utf8");
 const storageContract = await readFile(new URL("docs/V10183-storage-authorization-boundary-contract.md", root), "utf8");
 const coreRls = await readFile(new URL("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql", root), "utf8");
@@ -221,4 +223,16 @@ test("user-confirmed option A allows one active proof per payment and retains re
   assert.match(paymentProofApi20, /user-confirmed option A versioning rule/i);
   assert.match(paymentProofApi20, /at most one active proof per payment/i);
   assert.match(paymentProofApi20, /no simultaneous active proofs and no destructive overwrite/i);
+});
+
+
+test("V102.21 records legacy proof format and size behavior without treating it as server policy", () => {
+  assert.match(fileCompatibility21, /browser-reported \`application\\/pdf\`/);
+  assert.match(fileCompatibility21, /900,000\\s+bytes/);
+  assert.match(fileCompatibility21, /450,000\\s+characters/);
+  assert.match(fileCompatibility21, /not a byte-size limit/i);
+  assert.match(fileCompatibility21, /No such allowlist is approved/i);
+  assert.match(fileCompatibility21, /original bytes received[\\s\\S]*normalized\\/transcoded bytes[\\s\\S]*final object bytes/i);
+  assert.match(storageInventory67, /accepts any \`image\\/\\*\` plus PDF/i);
+  assert.match(fileCompatibility21, /Production rollout remains NO-GO/i);
 });
