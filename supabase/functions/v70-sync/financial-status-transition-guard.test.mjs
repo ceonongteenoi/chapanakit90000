@@ -79,8 +79,25 @@ test("application writes are denied through generic Sync until dedicated workflo
   }
 });
 
-test("unrelated non-workflow entities are not affected", () => {
-  assert.equal(guard({ operation: "update", entity: "member", payload: { member_status: "active" } }).allowed, true);
+test("generic member lifecycle and tambon changes require a dedicated audited workflow", () => {
+  for (const payload of [
+    { member_status: "active" },
+    { member_status: "suspended" },
+    { tambon_id: "00000000-0000-4000-8000-000000000001" },
+    { member_status: "active", tambon_id: "00000000-0000-4000-8000-000000000001" },
+  ]) {
+    const result = guard({ operation: "update", entity: "member", payload });
+    assert.equal(result.allowed, false);
+    assert.equal(result.code, "MEMBER_LIFECYCLE_REQUIRES_DEDICATED_WORKFLOW");
+  }
+  assert.equal(guard({ operation: "update", entity: "member", payload: { phone: "0812345678" } }).allowed, true);
+});
+
+test("generic member-fund status changes require a dedicated audited workflow", () => {
+  const result = guard({ operation: "update", entity: "member_fund", payload: { status: "inactive" } });
+  assert.equal(result.allowed, false);
+  assert.equal(result.code, "MEMBER_FUND_STATUS_REQUIRES_DEDICATED_WORKFLOW");
+  assert.equal(guard({ operation: "update", entity: "member_fund", payload: { joined_at: "2026-12-20" } }).allowed, true);
 });
 
 test("the Sync handler invokes the guard before reserving an operation ledger row", async () => {
