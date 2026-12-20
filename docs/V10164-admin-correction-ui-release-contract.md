@@ -21,10 +21,13 @@
 7. The server-side RPC remains authoritative for Admin status, relationship identity, target existence, active-fund rules, duplicate relationship detection, capability consumption, audit atomicity, and idempotency.
 
 ## Idempotent retry behavior
-- A fresh 32-character random operation key is generated at the review step.
-- If the request returns an ambiguous error, the UI preserves the same key and payload.
-- Once a request has been attempted, the UI does not offer a cancel-and-regenerate path. The operator must retry the same command or reload and inspect the current relationship.
-- Changing target member/fund before submission clears the review and requires a new confirmation/key.
+- The correction reason must contain 10–1000 characters, matching the database RPC contract.
+- A fresh 128-bit cryptographically secure random operation key is generated at the review step. No `Math.random()` fallback is permitted.
+- If the request returns an ambiguous error, the UI preserves the same key and exact payload for retry.
+- Once a request has been attempted, the relationship selection, target member/fund, reason, review and refresh path are locked. The UI cannot clear the attempted state or mint a replacement key.
+- Retry remains available only with the original payload and key. The retry lock is released only after the RPC returns `status='completed'`.
+- Changing target member/fund before the first submission clears the review and requires a new confirmation/key.
+- If the page is reloaded after an ambiguous result, inspect the current relationship before creating a new correction command.
 - The client accepts success only when the RPC response has `status='completed'`.
 
 ## Release gate
