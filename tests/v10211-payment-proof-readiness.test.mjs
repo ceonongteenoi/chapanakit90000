@@ -51,8 +51,9 @@ test("idempotency ledger is server-only and actor-bound", () => {
 });
 
 test("design and readiness documents preserve unresolved business decisions", () => {
-  for (const phrase of ["One current proof", "Accepted file formats", "Collector", "Member self-service", "Retention after void/refund"]) {
-    assert.ok(contract.includes(phrase) || readiness.includes(phrase), "Missing unresolved decision: " + phrase);
+  const combined = (contract + "\\n" + readiness).toLowerCase();
+  for (const phrase of ["one current file", "accepted file formats", "collectors may upload/replace", "members will ever be allowed", "retention after payment void/refund"]) {
+    assert.ok(combined.includes(phrase), "Missing unresolved decision: " + phrase);
   }
 });
 
