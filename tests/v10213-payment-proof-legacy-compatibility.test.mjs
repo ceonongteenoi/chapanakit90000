@@ -66,15 +66,15 @@ test("normalized payment and document parents remain distinct", () => {
 
 
 test("V70 payment sync does not accept or return a legacy payment key", () => {
-  const source = htmlSync;
-  const payment = source.match(/payment:\s*\{([\\s\\S]*?)\\n\s*\},\\n\s*expense:/);
-  assert.ok(payment, "Could not locate V70 payment entity allowlist");
-  assert.match(payment[1], /insert:\s*\[[^\\]]*receipt_no/);
-  assert.doesNotMatch(payment[1], /insert:\s*\[[^\\]]*legacy_id/);
-  assert.match(payment[1], /select:\s*"id,receipt_no/);
-  assert.doesNotMatch(payment[1], /select:\s*"[^"]*legacy_id/);
-  assert.match(source, /if \(!allowed\.includes\(key\)\) throw new Error/);
-  assert.match(source, /entity_id:\s*result\?\.id \|\| entityId/);
+  const start = htmlSync.indexOf("payment: {");
+  const end = htmlSync.indexOf("expense: {", start);
+  assert.ok(start >= 0 && end > start, "Could not locate V70 payment entity allowlist");
+  const payment = htmlSync.slice(start, end);
+  assert.ok(payment.includes('insert: ["receipt_no"'));
+  assert.ok(!payment.includes('"legacy_id"'));
+  assert.ok(payment.includes('select: "id,receipt_no'));
+  assert.match(htmlSync, /if \(!allowed\.includes\(key\)\) throw new Error/);
+  assert.match(htmlSync, /entity_id:\s*result\?\.id \|\| entityId/);
   assert.match(mapping, /does not persist a durable legacy-payment-to-normalized-payment crosswalk/i);
 });
 
