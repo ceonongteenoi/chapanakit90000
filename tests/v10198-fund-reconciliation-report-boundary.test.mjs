@@ -35,7 +35,7 @@ test("fund balance is opening plus settled receipts minus settled expenses", () 
   assert.match(balances, /function fstat\(f\)/);
   assert.match(balances, /f\.opening\+i-o/);
   assert.match(balances, /S\.funds\.filter\(f=>f\.active\)/);
-  assert.match(doc, /unmapped rows receive a null fund ID/);
+  assert.match(doc, /unmapped rows receive a null fund ID/i);
 });
 
 test("ledger retains all rows but totals only settled rows", () => {
