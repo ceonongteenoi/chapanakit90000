@@ -74,7 +74,10 @@ insert into v10313_fixture.applications(id,fund_id,identity_token,status,applica
  ('a1000000-0000-4000-8000-000000000005','f1000000-0000-4000-8000-000000000001','identity-cross-fund','draft','{}'),
  ('a1000000-0000-4000-8000-000000000006','f1000000-0000-4000-8000-000000000002','identity-cross-fund','submitted','{}'),
  ('a1000000-0000-4000-8000-000000000007','f1000000-0000-4000-8000-000000000003','identity-welfare','draft','{}'),
- ('a1000000-0000-4000-8000-000000000008','f1000000-0000-4000-8000-000000000001','identity-rollback','draft','{}');
+ ('a1000000-0000-4000-8000-000000000008','f1000000-0000-4000-8000-000000000001','identity-rollback','draft','{}'),
+ ('a1000000-0000-4000-8000-000000000009','f1000000-0000-4000-8000-000000000001','identity-samekey-concurrent','draft','{}'),
+ ('a1000000-0000-4000-8000-000000000010','f1000000-0000-4000-8000-000000000001','identity-concurrent-fund','draft','{}'),
+ ('a1000000-0000-4000-8000-000000000011','f1000000-0000-4000-8000-000000000001','identity-concurrent-fund','draft','{}');
 
 create function v10313_fixture.submit_application(
   p_application_id uuid,
