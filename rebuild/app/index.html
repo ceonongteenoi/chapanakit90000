@@ -26,6 +26,7 @@
     <button data-page="finance"><span class="ico">฿</span>การเงินและรับชำระ</button>
     <button data-page="receipts"><span class="ico">▧</span>ใบเสร็จและเอกสาร</button>
     <button data-page="reports"><span class="ico">▥</span>รายงาน</button>
+    <button data-page="notifications"><span class="ico">◷</span>ศูนย์แจ้งเตือนและงานค้าง</button>
   </nav></div>
   <div><div class="nav-label">การจัดการ</div><nav class="nav">
     <button data-page="admin"><span class="ico">⚙</span>ตั้งค่าระบบและสิทธิ์</button>
@@ -60,6 +61,35 @@
 <section id="finance" class="page hidden"><div class="page-head"><div><div class="eyebrow">Finance operations</div><h1>การเงินและรับชำระ</h1><div class="sub">หน้าจอตัวอย่างสำหรับงานการเงิน ไม่มีธุรกรรมจริง</div></div><button class="btn primary" data-demo="บันทึกรับชำระ">＋ บันทึกรับชำระ</button></div><div class="grid"><div class="card"><div class="stat-top">ยอดรับชำระตัวอย่าง</div><div class="stat-value">฿186,450</div><div class="stat-foot">เดือนธันวาคม (จำลอง)</div></div><div class="card"><div class="stat-top">รายการรับชำระ</div><div class="stat-value">326</div><div class="stat-foot">รายการจำลอง</div></div><div class="card"><div class="stat-top">รอตรวจสอบ</div><div class="stat-value">5</div><div class="stat-foot">รายการจำลอง</div></div><div class="card"><div class="stat-top">ค่าใช้จ่ายตัวอย่าง</div><div class="stat-value">฿42,800</div><div class="stat-foot">เดือนธันวาคม (จำลอง)</div></div></div><div class="card table-card"><div class="card-head"><h2>รายการเคลื่อนไหวตัวอย่าง</h2></div><div class="table-wrap"><table><thead><tr><th>เลขที่</th><th>รายการ</th><th>กองทุน</th><th>จำนวน</th><th>สถานะ</th></tr></thead><tbody><tr><td>DEMO-P001</td><td>รับชำระตัวอย่าง</td><td>ฌาปนกิจ 4 ตำบล</td><td>฿500</td><td><span class="status ok">ตัวอย่าง</span></td></tr><tr><td>DEMO-P002</td><td>รับชำระตัวอย่าง</td><td>สวัสดิการลาดบัวขาว</td><td>฿200</td><td><span class="status ok">ตัวอย่าง</span></td></tr></tbody></table></div></div></section>
 <section id="receipts" class="page hidden"><div class="page-head"><div><div class="eyebrow">Receipts & documents</div><h1>ใบเสร็จและเอกสาร</h1><div class="sub">กำหนดรูปแบบและเลขที่ใบเสร็จหลังยืนยันแบบฟอร์มจริง</div></div></div><div class="card"><div class="empty">ยังไม่เปิดใช้งานการออกใบเสร็จใน Sandbox<br><br>ขั้นตอนถัดไปคือออกแบบต้นฉบับตามแบบใบเสร็จจริงของแต่ละกลุ่มและกองทุน และทดสอบเลขที่แยกชุดก่อนเปิดใช้</div></div></section>
 <section id="reports" class="page hidden"><div class="page-head"><div><div class="eyebrow">Reports & intelligence</div><h1>รายงานและวิเคราะห์</h1><div class="sub">พื้นที่รวมรายงานการดำเนินงานและข้อมูลตรวจสอบ</div></div></div><div class="grid"><div class="card"><div class="stat-top">รายงานสมาชิก</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">แยกตำบลและกองทุน</div></div><div class="card"><div class="stat-top">รายงานใบสมัคร</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">สถานะและระยะเวลาดำเนินการ</div></div><div class="card"><div class="stat-top">รายงานการเงิน</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">รับชำระและค่าใช้จ่าย</div></div><div class="card"><div class="stat-top">Admin Intelligence</div><div class="stat-value">V1</div><div class="stat-foot">วิเคราะห์จากข้อมูลที่มีสิทธิ์เท่านั้น</div></div></div></section>
+<section id="notifications" class="page hidden">
+<div class="page-head"><div><div class="eyebrow">Notifications & task center</div><h1>ศูนย์แจ้งเตือนและงานค้าง</h1><div class="sub">รวมงานติดตามจากหลายตำบลและกองทุน · ข้อมูลสังเคราะห์เท่านั้น</div></div><span class="pill blue">Sandbox</span></div>
+<div class="grid">
+<div class="card"><div class="stat-top">งานที่ยังไม่เสร็จ <span class="stat-icon">◷</span></div><div class="stat-value" id="taskPendingCount">6</div><div class="stat-foot">จากชุดข้อมูลตัวอย่าง</div></div>
+<div class="card"><div class="stat-top">ใกล้ครบกำหนด <span class="stat-icon">⚑</span></div><div class="stat-value" id="taskDueCount">3</div><div class="stat-foot">กำหนดภายใน 2 วัน</div></div>
+<div class="card"><div class="stat-top">เสร็จสิ้น <span class="stat-icon">✓</span></div><div class="stat-value" id="taskDoneCount">1</div><div class="stat-foot">สถานะตัวอย่าง</div></div>
+<div class="card"><div class="stat-top">ช่องทางแจ้งเตือน <span class="stat-icon">♧</span></div><div class="stat-value">Sandbox</div><div class="stat-foot">ยังไม่ส่ง LINE / Push / Email</div></div>
+</div>
+<div class="card table-card">
+<div class="card-head"><h2>รายการงานที่ต้องติดตาม</h2><span class="sub">ตัวอย่าง DEMO เท่านั้น</span></div>
+<div class="filters">
+<input id="taskSearch" placeholder="ค้นหารหัสงานหรือรายละเอียด" aria-label="ค้นหางาน">
+<select id="taskStatus" aria-label="กรองสถานะ"><option value="">ทุกสถานะ</option><option value="pending">ยังไม่เสร็จ</option><option value="done">เสร็จแล้ว</option></select>
+<select id="taskCategory" aria-label="กรองประเภท"><option value="">ทุกประเภท</option><option value="review">ตรวจคำร้อง</option><option value="approve">อนุมัติ</option><option value="payment">การเงิน</option><option value="document">เอกสาร</option></select>
+<select id="taskTambon" aria-label="กรองตำบล"><option value="">ทุกตำบล</option><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select>
+<select id="taskRole" aria-label="กรองผู้รับผิดชอบ"><option value="">ทุกบทบาท</option><option>Registrar</option><option>Reviewer</option><option>Approver</option><option>Treasurer</option><option>Admin</option></select>
+</div>
+<div class="table-wrap"><table id="taskTable"><thead><tr><th>รหัสงาน</th><th>ประเภท / รายละเอียด</th><th>กองทุน</th><th>ตำบล</th><th>ผู้รับผิดชอบ</th><th>กำหนด</th><th>สถานะ</th><th>รายละเอียด</th></tr></thead><tbody>
+<tr data-task data-status="pending" data-category="review" data-tambon="ลาดบัวขาว" data-role="Reviewer"><td>DEMO-T001</td><td>ตรวจเอกสารคำร้อง DEMO-APP-001</td><td>ฌาปนกิจ 4 ตำบล</td><td>ลาดบัวขาว</td><td>Reviewer</td><td>21 ธ.ค. 2569</td><td><span class="status">ยังไม่เสร็จ</span></td><td><button class="btn" data-task-detail="DEMO-T001">ดูรายละเอียด</button></td></tr>
+<tr data-task data-status="pending" data-category="approve" data-tambon="หนองรี" data-role="Approver"><td>DEMO-T002</td><td>พิจารณาผลตรวจคำร้อง DEMO-APP-004</td><td>ฌาปนกิจ 4 ตำบล</td><td>หนองรี</td><td>Approver</td><td>21 ธ.ค. 2569</td><td><span class="status">ยังไม่เสร็จ</span></td><td><button class="btn" data-task-detail="DEMO-T002">ดูรายละเอียด</button></td></tr>
+<tr data-task data-status="pending" data-category="payment" data-tambon="ทุ่งขวาง" data-role="Treasurer"><td>DEMO-T003</td><td>ตรวจสอบรายการรับชำระ DEMO-PAY-003</td><td>ฌาปนกิจ 4 ตำบล</td><td>ทุ่งขวาง</td><td>Treasurer</td><td>22 ธ.ค. 2569</td><td><span class="status">ยังไม่เสร็จ</span></td><td><button class="btn" data-task-detail="DEMO-T003">ดูรายละเอียด</button></td></tr>
+<tr data-task data-status="pending" data-category="document" data-tambon="หนองขาม" data-role="Registrar"><td>DEMO-T004</td><td>ติดตามเอกสารประกอบ DEMO-M003</td><td>ฌาปนกิจ 4 ตำบล</td><td>หนองขาม</td><td>Registrar</td><td>23 ธ.ค. 2569</td><td><span class="status">ยังไม่เสร็จ</span></td><td><button class="btn" data-task-detail="DEMO-T004">ดูรายละเอียด</button></td></tr>
+<tr data-task data-status="pending" data-category="payment" data-tambon="ลาดบัวขาว" data-role="Treasurer"><td>DEMO-T005</td><td>ติดตามยอดจัดสรรเงินกองทุนสวัสดิการ</td><td>กองทุนสวัสดิการลาดบัวขาว</td><td>ลาดบัวขาว</td><td>Treasurer</td><td>24 ธ.ค. 2569</td><td><span class="status">ยังไม่เสร็จ</span></td><td><button class="btn" data-task-detail="DEMO-T005">ดูรายละเอียด</button></td></tr>
+<tr data-task data-status="pending" data-category="review" data-tambon="ทุ่งขวาง" data-role="Reviewer"><td>DEMO-T006</td><td>ตรวจความครบถ้วนข้อมูลสมาชิก DEMO-M002</td><td>ฌาปนกิจ 4 ตำบล</td><td>ทุ่งขวาง</td><td>Reviewer</td><td>25 ธ.ค. 2569</td><td><span class="status">ยังไม่เสร็จ</span></td><td><button class="btn" data-task-detail="DEMO-T006">ดูรายละเอียด</button></td></tr>
+<tr data-task data-status="done" data-category="document" data-tambon="หนองรี" data-role="Admin"><td>DEMO-T007</td><td>จัดเก็บเอกสารตัวอย่าง DEMO-DOC-007</td><td>ฌาปนกิจ 4 ตำบล</td><td>หนองรี</td><td>Admin</td><td>19 ธ.ค. 2569</td><td><span class="status ok">เสร็จแล้ว</span></td><td><button class="btn" data-task-detail="DEMO-T007">ดูรายละเอียด</button></td></tr>
+</tbody></table></div><div id="taskEmpty" class="empty hidden">ไม่พบงานที่ตรงกับตัวกรอง</div>
+</div>
+<div class="card table-card"><div class="card-head"><h2>หลักการใช้งาน</h2></div><p class="sub">รายการนี้เป็นศูนย์รวมงานตัวอย่าง ไม่ได้เปลี่ยนสถานะใบสมัคร การเงิน หรือเอกสารต้นทาง การกดดูรายละเอียดจะแสดงบริบทและขั้นตอนที่ควรตรวจสอบเท่านั้น</p><p class="sub">กองทุนสวัสดิการแสดงเฉพาะงานติดตามการเก็บเงิน ไม่มีงานยื่น ตรวจ หรืออนุมัติใบสมัคร</p><p class="sub">การกรองตามตำบลและบทบาทเป็นตัวอย่างการแสดงผล ไม่ใช่การบังคับสิทธิ์จริง ต้องตรวจ role, fund scope และ tambon scope ที่ Backend ทุกครั้ง</p></div>
+</section>
 <section id="admin" class="page hidden">
 <div class="page-head"><div><div class="eyebrow">Administration</div><h1>ตั้งค่าระบบและสิทธิ์</h1><div class="sub">กำหนดบทบาท ความสามารถ และขอบเขตการเข้าถึงอย่างชัดเจน</div></div></div>
 <div class="card">
@@ -125,7 +155,7 @@
 </div></main></div>
 <div class="modal-backdrop" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><h2 id="modalTitle">ทดลองขั้นตอนใน Sandbox</h2><p>ข้อมูลนี้เป็นข้อมูลสมมติ การกดบันทึกจะไม่ส่งข้อมูลไปยังฐานข้อมูล</p><div id="modalFields"></div><div id="modalResult"></div><div class="modal-actions"><button class="btn" id="closeModal">ปิด</button><button class="btn primary" id="runDemo">ตรวจสอบตัวอย่าง</button></div></div></div>
 <script>
-const titles={overview:"ภาพรวมระบบ",members:"ทะเบียนสมาชิก",applications:"ใบสมัครและคำร้อง",funds:"กองทุน",finance:"การเงินและรับชำระ",receipts:"ใบเสร็จและเอกสาร",reports:"รายงาน",admin:"ตั้งค่าระบบและสิทธิ์"};
+const titles={overview:"ภาพรวมระบบ",members:"ทะเบียนสมาชิก",applications:"ใบสมัครและคำร้อง",funds:"กองทุน",finance:"การเงินและรับชำระ",receipts:"ใบเสร็จและเอกสาร",reports:"รายงาน",notifications:"ศูนย์แจ้งเตือนและงานค้าง",admin:"ตั้งค่าระบบและสิทธิ์"};
 function showPage(key){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("hidden",p.id!==key));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===key));document.getElementById("crumb").textContent=titles[key]||"ภาพรวมระบบ";document.getElementById("sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
@@ -326,6 +356,36 @@ document.getElementById("runDemo").addEventListener("click",()=>{
  modalResult.innerHTML='<div class="demo-result" role="status" style="'+(tone==="error"?'background:#fff0f0;color:#a83240':'')+'">'+(tone==="error"?'⚠ ':'✓ ')+message+'<br><b>Sandbox เท่านั้น — ไม่มีการบันทึกข้อมูล</b></div>';
 });
 document.querySelectorAll(".filters input").forEach(input=>input.addEventListener("input",()=>{const table=input.closest(".card")?.querySelector("tbody");if(!table)return;const q=input.value.trim().toLowerCase();[...table.rows].forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q))}));
+
+
+const taskDetails={
+"DEMO-T001":"บริบท: คำร้องตัวอย่าง DEMO-APP-001\nขั้นตอนที่แนะนำ: ตรวจความครบถ้วนของเอกสารตาม checklist และบันทึกผลผ่านกระบวนการตรวจที่ได้รับอนุญาต\nข้อจำกัด: หน้าจอนี้ไม่เปลี่ยนสถานะคำร้อง",
+"DEMO-T002":"บริบท: คำร้องตัวอย่าง DEMO-APP-004\nขั้นตอนที่แนะนำ: ตรวจผลการพิจารณาและเหตุผลประกอบก่อนดำเนินการ\nข้อจำกัด: ผู้อนุมัติต้องมีสิทธิ์และขอบเขตตรงกับรายการ",
+"DEMO-T003":"บริบท: รายการรับชำระ DEMO-PAY-003\nขั้นตอนที่แนะนำ: ตรวจหลักฐานและยอดก่อนกระทบยอด ห้ามแก้รายการเดิมโดยไม่มีเหตุผลและ Audit",
+"DEMO-T004":"บริบท: แฟ้มสมาชิก DEMO-M003\nขั้นตอนที่แนะนำ: ตรวจรายการเอกสารที่ขาดและติดตามผ่านช่องทางที่ได้รับอนุญาต",
+"DEMO-T005":"บริบท: กองทุนสวัสดิการลาดบัวขาว\nขั้นตอนที่แนะนำ: ตรวจยอดรับและการจัดสรรเงินเท่านั้น กองทุนนี้ยังเป็น collection-only ไม่มี workflow สมัครหรืออนุมัติคำร้อง",
+"DEMO-T006":"บริบท: แฟ้มสมาชิก DEMO-M002\nขั้นตอนที่แนะนำ: ตรวจความสอดคล้องของข้อมูลกับเอกสารต้นทางในระบบที่ได้รับอนุญาต",
+"DEMO-T007":"บริบท: เอกสารตัวอย่าง DEMO-DOC-007\nสถานะ: เสร็จแล้วในชุดข้อมูลสังเคราะห์"
+};
+function filterDemoTasks(){
+ const search=(document.getElementById("taskSearch")?.value||"").trim().toLowerCase();
+ const status=document.getElementById("taskStatus")?.value||"";
+ const category=document.getElementById("taskCategory")?.value||"";
+ const tambon=document.getElementById("taskTambon")?.value||"";
+ const role=document.getElementById("taskRole")?.value||"";
+ let visible=0,pending=0,done=0;
+ document.querySelectorAll("#taskTable tbody tr[data-task]").forEach(row=>{
+  const match=(!search||row.textContent.toLowerCase().includes(search))&&(!status||row.dataset.status===status)&&(!category||row.dataset.category===category)&&(!tambon||row.dataset.tambon===tambon)&&(!role||row.dataset.role===role);
+  row.hidden=!match;
+  if(match){visible++;if(row.dataset.status==="pending")pending++;else done++;}
+ });
+ document.getElementById("taskEmpty").classList.toggle("hidden",visible!==0);
+ document.getElementById("taskPendingCount").textContent=pending;
+ document.getElementById("taskDoneCount").textContent=done;
+ document.getElementById("taskDueCount").textContent=status==="done"||category==="payment"&&tambon==="หนองรี"?"0":Math.min(3,pending);
+}
+["taskSearch","taskStatus","taskCategory","taskTambon","taskRole"].forEach(id=>document.getElementById(id)?.addEventListener(id==="taskSearch"?"input":"change",filterDemoTasks));
+document.querySelectorAll("[data-task-detail]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.taskDetail;alert(id+"\n\n"+(taskDetails[id]||"ไม่มีรายละเอียด"))}));
 
 </script>
 </body></html>
