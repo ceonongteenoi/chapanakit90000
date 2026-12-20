@@ -31,8 +31,11 @@ This is a policy-scope finding, not evidence that a specific object was accessed
 
 ## Compatibility and migration blockers
 
-- The current application still has a legacy Storage path through `sbUpload` / `sbDownload`; the upload path is derived from a key and converted into a bucket object path.
-- The complete set of upload/download call sites and historical object-key formats has not yet been inventoried.
+- The current `main/index.html` uses a legacy KV-backed blob mechanism: `tok()` stores large data-URL values in an in-memory `BLK` map and emits `@@b:<hash>` references into serialized KV state.
+- `sbPush()` uploads each pending blob through `sbUpload()` before writing the serialized KV row. `sbDownload()` is called by `blobIn()` when a KV payload contains one of those references.
+- `sbUpload()` and `sbDownload()` convert the token's colon to a slash, so the object-name grammar is `b/<hash>` for this legacy blob mechanism. The hash is derived from the payload, not from a member/application/claim/document UUID.
+- The reviewed `index.html` contains `v67_documents` in the Admin Intelligence table inventory, but no direct `v67_documents` insert/read workflow was found in that file. This is source inspection only; it does not prove there are no other writers outside `index.html`.
+- Therefore, a direct `storage.objects` → `v67_documents.storage_path` join would not authorize the current KV blob objects unless a separate metadata mapping is introduced. The complete set of other writers/readers and historical object-key formats still needs inventory.
 - It has not been established that every existing object has a corresponding `v67_documents` row or that each stored `storage_path` exactly matches the Storage object name.
 - Therefore, do not add a metadata-join policy yet: it could silently deny legitimate legacy files or strand documents without metadata.
 - V100.90 PR #89 is a separate browser-side upload hardening proposal. Its client checks do not replace server-side bucket restrictions or parent-scope authorization.
@@ -41,8 +44,9 @@ This is a policy-scope finding, not evidence that a specific object was accessed
 
 Before any policy migration:
 
-1. Inventory every writer, reader, overwrite, delete, and signed-URL path for bucket `docs`; document legacy path grammar without exporting object names or file contents.
-2. Prove the relationship between every upload path and a metadata row. Define a safe reservation flow (metadata first, upload second, compensating cleanup on failure) or a narrowly authorized server-side RPC.
+1. Inventory every writer, reader, overwrite, delete, and signed-URL path for bucket `docs`; preserve compatibility with the existing KV blob namespace `b/<hash>` without exporting object names or file contents.
+2. Decide whether legacy KV blobs and normalized `v67_documents` attachments should remain separate namespaces/buckets or be migrated through an explicit, audited mapping. Do not assume the current KV blob tokens are document IDs.
+3. For new normalized documents, prove the relationship between each upload path and a metadata row. Define a safe reservation flow (metadata first, upload second, compensating cleanup on failure) or a narrowly authorized server-side RPC.
 3. Define authorization for each parent type:
    - member document: owner/role plus member tambon scope;
    - application document: application scope and lifecycle;
