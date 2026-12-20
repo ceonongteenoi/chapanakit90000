@@ -11,7 +11,7 @@ Status: repository/source and aggregate metadata audit. No Storage object path o
 - `loadLegacyKvReadOnly()` reads legacy KV rows excluding keys matching `b:*`, then calls `blobIn()` to resolve blob references.
 - `blobIn()` calls `sbDownload()` for unresolved `@@b:<hash>` tokens. If Storage download fails, it attempts a fallback lookup from the legacy KV table.
 - `sbDownload()` requests a signed URL with a 120-second expiry. It does not make the bucket public.
-- The legacy upload function `sbUpload()` uses `x-upsert: true` and maps a token of the form `b:<hash>` to object name `b/<hash>`. The normal legacy KV write/sync path is currently disabled by the default flag; do not assume this old upload function is an active production writer.
+- The legacy upload function `sbUpload()` uses `x-upsert: true` and maps a token of the form `b:<hash>` to object name `b/<hash>`. The main source's final V100 Preview control layer forcibly sets `legacyKvDisabled=true`, replaces `sbAdminEnable` with a blocked action, and disables remote KV writes. The old upload helper remains in source but is not reachable through the guarded Admin UI in this build; do not treat it as an active production writer.
 - The source has a single shared Storage upload/download implementation in the reviewed `index.html`; no `storage.from()` or `createSignedUrl()` SDK call was found in that file.
 - The five currently deployed Edge Functions (`staff-admin`, `v67-user-admin`, `v70-sync`, `admin-users`, and `member-portal`) were inspected at their deployed source versions. No Storage API, bucket, signed-URL, upload, or download references were found in those function sources.
 - This deployed-function inspection does not prove there are no external scripts, older deployment artifacts, or future code paths outside the reviewed set.
@@ -28,7 +28,7 @@ No object names, object paths, object metadata, file contents, member rows, appl
 ## Security and compatibility conclusions
 
 1. The existing private bucket and 120-second signed-download behavior should be preserved.
-2. The legacy Admin read-only fallback is still a consumer of legacy blob references even though the normal legacy KV sync/upload path is disabled by default.
+2. The legacy Admin read-only fallback is still a consumer of legacy blob references even though the final control layer blocks the legacy KV sync/upload UI and remote KV writes.
 3. A direct `v67_documents` join policy would not authorize legacy blob references unless an explicit mapping is created. Because current document metadata is empty, adding such a policy now could break legacy file display.
 4. The old upload helper uses upsert and relies on the current INSERT/SELECT/UPDATE policy combination. Do not remove or narrow these permissions without testing the exact Storage API behavior.
 5. The V100.90 frontend MIME/size validation proposal is not equivalent to server-side bucket restrictions. Do not enable a bucket MIME allowlist until legacy read compatibility and all remaining upload workflows are inventoried.
