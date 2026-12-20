@@ -187,7 +187,7 @@ test("V102.19 distinguishes JWT app_metadata role from current database profile 
   assert.match(htmlSync, /admin\.auth\.getUser\(token\)/);
   assert.match(htmlSync, /\.from\("v67_profiles"\)[\s\S]*?\.eq\("user_id", actor\.id\)/);
   assert.match(htmlSync, /profile\.is_active !== true/);
-  assert.match(jwtProfileAudit19, /different role sources/);
+  assert.match(jwtProfileAudit19, /Two independent role sources/);
   assert.match(jwtProfileAudit19, /does not synchronize later role changes/);
   assert.match(jwtProfileAudit19, /Do not use public\.app_role\(\)/);
 });
