@@ -35,9 +35,6 @@ test("Executive and Auditor row visibility does not establish proof Storage auth
 test("void/refund state changes do not define proof retention or a complete refund event", () => {
   const payments = core.slice(core.indexOf("create table if not exists public.v67_payments"), core.indexOf("create table if not exists public.v67_claims"));
   assert.match(payments, /payment_status text not null default 'paid'\s+check \(payment_status in \('pending','paid','voided','refunded'\)\)/);
-  assert.match(payments, /payment_status text not null default 'paid'\s+check \(payment_status in \('pending','paid','voided','refunded'\)\)/);
-  assert.match(payments, /payment_status text not null default 'paid'\s+check \(payment_status in \('pending','paid','voided','refunded'\)\)/);
-  assert.match(payments, /payment_status text not null default 'paid'\s+check \(payment_status in \('pending','paid','voided','refunded'\)\)/);
   assert.doesNotMatch(payments, /refunded_at|refunded_by|refund_reason/);
   assert.match(audit, /must not cascade-delete proof metadata/i);
   assert.match(audit, /No automatic deletion in the initial rollout/i);
