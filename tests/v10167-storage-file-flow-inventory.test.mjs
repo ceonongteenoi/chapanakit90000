@@ -56,6 +56,6 @@ test("payment proof keeps the existing 900 KB PDF cap and raster image path", ()
   const proof = between("async function proofRead(", "{const pf=payForm;");
   assert.match(proof, /f\.type==='application\/pdf'/);
   assert.match(proof, /f\.size>9e5/);
-  assert.match(proof, /!\/^image\\//);
+  assert.ok(proof.includes("!/^image\\//.test(f.type)"));
   assert.match(proof, /shrink\(d,1100/);
 });
