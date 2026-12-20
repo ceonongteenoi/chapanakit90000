@@ -321,6 +321,40 @@
   <div class="demo-result" id="exActionResult">การเปลี่ยนสถานะทุกครั้งต้องมีผู้ดำเนินการและเหตุผล</div>
  </div>
 </div>
+
+<div class="card table-card" id="evidenceInvestigationCenter">
+ <div class="card-head"><div><h2>Evidence Investigation &amp; Root Cause Analysis Center</h2><div class="sub">สืบค้นสาเหตุและกำหนดมาตรการป้องกันจากเหตุผิดปกติ · ข้อมูลสังเคราะห์เท่านั้น</div></div><span class="pill amber">Sandbox</span></div>
+ <div class="notice"><div><b>ข้อจำกัดสำคัญ</b>บันทึกในหน่วยความจำเบราว์เซอร์เท่านั้น ไม่แก้ไขเหตุการณ์หรือหลักฐานต้นทาง และไม่ตัดสินความผิด AI ใช้ช่วยจัดระเบียบสมมติฐานได้เท่านั้น ห้ามใช้ชี้ขาดการกระทำผิดหรือปิดเหตุการณ์</div></div>
+ <div class="grid">
+  <div class="card"><div class="stat-top">แฟ้มสอบทานตัวอย่าง</div><div class="stat-value" id="rcaTotal">0</div><div class="stat-foot">บันทึกการสืบค้นใน Sandbox</div></div>
+  <div class="card"><div class="stat-top">รอผู้ทบทวนอิสระ</div><div class="stat-value" id="rcaIndependent">0</div><div class="stat-foot">เหตุระดับสูง/วิกฤต</div></div>
+  <div class="card"><div class="stat-top">มาตรการยังไม่ครบ</div><div class="stat-value" id="rcaActions">0</div><div class="stat-foot">ต้องระบุเจ้าของและกำหนดเวลา</div></div>
+  <div class="card"><div class="stat-top">ปิดการสืบค้น</div><div class="stat-value" id="rcaClosed">0</div><div class="stat-foot">ปิดเฉพาะแฟ้มสืบค้นจำลอง</div></div>
+ </div>
+ <div class="filters"><input id="rcaSearch" placeholder="ค้นหารหัสเหตุ / หลักฐาน / ผู้รับผิดชอบ"><select id="rcaDomain"><option value="all">ทุกสาเหตุ</option><option value="process">ช่องว่างของกระบวนการ</option><option value="technical">ระบบ/การจัดเก็บ</option><option value="handoff">การส่งมอบ/ผู้ครอบครอง</option><option value="access">สิทธิ์/การเข้าถึง</option><option value="entry">การบันทึกข้อมูล/ตัวตน</option><option value="unknown">ภายนอก/ยังไม่ทราบ</option></select><select id="rcaStatus"><option value="all">ทุกสถานะ</option><option value="draft">ร่าง</option><option value="investigating">กำลังสืบค้น</option><option value="review">รอผู้ทบทวน</option><option value="closed">ปิดแฟ้มสืบค้น</option></select></div>
+ <div class="table-wrap"><table><thead><tr><th>แฟ้มสืบค้น</th><th>เหตุการณ์อ้างอิง</th><th>สาเหตุหลักที่ตรวจ</th><th>ระดับเหตุ</th><th>สถานะ</th><th>เปิดแฟ้ม</th></tr></thead><tbody id="rcaRows"></tbody></table></div>
+ <div class="section-grid">
+  <div class="card">
+   <div class="card-head"><h2>บันทึกผลการสืบค้น</h2></div>
+   <div class="filters"><select id="rcaIncident"><option value="DEMO-EX-001">DEMO-EX-001 · ส่งมอบไม่ครบ</option><option value="DEMO-EX-002">DEMO-EX-002 · ความสมบูรณ์ผิดปกติ</option><option value="DEMO-EX-003">DEMO-EX-003 · การเข้าถึงไม่คาดหมาย</option></select><select id="rcaCause"><option value="process">ช่องว่างของกระบวนการ</option><option value="technical">ระบบ/การจัดเก็บ</option><option value="handoff">การส่งมอบ/ผู้ครอบครอง</option><option value="access">สิทธิ์/การเข้าถึง</option><option value="entry">การบันทึกข้อมูล/ตัวตน</option><option value="unknown">ภายนอก/ยังไม่ทราบ</option></select></div>
+   <label>ข้อเท็จจริงที่ยืนยันได้ (แยกจากข้อสันนิษฐาน)</label><input id="rcaFacts" placeholder="ระบุสิ่งที่มีหลักฐานรองรับ">
+   <label>สมมติฐาน / สาเหตุที่เป็นไปได้</label><input id="rcaHypothesis" placeholder="ระบุสมมติฐานและเหตุผลที่ต้องตรวจต่อ">
+   <label>ข้อมูลที่ยังไม่ทราบ / หลักฐานที่ต้องขอเพิ่ม</label><input id="rcaUnknown" placeholder="ระบุช่องว่างของข้อมูล">
+   <label>ปัจจัยร่วมและขอบเขตผลกระทบ</label><input id="rcaFactors" placeholder="ระบุปัจจัยร่วมและขอบเขตที่ได้รับผลกระทบ">
+   <label>มาตรการแก้ไขและป้องกัน (CAPA)</label><input id="rcaCapa" placeholder="ระบุการแก้ไขเฉพาะหน้าและป้องกันการเกิดซ้ำ">
+   <div class="filters"><input id="rcaInvestigator" placeholder="ผู้สืบค้น"><input id="rcaReviewer" placeholder="ผู้ทบทวนอิสระ (คนละคน)"></div>
+   <div class="filters"><input id="rcaOwner" placeholder="เจ้าของมาตรการ"><input id="rcaDue" type="date" aria-label="กำหนดเสร็จมาตรการ"></div>
+   <div class="filters"><select id="rcaNewStatus"><option value="draft">ร่าง</option><option value="investigating">กำลังสืบค้น</option><option value="review">รอผู้ทบทวน</option><option value="closed">ปิดแฟ้มสืบค้น</option></select><input id="rcaReason" placeholder="เหตุผล/อ้างอิงการบันทึก"></div>
+   <button class="btn primary" id="rcaSave">บันทึกบันทึกสืบค้นจำลอง</button>
+   <div class="demo-result" id="rcaResult">ต้องระบุผู้สืบค้นและเหตุผลทุกครั้ง · แฟ้มระดับสูง/วิกฤตต้องมีผู้ทบทวนอิสระ</div>
+  </div>
+  <div class="card">
+   <div class="card-head"><h2>แฟ้มสืบค้นและประวัติ</h2></div>
+   <div id="rcaDetail" class="demo-result">เลือกแฟ้มจากรายการเพื่อดูบันทึกและประวัติ</div>
+   <div class="profile-section"><b>หลักการวิเคราะห์</b><p>แยกข้อเท็จจริง / สมมติฐาน / สิ่งที่ยังไม่ทราบให้ชัดเจน ใช้ 5 Whys หรือ Fishbone เป็นเครื่องมือช่วยคิดได้ แต่ไม่ใช้แทนหลักฐานและการทบทวนโดยมนุษย์</p><p>มาตรการ CAPA ต้องมีผู้รับผิดชอบ กำหนดเวลา และการตรวจประสิทธิผลภายหลัง</p></div>
+  </div>
+ </div>
+</div>
 </div></div></section>
 <div class="footer-note">Parallel Rebuild V1 · Sandbox UI · Synthetic data only · Not connected to Production</div>
 </div></main></div>
@@ -800,6 +834,40 @@ document.getElementById("exAdvance").addEventListener("click",()=>{
 });
 ["exSearch","exFilterSeverity","exFilterStatus","exFilterScope"].forEach(id=>document.getElementById(id).addEventListener("input",renderEx));
 renderEx();selectEx("DEMO-EX-001");
+
+
+const rcaItems=[
+ {id:"DEMO-RCA-001",incident:"DEMO-EX-001",domain:"handoff",status:"investigating",facts:"บันทึกตัวอย่างระบุว่าการส่งมอบหลักฐานมีข้อมูลไม่ครบ",hypothesis:"อาจมีขั้นตอนยืนยันการรับมอบไม่ครบถ้วน",unknown:"ยังไม่มีหลักฐานยืนยันการรับมอบจากทั้งสองฝ่าย",factors:"แบบฟอร์มส่งมอบและการรับทราบ",capa:"ทบทวนรายการตรวจรับและกำหนดการยืนยันสองฝ่าย",investigator:"ผู้สืบค้นตัวอย่าง",reviewer:"",owner:"เจ้าของกระบวนการตัวอย่าง",due:"",reason:"เริ่มต้นแฟ้มสืบค้นจำลอง",at:new Date().toLocaleString("th-TH"),history:[]},
+ {id:"DEMO-RCA-002",incident:"DEMO-EX-002",domain:"technical",status:"review",facts:"มีรายงานผลตรวจความสมบูรณ์ผิดปกติในข้อมูลตัวอย่าง",hypothesis:"อาจเกี่ยวข้องกับกระบวนการจัดเก็บหรือการโอนย้าย",unknown:"ยังไม่มีผลตรวจจากระบบต้นทางและปลายทาง",factors:"เส้นทางจัดเก็บและการสำรองข้อมูล",capa:"ตรวจสอบกระบวนการจัดเก็บและทดสอบการตรวจสอบซ้ำ",investigator:"ผู้สืบค้นตัวอย่าง",reviewer:"ผู้ทบทวนอิสระตัวอย่าง",owner:"เจ้าของระบบตัวอย่าง",due:"",reason:"รอทบทวนข้อมูลตัวอย่าง",at:new Date().toLocaleString("th-TH"),history:[]},
+ {id:"DEMO-RCA-003",incident:"DEMO-EX-003",domain:"access",status:"draft",facts:"มีรายการแจ้งเตือนการเข้าถึงที่ไม่คาดหมายในชุดข้อมูลจำลอง",hypothesis:"อาจเกิดจากการกำหนดขอบเขตสิทธิ์ไม่ตรงกับงาน",unknown:"ยังไม่ยืนยันตัวตนและเหตุผลการเข้าถึง",factors:"การกำหนดบทบาทและการทบทวนสิทธิ์",capa:"ทบทวนสิทธิ์ตามหน้าที่และเพิ่มการตรวจสอบขอบเขตก่อนอนุญาต",investigator:"",reviewer:"",owner:"",due:"",reason:"",at:new Date().toLocaleString("th-TH"),history:[]}
+];
+let rcaSelectedId="";
+const rcaDomainLabel={process:"ช่องว่างของกระบวนการ",technical:"ระบบ/การจัดเก็บ",handoff:"การส่งมอบ/ผู้ครอบครอง",access:"สิทธิ์/การเข้าถึง",entry:"การบันทึกข้อมูล/ตัวตน",unknown:"ภายนอก/ยังไม่ทราบ"};
+const rcaStatusLabel={draft:"ร่าง",investigating:"กำลังสืบค้น",review:"รอผู้ทบทวน",closed:"ปิดแฟ้มสืบค้น"};
+function renderRca(){
+ const q=document.getElementById("rcaSearch").value.trim().toLowerCase(),domain=document.getElementById("rcaDomain").value,status=document.getElementById("rcaStatus").value,body=document.getElementById("rcaRows");body.replaceChildren();
+ const visible=rcaItems.filter(x=>(domain==="all"||x.domain===domain)&&(status==="all"||x.status===status)&&[x.id,x.incident,x.investigator,x.reviewer,x.owner,x.facts,x.hypothesis].join(" ").toLowerCase().includes(q));
+ visible.forEach(x=>{const tr=document.createElement("tr");[x.id,x.incident,rcaDomainLabel[x.domain],x.incident==="DEMO-EX-002"?"วิกฤต":x.incident==="DEMO-EX-001"?"สูง":"ปานกลาง",rcaStatusLabel[x.status]].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});const td=document.createElement("td"),b=document.createElement("button");b.className="btn";b.textContent="เปิดแฟ้ม";b.addEventListener("click",()=>selectRca(x.id));td.appendChild(b);tr.appendChild(td);body.appendChild(tr);});
+ if(!visible.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="ไม่พบแฟ้มสืบค้น";tr.appendChild(td);body.appendChild(tr);}
+ document.getElementById("rcaTotal").textContent=rcaItems.length;document.getElementById("rcaIndependent").textContent=rcaItems.filter(x=>(x.incident==="DEMO-EX-001"||x.incident==="DEMO-EX-002")&&(!x.reviewer||x.reviewer===x.investigator)&&x.status!=="closed").length;document.getElementById("rcaActions").textContent=rcaItems.filter(x=>!x.owner||!x.due||!x.capa).length;document.getElementById("rcaClosed").textContent=rcaItems.filter(x=>x.status==="closed").length;
+}
+function selectRca(id){
+ const x=rcaItems.find(v=>v.id===id);if(!x)return;rcaSelectedId=id;
+ const box=document.getElementById("rcaDetail");box.replaceChildren();
+ [["แฟ้ม",x.id],["เหตุการณ์ต้นทาง",x.incident],["ประเภทสาเหตุ",rcaDomainLabel[x.domain]],["ข้อเท็จจริง",x.facts],["สมมติฐาน",x.hypothesis],["ยังไม่ทราบ",x.unknown],["ปัจจัยร่วม/ผลกระทบ",x.factors],["CAPA",x.capa],["ผู้สืบค้น",x.investigator],["ผู้ทบทวนอิสระ",x.reviewer],["เจ้าของมาตรการ",x.owner],["กำหนดเสร็จ",x.due],["สถานะ",rcaStatusLabel[x.status]],["เหตุผล",x.reason]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+(v||"—");box.appendChild(p);});
+ const h=document.createElement("p");h.textContent="ประวัติเพิ่มเติม: "+(x.history.length?x.history.map(v=>v.actor+" · "+v.reason+" · "+v.at).join(" | "):"ยังไม่มี");box.appendChild(h);
+}
+document.getElementById("rcaSave").addEventListener("click",()=>{
+ const incident=document.getElementById("rcaIncident").value,investigator=document.getElementById("rcaInvestigator").value.trim(),reviewer=document.getElementById("rcaReviewer").value.trim(),reason=document.getElementById("rcaReason").value.trim(),status=document.getElementById("rcaNewStatus").value,existing=rcaItems.find(x=>x.id===rcaSelectedId),severityHigh=incident==="DEMO-EX-001"||incident==="DEMO-EX-002",result=document.getElementById("rcaResult");
+ if(!investigator||!reason){result.textContent="กรุณาระบุผู้สืบค้นและเหตุผล";return;}
+ if(severityHigh&&status==="closed"&&(!reviewer||reviewer===investigator)){result.textContent="เหตุระดับสูง/วิกฤตต้องมีผู้ทบทวนอิสระที่ไม่ใช่ผู้สืบค้นก่อนปิดแฟ้ม";return;}
+ const record=existing||{id:"DEMO-RCA-"+String(rcaItems.length+1).padStart(3,"0"),history:[],at:new Date().toLocaleString("th-TH")};
+ Object.assign(record,{incident,domain:document.getElementById("rcaCause").value,status,facts:document.getElementById("rcaFacts").value.trim(),hypothesis:document.getElementById("rcaHypothesis").value.trim(),unknown:document.getElementById("rcaUnknown").value.trim(),factors:document.getElementById("rcaFactors").value.trim(),capa:document.getElementById("rcaCapa").value.trim(),investigator,reviewer,owner:document.getElementById("rcaOwner").value.trim(),due:document.getElementById("rcaDue").value,reason});
+ record.history.push({actor:investigator,reason,status,at:new Date().toLocaleString("th-TH")});if(!existing)rcaItems.push(record);
+ rcaSelectedId=record.id;renderRca();selectRca(record.id);result.textContent=record.id+" · บันทึกแฟ้มสืบค้นจำลองแล้ว · ไม่เปลี่ยนเหตุการณ์หรือหลักฐานต้นทาง";
+});
+["rcaSearch","rcaDomain","rcaStatus"].forEach(id=>document.getElementById(id).addEventListener("input",renderRca));
+renderRca();selectRca("DEMO-RCA-001");
 
 </script>
 </body></html>
