@@ -177,6 +177,27 @@ Gaps:
 9. Run API and RLS negative tests as separate authenticated test users for all four tambons, Admin, Executive, Registrar, Treasurer, Collector, Auditor and Member; include direct Data API, Edge Function and Storage routes.
 10. Only after non-production proof, request separate approval for staging. Production writes, Preview, Merge and Deploy remain separately gated.
 
-## 7. Release decision
+
+
+## 8. Supabase advisor results (20 Dec 2026)
+
+Security advisor:
+- **12 INFO findings** report RLS-enabled tables without policies in `maintenance_backup`. A separate schema privilege check returned `USAGE=false` for `anon`, `authenticated` and `service_role` on that schema. These appear isolated from those API roles in the inspected grants; preserve the restriction and verify no exposed schema configuration changes.
+- **1 WARN**: `public.v67_admin_correct_member_fund_relationship(...)` is a `SECURITY DEFINER` function executable by `authenticated`. Its body was inspected: it checks `auth.uid()`, active Admin role from `v67_profiles`, a 10–1000 character reason, expected old relationship identity, row lock, active target fund, and appends chained audit events in the same transaction. These controls reduce risk but do not remove the exposed RPC surface. Prefer moving the privileged operation behind a non-exposed trusted boundary or tightly restricting EXECUTE and testing all negative cases.
+- **1 WARN**: leaked-password protection is disabled in Supabase Auth. Enable after reviewing the user-facing password policy and account recovery impact.
+
+Performance advisor:
+- **12 INFO** findings concern missing primary keys in `maintenance_backup` snapshot tables; the backup schema is not usable by anon/authenticated/service_role in the privilege check.
+- **27 INFO** unused-index findings were reported. Do not drop indexes from one snapshot alone; confirm a representative usage window, query plans, and write cost before considering cleanup.
+
+The advisor findings are separate from the direct P0 application release blockers. No advisor remediation was applied.
+
+## 9. Additional verification notes
+
+- Supabase documentation confirms `verify_jwt=false` disables the platform JWT check; a handler that intentionally supports a custom session must authenticate every request itself. The `member-portal` and `admin-users` handlers do perform their own checks, but remain subject to the branch-specific controls described above.
+- `maintenance_backup` schema USAGE was false for anon, authenticated and service_role in the read-only check; its advisor warnings should not be confused with public-schema exposure.
+- The public SECURITY DEFINER correction RPC is a deliberate Admin-only operation by its function body, but the advisor warning remains until the exposed function boundary is redesigned or its execute privileges are tightened and re-tested.
+
+## 10. Release decision
 
 **Rebuild V1 is not ready for live backend connection.** The highest blockers are Storage object scope, generic workflow status writes, financial hard-delete policies, and broad PII projections. This audit does not authorize or perform changes to the live Supabase project.
