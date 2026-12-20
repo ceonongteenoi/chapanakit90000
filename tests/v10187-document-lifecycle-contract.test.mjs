@@ -11,9 +11,9 @@ test("normalized document metadata has exactly one parent and cascading parent f
   const end = core.indexOf("\n);", start);
   assert.ok(end > start);
   const table = core.slice(start, end);
-  assert.match(table, /member_id uuid references public\.members\(id\) on delete cascade/i);
-  assert.match(table, /application_id uuid references public\.applications\(id\) on delete cascade/i);
-  assert.match(table, /claim_id uuid references public\.claims\(id\) on delete cascade/i);
+  assert.match(table, /member_id uuid references public\.v67_members\(id\) on delete cascade/i);
+  assert.match(table, /application_id uuid references public\.v67_applications\(id\) on delete cascade/i);
+  assert.match(table, /claim_id uuid references public\.v67_claims\(id\) on delete cascade/i);
   assert.match(table, /check\s*\(num_nonnulls\(member_id,application_id,claim_id\)=1\)/i);
 });
 
