@@ -35,3 +35,16 @@ Do not set the feature flag to true until:
 4. A separate explicit authorization is given to enable the feature and deploy the application.
 
 The existing application remains in read-only recovery mode in Production. This UI branch must not be merged/deployed as an implicit authorization to activate writes.
+
+
+## Additional Production privilege gate — 2026-12-20
+
+Read-only Production catalog inspection confirms V101.60 and V101.63 are applied. The V2 RPC has the intended EXECUTE boundary: authenticated only; anon and service_role denied.
+
+However, the legacy six-argument `public.v67_admin_correct_member_fund_relationship` still has `service_role` EXECUTE. Production's `pg_default_acl` for `postgres`-owned functions in `public` grants EXECUTE to anon, authenticated, and service_role. V101.55, V101.60, and V101.63 revoke the legacy function from public, anon, and authenticated, but omit service_role. The V101.61 catalog test expects service_role denial, so the Production catalog currently does not satisfy that assertion.
+
+The legacy function body still requires `auth.uid()` and an active Admin. The observed grant is not proof of an authentication bypass, but it violates the intended least-privilege contract.
+
+**Required before activation:** add a forward-only corrective migration revoking EXECUTE on the legacy six-argument function from `public`, `anon`, `authenticated`, and `service_role`; add a regression fixture that reproduces Supabase's default function ACL; then re-run the Production catalog checks. Do not change global default privileges.
+
+No corrective SQL was applied during this inspection. Keep `V10164_ADMIN_CORRECTION_ENABLED=false` until the grant is corrected and verified.
