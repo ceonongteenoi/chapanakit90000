@@ -666,3 +666,29 @@
 | GOV-18 | Attempt production use without server identity, scope, authority, evidence verification, and immutable audit | Fails closed; Sandbox approval is not treated as a real approval |
 
 หมายเหตุ: GOV-01 ถึง GOV-17 เป็นการตรวจสอบ UI Sandbox ด้วยข้อมูลสังเคราะห์; GOV-18 ต้องทดสอบ Backend และระบบสิทธิ์จริงก่อนเปิดใช้งาน.
+
+
+## AUTH. Approval Authority Matrix & Delegation
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| AUTH-01 | Create a delegation without delegator, delegate, dates, or reason | Rejects incomplete request |
+| AUTH-02 | Set delegator and delegate to the same account | Rejects request |
+| AUTH-03 | Set end date before start date | Rejects request |
+| AUTH-04 | Submit a delegation whose end date is already past | Rejects request |
+| AUTH-05 | Approve a request as its delegator | Rejects approval |
+| AUTH-06 | Approve a request as its delegate | Rejects approval |
+| AUTH-07 | Approve an expired delegation | Rejects approval |
+| AUTH-08 | Approve a request in an invalid lifecycle state | Rejects transition |
+| AUTH-09 | Reject a delegation without a reason | Rejects decision |
+| AUTH-10 | Reject a request as its own delegator | Rejects decision |
+| AUTH-11 | Revoke a delegation that is not active | Rejects transition |
+| AUTH-12 | Revoke an active delegation as an unrelated actor | Rejects action |
+| AUTH-13 | Revoke an active delegation by delegator or authorized Admin | Appends revocation event with reason |
+| AUTH-14 | Delegate a scope wider than delegator's server-verified scope | Production rejects request |
+| AUTH-15 | Delegate a capability the delegate's base role does not possess | Production rejects request; delegation cannot elevate role |
+| AUTH-16 | Use delegation outside its fund/tambon or effective date | Authorization denied |
+| AUTH-17 | Attempt to bypass requester/investigator/CAPA-owner separation of duties | Authorization denied |
+| AUTH-18 | Use Admin or delegation to bypass dual approval for high/critical requests | Authorization denied unless approved authority matrix is satisfied |
+
+หมายเหตุ: AUTH-01 ถึง AUTH-13 เป็นการทดสอบ UI Sandbox ด้วยข้อมูลสังเคราะห์; AUTH-14 ถึง AUTH-18 ต้องทดสอบ Backend, server-derived scope, role authority, audit และ separation-of-duties ก่อน Production.
