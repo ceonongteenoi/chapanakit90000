@@ -4,7 +4,7 @@ Status: repository-only safety inventory. This is not a migration runner and app
 
 ## Why this gate is necessary
 
-The repository contains 48 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
+The repository contains 49 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
 
 ## Migration classes
 
@@ -32,7 +32,8 @@ The regression test classifies every migration path into exactly one of:
 
 | Migration | Classification | Reason |
 |---|---|---|
-| `20261220120000_v10160_nonforgeable_member_fund_correction.sql` | schema_or_policy | Adds a private transaction-bound one-use capability and an Admin correction RPC. Candidate only; tested in disposable PostgreSQL 17 and not approved for Production. |
+| `20261220120000_v10160_nonforgeable_member_fund_correction.sql
+- `20261220133000_v10163_admin_correction_idempotency.sql` — schema/policy candidate; disposable PostgreSQL 17 CI only until separately approved.` | schema_or_policy | Adds a private transaction-bound one-use capability and an Admin correction RPC. Candidate only; tested in disposable PostgreSQL 17 and not approved for Production. |
 
 ## Runtime harness blockers discovered
 
