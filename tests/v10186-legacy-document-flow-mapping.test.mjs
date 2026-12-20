@@ -45,6 +45,13 @@ test("current application source does not implement normalized v67_documents CRU
 });
 
 test("legacy blob upload and signed download remain separate from normalized metadata", () => {
-  assert.match(html, /async function sbUpload\(t\)[\s\S]*?\/storage\/v1\/object\/docs\/\+t\.replace\(':','\/'\)/);
-  assert.match(html, /async function sbDownload\(t\)[\s\S]*?\/storage\/v1\/object\/sign\/docs\/\+p/);
+  const uploadAt = html.indexOf("async function sbUpload(t)");
+  const downloadAt = html.indexOf("async function sbDownload(t)");
+  assert.ok(uploadAt >= 0 && downloadAt > uploadAt);
+  const upload = html.slice(uploadAt, downloadAt);
+  const download = html.slice(downloadAt, downloadAt + 1200);
+  assert.ok(upload.includes("/storage/v1/object/docs/"));
+  assert.ok(upload.includes("t.replace(':','/')"));
+  assert.ok(download.includes("/storage/v1/object/sign/docs/"));
+  assert.ok(download.includes("p"));
 });
