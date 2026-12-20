@@ -1,6 +1,6 @@
 # V102.21 — Payment-proof file format and size compatibility audit
 
-Status: source-derived compatibility audit only. No accepted-format policy, size limit, client code, server endpoint, Storage bucket/policy, schema, Production data, Preview, or deployment is changed.
+Status: source-derived compatibility audit plus user-confirmed format decision. The approved allowlist is recorded below; no size limit, client code, server endpoint, Storage bucket/policy, schema, Production data, Preview, or deployment is changed.
 
 ## 1. Sources reviewed
 
@@ -39,7 +39,7 @@ Do not reinterpret the 450,000-character data URL threshold as 450 KB, 450,000 b
 
 ## 4. Compatibility recommendation for the new normalized proof flow
 
-Do not silently narrow the current broad `image/*` behavior without a user-approved format decision and compatibility checks. A future explicit allowlist such as JPEG, PNG, WebP, and PDF may be easier to validate server-side, but it could exclude currently accepted HEIC/HEIF, GIF, TIFF, or other image types. No such allowlist is approved by this audit.
+**User-confirmed format decision — option A:** the normalized payment-proof flow is to accept JPEG, PNG, WebP, and PDF only. HEIC/HEIF, GIF, TIFF, and other unsupported formats are rejected with a clear Thai-language explanation; do not silently accept or convert them server-side. This is a forward-looking policy for the normalized flow and does not rewrite legacy records or claim that all existing legacy files use these formats.
 
 The normalized endpoint must inspect actual bytes, verify file signatures and MIME consistency, reject empty/malformed content, calculate SHA-256 over the accepted bytes, and enforce separate limits for:
 1. original bytes received from the browser;
@@ -50,11 +50,11 @@ Client-side resize is a usability/compatibility step only. It cannot replace ser
 
 ## 5. Decisions still required
 
-1. Which exact proof formats should be accepted: keep broad image compatibility or explicitly limit to JPEG/PNG/WebP plus PDF?
-2. What maximum source-file size should apply to images?
-3. Should the existing 900,000-byte PDF source cap be retained, increased, or replaced?
-4. What maximum final stored-object size should apply after image processing?
-5. Should unsupported image formats be rejected with a Thai explanation or converted server-side after safe decoding?
+1. What maximum source-file size should apply to images?
+2. Should the existing 900,000-byte PDF source cap be retained, increased, or replaced?
+3. What maximum final stored-object size should apply after image processing?
+
+The accepted formats and unsupported-format behavior are resolved by the user's selection of option A. Do not infer any size limit from the legacy 900,000-byte PDF cap or 450,000-character data-URL threshold.
 
 These decisions are separate from the already confirmed versioning rule: one active proof per payment, with superseded versions retained.
 
