@@ -120,3 +120,12 @@ The following is the target for a separately reviewed migration. It intentionall
 8. Admin retains cross-tambon operational authority through the audited command boundary, not by bypassing audit or immutability.
 
 These are design acceptance criteria only. No migration should be generated until the central-fund operating rule, permitted lifecycle transitions, and exceptional correction authority are explicitly approved.
+
+
+## Branch-only containment update — 2026-12-20
+
+The repository branch now fails closed in the generic `v70-sync` guard for **all** `member_fund` and `beneficiary` operations (insert, update, delete), because the inspected Production trigger inventory does not show row-audit triggers for these relationship tables. It also blocks generic member lifecycle/tambon changes and all application writes pending dedicated workflows.
+
+This is only a source-level containment measure. It does not change deployed Edge Functions, direct PostgREST grants, RLS policies, or service-role writers. In particular, the known direct-table member-fund gaps above remain: identity reassignment within the same tambon, inactive-fund assignment, and hard delete. The beneficiary table's direct-table write scope and delete policy also remain governed by the deployed catalog, not this branch guard.
+
+The stricter source guard temporarily disables legitimate relationship maintenance through this Sync route. Do not re-enable these operations until the database-owned audited workflow, audit trigger coverage, fund-active checks, immutable identity rules, and direct-API tests are implemented. This update does not authorize a Production migration or deployment.
