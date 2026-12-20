@@ -107,46 +107,6 @@
   </tbody></table></div></div>
  </div>
  
-<div class="card table-card" id="governanceApprovalCenter">
- <div class="card-head"><div><h2>Governance &amp; Approval Workflow Center</h2><div class="sub">ศูนย์กำกับดูแลคำขออนุมัติ เชื่อมโยง Incident, RCA และ CAPA · ข้อมูลสังเคราะห์</div></div><span class="pill amber">Sandbox</span></div>
- <div class="notice"><span>ⓘ</span><div><b>การอนุมัติจำลองเท่านั้น</b>สถานะและประวัติถูกเก็บในหน่วยความจำของเบราว์เซอร์ ไม่ใช่สิทธิ์อนุมัติจริง และไม่เปลี่ยนสถานะ Incident, RCA หรือ CAPA ต้นทาง</div></div>
- <div class="grid">
-  <div class="card"><div class="stat-top">คำขอทั้งหมด</div><div class="stat-value" id="govTotal">0</div><div class="stat-foot">รายการใน Sandbox</div></div>
-  <div class="card"><div class="stat-top">รอพิจารณา</div><div class="stat-value" id="govPending">0</div><div class="stat-foot">ส่งคำขอแล้ว / อยู่ระหว่างตรวจ</div></div>
-  <div class="card"><div class="stat-top">อนุมัติ</div><div class="stat-value" id="govApproved">0</div><div class="stat-foot">ไม่ใช่การอนุมัติในระบบจริง</div></div>
-  <div class="card"><div class="stat-top">ต้องแก้ไข / ไม่อนุมัติ</div><div class="stat-value" id="govReturned">0</div><div class="stat-foot">ต้องติดตามตามเหตุผล</div></div>
- </div>
- <div class="profile-section"><b>สร้างคำขอกำกับดูแล</b>
-  <div class="filters" style="margin-top:10px">
-   <select id="govType" aria-label="ประเภทคำขอ"><option value="RCA_REVIEW">ทบทวนผล RCA</option><option value="CAPA_APPROVAL">อนุมัติแผน CAPA</option><option value="CAPA_EFFECTIVENESS">รับรองผลประสิทธิผล CAPA</option><option value="INCIDENT_CLOSURE_RECOMMENDATION">เสนอปิดเหตุการณ์ (ไม่ปิดจริง)</option></select>
-   <select id="govScope" aria-label="ขอบเขตกองทุน"><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select>
-   <select id="govSeverity" aria-label="ระดับความรุนแรง"><option value="low">ต่ำ</option><option value="medium">ปานกลาง</option><option value="high">สูง</option><option value="critical">วิกฤต</option></select>
-  </div>
-  <div class="filters">
-   <input id="govIncident" placeholder="รหัส Incident เช่น DEMO-EX-001" aria-label="รหัส Incident">
-   <input id="govRca" placeholder="รหัส RCA (ถ้ามี)" aria-label="รหัส RCA">
-   <input id="govCapa" placeholder="รหัส CAPA (ถ้ามี)" aria-label="รหัส CAPA">
-  </div>
-  <div class="filters">
-   <input id="govTitle" placeholder="หัวข้อคำขอ" aria-label="หัวข้อคำขอ">
-   <input id="govRequester" placeholder="ผู้ร้องขอ / ผู้จัดทำ" aria-label="ผู้ร้องขอ">
-   <input id="govInvestigator" placeholder="ผู้สอบสวน (ถ้ามี)" aria-label="ผู้สอบสวน">
-   <input id="govOwner" placeholder="เจ้าของ CAPA (ถ้ามี)" aria-label="เจ้าของ CAPA">
-  </div>
-  <div class="filters"><input id="govCriteria" placeholder="เกณฑ์/ประเด็นที่ต้องพิจารณา" aria-label="เกณฑ์การพิจารณา"><input id="govEvidence" placeholder="เลขอ้างอิงหลักฐาน (ถ้ามี)" aria-label="หลักฐานอ้างอิง"><input id="govCreateReason" placeholder="เหตุผลที่เสนอคำขอ" aria-label="เหตุผลที่เสนอคำขอ"></div>
-  <button class="btn primary" id="govCreate">＋ บันทึกคำขอร่าง</button><span id="govCreateResult" class="sub" aria-live="polite"></span>
- </div>
- <div class="profile-section"><b>คิวคำขอและการตัดสินใจ</b>
-  <div class="filters" style="margin-top:10px"><input id="govSearch" placeholder="ค้นหารหัส / Incident / RCA / CAPA / หัวข้อ" aria-label="ค้นหาคำขอ"><select id="govStatus"><option value="all">ทุกสถานะ</option><option value="draft">ร่าง</option><option value="submitted">ส่งแล้ว</option><option value="in_review">กำลังพิจารณา</option><option value="approved">อนุมัติ</option><option value="rejected">ไม่อนุมัติ</option><option value="changes">ขอแก้ไข</option></select><select id="govScopeFilter"><option value="all">ทุกขอบเขต</option><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select></div>
-  <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ประเภท</th><th>เรื่อง</th><th>เชื่อมโยง</th><th>ขอบเขต</th><th>สถานะ</th><th>ดำเนินการ</th></tr></thead><tbody id="govRows"></tbody></table></div>
- </div>
- <div class="profile-section"><b>ดำเนินการกับคำขอที่เลือก</b>
-  <div class="filters" style="margin-top:10px"><select id="govAction"><option value="submit">ส่งเข้าคิว</option><option value="review">เริ่มพิจารณา</option><option value="approve">อนุมัติ</option><option value="reject">ไม่อนุมัติ</option><option value="changes">ขอแก้ไข</option><option value="resubmit">ส่งกลับเข้าพิจารณา</option></select><input id="govActor" placeholder="ผู้ดำเนินการ" aria-label="ผู้ดำเนินการ"><input id="govDecisionEvidence" placeholder="หลักฐาน / เอกสารอ้างอิง" aria-label="หลักฐานประกอบการตัดสินใจ"><input id="govDecisionReason" placeholder="เหตุผล / ความเห็น" aria-label="เหตุผลการตัดสินใจ"><button class="btn primary" id="govApply">บันทึกการดำเนินการ</button></div>
-  <div id="govDetail" class="demo-result">เลือกรายการจากคิวเพื่อดูรายละเอียดและประวัติ</div>
- </div>
- <div class="profile-section"><b>หลักควบคุม</b><p>ผู้ร้องขอห้ามอนุมัติคำขอของตนเอง ผู้สอบสวนห้ามรับรองผล RCA ของตนเอง เจ้าของ CAPA ห้ามอนุมัติแผนหรือรับรองผล CAPA ของตนเอง กรณีความรุนแรงสูง/วิกฤตต้องมีผู้ทบทวนอิสระและหลักฐานที่ตรวจสอบได้ การอนุมัติทุกประเภทต้องมีเหตุผลและขอบเขตชัดเจน</p><p>สถานะ “เสนอปิดเหตุการณ์” เป็นเพียงข้อเสนอ ไม่ปิด Incident จริง การอนุมัติในหน้านี้ไม่แก้ไขข้อมูลต้นทางและไม่แทนการอนุมัติจาก Backend</p></div>
-</div>
-
 <div class="footer-note">ไม่มีการเปิดเผยเลขบัตรประชาชนหรือข้อมูลผู้รับผลประโยชน์ · รายงานจริงต้องใช้ข้อมูลต้นทางและสิทธิ์ฝั่ง Server</div>
 </div>
 <div class="card table-card" id="financeReportPanel">
@@ -433,7 +393,48 @@
   </div>
  </div>
 </div>
-</div></div></section>
+</div></div>
+<div class="card table-card" id="governanceApprovalCenter">
+ <div class="card-head"><div><h2>Governance &amp; Approval Workflow Center</h2><div class="sub">ศูนย์กำกับดูแลคำขออนุมัติ เชื่อมโยง Incident, RCA และ CAPA · ข้อมูลสังเคราะห์</div></div><span class="pill amber">Sandbox</span></div>
+ <div class="notice"><span>ⓘ</span><div><b>การอนุมัติจำลองเท่านั้น</b>สถานะและประวัติถูกเก็บในหน่วยความจำของเบราว์เซอร์ ไม่ใช่สิทธิ์อนุมัติจริง และไม่เปลี่ยนสถานะ Incident, RCA หรือ CAPA ต้นทาง</div></div>
+ <div class="grid">
+  <div class="card"><div class="stat-top">คำขอทั้งหมด</div><div class="stat-value" id="govTotal">0</div><div class="stat-foot">รายการใน Sandbox</div></div>
+  <div class="card"><div class="stat-top">รอพิจารณา</div><div class="stat-value" id="govPending">0</div><div class="stat-foot">ส่งคำขอแล้ว / อยู่ระหว่างตรวจ</div></div>
+  <div class="card"><div class="stat-top">อนุมัติ</div><div class="stat-value" id="govApproved">0</div><div class="stat-foot">ไม่ใช่การอนุมัติในระบบจริง</div></div>
+  <div class="card"><div class="stat-top">ต้องแก้ไข / ไม่อนุมัติ</div><div class="stat-value" id="govReturned">0</div><div class="stat-foot">ต้องติดตามตามเหตุผล</div></div>
+ </div>
+ <div class="profile-section"><b>สร้างคำขอกำกับดูแล</b>
+  <div class="filters" style="margin-top:10px">
+   <select id="govType" aria-label="ประเภทคำขอ"><option value="RCA_REVIEW">ทบทวนผล RCA</option><option value="CAPA_APPROVAL">อนุมัติแผน CAPA</option><option value="CAPA_EFFECTIVENESS">รับรองผลประสิทธิผล CAPA</option><option value="INCIDENT_CLOSURE_RECOMMENDATION">เสนอปิดเหตุการณ์ (ไม่ปิดจริง)</option></select>
+   <select id="govScope" aria-label="ขอบเขตกองทุน"><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select>
+   <select id="govSeverity" aria-label="ระดับความรุนแรง"><option value="low">ต่ำ</option><option value="medium">ปานกลาง</option><option value="high">สูง</option><option value="critical">วิกฤต</option></select>
+  </div>
+  <div class="filters">
+   <input id="govIncident" placeholder="รหัส Incident เช่น DEMO-EX-001" aria-label="รหัส Incident">
+   <input id="govRca" placeholder="รหัส RCA (ถ้ามี)" aria-label="รหัส RCA">
+   <input id="govCapa" placeholder="รหัส CAPA (ถ้ามี)" aria-label="รหัส CAPA">
+  </div>
+  <div class="filters">
+   <input id="govTitle" placeholder="หัวข้อคำขอ" aria-label="หัวข้อคำขอ">
+   <input id="govRequester" placeholder="ผู้ร้องขอ / ผู้จัดทำ" aria-label="ผู้ร้องขอ">
+   <input id="govInvestigator" placeholder="ผู้สอบสวน (ถ้ามี)" aria-label="ผู้สอบสวน">
+   <input id="govOwner" placeholder="เจ้าของ CAPA (ถ้ามี)" aria-label="เจ้าของ CAPA">
+  </div>
+  <div class="filters"><input id="govCriteria" placeholder="เกณฑ์/ประเด็นที่ต้องพิจารณา" aria-label="เกณฑ์การพิจารณา"><input id="govEvidence" placeholder="เลขอ้างอิงหลักฐาน (ถ้ามี)" aria-label="หลักฐานอ้างอิง"><input id="govCreateReason" placeholder="เหตุผลที่เสนอคำขอ" aria-label="เหตุผลที่เสนอคำขอ"></div>
+  <button class="btn primary" id="govCreate">＋ บันทึกคำขอร่าง</button><span id="govCreateResult" class="sub" aria-live="polite"></span>
+ </div>
+ <div class="profile-section"><b>คิวคำขอและการตัดสินใจ</b>
+  <div class="filters" style="margin-top:10px"><input id="govSearch" placeholder="ค้นหารหัส / Incident / RCA / CAPA / หัวข้อ" aria-label="ค้นหาคำขอ"><select id="govStatus"><option value="all">ทุกสถานะ</option><option value="draft">ร่าง</option><option value="submitted">ส่งแล้ว</option><option value="in_review">กำลังพิจารณา</option><option value="approved">อนุมัติ</option><option value="rejected">ไม่อนุมัติ</option><option value="changes">ขอแก้ไข</option></select><select id="govScopeFilter"><option value="all">ทุกขอบเขต</option><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select></div>
+  <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ประเภท</th><th>เรื่อง</th><th>เชื่อมโยง</th><th>ขอบเขต</th><th>สถานะ</th><th>ดำเนินการ</th></tr></thead><tbody id="govRows"></tbody></table></div>
+ </div>
+ <div class="profile-section"><b>ดำเนินการกับคำขอที่เลือก</b>
+  <div class="filters" style="margin-top:10px"><select id="govAction"><option value="submit">ส่งเข้าคิว</option><option value="review">เริ่มพิจารณา</option><option value="approve">อนุมัติ</option><option value="reject">ไม่อนุมัติ</option><option value="changes">ขอแก้ไข</option><option value="resubmit">ส่งกลับเข้าพิจารณา</option></select><input id="govActor" placeholder="ผู้ดำเนินการ" aria-label="ผู้ดำเนินการ"><input id="govDecisionEvidence" placeholder="หลักฐาน / เอกสารอ้างอิง" aria-label="หลักฐานประกอบการตัดสินใจ"><input id="govDecisionReason" placeholder="เหตุผล / ความเห็น" aria-label="เหตุผลการตัดสินใจ"><button class="btn primary" id="govApply">บันทึกการดำเนินการ</button></div>
+  <div id="govDetail" class="demo-result">เลือกรายการจากคิวเพื่อดูรายละเอียดและประวัติ</div>
+ </div>
+ <div class="profile-section"><b>หลักควบคุม</b><p>ผู้ร้องขอห้ามอนุมัติคำขอของตนเอง ผู้สอบสวนห้ามรับรองผล RCA ของตนเอง เจ้าของ CAPA ห้ามอนุมัติแผนหรือรับรองผล CAPA ของตนเอง กรณีความรุนแรงสูง/วิกฤตต้องมีผู้ทบทวนอิสระและหลักฐานที่ตรวจสอบได้ การอนุมัติทุกประเภทต้องมีเหตุผลและขอบเขตชัดเจน</p><p>สถานะ “เสนอปิดเหตุการณ์” เป็นเพียงข้อเสนอ ไม่ปิด Incident จริง การอนุมัติในหน้านี้ไม่แก้ไขข้อมูลต้นทางและไม่แทนการอนุมัติจาก Backend</p></div>
+</div>
+
+</section>
 <div class="footer-note">Parallel Rebuild V1 · Sandbox UI · Synthetic data only · Not connected to Production</div>
 </div></main></div>
 <div class="modal-backdrop" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><h2 id="modalTitle">ทดลองขั้นตอนใน Sandbox</h2><p>ข้อมูลนี้เป็นข้อมูลสมมติ การกดบันทึกจะไม่ส่งข้อมูลไปยังฐานข้อมูล</p><div id="modalFields"></div><div id="modalResult"></div><div class="modal-actions"><button class="btn" id="closeModal">ปิด</button><button class="btn primary" id="runDemo">ตรวจสอบตัวอย่าง</button></div></div></div>
