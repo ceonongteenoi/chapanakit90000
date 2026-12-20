@@ -1,0 +1,25 @@
+name: V101.84 document metadata policy gap audit
+on:
+  push:
+    branches:
+      - audit/v10184-document-metadata-policy-gaps
+    paths:
+      - "supabase/migrations/**"
+      - "tests/v10184-document-metadata-policy-gaps.test.mjs"
+      - ".github/workflows/v10184-document-metadata-policy-gaps.yml"
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "tests/v10184-document-metadata-policy-gaps.test.mjs"
+      - ".github/workflows/v10184-document-metadata-policy-gaps.yml"
+permissions:
+  contents: read
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10184-document-metadata-policy-gaps.test.mjs
