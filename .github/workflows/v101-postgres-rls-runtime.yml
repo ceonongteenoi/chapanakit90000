@@ -15,6 +15,8 @@ on:
       - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"
       - "supabase/migrations/20261218090000_v10154_harden_member_fund_relationships.sql"
       - "supabase/migrations/20261218091500_v10155_admin_member_fund_correction.sql"
+      - "supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql"
+      - "tests/v10160-nonforgeable-member-fund-correction.test.mjs"
       - "tests/v10155-admin-member-fund-correction.test.mjs"
       - "tests/v10154-member-fund-hardening.test.mjs"
       - "tests/postgres/**"
@@ -43,6 +45,8 @@ on:
       - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"
       - "supabase/migrations/20261218090000_v10154_harden_member_fund_relationships.sql"
       - "supabase/migrations/20261218091500_v10155_admin_member_fund_correction.sql"
+      - "supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql"
+      - "tests/v10160-nonforgeable-member-fund-correction.test.mjs"
       - "tests/v10155-admin-member-fund-correction.test.mjs"
       - "tests/v10154-member-fund-hardening.test.mjs"
       - "tests/postgres/**"
@@ -98,7 +102,8 @@ jobs:
             supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql \
             supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql \
             supabase/migrations/20261218090000_v10154_harden_member_fund_relationships.sql \
-            supabase/migrations/20261218091500_v10155_admin_member_fund_correction.sql
+            supabase/migrations/20261218091500_v10155_admin_member_fund_correction.sql \
+            supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql
           do
             docker cp "$file" "$pg_container:/tmp/$(basename "$file")"
           done
@@ -254,3 +259,14 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261218091500_v10155_admin_member_fund_correction.sql
           docker cp tests/postgres/v10155-admin-member-fund-correction.sql "$pg_container:/tmp/v10155-admin-member-fund-correction.sql"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10155-admin-member-fund-correction.sql
+
+      - name: Verify V101.60 non-forgeable correction contract
+        run: node --test tests/v10160-nonforgeable-member-fund-correction.test.mjs
+
+      - name: Apply V101.60 and verify non-forgeable correction in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261220120000_v10160_nonforgeable_member_fund_correction.sql
+          docker cp tests/postgres/v10160-nonforgeable-member-fund-correction.sql "$pg_container:/tmp/v10160-nonforgeable-member-fund-correction.sql"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10160-nonforgeable-member-fund-correction.sql
