@@ -6707,7 +6707,7 @@ V.adminCorrection=function(){
   const funds=d.funds.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===ADMIN_CORRECTION.newFundId?' selected':'')+'>'+esc(adminCorrectionFundLabel(x))+'</option>').join('');
   const oldMember=selected?.member,oldFund=selected?.fund;
   return head('แก้ไขความสัมพันธ์สมาชิก–กองทุน','Admin-only · ครอบคลุม 4 ตำบลและกองทุนส่วนกลาง · ทุกคำสั่งต้องมีเหตุผลและ Audit',
-      '<button class="btn s" data-act="adminCorrectionLoad" '+(ADMIN_CORRECTION.busy?'disabled':'')+'>รีเฟรชข้อมูล</button>')+
+      '<button class="btn s" data-act="adminCorrectionLoad" '+(ADMIN_CORRECTION.busy||ADMIN_CORRECTION.attempted?'disabled':'')+'>รีเฟรชข้อมูล</button>')+
     '<div class="bn warn" style="margin-bottom:12px"><b>การแก้ไขนี้เปลี่ยนเฉพาะตัวตนสมาชิก/กองทุนของความสัมพันธ์เดิม</b><br>ไม่ลบประวัติ ไม่แก้ยอดเงิน และไม่แก้รายการรับ–จ่าย การตรวจสิทธิ์สุดท้ายทำใน RPC ฝั่งฐานข้อมูล</div>'+
     '<div class="card" style="margin-bottom:12px"><div class="ch"><h3>1. เลือกความสัมพันธ์ที่ต้องการแก้ไข</h3><span class="pill p-info">'+d.relationships.length.toLocaleString('th-TH')+' รายการ</span></div>'+
       '<input class="input" style="width:100%;margin-bottom:10px" placeholder="ค้นหาชื่อ รหัสสมาชิก หรือกองทุน" value="'+esc(ADMIN_CORRECTION.search)+'" data-oninput="adminCorrectionSearch">'+
@@ -6716,7 +6716,7 @@ V.adminCorrection=function(){
       '<div class="grid g2"><div><label>ข้อมูลเดิม — สมาชิก</label><div class="bn">'+esc(adminCorrectionMemberLabel(oldMember))+'</div></div><div><label>ข้อมูลเดิม — กองทุน</label><div class="bn">'+esc(adminCorrectionFundLabel(oldFund))+'</div></div></div>'+
       '<div class="fg" style="margin-top:12px"><div class="field"><label>สมาชิกที่ถูกต้อง</label><select id="acTargetMember" class="input" data-onchange="adminCorrectionMember" '+(ADMIN_CORRECTION.attempted?'disabled':'')+'>'+members+'</select></div><div class="field"><label>กองทุนที่ถูกต้อง</label><select id="acTargetFund" class="input" data-onchange="adminCorrectionFund" '+(ADMIN_CORRECTION.attempted?'disabled':'')+'>'+funds+'</select></div></div>'+
       '<div class="field" style="margin-top:12px"><label>เหตุผลการแก้ไข (บังคับ)</label><textarea id="acReason" class="input" rows="3" maxlength="1000" placeholder="ระบุเหตุผลและหลักฐานอ้างอิงที่ตรวจสอบได้" data-oninput="adminCorrectionReason" '+(ADMIN_CORRECTION.attempted?'disabled':'')+'>'+esc(ADMIN_CORRECTION.reason)+'</textarea></div>'+
-      '<div class="row wrap" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="adminCorrectionPreview">ตรวจทานก่อนยืนยัน</button></div></div>':'<div class="bn info">เลือกความสัมพันธ์จากรายการด้านบนเพื่อเริ่มตรวจทาน</div>')+
+      '<div class="row wrap" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="adminCorrectionPreview" '+(ADMIN_CORRECTION.attempted?'disabled':'')+'>ตรวจทานก่อนยืนยัน</button></div></div>':'<div class="bn info">เลือกความสัมพันธ์จากรายการด้านบนเพื่อเริ่มตรวจทาน</div>')+
     (ADMIN_CORRECTION.preview&&selected?'<div class="card" style="border:1px solid var(--warn);margin-bottom:12px"><div class="ch"><h3>3. ยืนยันการแก้ไข</h3><span class="pill p-warn">รอการยืนยัน</span></div><div class="grid g2"><div><label>สมาชิกใหม่</label><div class="bn">'+esc(adminCorrectionMemberLabel(d.members.find(x=>x.id===ADMIN_CORRECTION.newMemberId)))+'</div></div><div><label>กองทุนใหม่</label><div class="bn">'+esc(adminCorrectionFundLabel(d.funds.find(x=>x.id===ADMIN_CORRECTION.newFundId)))+'</div></div></div><p class="sm"><b>เหตุผล:</b> '+esc(ADMIN_CORRECTION.reason)+'</p><p class="sm fa">Operation Key: <span class="mono">'+esc(ADMIN_CORRECTION.operationKey)+'</span> · Retry คำสั่งเดิมจะใช้ Key เดิม</p><div class="row wrap" style="justify-content:flex-end"><button class="btn ghost" data-act="adminCorrectionCancel">กลับไปแก้ข้อมูล</button><button class="btn danger" data-act="adminCorrectionSubmit" '+(ADMIN_CORRECTION.submitting?'disabled':'')+'>'+(ADMIN_CORRECTION.submitting?'กำลังส่งคำสั่ง…':'ยืนยันแก้ไขและบันทึก Audit')+'</button></div></div>':'')+
     (ADMIN_CORRECTION.result?'<div class="bn ok"><b>คำสั่งสำเร็จ</b><br>สถานะ: '+esc(ADMIN_CORRECTION.result.status||'completed')+' · Operation Key: '+esc(ADMIN_CORRECTION.result.operation_key||ADMIN_CORRECTION.operationKey)+'</div>':'')+
     (ADMIN_CORRECTION.error?'<div class="bn bad" style="margin-top:10px">'+esc(ADMIN_CORRECTION.error)+'</div>':'');
@@ -6755,7 +6755,7 @@ A.adminCorrectionSubmit=async()=>{
       })
     });
     if(!result||result.status!=='completed')throw new Error('RPC ไม่ยืนยันผลสำเร็จ กรุณาตรวจสอบ Operation Key เดิมก่อนทำรายการซ้ำ');
-    ADMIN_CORRECTION.result=result;ADMIN_CORRECTION.error='';ADMIN_CORRECTION.data=null;
+    ADMIN_CORRECTION.result=result;ADMIN_CORRECTION.error='';ADMIN_CORRECTION.attempted=false;ADMIN_CORRECTION.data=null;
     toast('แก้ไขความสัมพันธ์สำเร็จและบันทึก Audit แล้ว','ok');
   }catch(e){
     ADMIN_CORRECTION.error=String(e&&e.message||e).slice(0,240);
