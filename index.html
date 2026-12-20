@@ -6687,6 +6687,9 @@ V.adminCorrection=function(){
       '<div class="grid g3"><div class="kpi"><div class="lb">สิทธิ์</div><div class="vl">Admin</div><div class="dt">ตรวจซ้ำจาก Supabase Auth และ v67_profiles</div></div><div class="kpi"><div class="lb">เหตุผล</div><div class="vl">บังคับ</div><div class="dt">บันทึกพร้อม Audit ในธุรกรรมเดียวกัน</div></div><div class="kpi"><div class="lb">คำสั่งซ้ำ</div><div class="vl">Idempotent</div><div class="dt">ใช้ Operation Key เดิมเมื่อ Retry</div></div></div>'+
       '<div class="card"><h3>เงื่อนไขก่อนเปิดใช้งาน</h3><ul class="sm"><li>ตรวจสอบ Migration V101.60 และ V101.63 ในฐานข้อมูลเป้าหมาย</li><li>ยืนยัน RPC V2, SECURITY DEFINER, search_path ว่าง และ EXECUTE เฉพาะ authenticated</li><li>ยืนยันว่าการแก้ไขถูกจำกัดไว้ที่ Admin ที่ active เท่านั้น</li><li>ทดสอบ replay, payload conflict, rollback และ Audit ในสภาพแวดล้อมที่อนุมัติ</li></ul><p class="sm fa">ไม่มีการเปลี่ยนข้อมูลจริงจากหน้านี้ในสถานะปัจจุบัน</p></div>';
   }
+  if(!ADMIN_CORRECTION.data&&ADMIN_CORRECTION.result)return head('แก้ไขความสัมพันธ์สมาชิก–กองทุน','ผลการดำเนินการจาก RPC V2')+
+    '<div class="bn ok"><b>คำสั่งสำเร็จและได้รับผลตอบกลับจากฐานข้อมูล</b><br>สถานะ: '+esc(ADMIN_CORRECTION.result.status||'completed')+' · Operation Key: '+esc(ADMIN_CORRECTION.result.operation_key||ADMIN_CORRECTION.operationKey)+'</div>'+
+    '<button class="btn primary" data-act="adminCorrectionLoad">โหลดรายการล่าสุด</button>';
   const d=ADMIN_CORRECTION.data,selected=adminCorrectionSelected();
   if(!d)return head('แก้ไขความสัมพันธ์สมาชิก–กองทุน','Admin-only · ตรวจสอบก่อนแก้ไขทุกครั้ง')+
     '<div class="bn '+(ADMIN_CORRECTION.error?'bad':'info')+'">'+(ADMIN_CORRECTION.error?esc(ADMIN_CORRECTION.error):'โหลดข้อมูลเฉพาะที่จำเป็นต่อการเลือกความสัมพันธ์ โดยไม่อ่านเลขบัตร ที่อยู่ หรือเบอร์โทร')+'</div>'+
@@ -6722,7 +6725,7 @@ A.adminCorrectionPreview=()=>{
   if(member===row.memberId&&fund===row.fundId)return toast('ข้อมูลเป้าหมายเหมือนข้อมูลเดิม ไม่มีรายการให้แก้ไข','warn');
   if(reason.length<8)return toast('กรุณาระบุเหตุผลอย่างน้อย 8 ตัวอักษร','warn');
   ADMIN_CORRECTION.reason=reason;ADMIN_CORRECTION.newMemberId=member;ADMIN_CORRECTION.newFundId=fund;
-  ADMIN_CORRECTION.operationKey=crypto.randomUUID().replace(/-/g,'').slice(0,32);
+  ADMIN_CORRECTION.operationKey=(crypto.randomUUID?crypto.randomUUID():('v10164-'+Date.now()+'-'+Math.random().toString(36).slice(2))).replace(/-/g,'').slice(0,32);
   ADMIN_CORRECTION.error='';ADMIN_CORRECTION.preview=true;render();
 };
 A.adminCorrectionCancel=()=>{adminCorrectionClearReview();render()};
