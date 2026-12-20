@@ -105,3 +105,8 @@ Supabase integration tests must additionally verify JWT/GoTrue identity, RLS, St
 V102.10's five business decisions remain open. This proposal does not authorize member self-service, Collector upload/replace, new file size caps, or retention/deletion policy.
 
 NO-GO for Production migration. No legacy proof contents or Production rows were read. No schema, runtime, Storage, secret, Preview, or deployment changes were made.
+
+
+## 7. What the disposable SQL prototype does not prove
+
+The V102.15 SQL fixture is deliberately a constraint prototype, not a production authorization implementation. Its temporary view only demonstrates that a quarantined mapping or non-verified asset is excluded from the fixture's eligible set. It does **not** prove per-user RLS, four-tambon/fund scoping, signed URL isolation, Storage policy enforcement, actor-bound audit, or concurrent behavior under Supabase JWT identities. Those require separate disposable Supabase integration tests before any rollout decision. The SQL fixture uses synthetic UUIDs and rolls back its transaction; it must not be interpreted as an approved schema migration.
