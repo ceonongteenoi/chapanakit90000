@@ -5,7 +5,7 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const prior = await readFile(new URL("../docs/V10185-document-role-parent-authorization-matrix.md", import.meta.url), "utf8");
 const lifecycle = await readFile(new URL("../docs/V10190-payment-proof-lifecycle-and-retention-contract.md", import.meta.url), "utf8");
 const contract = await readFile(new URL("../docs/V10191-payment-proof-role-access-matrix.md", import.meta.url), "utf8");
-function roleBlock(role) { const start = html.indexOf(" " + role + ":{", html.indexOf("const ROLES=")); assert.ok(start >= 0, "missing role " + role); const end = html.indexOf("\n", start); return html.slice(start, end < 0 ? undefined : end); }
+function roleBlock(role) { const start = html.indexOf(role + ":{", html.indexOf("const ROLES=")); assert.ok(start >= 0, "missing role " + role); const end = html.indexOf("\n", start); return html.slice(start, end < 0 ? undefined : end); }
 test("role defaults distinguish fin.receive from documents.read", () => {
  assert.match(roleBlock("admin"), /perms:\x27\*\x27/);
  assert.match(roleBlock("treasurer"), /fin\.receive/); assert.match(roleBlock("treasurer"), /documents\.read/);
