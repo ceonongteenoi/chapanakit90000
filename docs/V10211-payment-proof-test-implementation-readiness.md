@@ -86,15 +86,15 @@ Those require an approved disposable Supabase environment. Do not create paid st
 
 ## 5. Implementation gate
 
-Before writing a runnable migration or Edge Function, preserve the confirmed versioning decision and resolve the four remaining business decisions in V102.10:
+Before writing a runnable migration or Edge Function, preserve the confirmed versioning and accepted-format decisions, and resolve the four remaining business decisions in V102.10:
 
 1. **Resolved — option A:** at most one current/active proof per payment; replacements create a new version and retain the previous version as superseded history. Tests must reject two active proofs for one payment and verify that replacement never destroys prior versions.
-2. Open: accepted file formats and maximum source/stored sizes.
+2. **Resolved — option A:** JPEG, PNG, WebP, and PDF only. Reject HEIC/HEIF, GIF, TIFF, and other unsupported formats with a clear Thai-language explanation; do not silently convert. Open: maximum source and stored sizes.
 3. Open: Collector upload/replace authority.
 4. Open: member self-service proof visibility.
 5. Open: retention after void/refund and mandatory replacement reason.
 
-Until then, test expectations must encode only the safe default denials and invariant checks above. Do not silently turn a proposal into a business rule.
+For the remaining open decisions, test expectations must encode only the safe default denials and invariant checks above. Do not silently turn a proposal into a business rule.
 
 ## 6. Release boundary
 
