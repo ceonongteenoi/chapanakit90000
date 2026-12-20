@@ -744,3 +744,33 @@
 | INT-18 | Mark Sandbox checklist items complete | Does not represent live API, database, security, or deployment certification |
 
 หมายเหตุ: INT-01 ถึง INT-02 และ INT-18 เป็นการตรวจ UI/เอกสาร Sandbox; INT-03 ถึง INT-17 ต้องทดสอบกับ Backend และ Staging ที่แยกจาก Production ก่อนอนุมัติใช้งานจริง.
+
+
+## DBI. Backend & Database Integration Blueprint
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| DBI-01 | Inspect existing public schema | Uses the observed V67/V70 tables; does not create duplicate domain tables |
+| DBI-02 | Map member records | Reuses encrypted/hash identity fields; no national-ID plaintext in logs or new duplicate store |
+| DBI-03 | Map funds and member-fund relationships | Preserves central/tambon semantics and relationship identity |
+| DBI-04 | Same-fund duplicate application | Server blocks duplicate according to the approved rule |
+| DBI-05 | Cross-fund duplicate application | Warns without incorrectly blocking a permitted separate-fund membership |
+| DBI-06 | Welfare application command | Server rejects submit/review/approve while welfare is collection-only |
+| DBI-07 | Member self-service reads another member ID | Server denies access regardless of client-supplied identifier |
+| DBI-08 | Submit forged actor, role, fund or tambon | Server derives identity and scope from trusted records and denies mismatches |
+| DBI-09 | Call privileged member-fund correction as non-Admin/inactive Admin | Function denies the operation and leaves relationship unchanged |
+| DBI-10 | Call correction with stale expected relationship IDs | Rejects the stale update; no silent overwrite |
+| DBI-11 | Correction audit append fails | Entire correction transaction rolls back |
+| DBI-12 | Direct client access to portal credentials/sessions/events | RLS explicit-deny policy blocks anon/authenticated access |
+| DBI-13 | Member-portal token is expired/revoked/idle | Request is denied; session cannot be reused |
+| DBI-14 | Admin-users request has missing/invalid/inactive/non-Admin bearer token | Request is denied before any account mutation |
+| DBI-15 | Payment/receipt write is retried with same idempotency key | No duplicate ledger mutation or receipt issuance |
+| DBI-16 | Concurrent financial updates use stale version | Conflict is rejected and balances remain reconcilable |
+| DBI-17 | Outbox delivery retries or recipient is out of scope | Idempotent retry; out-of-scope delivery is denied and audited |
+| DBI-18 | Restore backup containing audit/evidence/legal hold | Verified restore preserves chain, evidence references and active holds |
+| DBI-19 | Advisor warns about backup-schema RLS without policies | Backup schema remains unexposed; no permissive policies are added just to clear warning |
+| DBI-20 | Leaked-password protection is enabled | Sign-in/reset flows are verified in non-production before approved platform change |
+| DBI-21 | Production schema/migration is proposed | Requires reviewed mapping, backup, rollback plan and explicit user approval |
+| DBI-22 | Sandbox checklist is marked complete | Does not certify live backend, security, migration, UAT or deployment |
+
+หมายเหตุ: DBI-01 ถึง DBI-02 เป็น read-only discovery; DBI-03 ถึง DBI-22 เป็น acceptance tests ที่ต้องดำเนินการใน non-production ด้วยข้อมูลสังเคราะห์ก่อนเปิดใช้งานจริง. ไม่มีข้อใดอนุญาตให้แก้ Production โดยอัตโนมัติ.
