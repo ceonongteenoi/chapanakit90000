@@ -228,3 +228,25 @@
 | M360-16 | Client sends forged member/fund scope | Backend ignores client-supplied authority and checks trusted identity/scope |
 
 หมายเหตุ: M360-01 ถึง M360-03 เป็นโครงหน้าจอ Sandbox; M360-04 ถึง M360-16 ต้องทดสอบกับ Backend/identity/storage แยกที่ได้รับอนุมัติ
+
+
+## 15. Data Quality & Duplicate Detection
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| DQ-01 | Open quality queue in Sandbox | All fixtures clearly labeled synthetic; no source data mutation |
+| DQ-02 | Search by finding/member ID | Filters visible findings only |
+| DQ-03 | Filter possible duplicate | Shows candidate only; does not merge records |
+| DQ-04 | Similar names but different verified identities | No automatic merge or deletion |
+| DQ-05 | Required field inventory is not source-verified | Does not claim a missing field as a confirmed defect |
+| DQ-06 | Application link cannot resolve | Creates an orphan-link review finding without inventing a parent |
+| DQ-07 | Cross-fund candidate match | Warning only; preserves fund separation |
+| DQ-08 | Same-fund duplicate application submitted | Blocks at application submission under existing rule |
+| DQ-09 | Staff opens finding outside assigned scope | Backend denies access |
+| DQ-10 | Reviewer marks a finding false positive | Stores reviewer, reason, timestamp and append-only audit event |
+| DQ-11 | Correction is approved | Uses owning domain workflow and preserves before/after provenance |
+| DQ-12 | Detection job is retried | Idempotency prevents duplicate findings for same rule version and target set |
+| DQ-13 | Financial inconsistency is detected | Routes to reconciliation review; does not alter member record |
+| DQ-14 | Export quality findings | Requires explicit export permission and audit event |
+
+หมายเหตุ: DQ-01 ถึง DQ-03 เป็น UI Sandbox; DQ-04 ถึง DQ-14 ต้องทดสอบกับ Backend ที่ได้รับอนุมัติก่อนใช้ข้อมูลจริง
