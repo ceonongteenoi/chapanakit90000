@@ -8,7 +8,7 @@ Prefer a dedicated `public.v67_payment_proofs` relation over overloading `public
 
 Reason: the current document relation has mutually exclusive `member_id`, `application_id`, and `claim_id` parents and no `payment_id`. Payment proof is evidence of a specific financial transaction, with different lifecycle, access, retention, replacement, void/refund, and audit requirements. Reclassifying proof as a member or claim document would weaken parent integrity and create cross-transaction authorization ambiguity.
 
-This is a design recommendation, not approval to create the table.
+**Business decision confirmed by the user:** option A — each payment has at most one current/active proof file. Replacements create a new version; previous versions remain retained as superseded history. Multiple simultaneous active proofs for one payment are not supported. This confirms the lifecycle choice only; it does not approve schema creation, runtime implementation, or Production changes.
 
 ## 2. Proposed logical model
 
@@ -121,13 +121,13 @@ Candidate policy to be tested with synthetic fixtures before approval:
 
 ## 8. Open decisions before implementation
 
-1. Confirm whether payment proof is one current file per payment with retained versions, or whether multiple simultaneous proofs are legitimate.
-2. Confirm the accepted file formats and maximum source/stored sizes for each payment-proof path.
-3. Confirm whether Collectors may upload/replace proof or only view it.
-4. Confirm whether members will ever be allowed to view their own payment proofs.
-5. Confirm retention after payment void/refund and whether proof replacement always requires a reason.
+1. **Resolved — one current proof with retained versions.** Option A confirmed by the user. Enforce at most one active proof per payment; each successful replacement creates a new version and preserves the previous version as superseded history.
+2. Open: accepted file formats and maximum source/stored sizes for each payment-proof path.
+3. Open: whether Collectors may upload/replace proof or only view it.
+4. Open: whether members will ever be allowed to view their own payment proofs.
+5. Open: retention after payment void/refund and whether proof replacement always requires a reason.
 
-Until these are resolved, implementation must not introduce a schema or policy that silently chooses business behavior.
+The versioning cardinality decision is now confirmed. The remaining four decisions must be resolved before implementation can encode their business behavior.
 
 ## 9. Release gate
 
