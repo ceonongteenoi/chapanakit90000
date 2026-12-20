@@ -44,7 +44,7 @@ test("V101.64 calls only the idempotent V2 RPC with expected identity and operat
 });
 
 test("UI requires a review step, a reason, and a confirmed result", () => {
-  assert.match(source, /reason\.length<8/);
+  assert.match(source, /reason\.length<10/);
   assert.match(source, /adminCorrectionPreview/);
   assert.match(source, /adminCorrectionSubmit/);
   assert.match(source, /result\.status!=='completed'/);
@@ -54,6 +54,24 @@ test("ambiguous submission retries preserve the original key and block cancel-an
   assert.match(source, /ADMIN_CORRECTION\.attempted=true/);
   assert.match(source, /if\(ADMIN_CORRECTION\.attempted\)return toast/);
   assert.match(source, /Keep the same operation key and payload on retry/);
+});
+
+test("an attempted correction locks the payload, key, selection and refresh path", () => {
+  assert.match(source, /function adminCorrectionClearReview\(\)[\s\S]*?if\(ADMIN_CORRECTION\.attempted\)return false/);
+  assert.match(source, /if\(ADMIN_CORRECTION\.attempted\)return toast\([^\n]*ห้ามรีเฟรช/);
+  assert.match(source, /if\(ADMIN_CORRECTION\.attempted\)return toast\([^\n]*ไม่สามารถเปลี่ยนรายการ/);
+  assert.match(source, /if\(ADMIN_CORRECTION\.attempted\)return toast\([^\n]*ห้ามสร้างคำสั่งใหม่/);
+  assert.match(source, /CHG\.adminCorrectionMember=el=>\{if\(ADMIN_CORRECTION\.attempted\)/);
+  assert.match(source, /CHG\.adminCorrectionFund=el=>\{if\(ADMIN_CORRECTION\.attempted\)/);
+  assert.match(source, /IN\.adminCorrectionReason=el=>\{if\(ADMIN_CORRECTION\.attempted\)/);
+  assert.match(source, /ADMIN_CORRECTION\.attempted\?'disabled'/);
+});
+
+test("operation keys use cryptographically secure randomness only", () => {
+  assert.match(source, /globalThis\.crypto\?\.randomUUID/);
+  assert.match(source, /globalThis\.crypto\?\.getRandomValues/);
+  assert.match(source, /ไม่มีตัวสร้างคีย์แบบสุ่มที่ปลอดภัย/);
+  assert.doesNotMatch(source, /Math\.random\(\)/);
 });
 
 test("Admin correction in-memory records and operation key are cleared on logout", () => {
