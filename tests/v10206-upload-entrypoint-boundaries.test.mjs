@@ -42,7 +42,7 @@ test("application attachments preserve PDF bytes, resize images, and cap count a
 test("payment proof PDF boundary is 900 KB and image payloads are resized", () => {
   assert.ok(proof.includes("f.type==='application/pdf'"));
   assert.ok(proof.includes("f.size>9e5"));
-  assert.ok(proof.includes("!/^image\\//.test(f.type)"));
+  assert.ok(proof.includes("!/^image\//.test(f.type)"));
   assert.ok(proof.includes("shrink(d,1100,.7)"));
   assert.ok(proof.includes("s.length>45e4"));
   assert.ok(proof.includes("shrink(d,800,.6)"));
