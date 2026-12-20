@@ -293,3 +293,66 @@ $test$;
 drop trigger v10160_test_fail_admin_correct_audit on public.v67_audit_events;
 drop function private.v10160_test_fail_admin_correct_audit();
 rollback;
+
+
+-- Simulate the narrow race where a capability was minted for an active
+-- target fund, but that fund becomes inactive before the row update. The
+-- trigger must recheck the target under a share lock and reject the mutation.
+begin;
+select set_config('test.v10160_race_relationship_id',
+  (select id::text from public.v67_member_funds
+   where member_id=(select id from public.v67_members where first_name='Fixture' and last_name='BanLao')
+     and fund_id=(select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO')), true);
+select set_config('test.v10160_race_old_member_id',
+  (select id::text from public.v67_members where first_name='Fixture' and last_name='BanLao'), true);
+select set_config('test.v10160_race_old_fund_id',
+  (select id::text from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO'), true);
+select set_config('test.v10160_race_new_member_id',
+  (select id::text from public.v67_members where first_name='Fixture' and last_name='BanLao2'), true);
+select set_config('test.v10160_race_new_fund_id',
+  (select id::text from public.v67_funds where fund_code='RLS-INACTIVE-BAN-LAO'), true);
+
+insert into private.v67_member_fund_correction_capabilities (
+  transaction_id, backend_pid, actor_id, relationship_id,
+  old_member_id, old_fund_id, new_member_id, new_fund_id
+) values (
+  pg_current_xact_id(), pg_backend_pid(),
+  '11111111-1111-4111-8111-111111111111'::uuid,
+  current_setting('test.v10160_race_relationship_id')::uuid,
+  current_setting('test.v10160_race_old_member_id')::uuid,
+  current_setting('test.v10160_race_old_fund_id')::uuid,
+  current_setting('test.v10160_race_new_member_id')::uuid,
+  current_setting('test.v10160_race_new_fund_id')::uuid
+);
+
+grant update (member_id, fund_id) on table public.v67_member_funds to authenticated;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+do $test$
+begin
+  begin
+    update public.v67_member_funds
+    set member_id=current_setting('test.v10160_race_new_member_id')::uuid,
+        fund_id=current_setting('test.v10160_race_new_fund_id')::uuid
+    where id=current_setting('test.v10160_race_relationship_id')::uuid;
+    raise exception 'Active relationship was reassigned to an inactive fund despite the capability';
+  exception when check_violation then
+    null;
+  end;
+end
+$test$;
+reset role;
+
+do $test$
+begin
+  if not exists (
+    select 1 from public.v67_member_funds
+    where id=current_setting('test.v10160_race_relationship_id')::uuid
+      and member_id=current_setting('test.v10160_race_old_member_id')::uuid
+      and fund_id=current_setting('test.v10160_race_old_fund_id')::uuid
+  ) then
+    raise exception 'Inactive target-fund race test changed the relationship';
+  end if;
+end
+$test$;
+rollback;
