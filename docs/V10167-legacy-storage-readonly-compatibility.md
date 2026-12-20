@@ -12,7 +12,9 @@ Status: repository/source and aggregate metadata audit. No Storage object path o
 - `blobIn()` calls `sbDownload()` for unresolved `@@b:<hash>` tokens. If Storage download fails, it attempts a fallback lookup from the legacy KV table.
 - `sbDownload()` requests a signed URL with a 120-second expiry. It does not make the bucket public.
 - The legacy upload function `sbUpload()` uses `x-upsert: true` and maps a token of the form `b:<hash>` to object name `b/<hash>`. The normal legacy KV write/sync path is currently disabled by the default flag; do not assume this old upload function is an active production writer.
-- The source has a single shared Storage upload/download implementation in the reviewed `index.html`; no `storage.from()` or `createSignedUrl()` SDK call was found in that file. This is not proof that no other repository component or deployed Edge Function accesses Storage.
+- The source has a single shared Storage upload/download implementation in the reviewed `index.html`; no `storage.from()` or `createSignedUrl()` SDK call was found in that file.
+- The five currently deployed Edge Functions (`staff-admin`, `v67-user-admin`, `v70-sync`, `admin-users`, and `member-portal`) were inspected at their deployed source versions. No Storage API, bucket, signed-URL, upload, or download references were found in those function sources.
+- This deployed-function inspection does not prove there are no external scripts, older deployment artifacts, or future code paths outside the reviewed set.
 
 ### Production aggregate metadata only
 
@@ -34,7 +36,7 @@ No object names, object paths, object metadata, file contents, member rows, appl
 
 ## Next safe steps
 
-1. Inventory repository-wide Storage access outside `index.html`, including Edge Functions, scripts, and deployment configuration, without reading object paths or contents.
+1. Complete the remaining repository-wide inventory for scripts, build tooling, and historical deployment artifacts. The five currently deployed Edge Functions have already been reviewed and contained no Storage API references.
 2. Identify every current and historical upload entry point, accepted MIME type, and maximum payload size from source/tests.
 3. Establish a synthetic-file test plan for private upload, upsert, signed download, expiry, and denied roles.
 4. Decide whether the legacy `b/<hash>` namespace remains read-only until legacy KV retirement, or receives an explicit metadata mapping. Do not combine it with normalized document paths by assumption.
