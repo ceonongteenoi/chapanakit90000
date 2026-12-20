@@ -8,8 +8,8 @@ declare
 begin
   select id into v_relationship
   from public.v67_member_funds
-  where member_id=(select id from public.v67_members where first_name='Fixture' and last_name='BanLao2')
-    and fund_id=(select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-2');
+  where member_id=(select id from public.v67_members where first_name='Fixture' and last_name='PaFaek')
+    and fund_id=(select id from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA');
 
   select id into v_fund from public.v67_funds
   where fund_code='RLS-LOCAL-BAN-LAO-2';
