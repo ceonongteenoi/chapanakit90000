@@ -111,7 +111,7 @@ test("dangerous data migrations are blocked from blind replay", async () => {
 
 test("migration inventory documents replay and bootstrap blockers", async () => {
   const doc = await readFile(new URL("docs/v101-migration-replay-safety-inventory.md", root), "utf8");
-  assert.match(doc, /47 SQL migration files/);
+  assert.match(doc, /48 SQL migration files/);
   assert.match(doc, /Never run as part of an automated migration replay or CI setup/);
   assert.match(doc, /Never pass Production credentials, Supabase service-role keys, or any real user data into CI/);
   assert.match(doc, /public\.rls_auto_enable\(\)/);
