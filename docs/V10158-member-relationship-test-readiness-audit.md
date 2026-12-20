@@ -137,3 +137,20 @@ V101.60 replaces the GUC bypass with a private capability row bound to `pg_curre
 The SQL test explicitly attempts forged legacy GUC updates as Admin and Treasurer while temporarily granting identity-column UPDATE inside a rolled-back transaction. It also checks trigger catalog state, capability-table privileges, successful Admin RPC, both audit events, chain linkage, capability consumption, and a forced command-audit failure that must roll back the relationship mutation, row audit, and capability together.
 
 **Not yet executed:** no GitHub Actions run has been triggered from this branch update. V101.60 is source-added only; its SQL correctness is not yet established. Keep V101.55 NO-GO until V101.60 passes the disposable workflow and independent review.
+
+
+## 8. V101.60 final disposable PostgreSQL 17 result — 2026-12-20
+
+The final candidate was validated in draft PR #235 using the repository's disposable PostgreSQL 17 workflow. The run passed:
+- migration replay inventory (48 SQL migration files);
+- source-safety and role-read policy matrix checks;
+- V101.54/V101.55 baseline member-fund regression;
+- V101.60 Node source assertions and PostgreSQL runtime assertions;
+- forged legacy custom-GUC attempts as Admin and Treasurer;
+- Admin RPC correction, row-audit + reason-bearing command-audit chain;
+- forced command-audit failure rollback;
+- active relationship reassignment to an inactive fund rejected even when a matching one-use capability is present (race simulation).
+
+The V101.60 trigger now rechecks active target funds when an active relationship changes fund, and locks the fund row with `FOR SHARE`. The Admin RPC also obtains `FOR SHARE` on its target fund before issuing the capability, preventing a concurrent deactivation from slipping between validation and update.
+
+This is evidence from an ephemeral PostgreSQL 17 database with synthetic fixtures and a minimal Auth compatibility shim. It is not a full Supabase/PostgREST/GoTrue test, and it does not authorize Production migration. Draft PR #235 remains open and must not be merged without explicit approval and independent review.
