@@ -238,6 +238,47 @@
 <div class="filters" style="margin-top:12px"><input id="lifeSearch" placeholder="ค้นหารหัสคำขอ เอกสาร หรือผู้ยื่น" aria-label="ค้นหาคำขอ Lifecycle"><select id="lifeStatus"><option value="all">ทุกสถานะ</option><option value="draft">Draft</option><option value="submitted">Submitted</option><option value="review">Under review</option><option value="active">Hold active</option><option value="release_requested">Release requested</option><option value="released">Hold released</option><option value="rejected">Rejected</option><option value="closed">Closed</option></select></div>
 <div class="table-wrap"><table><thead><tr><th>คำขอ</th><th>เอกสาร</th><th>ประเภทคำขอ</th><th>ผู้ยื่น</th><th>สถานะ</th><th>ดำเนินการ</th></tr></thead><tbody id="lifeRows"><tr><td colspan="6">ยังไม่มีคำขอทดลอง</td></tr></tbody></table></div>
 <div class="profile-section"><b>หลักการอนุมัติและปลด Legal Hold</b><ul><li>ผู้ยื่นคำขอห้ามอนุมัติคำขอของตนเอง (separation of duties)</li><li>การอนุมัติ Hold ต้องระบุผู้อนุมัติ เหตุผล ขอบเขต และแหล่งอำนาจ</li><li>การปลด Hold ต้องตรวจว่าคดี/การตรวจสอบ/ข้อพิพาทสิ้นสุดและไม่มี Hold อื่นคงอยู่</li><li>การปลด Hold ไม่ได้แปลว่าอนุญาตให้ทำลายเอกสาร ต้องผ่าน Retention Disposal Workflow แยกต่างหาก</li><li>หากตรวจสิทธิ์ สถานะ Hold หรือ Audit ไม่ได้ ให้ปฏิเสธการเปลี่ยนสถานะ (fail closed)</li><li>ทุกการเปลี่ยนสถานะต้องเป็นเหตุการณ์ใหม่ใน Audit แบบ append-only พร้อมเหตุผล</li></ul></div></div>
+
+<div class="card table-card" id="evidenceChainCenter">
+ <div class="card-head"><div><h2>Document Evidence &amp; Chain of Custody Center</h2><div class="sub">ทะเบียนหลักฐานและประวัติการครอบครอง · ข้อมูลสังเคราะห์เท่านั้น</div></div><span class="pill amber">Sandbox</span></div>
+ <div class="notice"><div><b>ข้อจำกัดสำคัญ</b>หน้าจอนี้เก็บข้อมูลในหน่วยความจำของเบราว์เซอร์เท่านั้น ไม่มีการอัปโหลดเอกสาร ไม่มีการคำนวณ Hash จริง และไม่ใช่หลักฐานที่ป้องกันการแก้ไขได้</div></div>
+ <div class="grid">
+  <div class="card"><div class="stat-top">หลักฐานในตัวอย่าง</div><div class="stat-value" id="evidenceTotal">0</div><div class="stat-foot">รายการสังเคราะห์</div></div>
+  <div class="card"><div class="stat-top">เหตุการณ์ครอบครอง</div><div class="stat-value" id="custodyTotal">0</div><div class="stat-foot">ประวัติจำลอง</div></div>
+  <div class="card"><div class="stat-top">สถานะ Integrity</div><div class="stat-value" style="font-size:16px">ยังไม่ตรวจ</div><div class="stat-foot">ไม่มี checksum จริงใน Sandbox</div></div>
+ </div>
+ <div class="section-grid">
+  <div class="card">
+   <div class="card-head"><h2>เพิ่มทะเบียนหลักฐาน</h2></div>
+   <div class="filters"><input id="evId" placeholder="รหัสหลักฐาน เช่น DEMO-EV-005"><select id="evClass"><option value="application">ใบสมัคร/คำร้อง</option><option value="finance">หลักฐานการเงิน</option><option value="receipt">ใบเสร็จ (ตัวอย่างเท่านั้น)</option><option value="governance">คำสั่ง/มติ/อนุมัติ</option><option value="other">อื่น ๆ</option></select></div>
+   <div class="filters"><input id="evOrigin" placeholder="แหล่งที่มา/ต้นทาง"><input id="evReceivedBy" placeholder="ผู้รับหลักฐาน"></div>
+   <div class="filters"><input id="evReceivedFrom" placeholder="รับมาจาก (หน่วยงาน/บทบาท)"><input id="evVersion" placeholder="เวอร์ชัน/เลขอ้างอิง"></div>
+   <div class="filters"><select id="evScope"><option value="funeral">ฌาปนกิจสงเคราะห์</option><option value="welfare">กองทุนสวัสดิการ</option><option value="shared">ส่วนกลาง</option></select><select id="evTambon"><option value="all">ทุกตำบล/ส่วนกลาง</option><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select></div>
+   <div class="filters"><input id="evCase" placeholder="รหัสคดี/คำร้องที่เกี่ยวข้อง (ถ้ามี)"><input id="evPurpose" placeholder="วัตถุประสงค์การรับเก็บ"></div>
+   <button class="btn primary" id="evAdd">＋ เพิ่มหลักฐานตัวอย่าง</button><button class="btn" id="evReset">ล้างแบบฟอร์ม</button>
+   <div class="demo-result" id="evResult">กรอกข้อมูลที่ไม่ระบุตัวบุคคล แล้วเพิ่มรายการจำลอง</div>
+  </div>
+  <div class="card">
+   <div class="card-head"><h2>เพิ่มเหตุการณ์ Chain of Custody</h2></div>
+   <div class="filters"><select id="coEvidence" aria-label="เลือกหลักฐาน"></select><select id="coEvent"><option value="received">รับหลักฐาน</option><option value="transferred">ส่งมอบ/โอนผู้ดูแล</option><option value="reviewed">ตรวจทาน</option><option value="sealed">ปิดผนึก/จำกัดการเข้าถึง</option><option value="accessed">เข้าถึงเพื่อปฏิบัติงาน</option><option value="returned">ส่งคืน</option></select></div>
+   <div class="filters"><input id="coActor" placeholder="ผู้ดำเนินการ/บทบาท"><input id="coFrom" placeholder="จากผู้ดูแล/ต้นทาง"></div>
+   <div class="filters"><input id="coTo" placeholder="ถึงผู้ดูแล/ปลายทาง"><input id="coReason" placeholder="เหตุผล/เลขอ้างอิง"></div>
+   <button class="btn primary" id="coAdd">＋ เพิ่มเหตุการณ์</button>
+   <div class="demo-result" id="coResult">ทุกเหตุการณ์ต้องมีผู้ดำเนินการและเหตุผลประกอบ</div>
+  </div>
+ </div>
+ <div class="card table-card">
+  <div class="card-head"><h2>ทะเบียนหลักฐาน</h2></div>
+  <div class="filters"><input id="evSearch" placeholder="ค้นหารหัส/แหล่งที่มา/ผู้รับ"><select id="evFilterClass"><option value="all">ทุกประเภท</option><option value="application">ใบสมัคร/คำร้อง</option><option value="finance">หลักฐานการเงิน</option><option value="receipt">ใบเสร็จ</option><option value="governance">คำสั่ง/มติ</option><option value="other">อื่น ๆ</option></select><select id="evFilterScope"><option value="all">ทุกขอบเขต</option><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select></div>
+  <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ประเภท</th><th>ต้นทาง</th><th>ผู้รับ</th><th>ขอบเขต</th><th>เวอร์ชัน/อ้างอิง</th><th>Integrity</th></tr></thead><tbody id="evidenceRows"></tbody></table></div>
+ </div>
+ <div class="card table-card">
+  <div class="card-head"><h2>ประวัติการครอบครองและส่งมอบ</h2></div>
+  <div class="filters"><input id="coSearch" placeholder="ค้นหารหัสหลักฐาน/ผู้ดำเนินการ/เหตุผล"><select id="coFilterEvent"><option value="all">ทุกเหตุการณ์</option><option value="created">สร้างทะเบียน</option><option value="received">รับหลักฐาน</option><option value="transferred">ส่งมอบ</option><option value="reviewed">ตรวจทาน</option><option value="sealed">ปิดผนึก</option><option value="accessed">เข้าถึง</option><option value="returned">ส่งคืน</option></select><select id="coFilterScope"><option value="all">ทุกขอบเขต</option><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select></div>
+  <div class="table-wrap"><table><thead><tr><th>เวลา</th><th>หลักฐาน</th><th>เหตุการณ์</th><th>ผู้ดำเนินการ</th><th>จาก → ถึง</th><th>เหตุผล/อ้างอิง</th></tr></thead><tbody id="custodyRows"></tbody></table></div>
+ </div>
+</div>
+
 </div></div></section>
 <div class="footer-note">Parallel Rebuild V1 · Sandbox UI · Synthetic data only · Not connected to Production</div>
 </div></main></div>
@@ -621,5 +662,57 @@ function advanceLifecycleCase(id){const x=lifecycleCases.find(v=>v.id===id);if(!
 document.getElementById("lifeCreate").addEventListener("click",()=>{const doc=document.getElementById("lifeDocId").value.trim(),kind=document.getElementById("lifeClass").value,scope=document.getElementById("lifeScope").value,action=document.getElementById("lifeAction").value,requester=document.getElementById("lifeRequester").value.trim(),authority=document.getElementById("lifeAuthority").value.trim(),reason=document.getElementById("lifeReason").value.trim(),result=document.getElementById("lifeResult");if(!doc||!requester||!reason){result.textContent="กรุณาระบุรหัสเอกสาร ผู้ยื่นคำขอ และเหตุผลให้ครบ";return;}if(action==="hold"&&!authority){result.textContent="คำขอ Hold ต้องระบุแหล่งอำนาจหรือเลขอ้างอิงก่อนส่ง";return;}const id="DEMO-LIFE-"+String(lifecycleCases.length+1).padStart(3,"0");lifecycleCases.push({id,doc,kind,scope,action,requester,authority,reason,status:"submitted",history:[{from:"draft",to:"submitted",actor:requester,reason,at:new Date().toLocaleString("th-TH"),action:"สร้างและส่งคำขอ"}]});renderLifecycleCases();result.textContent=id+" · ส่งคำขอจำลองแล้ว — รอผู้ทบทวนที่ไม่ใช่ผู้ยื่น";}
 document.getElementById("lifeReset").addEventListener("click",()=>{["lifeDocId","lifeRequester","lifeAuthority","lifeReason"].forEach(id=>document.getElementById(id).value="");document.getElementById("lifeClass").value="member";document.getElementById("lifeScope").value="funeral";document.getElementById("lifeAction").value="hold";document.getElementById("lifeResult").textContent="ล้างแบบฟอร์มแล้ว";});
 ["lifeSearch","lifeStatus"].forEach(id=>document.getElementById(id).addEventListener("input",renderLifecycleCases));
+
+/* Evidence registry and custody ledger — synthetic browser-memory sandbox only. */
+const evidenceItems = [
+ {id:"DEMO-EV-001",kind:"application",origin:"ตัวอย่างรับจากงานทะเบียน",receivedBy:"เจ้าหน้าที่ตัวอย่าง",receivedFrom:"งานทะเบียน",version:"REF-DEMO-01",scope:"funeral",tambon:"ลาดบัวขาว",caseRef:"DEMO-APP-001",purpose:"ทดสอบการรับเอกสาร",at:new Date().toLocaleString("th-TH")},
+ {id:"DEMO-EV-002",kind:"finance",origin:"ตัวอย่างเอกสารประกอบยอด",receivedBy:"เจ้าหน้าที่การเงินตัวอย่าง",receivedFrom:"งานการเงิน",version:"REF-DEMO-02",scope:"welfare",tambon:"หนองรี",caseRef:"",purpose:"ทดสอบการจัดเก็บหลักฐาน",at:new Date().toLocaleString("th-TH")}
+];
+const custodyItems = [
+ {evidence:"DEMO-EV-001",event:"created",actor:"ระบบ Sandbox",from:"",to:"งานทะเบียน",reason:"สร้างรายการตัวอย่าง",scope:"funeral",at:new Date().toLocaleString("th-TH")},
+ {evidence:"DEMO-EV-001",event:"received",actor:"เจ้าหน้าที่ตัวอย่าง",from:"งานทะเบียน",to:"ผู้ดูแลหลักฐาน",reason:"รับเข้าทะเบียนตัวอย่าง",scope:"funeral",at:new Date().toLocaleString("th-TH")},
+ {evidence:"DEMO-EV-002",event:"created",actor:"ระบบ Sandbox",from:"",to:"งานการเงิน",reason:"สร้างรายการตัวอย่าง",scope:"welfare",at:new Date().toLocaleString("th-TH")}
+];
+const evLabels={application:"ใบสมัคร/คำร้อง",finance:"หลักฐานการเงิน",receipt:"ใบเสร็จ",governance:"คำสั่ง/มติ/อนุมัติ",other:"อื่น ๆ"};
+const scopeLabels={funeral:"ฌาปนกิจ",welfare:"สวัสดิการ",shared:"ส่วนกลาง"};
+const coLabels={created:"สร้างทะเบียน",received:"รับหลักฐาน",transferred:"ส่งมอบ/โอนผู้ดูแล",reviewed:"ตรวจทาน",sealed:"ปิดผนึก/จำกัดการเข้าถึง",accessed:"เข้าถึง",returned:"ส่งคืน"};
+function evCell(row,value){const td=document.createElement("td");td.textContent=value||"—";row.appendChild(td);return td;}
+function refreshEvidenceSelect(){const s=document.getElementById("coEvidence"),prior=s.value;s.replaceChildren();evidenceItems.forEach(e=>{const o=document.createElement("option");o.value=e.id;o.textContent=e.id+" · "+evLabels[e.kind];s.appendChild(o);});if(evidenceItems.some(e=>e.id===prior))s.value=prior;}
+function renderEvidence(){
+ const q=document.getElementById("evSearch").value.trim().toLowerCase(),kind=document.getElementById("evFilterClass").value,scope=document.getElementById("evFilterScope").value;
+ const rows=document.getElementById("evidenceRows");rows.replaceChildren();
+ const visible=evidenceItems.filter(e=>(kind==="all"||e.kind===kind)&&(scope==="all"||e.scope===scope)&&[e.id,e.origin,e.receivedBy,e.receivedFrom,e.version,e.caseRef].join(" ").toLowerCase().includes(q));
+ visible.forEach(e=>{const tr=document.createElement("tr");evCell(tr,e.id);evCell(tr,evLabels[e.kind]);evCell(tr,e.origin);evCell(tr,e.receivedBy);evCell(tr,scopeLabels[e.scope]+" · "+e.tambon);evCell(tr,e.version);evCell(tr,"ยังไม่คำนวณ/ไม่ตรวจ");rows.appendChild(tr);});
+ if(!visible.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="ไม่พบรายการในตัวกรอง";tr.appendChild(td);rows.appendChild(tr);}
+ document.getElementById("evidenceTotal").textContent=evidenceItems.length;
+ document.getElementById("custodyTotal").textContent=custodyItems.length;
+}
+function renderCustody(){
+ const q=document.getElementById("coSearch").value.trim().toLowerCase(),event=document.getElementById("coFilterEvent").value,scope=document.getElementById("coFilterScope").value,rows=document.getElementById("custodyRows");rows.replaceChildren();
+ const visible=custodyItems.filter(c=>(event==="all"||c.event===event)&&(scope==="all"||c.scope===scope)&&[c.evidence,c.actor,c.from,c.to,c.reason].join(" ").toLowerCase().includes(q));
+ visible.slice().reverse().forEach(c=>{const tr=document.createElement("tr");evCell(tr,c.at);evCell(tr,c.evidence);evCell(tr,coLabels[c.event]);evCell(tr,c.actor);evCell(tr,(c.from||"—")+" → "+(c.to||"—"));evCell(tr,c.reason);rows.appendChild(tr);});
+ if(!visible.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="ไม่พบเหตุการณ์ในตัวกรอง";tr.appendChild(td);rows.appendChild(tr);}
+}
+function addCustody(evidence,event,actor,from,to,reason){
+ custodyItems.push({evidence,event,actor,from,to,reason,scope:evidenceItems.find(e=>e.id===evidence).scope,at:new Date().toLocaleString("th-TH")});
+ renderCustody();renderEvidence();
+}
+document.getElementById("evAdd").addEventListener("click",()=>{
+ const id=document.getElementById("evId").value.trim(),origin=document.getElementById("evOrigin").value.trim(),receivedBy=document.getElementById("evReceivedBy").value.trim(),receivedFrom=document.getElementById("evReceivedFrom").value.trim(),version=document.getElementById("evVersion").value.trim(),purpose=document.getElementById("evPurpose").value.trim(),result=document.getElementById("evResult");
+ if(!id||!origin||!receivedBy||!receivedFrom||!version||!purpose){result.textContent="กรุณากรอกรหัสหลักฐาน ต้นทาง ผู้รับ ผู้ส่งมอบ เวอร์ชัน/อ้างอิง และวัตถุประสงค์ให้ครบ";return;}
+ if(evidenceItems.some(e=>e.id.toLowerCase()===id.toLowerCase())){result.textContent="รหัสหลักฐานซ้ำในทะเบียนตัวอย่าง กรุณาใช้รหัสใหม่";return;}
+ const e={id,kind:document.getElementById("evClass").value,origin,receivedBy,receivedFrom,version,scope:document.getElementById("evScope").value,tambon:document.getElementById("evTambon").value,caseRef:document.getElementById("evCase").value.trim(),purpose,at:new Date().toLocaleString("th-TH")};
+ evidenceItems.push(e);addCustody(id,"created",receivedBy,receivedFrom,receivedBy,"สร้างทะเบียนหลักฐาน: "+purpose);refreshEvidenceSelect();renderEvidence();result.textContent=id+" · เพิ่มรายการจำลองแล้ว (ยังไม่ใช่หลักฐานจริง)";
+});
+document.getElementById("coAdd").addEventListener("click",()=>{
+ const evidence=document.getElementById("coEvidence").value,event=document.getElementById("coEvent").value,actor=document.getElementById("coActor").value.trim(),from=document.getElementById("coFrom").value.trim(),to=document.getElementById("coTo").value.trim(),reason=document.getElementById("coReason").value.trim(),result=document.getElementById("coResult");
+ if(!evidence||!actor||!reason||((event==="transferred"||event==="received")&&(!from||!to))){result.textContent="กรุณาระบุหลักฐาน ผู้ดำเนินการ เหตุผล และผู้ส่ง/ผู้รับสำหรับเหตุการณ์รับหรือส่งมอบ";return;}
+ addCustody(evidence,event,actor,from,to,reason);result.textContent="เพิ่มเหตุการณ์จำลองแล้ว · "+evidence+" · "+coLabels[event];
+});
+document.getElementById("evReset").addEventListener("click",()=>{["evId","evOrigin","evReceivedBy","evReceivedFrom","evVersion","evCase","evPurpose"].forEach(id=>document.getElementById(id).value="");document.getElementById("evResult").textContent="ล้างแบบฟอร์มแล้ว";});
+["evSearch","evFilterClass","evFilterScope"].forEach(id=>document.getElementById(id).addEventListener("input",renderEvidence));
+["coSearch","coFilterEvent","coFilterScope"].forEach(id=>document.getElementById(id).addEventListener("input",renderCustody));
+refreshEvidenceSelect();renderEvidence();renderCustody();
+
 </script>
 </body></html>
