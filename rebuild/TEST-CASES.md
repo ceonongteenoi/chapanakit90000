@@ -538,3 +538,29 @@
 
 หมายเหตุ: DLH-01 ถึง DLH-14 เป็นแบบจำลองหน้าจอ; DLH-15 ถึง DLH-18 ต้องทดสอบกับ Backend, storage, backup และ Audit จริงในสภาพแวดล้อมที่ได้รับอนุมัติก่อนเปิดใช้งาน.
 
+
+
+## 28. Document Evidence & Chain of Custody
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| ECOC-01 | Open evidence center | Clearly labels all records synthetic and browser-memory-only |
+| ECOC-02 | Add evidence without ID or provenance | Blocks submission |
+| ECOC-03 | Add evidence without receiver, sender, version/reference, or purpose | Blocks submission |
+| ECOC-04 | Add an evidence ID already in the register | Rejects duplicate ID |
+| ECOC-05 | Add a complete synthetic evidence record | Adds browser-memory record and a creation event only |
+| ECOC-06 | Select an evidence item for a custody event | Select list contains registered synthetic evidence IDs only |
+| ECOC-07 | Submit transfer without both custodians | Blocks transfer event |
+| ECOC-08 | Submit event without actor or reason | Blocks event creation |
+| ECOC-09 | Add a valid receipt/review/transfer event | Appends a synthetic event; prior events remain visible |
+| ECOC-10 | Filter evidence by class and fund scope | Rows reflect both filters |
+| ECOC-11 | Search evidence provenance and references | Search returns matching synthetic records only |
+| ECOC-12 | Filter custody history by event and scope | Only matching events remain visible |
+| ECOC-13 | Inspect integrity status in Sandbox | Explicitly says checksum is not computed or verified |
+| ECOC-14 | Client submits a fabricated checksum | Production backend ignores client proof and computes digest from trusted file bytes |
+| ECOC-15 | Checksum mismatch after transfer or restore | Preserves evidence, creates an integrity incident, and restricts release pending review |
+| ECOC-16 | Attempt to edit/delete a prior custody event | Backend denies mutation; correction is a new linked event |
+| ECOC-17 | Transfer or access request crosses fund/tambon scope or active legal hold | Backend denies or routes to authorized exception workflow |
+| ECOC-18 | Open history after backup restore | Restores immutable evidence identity, event history, verification metadata, and active holds |
+
+หมายเหตุ: ECOC-01 ถึง ECOC-13 เป็น UI Sandbox; ECOC-14 ถึง ECOC-18 ต้องทดสอบกับ Backend, private storage, checksum service, authorization, backup และ Audit จริงในสภาพแวดล้อมที่ได้รับอนุมัติก่อนเปิดใช้งาน.
