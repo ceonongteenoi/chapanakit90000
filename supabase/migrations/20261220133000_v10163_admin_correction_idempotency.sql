@@ -269,7 +269,7 @@ revoke all on function public.v67_admin_correct_member_fund_relationship(uuid,uu
   from public, anon, authenticated;
 
 revoke all on function public.v67_admin_correct_member_fund_relationship_v2(uuid,uuid,uuid,uuid,uuid,text,text)
-  from public, anon, service_role;
+  from public, anon, authenticated, service_role;
 grant execute on function public.v67_admin_correct_member_fund_relationship_v2(uuid,uuid,uuid,uuid,uuid,text,text)
   to authenticated;
 
