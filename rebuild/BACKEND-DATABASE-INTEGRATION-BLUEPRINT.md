@@ -118,3 +118,8 @@ Advisor reported 12 `maintenance_backup` tables with RLS enabled and no policies
 ## 9. Explicit non-actions
 
 No SQL writes, schema changes, migration application, seed/import, data reset, Edge Function deployment, Auth setting change, policy/grant change, Storage change, Preview, Merge or Production deployment was performed.
+
+
+## 10. Code-to-Schema Findings
+
+See `CODE-TO-SCHEMA-MAPPING.md` for the source-backed page/table map and blockers. The highest-priority blockers are broad browser-side `applicant_data`/member PII projection, missing relational fund identity and duplicate invariant for applications, Storage object policies that do not visibly enforce document-row scope, and non-transactional V70 sync ledger/domain writes. Rebuild V1 remains synthetic and disconnected.
