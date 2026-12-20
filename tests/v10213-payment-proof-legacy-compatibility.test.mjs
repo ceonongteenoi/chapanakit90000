@@ -17,6 +17,8 @@ const storageMigration = await readFile(new URL("supabase/migrations/20261128042
 const authTrigger = await readFile(new URL("supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql", root), "utf8");
 const jwtProfileAudit19 = await readFile(new URL("docs/V10219-payment-proof-jwt-profile-consistency-audit.md", root), "utf8");
 const paymentProofApi20 = await readFile(new URL("docs/V10220-payment-proof-api-server-boundary.md", root), "utf8");
+const proofDesign10 = await readFile(new URL("docs/V10210-payment-proof-normalized-design-contract.md", root), "utf8");
+const proofReadiness11 = await readFile(new URL("docs/V10211-payment-proof-test-implementation-readiness.md", root), "utf8");
 const storageInventory = await readFile(new URL("docs/V10166-storage-object-metadata-scope-audit.md", root), "utf8");
 const storageContract = await readFile(new URL("docs/V10183-storage-authorization-boundary-contract.md", root), "utf8");
 const coreRls = await readFile(new URL("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql", root), "utf8");
@@ -207,4 +209,16 @@ test("V102.20 defines a server-authorized payment proof API and fail-closed life
   assert.match(paymentProofApi20, /Five business decisions still open/);
   assert.match(paymentProofApi20, /Release decision: NO-GO for Production/);
   assert.match(paymentProofApi20, /No Production SQL, RLS, Storage, Edge Function, Auth metadata, secrets, legacy migration, Preview, or deployment is authorized/);
+});
+
+
+test("user-confirmed option A allows one active proof per payment and retains replaced versions", () => {
+  assert.match(proofDesign10, /option A[\\s\\S]*?at most one current\\/active proof file/i);
+  assert.match(proofDesign10, /previous versions remain retained as superseded history/i);
+  assert.match(proofDesign10, /Resolved — one current proof with retained versions/i);
+  assert.match(proofReadiness11, /Tests must reject two active proofs for one payment/i);
+  assert.match(proofReadiness11, /never destroys prior versions/i);
+  assert.match(paymentProofApi20, /user-confirmed option A versioning rule/i);
+  assert.match(paymentProofApi20, /at most one active proof per payment/i);
+  assert.match(paymentProofApi20, /no simultaneous active proofs and no destructive overwrite/i);
 });
