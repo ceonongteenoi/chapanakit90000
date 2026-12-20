@@ -27,3 +27,5 @@ jobs:
           node-version: "22"
       - name: Parse inline application scripts and verify correction UI safety contract
         run: node --test tests/v10164-admin-correction-ui.test.mjs
+
+# Keep this workflow isolated from database migrations and deployments.
