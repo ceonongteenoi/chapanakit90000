@@ -9,6 +9,7 @@ The reviewed payment-proof extension in `index.html`:
 - Initial payment creation reads `#pProof`, calls the existing payment creation function, then assigns the same proof object to newly created payment records as `p.proof`.
 - Late attachment handler `A.proofSave` checks that the payment exists, has no proof, `need('fin.receive')` passes, and a file was selected. It then stores the proof in `p.proof`, writes an audit entry, saves, and rerenders.
 - `A.proofView` resolves a payment from client-side `S.pays` and opens the proof or empty state. The handler itself contains no explicit `can('fin.view')`, `can('documents.read')`, `need(...)`, or equivalent proof-read authorization check before rendering the proof.
+- V102.08 adds a dedicated frontend `payment_proof.read` capability check before the viewer resolves the payment, and suppresses image-proof inclusion in printed receipts without that capability. This is defense-in-depth only; it does not provide server-side authorization for proof bytes.
 - Default roles include `fin.view` for Executive, Treasurer, Collector, and Auditor; `documents.read` for Treasurer, Registrar, and Auditor; Collector does not have `documents.read` by default. These are UI permission defaults, not server-side authorization guarantees.
 - The proof data is attached to the legacy payment object; the reviewed handler does not write normalized `v67_documents` metadata or a payment-proof relation.
 
