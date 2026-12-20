@@ -8,6 +8,7 @@ const core = await readFile(new URL("supabase/migrations/20261129150434_v67_core
 const map = await readFile(new URL("docs/V10213-payment-proof-legacy-compatibility-map.md", root), "utf8");
 const htmlSync = await readFile(new URL("supabase/functions/v70-sync/index.ts", root), "utf8");
 const mapping = await readFile(new URL("docs/V10214-payment-identity-and-legacy-mapping-gap.md", root), "utf8");
+const crosswalk = await readFile(new URL("docs/V10215-payment-legacy-crosswalk-and-shared-proof-design.md", root), "utf8");
 
 function section(start, end) {
   const a = html.indexOf(start);
@@ -80,6 +81,16 @@ test("V70 payment sync does not accept or return a legacy payment key", () => {
   assert.match(htmlSync, /if \(!allowed\.includes\(key\)\) throw new Error/);
   assert.match(htmlSync, /entity_id:\s*result\?\.id \|\| entityId/);
   assert.match(mapping, /does not persist a durable legacy-payment-to-normalized-payment crosswalk/i);
+});
+
+test("crosswalk design uses stable legacy payment IDs and preserves shared proof assets", () => {
+  assert.match(html, /id:uid\('p'\)/);
+  assert.match(crosswalk, /Exact legacy payment .*S\.pays\[\]\.id/);
+  assert.match(crosswalk, /Unique .*source_system, source_record_id/);
+  assert.match(crosswalk, /Proof asset and payment association/);
+  assert.match(crosswalk, /one asset and create one payment association per verified payment row/);
+  assert.match(crosswalk, /same source key with changed payload/);
+  assert.match(crosswalk, /NO-GO for Production migration/);
 });
 
 test("compatibility map forbids guessing payment mappings and preserves legacy evidence", () => {
