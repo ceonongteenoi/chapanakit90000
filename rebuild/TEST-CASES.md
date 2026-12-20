@@ -511,3 +511,30 @@
 
 หมายเหตุ: DAR-01 ถึง DAR-12 เป็น UI Sandbox; DAR-13 ถึง DAR-18 ต้องทดสอบกับ Backend, private storage, legal-hold control และ Audit ที่ได้รับอนุมัติก่อนใช้งานจริง.
 
+
+ 
+## 27. Document Lifecycle & Legal Hold
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| DLH-01 | Open lifecycle center | Shows synthetic-only and no-execution warnings |
+| DLH-02 | Create case without document ID | Blocks submission |
+| DLH-03 | Create case without requester or reason | Blocks submission |
+| DLH-04 | Create hold request without authority/reference | Blocks submission |
+| DLH-05 | Submit valid hold request | Creates Submitted case only |
+| DLH-06 | Requester attempts to review own case | Blocks self-approval/review |
+| DLH-07 | Independent reviewer accepts submitted case | Moves to Under review and records reason |
+| DLH-08 | Hold approval lacks authority/reference | Blocks transition to Hold active |
+| DLH-09 | Independent reviewer approves valid hold | Simulates Hold active; no storage enforcement |
+| DLH-10 | Release requested while another hold exists | Production must keep document held |
+| DLH-11 | Release request | Requires review of underlying matter and other active holds |
+| DLH-12 | Release approval | Simulates Hold released only; does not permit disposal |
+| DLH-13 | Close released case | Preserves all prior transition events |
+| DLH-14 | Reject case | Retains rejection reason and reviewer identity |
+| DLH-15 | Concurrent reviewers update same case | Backend uses version/concurrency check; stale update rejected |
+| DLH-16 | Retention/archive/delete job encounters active hold | Job must not alter or delete held evidence |
+| DLH-17 | Hold service or audit unavailable | Sensitive operation fails closed |
+| DLH-18 | Restore backup containing held document | Restored system preserves active hold state and audit history |
+
+หมายเหตุ: DLH-01 ถึง DLH-14 เป็นแบบจำลองหน้าจอ; DLH-15 ถึง DLH-18 ต้องทดสอบกับ Backend, storage, backup และ Audit จริงในสภาพแวดล้อมที่ได้รับอนุมัติก่อนเปิดใช้งาน.
+
