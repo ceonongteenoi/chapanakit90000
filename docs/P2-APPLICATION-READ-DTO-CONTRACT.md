@@ -31,10 +31,10 @@ Production: read-only metadata inspection only; no schema, RLS, Auth, Edge Funct
 
 - Admin: mapper allows review DTO
 - Registrar: mapper requires `applications.read` and same tambon
-- Executive/Auditor: summary only in this contract
+- Executive/Auditor: the DTO mapper can produce a summary shape, but the current Edge Function does not serve these roles; requests receive 503 until a separately authorized summary path is implemented.
 - Other roles: no review DTO
 
-Review DTO mapper allowlists applicant prefix, first/last name, DOB, phone, tambon, address components, nationality, spouse, ID-card expiry and ID-card last four; fund labels; and beneficiary name, relationship, address, age, phone, ID-card last four and pair-applicant flag. Health answers are deliberately excluded from the DTO (including their keys and values), alongside full ID, attachment data URLs, signatures, OCR raw, arbitrary JSON fields and the full `applicant_data` object. This mapper is not an authorization boundary and does not authorize runtime exposure.\n\nRuntime PII review must use a dedicated transaction-safe RPC. The proposed SECURITY DEFINER design must explicitly enforce Admin-or-Registrar authorization, active profile, Registrar effective permission and same-tambon scope because SECURITY DEFINER may bypass ordinary RLS. Executive/Auditor remain summary-only; the current SELECT policy denies them direct application-row access.
+Review DTO mapper allowlists applicant prefix, first/last name, DOB, phone, tambon, address components, nationality, spouse, ID-card expiry and ID-card last four; fund labels; and beneficiary name, relationship, address, age, phone, ID-card last four and pair-applicant flag. Health answers are deliberately excluded from the DTO (including their keys and values), alongside full ID, attachment data URLs, signatures, OCR raw, arbitrary JSON fields and the full `applicant_data` object. This mapper is not an authorization boundary and does not authorize runtime exposure.\n\nRuntime PII review must use a dedicated transaction-safe RPC. The proposed SECURITY DEFINER design must explicitly enforce Admin-or-Registrar authorization, active profile, Registrar effective permission and same-tambon scope because SECURITY DEFINER may bypass ordinary RLS. Executive/Auditor are not currently served by this handler; the current SELECT policy denies them direct application-row access. A separate summary-only endpoint remains future work.
 
 ## Summary-only Edge Function (source only)
 
@@ -42,7 +42,7 @@ Review DTO mapper allowlists applicant prefix, first/last name, DOB, phone, tamb
 
 - รับเฉพาะ POST พร้อม Bearer JWT; ตรวจ token ด้วย `auth.getUser(token)`
 - โหลด `v67_profiles` ของผู้ใช้จาก caller-scoped client และตรวจ `is_active=true`
-- อนุญาตเฉพาะ app_role: admin, executive, auditor, registrar
+- อนุญาตเฉพาะ app_role: admin และ registrar; Executive/Auditor ได้รับ 503 not-ready เพราะ Production RLS ยังไม่อนุญาต direct SELECT และยังไม่มี summary endpoint แยก
 - ใช้ public/anon key + Authorization JWT ของผู้เรียกทุก query; ไม่ใช้ service-role key
 - อ่าน `v67_applications` ด้วย projection คงที่ 7 fields และใช้ RLS เป็นตัวกำหนด row/tambon scope
 - จำกัดผลลัพธ์สูงสุด 100 รายการ; ไม่รับ filter/query fields จาก client
