@@ -9,7 +9,7 @@ const contract = await readFile(new URL("docs/V10210-payment-proof-normalized-de
 const readiness = await readFile(new URL("docs/V10211-payment-proof-test-implementation-readiness.md", root), "utf8");
 
 function tableBody(sql, tableName) {
-  const pattern = "create table if not exists public\\\\." + tableName + "\\\\s*\\\\(([\\\\s\\\\S]*?)\\\\n\\\\);";
+  const pattern = "create table if not exists public\\." + tableName + "\\s*\\(([\\s\\S]*?)\\n\\);";
   const match = sql.match(new RegExp(pattern, "i"));
   assert.ok(match, "Could not locate public." + tableName + " definition");
   return match[1];
