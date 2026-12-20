@@ -774,3 +774,33 @@
 | DBI-22 | Sandbox checklist is marked complete | Does not certify live backend, security, migration, UAT or deployment |
 
 หมายเหตุ: DBI-01 ถึง DBI-02 เป็น read-only discovery; DBI-03 ถึง DBI-22 เป็น acceptance tests ที่ต้องดำเนินการใน non-production ด้วยข้อมูลสังเคราะห์ก่อนเปิดใช้งานจริง. ไม่มีข้อใดอนุญาตให้แก้ Production โดยอัตโนมัติ.
+
+
+## DBM. Code-to-Schema Mapping Acceptance
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| DBM-01 | Compare Rebuild V1 with Production V100 source | Rebuild is clearly labelled synthetic and no live integration is claimed |
+| DBM-02 | Inspect V67 member projection | Browser receives only approved, purpose-bound member DTO fields; DOB/address/phone are excluded unless specifically authorized |
+| DBM-03 | Inspect application list/detail response | Raw `applicant_data` JSONB is never sent in a broad list response |
+| DBM-04 | Submit application with missing/forged fund identity | Server rejects; fund is resolved from trusted relational mapping |
+| DBM-05 | Submit same-member/same-fund concurrent applications | Exactly one active application is accepted |
+| DBM-06 | Submit cross-fund duplicate | Warning is returned; no cross-fund hard block is applied solely due to the match |
+| DBM-07 | Submit welfare application while collection-only | Server denies submit/review/approve even if client calls Edge Function directly |
+| DBM-08 | Call application sync entity through an unapproved client | Client/server policy prevents activation until application fund and duplicate rules are implemented |
+| DBM-09 | Access document object using an out-of-scope member/application/claim | Storage layer denies access independently of metadata table RLS |
+| DBM-10 | Access arbitrary object path in private docs bucket | Requires matching authorized document metadata, scope, purpose and version |
+| DBM-11 | Upload unsupported MIME or oversized document | Server/storage policy rejects according to approved limits |
+| DBM-12 | Replace/delete document under legal hold | Operation is denied and audited |
+| DBM-13 | Retry V70 sync after business write succeeded but ledger finalize failed | Existing operation key is inspected; no duplicate business write occurs |
+| DBM-14 | Reuse operation key with changed payload | Server returns conflict and does not mutate business data |
+| DBM-15 | Attempt permanent delete of payment, application, claim or expense | Domain command denies; use approved reversal/status transition |
+| DBM-16 | Attempt delete of member_fund or beneficiary | Requires explicit authorization, reason, and audit; prefer lifecycle/status/end-date where policy requires |
+| DBM-17 | Issue same receipt number in v67_payments | Unique constraint rejects collision |
+| DBM-18 | Issue same receipt number in v70_donations | A verified sequence/uniqueness guard must reject collision before production use |
+| DBM-19 | Generate receipt numbers across payment and donation sources | Approved group/fund sequence is collision-safe across both domains |
+| DBM-20 | Call legacy staff-admin with app_metadata role differing from v67_profiles | New integration uses v67_profiles authority only; legacy function is not used until reconciled |
+| DBM-21 | Invoke v67-user-admin with non-Admin/inactive Admin token | Edge Function rejects before privileged Auth/profile operations |
+| DBM-22 | Read notification outbox as another recipient | RLS denies recipient data not owned by the current user/member, except explicitly authorized Admin scope |
+| DBM-23 | Read audit history as ordinary member/collector | RLS denies broad audit access |
+| DBM-24 | Complete code-to-schema checklist | No direct browser PostgREST write path; DTOs, scope, audit and transactional commands are reviewed |
