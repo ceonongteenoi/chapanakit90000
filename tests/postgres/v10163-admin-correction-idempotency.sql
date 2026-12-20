@@ -136,7 +136,7 @@ begin
   end if;
   if (select count(*) from public.v70_sync_operations
       where user_id='11111111-1111-4111-8111-111111111111'
-        and operation_key='amfc:v10163-replay-key-001'
+        and operation_key='amfc/v10163-replay-key-001'
         and status='completed') <> 1 then
     raise exception 'completed idempotency ledger row missing or duplicated';
   end if;
@@ -222,7 +222,7 @@ begin
   if exists (
     select 1 from public.v70_sync_operations
     where user_id='11111111-1111-4111-8111-111111111111'
-      and operation_key='amfc:v10163-rollback-key-001'
+      and operation_key='amfc/v10163-rollback-key-001'
   ) then
     raise exception 'completed ledger row survived failed correction';
   end if;
