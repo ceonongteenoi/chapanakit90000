@@ -90,3 +90,22 @@ No production connection or real-data migration until:
 3. RLS and server-side command tests pass using synthetic accounts.
 4. Audit and rollback tests pass.
 5. A privacy-preserving reconciliation plan is approved.
+
+## 8. Sandbox permission simulator
+
+The UI includes a non-persistent permission simulator for the following capabilities: member.read, member.write, application.submit, application.review, application.approve, payment.record, receipt.manage, fund.manage, role.manage, and audit.read.
+
+Provisional role grants:
+- Admin: all listed capabilities and all fund/tambon scopes. Sensitive actions still require reason, actor attribution, and immutable audit events.
+- Registrar: member.read, member.write, application.submit.
+- Reviewer: member.read, application.review.
+- Approver: member.read, application.review, application.approve.
+- Treasurer: member.read, payment.record, receipt.manage.
+- Auditor: member.read, application.review, audit.read (read-only intent; confirm whether review visibility should be narrower).
+- Member: member.read and application.submit, limited to own records only.
+
+These are demonstration defaults, not approved production grants. Assigned fund/tambon scopes must be stored and checked server-side for non-Admin roles. The client simulator cannot grant access. Welfare fund remains collection-only; application submit/review/approve commands must be denied for that fund until policy is formally changed.
+
+## 9. Admin control principle
+
+Admin is intended to have all system capabilities, consistent with the owner's requirement that Admin can perform all system tasks. This does not mean silent bypass: privileged changes, approvals, financial corrections, role changes, and receipt void/reissue must retain reason, actor, timestamp, scope, and audit trail. Production implementation must enforce this in trusted server-side code and database policies.
