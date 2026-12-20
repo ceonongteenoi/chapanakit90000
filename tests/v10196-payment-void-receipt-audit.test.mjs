@@ -20,7 +20,9 @@ const settled = between("function isSettledPayment", "function isSettledExpense"
 const receiptRenderer = between("function receipt(p){", "A.remind=d=>");
 
 test("normalized payment schema has explicit void metadata and distinct statuses", () => {
-  const block = between("create table if not exists public.v67_payments (", "create table if not exists public.v67_claims");
+  const match = schema.match(/create table(?: if not exists)? public\\.v67_payments\\s*\\(([\\s\\S]*?)\\n\\);/i);
+  assert.ok(match, "v67_payments table definition missing");
+  const block = match[1];
   assert.match(block, /payment_status text not null[\\s\\S]*?'pending','paid','voided','refunded'/);
   assert.match(block, /voided_at timestamptz/);
   assert.match(block, /voided_by uuid/);
