@@ -73,6 +73,10 @@ test("V70 payment sync does not accept or return a legacy payment key", () => {
   assert.ok(payment.includes('insert: ["receipt_no"'));
   assert.ok(!payment.includes('"legacy_id"'));
   assert.ok(payment.includes('select: "id,receipt_no'));
+  assert.match(html, /v67_payments:'id,legacy_id,receipt_no/);
+  assert.match(html, /id:p\.legacy_id\|\|p\.id/);
+  assert.match(mapping, /Read compatibility:\*\* present/i);
+  assert.match(mapping, /Write compatibility through current V70 sync:\*\* absent/i);
   assert.match(htmlSync, /if \(!allowed\.includes\(key\)\) throw new Error/);
   assert.match(htmlSync, /entity_id:\s*result\?\.id \|\| entityId/);
   assert.match(mapping, /does not persist a durable legacy-payment-to-normalized-payment crosswalk/i);
