@@ -45,3 +45,9 @@ test("V102.04 Production UI clearly states that recovered legacy data is read-on
   assert.match(html, /กำลังแสดงข้อมูลเดิมจากคลัง KV โดยให้สิทธิ์เฉพาะ Admin และอ่านอย่างเดียว/);
   assert.match(html, /การเพิ่ม แก้ไข ลบ อนุมัติ และบันทึกธุรกรรมยังถูกปิดไว้/);
 });
+
+test("V102.05 accepts the two known legacy auxiliary collections as arrays", () => {
+  const loader = blockBetween("async function loadLegacyKvReadOnly(profile)", "async function loadProductionReadState(profile)");
+  assert.match(loader, /'duplicateReviews','memberLinks'\]\)/);
+  assert.match(loader, /'duplicateReviews','memberLinks'\]\);/);
+});
