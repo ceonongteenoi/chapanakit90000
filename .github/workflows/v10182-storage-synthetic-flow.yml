@@ -1,0 +1,25 @@
+name: V101.82 synthetic Storage legacy flow
+on:
+  push:
+    branches:
+      - test/v10182-storage-synthetic-flow
+    paths:
+      - "index.html"
+      - "tests/v10182-storage-synthetic-flow.test.mjs"
+      - ".github/workflows/v10182-storage-synthetic-flow.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/v10182-storage-synthetic-flow.test.mjs"
+      - ".github/workflows/v10182-storage-synthetic-flow.yml"
+permissions:
+  contents: read
+jobs:
+  synthetic-flow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10182-storage-synthetic-flow.test.mjs
