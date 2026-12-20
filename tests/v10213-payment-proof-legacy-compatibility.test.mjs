@@ -10,6 +10,9 @@ const htmlSync = await readFile(new URL("supabase/functions/v70-sync/index.ts", 
 const mapping = await readFile(new URL("docs/V10214-payment-identity-and-legacy-mapping-gap.md", root), "utf8");
 const crosswalk = await readFile(new URL("docs/V10215-payment-legacy-crosswalk-and-shared-proof-design.md", root), "utf8");
 const crosswalkSql = await readFile(new URL("tests/postgres/v10215-crosswalk-shared-proof.sql", root), "utf8");
+const authorizationAudit = await readFile(new URL("docs/V10216-payment-proof-authorization-inheritance-audit.md", root), "utf8");
+const coreRls = await readFile(new URL("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql", root), "utf8");
+const v70Sync = await readFile(new URL("supabase/functions/v70-sync/index.ts", root), "utf8");
 
 function section(start, end) {
   const a = html.indexOf(start);
@@ -102,6 +105,28 @@ test("disposable PostgreSQL prototype enforces crosswalk uniqueness and shared-p
   assert.match(crosswalkSql, /v10215_authorized_fixture_proofs/);
   assert.match(crosswalkSql, /ON DELETE RESTRICT/);
   assert.match(crosswalkSql, /ROLLBACK;/);
+});
+
+test("V102.16 authorization audit matches existing payment and document boundaries", () => {
+  const paymentRead = coreRls.slice(coreRls.indexOf("create policy v67_payments_read"), coreRls.indexOf("create policy v67_payments_insert"));
+  const paymentInsert = coreRls.slice(coreRls.indexOf("create policy v67_payments_insert"), coreRls.indexOf("create policy v67_payments_update"));
+  const paymentUpdate = coreRls.slice(coreRls.indexOf("create policy v67_payments_update"), coreRls.indexOf("create policy v67_claims_read"));
+  const documentRead = coreRls.slice(coreRls.indexOf("create policy v67_documents_read"), coreRls.indexOf("create policy v67_documents_insert"));
+  const documentInsert = coreRls.slice(coreRls.indexOf("create policy v67_documents_insert"), coreRls.indexOf("create policy v67_documents_delete"));
+  assert.match(paymentRead, /'admin','executive','auditor'/);
+  assert.match(paymentRead, /payments\.read/);
+  assert.match(paymentRead, /member_id=private\.v67_profile_member\(\)/);
+  assert.match(paymentInsert, /payments\.create/);
+  assert.match(paymentUpdate, /'admin','treasurer'/);
+  assert.match(paymentUpdate, /payments\.update/);
+  assert.match(documentRead, /'admin','executive','auditor'/);
+  assert.match(documentInsert, /'admin','registrar','treasurer'/);
+  assert.match(v70Sync, /payment: \{/);
+  assert.match(v70Sync, /insert: \["receipt_no","member_id","fund_id"/);
+  assert.doesNotMatch(v70Sync.slice(v70Sync.indexOf("payment: {"), v70Sync.indexOf("expense: {")), /proof|storage_path|proof_id/);
+  assert.match(authorizationAudit, /Executive and Auditor roles have a broad role-based read branch/);
+  assert.match(authorizationAudit, /Storage does not inherit Postgres RLS|Do not assume Storage inherits Postgres RLS/);
+  assert.match(authorizationAudit, /Production remains NO-GO/);
 });
 
 test("compatibility map forbids guessing payment mappings and preserves legacy evidence", () => {
