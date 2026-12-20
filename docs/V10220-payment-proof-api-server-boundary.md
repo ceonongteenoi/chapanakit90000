@@ -6,7 +6,7 @@ Status: implementation-ready API contract proposal only. No Edge Function, SQL m
 
 Define a single trusted server boundary for payment-proof operations. Browser code may request an operation and display a result, but it must never decide the actor's role, payment scope, storage bucket, object path, proof status, or whether an object may be read.
 
-This contract builds on V102.10–V102.19. It does not resolve the five open business decisions in V102.10 and does not authorize runtime implementation or Production changes.
+This contract builds on V102.10–V102.19. It incorporates the user-confirmed option A versioning rule from V102.10: at most one active proof per payment, with retained superseded versions. Four other business decisions remain open. This does not authorize runtime implementation or Production changes.
 
 ## 2. Proposed Edge Function boundary
 
@@ -116,16 +116,17 @@ Admin remains the sole broad cross-scope authority as previously specified. This
 
 Tests must cover Admin, Treasurer, Collector, Executive, Auditor, Registrar, Member, inactive profile, missing profile, and four tambons plus central/non-central funds. Use synthetic identities and files only.
 
-## 9. Five business decisions still open
+## 9. Business decisions and implementation gates
 
-V102.20 deliberately does not decide:
-1. One current proof with retained versions versus multiple simultaneous proofs.
-2. Accepted formats and maximum source/stored sizes.
-3. Whether Collector may upload/replace.
-4. Whether members may view their own proofs.
-5. Retention after void/refund and whether every replacement requires a reason.
+**Resolved — versioning cardinality:** the user selected option A. A payment has at most one current/active proof. Replacing it creates a new version; only after the new bytes are verified does the new version become active and the prior version become superseded. Prior versions remain retained and auditable; no simultaneous active proofs and no destructive overwrite.
 
-Do not implement a runnable migration or Edge Function until these decisions are confirmed and the fund-assignment source for Treasurer scope is verified.
+**Still open:**
+1. Accepted formats and maximum source/stored sizes.
+2. Whether Collector may upload/replace.
+3. Whether members may view their own proofs.
+4. Retention after void/refund and whether every replacement requires a reason.
+
+Do not implement a runnable migration or Edge Function until the four open decisions are confirmed and the fund-assignment source for Treasurer scope is verified.
 
 ## 10. Verification and release gate
 
