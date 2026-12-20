@@ -3209,7 +3209,7 @@ function render(){
   if(!sess){$('#app').hidden=true;$('#login').hidden=false;loginStats();return}
   $('#login').hidden=true;$('#app').hidden=false;document.body.classList.toggle('mm',sess.mode==='member');
   if(sess.mode==='member')ui.page='portal';
-  renderTop();renderNav();const pageHtml=(V[ui.page]||V.dashboard)();const previewNotice=sess.mode==='staff'?(APP_IS_PRODUCTION?'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>Production Recovery — โหมดอ่านอย่างเดียว</b><br>กำลังตรวจสอบข้อมูลจาก Supabase จริง การเพิ่ม แก้ไข ลบ อนุมัติ และบันทึกธุรกรรมยังถูกปิดไว้ ข้อมูลที่เห็นเป็นข้อมูลจากตัวอ่าน v67 และจะไม่ถูกบันทึกลง Local Storage หรือฐานข้อมูลจนกว่าจะผ่านการทดสอบการเขียนอย่างปลอดภัย</div></div>':'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>V100 Preview / Development Only — ยังไม่ใช่ระบบ Production</b><br>ข้อมูลสมาชิกและธุรกรรมที่แสดงในหน้าจออาจมาจากข้อมูลในอุปกรณ์/ชุดข้อมูลเดิม ส่วนตาราง Supabase ที่เชื่อมอยู่เป็นการอ่านและตรวจสอบเท่านั้น การเพิ่ม แก้ไข ลบ และอัปโหลดขึ้นฐานข้อมูลกลางถูกปิดไว้ในรุ่นนี้ การแก้ไขที่ทดลองในหน้าจออาจบันทึกเฉพาะ Local Storage ของเบราว์เซอร์นี้ โปรดสำรองข้อมูลก่อนทดสอบ</div></div>'):' ';const mismatchNotice=sess.mode==='staff'&&sess.metadataRoleMismatch?'<div class="bn bad" role="alert" style="margin-bottom:12px"><b>พบข้อมูลบทบาทไม่ตรงกัน</b><br>Auth app_metadata: '+esc(sess.authRoleMetadata||'ไม่ระบุ')+' · v67_profiles: '+esc(sess.role)+' — ระบบใช้บทบาทจาก v67_profiles เป็นหลัก และบันทึกเหตุการณ์ไว้ใน Audit Log</div>':'';$('#view').innerHTML=previewNotice+mismatchNotice+pageHtml;post();
+  renderTop();renderNav();const pageHtml=(V[ui.page]||V.dashboard)();const previewNotice=sess.mode==='staff'?(APP_IS_PRODUCTION?'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>Production Recovery — โหมดอ่านอย่างเดียว</b><br>'+(S._legacyKvReadOnly?'กำลังแสดงข้อมูลเดิมจากคลัง KV โดยให้สิทธิ์เฉพาะ Admin และอ่านอย่างเดียว':'กำลังแสดงข้อมูลจากตาราง Supabase v67')+' การเพิ่ม แก้ไข ลบ อนุมัติ และบันทึกธุรกรรมยังถูกปิดไว้ ไม่มีการเขียนข้อมูลกลับฐานข้อมูล</div></div>':'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>V100 Preview / Development Only — ยังไม่ใช่ระบบ Production</b><br>ข้อมูลสมาชิกและธุรกรรมที่แสดงในหน้าจออาจมาจากข้อมูลในอุปกรณ์/ชุดข้อมูลเดิม ส่วนตาราง Supabase ที่เชื่อมอยู่เป็นการอ่านและตรวจสอบเท่านั้น การเพิ่ม แก้ไข ลบ และอัปโหลดขึ้นฐานข้อมูลกลางถูกปิดไว้ในรุ่นนี้ การแก้ไขที่ทดลองในหน้าจออาจบันทึกเฉพาะ Local Storage ของเบราว์เซอร์นี้ โปรดสำรองข้อมูลก่อนทดสอบ</div></div>'):' ';const mismatchNotice=sess.mode==='staff'&&sess.metadataRoleMismatch?'<div class="bn bad" role="alert" style="margin-bottom:12px"><b>พบข้อมูลบทบาทไม่ตรงกัน</b><br>Auth app_metadata: '+esc(sess.authRoleMetadata||'ไม่ระบุ')+' · v67_profiles: '+esc(sess.role)+' — ระบบใช้บทบาทจาก v67_profiles เป็นหลัก และบันทึกเหตุการณ์ไว้ใน Audit Log</div>':'';$('#view').innerHTML=previewNotice+mismatchNotice+pageHtml;post();
   if(ui.dw){if(ui.dw.t==='m')memberDrawer(ui.dw.id,ui.dw.tab);else if(ui.dw.t==='c')claimDrawer(ui.dw.id);else if(ui.dw.t==='a')appDrawer(ui.dw.id,ui.dw.tab)}}
 function post(){$$('.an').forEach((e,i)=>e.style.setProperty('--i',i%14));
   if(ui.page==='members')mTable();if(ui.page==='applications'&&ui.ap.tab==='archive')apBulk();if(ui.page==='audit')verifyChain(true);counts($('#view'))}
@@ -4684,6 +4684,38 @@ const V67Adapter = (() => {
 })();
 
 async function v67LoadIntoState(){const next=await V67Adapter.load();S=next;reindex();return S;}
+async function loadLegacyKvReadOnly(profile){
+  if(!profile||profile.role!=='admin')throw new Error('การอ่านคลังข้อมูลเดิมอนุญาตเฉพาะ Admin ที่ยืนยันโปรไฟล์แล้ว');
+  const rows=await sbf('/rest/v1/kv?select=key,data&key=not.like.b:*&order=key.asc');
+  if(!Array.isArray(rows)||!rows.length)throw new Error('ไม่พบข้อมูลในคลังเดิม จึงไม่แสดงข้อมูลว่างแทนข้อมูลจริง');
+  const allowed=new Set(['settings','funds','members','apps','pays','exps','claims','levies','audit','notes','views','counters']);
+  const arrayKeys=new Set(['funds','members','apps','pays','exps','claims','levies','audit','notes','views']);
+  const next=emptyProductionState(),seen=new Set();
+  for(const row of rows){
+    const key=String(row&&row.key||'');
+    if(!allowed.has(key)||seen.has(key))throw new Error('พบคีย์คลังข้อมูลเดิมที่ไม่รองรับ จึงหยุดโหลดเพื่อป้องกันข้อมูลคลาดเคลื่อน');
+    seen.add(key);
+    const value=await blobIn(row.data);
+    if(arrayKeys.has(key)&&!Array.isArray(value))throw new Error('รูปแบบข้อมูล '+key+' ไม่ถูกต้อง');
+    if((key==='settings'||key==='counters')&&(!value||typeof value!=='object'||Array.isArray(value)))throw new Error('รูปแบบข้อมูล '+key+' ไม่ถูกต้อง');
+    if(Array.isArray(value)&&value.length>20000)throw new Error('ข้อมูล '+key+' เกินขอบเขตที่อนุญาต');
+    next[key]=value;
+  }
+  for(const key of ['funds','members','apps'])if(!seen.has(key))throw new Error('คลังข้อมูลเดิมขาดหมวด '+key+' จึงไม่แสดงข้อมูลบางส่วน');
+  defaults(next);
+  next._legacyKvReadOnly=true;
+  return next;
+}
+async function loadProductionReadState(profile){
+  const normalized=await V67Adapter.load();
+  const counts=normalized._v70Counts||{};
+  const hasNormalizedBusinessData=Number(counts.v67_members)>0||Number(counts.v67_applications)>0;
+  if(hasNormalizedBusinessData)return normalized;
+  if(!profile||profile.role!=='admin')return normalized;
+  // The normalized member/application tables are still empty in this migration phase.
+  // Restore the existing legacy KV snapshot for Admin viewing only; never write to KV.
+  return await loadLegacyKvReadOnly(profile);
+}
 async function blobIn(d){let t=JSON.stringify(d);const ks=[...new Set(t.match(/@@b:[0-9a-z]+/g)||[])].map(x=>x.slice(2)),miss=ks.filter(x=>!BLK.has(x));for(const t of miss){try{BLK.set(t,await sbDownload(t))}catch(e){const rs=await sbf('/rest/v1/kv?key=eq.'+encodeURIComponent(t)+'&select=key,data');(rs||[]).forEach(r=>BLK.set(r.key,r.data.d))}}t=t.replace(/@@(b:[0-9a-z]+)/g,(m,x)=>BLK.has(x)?JSON.stringify(BLK.get(x)).slice(1,-1):m);return JSON.parse(t)}
 const idf=x=>x&&typeof x==='object'?(x.id??x.no??x.h??x.seq??x.at??null):null,tsf=x=>String(x.updatedAt||x.at||x.createdAt||'');
 function recH(v){const o={};if(Array.isArray(v))v.forEach(x=>{const i=idf(x);if(i!=null)o[i]=h53(cn(x))});else if(v&&typeof v==='object')Object.keys(v).forEach(p=>o[p]=h53(cn(v[p])));return o}
@@ -4956,7 +4988,7 @@ async function v67RevalidateSession(){
   const p=await v67FetchProfile(sess.authUid);
   if(APP_IS_PRODUCTION&&p.role!=='admin')throw new Error('การกู้คืน Production ระยะนี้อนุญาตเฉพาะ Admin จนกว่าจะตรวจสอบ RLS แยกตามบทบาทครบถ้วน');
   loginStage='cloud-read';
-  const productionCloudState=APP_IS_PRODUCTION?await V67Adapter.load():null;
+  const productionCloudState=APP_IS_PRODUCTION?await loadProductionReadState(p):null;
   sess.role=p.role;sess.name=p.name||sess.name;sess.tambon=p.tambon;sess.permissionOverrides=p.permissionOverrides;sess.metadataRoleMismatch=String(sess.authRoleMetadata||'')!==p.role;if(sess.metadataRoleMismatch)audit('auth.role_metadata_mismatch',sess.username,'Auth app_metadata='+(sess.authRoleMetadata||'ไม่ระบุ')+'; v67_profiles='+p.role+'; ใช้ v67_profiles เป็นแหล่งอ้างอิง');
   sessionStorage.setItem('ck52',JSON.stringify(sess));if(productionCloudState){S=productionCloudState;reindex()}render();
  }catch(e){toast('ตรวจสอบสิทธิ์ v67 ไม่สำเร็จ: '+e.message,'bad');logout()}
@@ -4983,7 +5015,7 @@ async function sbStaffLogin(email,password,initializeOnly=false){
   const p=await v67FetchProfile(u.id);
   if(p.role==='member')throw new Error('บัญชีสมาชิกยังไม่เปิดใช้ในระบบเจ้าหน้าที่');
   if(p.role!=='admin')throw new Error('ขณะนี้กำลังกู้คืนการอ่านข้อมูล Production โดยเริ่มจาก Admin ก่อน บัญชีเจ้าหน้าที่บทบาทอื่นจะเปิดเมื่อทดสอบขอบเขตข้อมูลตาม RLS แยกตามบทบาทเรียบร้อย');
-  const productionCloudState=APP_IS_PRODUCTION?await V67Adapter.load():null;
+  const productionCloudState=APP_IS_PRODUCTION?await loadProductionReadState(p):null;
   const authRoleMetadata=String((u.app_metadata&&u.app_metadata.app_role)||'').trim()||null;
   const metadataRoleMismatch=authRoleMetadata!==p.role;
   sess={mode:'staff',username:u.email||email,name:p.name||u.email||email,role:p.role,tambon:p.tambon,
