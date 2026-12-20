@@ -159,3 +159,8 @@ The proposed trusted API boundary is specified in `SERVER-SIDE-API-CONTRACT.md`.
 - Commit financial ledger, receipt snapshot, idempotency result, audit and outbox atomically; uncertain outcomes require reconciliation before retry.
 - Authorize Storage object access against matching document metadata, parent scope, purpose, version and legal hold.
 - Keep Rebuild V1 synthetic until all non-production security, transaction, backup/restore and UAT gates pass and separate approval is granted.
+
+
+## 14. API-to-database traceability
+
+The route-to-table and route-to-Edge-Function mapping, RLS checkpoints, proposed command boundaries and P0/P1 blockers are maintained in `API-TO-DATABASE-IMPLEMENTATION-MATRIX.md`. Existing objects/functions are not presumed safe or equivalent to a proposed route; each requires source, scope and negative-test verification before use.
