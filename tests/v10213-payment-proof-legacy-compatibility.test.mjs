@@ -85,7 +85,8 @@ test("V70 payment sync does not accept or return a legacy payment key", () => {
 
 test("crosswalk design uses stable legacy payment IDs and preserves shared proof assets", () => {
   assert.match(html, /id:uid\('p'\)/);
-  assert.match(crosswalk, /Exact legacy payment .*S\.pays\[\]\.id/);
+  assert.match(crosswalk, /source_record_id text not null/);
+  assert.match(crosswalk, /S\\.pays\\[\\]\\.id/);
   assert.match(crosswalk, /Unique .*source_system, source_record_id/);
   assert.match(crosswalk, /Proof asset and payment association/);
   assert.match(crosswalk, /one asset and create one payment association per verified payment row/);
