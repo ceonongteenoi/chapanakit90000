@@ -21,6 +21,7 @@ const proofDesign10 = await readFile(new URL("docs/V10210-payment-proof-normaliz
 const proofReadiness11 = await readFile(new URL("docs/V10211-payment-proof-test-implementation-readiness.md", root), "utf8");
 const fileCompatibility21 = await readFile(new URL("docs/V10221-payment-proof-file-format-size-compatibility-audit.md", root), "utf8");
 const treasurerScope22 = await readFile(new URL("docs/V10222-treasurer-fund-assignment-decision-gate.md", root), "utf8");
+const collectorProof23 = await readFile(new URL("docs/V10223-collector-proof-upload-replace-capability-audit.md", root), "utf8");
 const storageInventory67 = await readFile(new URL("docs/V10167-storage-file-flow-compatibility-inventory.md", root), "utf8");
 const storageInventory = await readFile(new URL("docs/V10166-storage-object-metadata-scope-audit.md", root), "utf8");
 const storageContract = await readFile(new URL("docs/V10183-storage-authorization-boundary-contract.md", root), "utf8");
@@ -253,4 +254,14 @@ test("V102.22 keeps Treasurer proof access denied until fund assignment scope is
   assert.match(treasurerScope22, /Treasurer payment-proof access remains denied until the scope model is selected/i);
   assert.match(treasurerScope22, /Do not grant Treasurer access to central funds based only on tambon equality/i);
   assert.match(treasurerScope22, /Production remains NO-GO/i);
+});
+
+
+test("V102.23 does not equate legacy Collector receipt permission with normalized proof upload authority", () => {
+  assert.match(collectorProof23, /fin\.receive/);
+  assert.match(collectorProof23, /does not grant Collector by default/i);
+  assert.match(collectorProof23, /normalized server-side proof upload/i);
+  assert.match(collectorProof23, /Upload only/);
+  assert.match(collectorProof23, /Upload and replace/);
+  assert.match(collectorProof23, /normalized payment-proof upload and replacement by Collector remain denied/i);
 });
