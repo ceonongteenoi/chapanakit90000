@@ -465,7 +465,7 @@
   <div id="authDelegationDetail" class="demo-result">เลือกรายการเพื่อดูรายละเอียดและประวัติ</div>
  </div>
  <div class="profile-section"><b>ทดลองตรวจอำนาจตามบทบาทและขอบเขต</b>
-  <div class="filters" style="margin-top:10px"><select id="authCheckRole"><option>Admin</option><option>Reviewer</option><option>Approver</option><option>Registrar</option><option>Treasurer</option><option>Auditor</option><option>Member</option></select><select id="authCheckType"><option value="RCA_REVIEW">ทบทวน RCA</option><option value="CAPA_APPROVAL">อนุมัติแผน CAPA</option><option value="CAPA_EFFECTIVENESS">รับรองผล CAPA</option><option value="INCIDENT_CLOSURE_RECOMMENDATION">เสนอปิดเหตุการณ์</option></select><select id="authCheckFund"><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select><select id="authCheckTambon"><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select><button class="btn" id="authCheck">ตรวจสิทธิ์ตัวอย่าง</button></div>
+  <div class="filters" style="margin-top:10px"><input id="authCheckUser" placeholder="รหัสผู้ใช้ เช่น DEMO-REVIEW-02" aria-label="รหัสผู้ใช้ที่ตรวจสอบ"><select id="authCheckRole"><option>Admin</option><option>Reviewer</option><option>Approver</option><option>Registrar</option><option>Treasurer</option><option>Auditor</option><option>Member</option></select><select id="authCheckType"><option value="RCA_REVIEW">ทบทวน RCA</option><option value="CAPA_APPROVAL">อนุมัติแผน CAPA</option><option value="CAPA_EFFECTIVENESS">รับรองผล CAPA</option><option value="INCIDENT_CLOSURE_RECOMMENDATION">เสนอปิดเหตุการณ์</option></select><select id="authCheckFund"><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select><select id="authCheckTambon"><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select><button class="btn" id="authCheck">ตรวจสิทธิ์ตัวอย่าง</button></div>
   <div id="authCheckResult" class="demo-result">ผลตรวจเป็นเพียงตัวอย่างจากตารางที่เสนอ ไม่ใช่การยืนยันสิทธิ์จริง</div>
  </div>
  <div class="profile-section"><b>หลักการมอบหมาย</b><p>มอบหมายได้เฉพาะประเภทงาน กองทุน ตำบล และช่วงเวลาที่ระบุ ห้ามมอบหมายต่อ ผู้รับมอบต้องมีบทบาทพื้นฐานที่รองรับงานนั้นอยู่แล้ว การมอบหมายไม่ยกเว้นข้อห้ามเรื่องผู้ร้องขอ ผู้สอบสวน หรือเจ้าของ CAPA อนุมัติเรื่องของตนเอง และไม่สามารถข้ามการอนุมัติร่วมในกรณีความเสี่ยงสูง/วิกฤตได้</p></div>
@@ -1147,9 +1147,12 @@ authEl("authApply").addEventListener("click",()=>{
 authEl("authDelegationRows").addEventListener("click",e=>{const b=e.target.closest("[data-auth-select]");if(!b)return;authSelectedId=b.dataset.authSelect;authShowDetail();});
 ["authSearch","authStatusFilter"].forEach(id=>authEl(id).addEventListener("input",authRender));
 authEl("authCheck").addEventListener("click",()=>{
- const role=authEl("authCheckRole").value,type=authEl("authCheckType").value,fund=authEl("authCheckFund").value,tambon=authEl("authCheckTambon").value,eligible=authBaseRoles[type].includes(role);
- const delegated=authDelegations.some(x=>x.status==="active"&&x.type===type&&x.fund===fund&&(x.tambon==="all"||x.tambon===tambon)&&x.delegate===("DEMO-"+role.toUpperCase()+"-CHECK")&&x.start<=authDateNow()&&x.end>=authDateNow());
- authEl("authCheckResult").textContent=eligible?"ตามตารางที่เสนอ: บทบาท "+role+" มีอำนาจประเภท "+authTypeNames[type]+" แต่ต้องตรวจผู้ร้องขอ/ผู้สอบสวน/เจ้าของ CAPA และ scope จริงก่อนตัดสิน":delegated?"พบการมอบหมายที่ตรงเงื่อนไขตัวอย่าง แต่ยังต้องยืนยันบทบาทพื้นฐานและการแยกหน้าที่":"ตามตารางที่เสนอ: ไม่พบอำนาจอนุมัติสำหรับบทบาท "+role+" ในงาน "+authTypeNames[type]+"; การมอบหมายไม่สามารถยกระดับบทบาทพื้นฐานได้";
+ const user=authEl("authCheckUser").value.trim(),role=authEl("authCheckRole").value,type=authEl("authCheckType").value,fund=authEl("authCheckFund").value,tambon=authEl("authCheckTambon").value,eligible=authBaseRoles[type].includes(role);
+ const delegated=authDelegations.some(x=>x.status==="active"&&x.delegate===user&&x.type===type&&x.fund===fund&&(x.tambon==="all"||x.tambon===tambon)&&x.start<=authDateNow()&&x.end>=authDateNow());
+ const result=authEl("authCheckResult");
+ if(!user){result.textContent="กรุณาระบุรหัสผู้ใช้เพื่อค้นหาการมอบหมายที่ตรงกัน";return;}
+ if(!eligible){result.textContent="ไม่ผ่าน: บทบาท "+role+" ไม่มีความสามารถพื้นฐานสำหรับ "+authTypeNames[type]+" การมอบหมายไม่สามารถยกระดับบทบาทได้";return;}
+ result.textContent=delegated?"พบการมอบหมายที่ตรงประเภท กองทุน ตำบล และช่วงเวลา พร้อมบทบาทพื้นฐานที่รองรับ ทั้งนี้ยังต้องตรวจผู้ร้องขอ/ผู้สอบสวน/เจ้าของ CAPA และการอนุมัติร่วมจาก Backend":"บทบาทพื้นฐาน "+role+" รองรับงานประเภทนี้ แต่ไม่พบรายการมอบหมายที่ตรงกับผู้ใช้/กองทุน/ตำบล/วันที่นี้ ต้องตรวจการแต่งตั้งโดยตรงและขอบเขตจริงก่อนอนุมัติ";
 });
 authRender();
 
