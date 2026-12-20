@@ -27,12 +27,18 @@ test("late proof attachment requires fin.receive and prevents overwrite",()=>{
  assert.match(save,/p\.proof=await proofRead/);
  assert.match(save,/audit\('fin\.proof'/);
 });
-test("proof-view handler has no local explicit permission guard before rendering",()=>{
- assert.match(view,/S\.pays\.find\(x=>x\.id===d\.id\)/);
+test("proof-view handler requires the dedicated payment_proof.read capability before resolving the payment",()=>{
+ assert.match(view,/^A\.proofView=d=>\{if\(!can\('payment_proof\.read'\)\)/);
+ assert.ok(view.indexOf("payment_proof.read")<view.indexOf("S.pays.find"));
  assert.match(view,/openModal\('หลักฐานการชำระ '\+p\.no/);
- const beforeRender=view.slice(0,view.indexOf("openModal("));
- assert.doesNotMatch(beforeRender,/\b(?:can|need)\s*\(/);
  assert.match(doc,/not proof of an exploit or a Production incident/);
+});
+test("printed receipt includes image proof only when payment_proof.read is granted",()=>{
+ assert.match(proof,/can\('payment_proof\.read'\)&&p\.proof/);
+});
+test("the capability is frontend defense-in-depth, not server-side proof authorization",()=>{
+ assert.match(doc,/frontend defense-in-depth/);
+ assert.match(doc,/Server-side authorization/);
 });
 test("audit distinguishes proof reads from fin.view and documents.read",()=>{
  assert.match(doc,/Do not infer proof-read access from `fin\.view`, `documents\.read`, or `fin\.receive` alone/);

@@ -1,0 +1,20 @@
+name: V102.08 payment proof read capability tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - index.html
+      - tests/v10208-payment-proof-read-capability.test.mjs
+      - docs/V10208-payment-proof-read-capability.md
+      - .github/workflows/v10208-payment-proof-read-capability.yml
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10208-payment-proof-read-capability.test.mjs
