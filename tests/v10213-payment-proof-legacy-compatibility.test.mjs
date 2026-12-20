@@ -16,6 +16,7 @@ const storageAudit18 = await readFile(new URL("docs/V10218-payment-proof-storage
 const storageMigration = await readFile(new URL("supabase/migrations/20261128042701_shared_auth_role_based_kv.sql", root), "utf8");
 const authTrigger = await readFile(new URL("supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql", root), "utf8");
 const jwtProfileAudit19 = await readFile(new URL("docs/V10219-payment-proof-jwt-profile-consistency-audit.md", root), "utf8");
+const paymentProofApi20 = await readFile(new URL("docs/V10220-payment-proof-api-server-boundary.md", root), "utf8");
 const storageInventory = await readFile(new URL("docs/V10166-storage-object-metadata-scope-audit.md", root), "utf8");
 const storageContract = await readFile(new URL("docs/V10183-storage-authorization-boundary-contract.md", root), "utf8");
 const coreRls = await readFile(new URL("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql", root), "utf8");
@@ -190,4 +191,20 @@ test("V102.19 distinguishes JWT app_metadata role from current database profile 
   assert.match(jwtProfileAudit19, /Two independent role sources/);
   assert.match(jwtProfileAudit19, /does not synchronize later role changes/);
   assert.match(jwtProfileAudit19, /Do not use public\.app_role\(\)/);
+});
+
+
+test("V102.20 defines a server-authorized payment proof API and fail-closed lifecycle", () => {
+  assert.match(paymentProofApi20, /Candidate function name: `v67-payment-proof`/);
+  assert.match(paymentProofApi20, /Validate the token with Supabase Auth `getUser\(token\)`/);
+  assert.match(paymentProofApi20, /Do not authorize from JWT `app_metadata\.app_role`/);
+  assert.match(paymentProofApi20, /resolve the canonical payment row by `payment_id`/);
+  assert.match(paymentProofApi20, /server-generated opaque object key/i);
+  assert.match(paymentProofApi20, /pending or quarantined proof must never receive a read URL/i);
+  assert.match(paymentProofApi20, /Same actor\/key\/same payload replays the same result/);
+  assert.match(paymentProofApi20, /Lock the payment row/);
+  assert.match(paymentProofApi20, /Audit omission/);
+  assert.match(paymentProofApi20, /Five business decisions still open/);
+  assert.match(paymentProofApi20, /Release decision: NO-GO for Production/);
+  assert.doesNotMatch(paymentProofApi20, /Production SQL, RLS, Storage, Edge Function, Auth metadata, secrets, legacy migration, Preview, or deployment is authorized/);
 });
