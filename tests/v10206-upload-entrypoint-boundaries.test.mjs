@@ -62,11 +62,10 @@ test("late payment proof uses the same validation and prevents replacement", () 
   assert.ok(lateProof.includes("audit('fin.proof'"));
 });
 
-test("proof viewing currently has no explicit local read-permission check; record as unresolved", () => {
-  assert.ok(viewProof.includes("S.pays.find(x=>x.id===d.id)"));
+test("proof viewing requires the dedicated payment_proof.read capability before resolving payment data", () => {
+  assert.match(viewProof, /^A\.proofView=d=>\{if\(!can\('payment_proof\.read'\)\)/);
+  assert.ok(viewProof.indexOf("payment_proof.read") < viewProof.indexOf("S.pays.find"));
   assert.ok(viewProof.includes("const pr=p.proof"));
-  const beforeRender = viewProof.slice(0, viewProof.indexOf("openModal("));
-  assert.doesNotMatch(beforeRender, /\b(?:can|need)\s*\(/);
 });
 
 test("all four document and payment-proof flows are documented separately", () => {
