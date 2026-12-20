@@ -21,55 +21,55 @@ const lateProof = between("A.proofSave=async d=>", "{let t=0;const dec=()");
 const viewProof = between("A.proofView=d=>", "A.proofSave=async d=>");
 
 test("member intake card remains a separate image-only wizard flow", () => {
-  assert.match(html, /id="wizFile" accept="image\\/\\*"/);
-  assert.match(intake, /fileURL\\(file\\)/);
-  assert.match(intake, /shrink\\(raw,1000,.8\\)/);
-  assert.match(intake, /W\\.card=\\{source:'upload',dataUrl:url/);
-  assert.doesNotMatch(intake, /file\\.size\\s*[><=]/);
-  assert.match(inventory, /no explicit source-file size check is visible in the intake handler/i);
+  assert.ok(html.includes('id="wizFile" accept="image/*"'));
+  assert.ok(intake.includes("fileURL(file)"));
+  assert.ok(intake.includes("shrink(raw,1000,.8)"));
+  assert.ok(intake.includes("W.card={source:'upload',dataUrl:url"));
+  assert.doesNotMatch(intake, /file\.size\s*[><=]/);
+  assert.ok(inventory.includes("no explicit source-file size check is visible in the intake handler"));
 });
 
 test("application attachments preserve PDF bytes, resize images, and cap count at five", () => {
-  assert.match(html, /id="wizDocFile" accept="image\\/\\*,application\\/pdf"/);
-  assert.match(application, /W\\.docs\\.length>=5/);
-  assert.match(application, /file\\.type\\.startsWith\\('image\\/'\\)/);
-  assert.match(application, /shrink\\(await fileURL\\(file\\),900,.7\\)/);
-  assert.match(application, /type:file\\.type,size:file\\.size,dataUrl:u/);
-  assert.doesNotMatch(application, /file\\.size\\s*[><=]/);
-  assert.match(inventory, /no explicit byte-size cap is visible there/i);
+  assert.ok(html.includes('id="wizDocFile" accept="image/*,application/pdf"'));
+  assert.ok(application.includes("W.docs.length>=5"));
+  assert.ok(application.includes("file.type.startsWith('image/')"));
+  assert.ok(application.includes("shrink(await fileURL(file),900,.7)"));
+  assert.ok(application.includes("type:file.type,size:file.size,dataUrl:u"));
+  assert.doesNotMatch(application, /file\.size\s*[><=]/);
+  assert.ok(inventory.includes("no explicit byte-size cap is visible there"));
 });
 
 test("payment proof PDF boundary is 900 KB and image payloads are resized", () => {
-  assert.match(proof, /f\\.type==='application\\/pdf'/);
-  assert.match(proof, /f\\.size>9e5/);
-  assert.match(proof, /!\\/^image\\//.test ? /x/ : /x/);
-  assert.match(proof, /shrink\\(d,1100,.7\\)/);
-  assert.match(proof, /s\\.length>45e4/);
-  assert.match(proof, /shrink\\(d,800,.6\\)/);
+  assert.ok(proof.includes("f.type==='application/pdf'"));
+  assert.ok(proof.includes("f.size>9e5"));
+  assert.ok(proof.includes("!/^image\\//.test(f.type)"));
+  assert.ok(proof.includes("shrink(d,1100,.7)"));
+  assert.ok(proof.includes("s.length>45e4"));
+  assert.ok(proof.includes("shrink(d,800,.6)"));
 });
 
 test("initial payment proof is validated before payment creation and attached to created payment rows", () => {
-  assert.match(initialProof, /await proofRead\\(el\\.files\\[0\\]\\)/);
-  assert.match(initialProof, /fp\\(f\\)/);
-  assert.match(initialProof, /nw\\.forEach\\(p=>p\\.proof=pr\\)/);
-  assert.match(initialProof, /audit\\('fin\\.proof'/);
+  assert.ok(initialProof.includes("await proofRead(el.files[0])"));
+  assert.ok(initialProof.includes("fp(f)"));
+  assert.ok(initialProof.includes("nw.forEach(p=>p.proof=pr)"));
+  assert.ok(initialProof.includes("audit('fin.proof'"));
 });
 
 test("late payment proof uses the same validation and prevents replacement", () => {
-  assert.match(html, /id="pfLate" accept="image\\/\\*,application\\/pdf"/);
-  assert.match(lateProof, /p\\.proof\\|\\|!need\\('fin\\.receive'\\)/);
-  assert.match(lateProof, /proofRead\\(el\\.files\\[0\\]\\)/);
-  assert.match(lateProof, /audit\\('fin\\.proof'/);
+  assert.ok(html.includes('id="pfLate" accept="image/*,application/pdf"'));
+  assert.ok(lateProof.includes("p.proof||!need('fin.receive')"));
+  assert.ok(lateProof.includes("proofRead(el.files[0])"));
+  assert.ok(lateProof.includes("audit('fin.proof'"));
 });
 
 test("proof viewing currently has no explicit local read-permission check; record as unresolved", () => {
-  assert.match(viewProof, /S\\.pays\\.find\\(x=>x\\.id===d\\.id\\)/);
-  assert.match(viewProof, /const pr=p\\.proof/);
+  assert.ok(viewProof.includes("S.pays.find(x=>x.id===d.id)"));
+  assert.ok(viewProof.includes("const pr=p.proof"));
   const beforeRender = viewProof.slice(0, viewProof.indexOf("openModal("));
-  assert.doesNotMatch(beforeRender, /\\b(?:can|need)\\s*\\(/);
+  assert.doesNotMatch(beforeRender, /\b(?:can|need)\s*\(/);
 });
 
 test("all four document and payment-proof flows are documented separately", () => {
   for (const id of ["wizFile", "wizDocFile", "pProof", "pfLate"]) assert.ok(inventory.includes("`" + id + "`"));
-  assert.match(inventory, /Backup restore\\/import/);
+  assert.ok(inventory.includes("Backup restore/import"));
 });
