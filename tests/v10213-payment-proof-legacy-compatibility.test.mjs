@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const root = new URL("../", import.meta.url);
+const html = await readFile(new URL("index.html", root), "utf8");
+const core = await readFile(new URL("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql", root), "utf8");
+const map = await readFile(new URL("docs/V10213-payment-proof-legacy-compatibility-map.md", root), "utf8");
+
+function section(start, end) {
+  const a = html.indexOf(start);
+  assert.ok(a >= 0, "Missing source marker: " + start);
+  const b = html.indexOf(end, a);
+  assert.ok(b > a, "Missing end marker: " + end);
+  return html.slice(a, b);
+}
+
+function tableBody(name) {
+  const match = core.match(new RegExp("create table if not exists public\\." + name + "\\s*\\(([\\s\\S]*?)\\n\\);", "i"));
+  assert.ok(match, "Missing table definition: " + name);
+  return match[1];
+}
+
+test("legacy initial payment flow shares one selected proof across all newly created payment rows", () => {
+  const flow = section("const fp=F.pay;", "const rc=receipt;");
+  assert.match(flow, /const n=S\.pays\.length/);
+  assert.match(flow, /const nw=S\.pays\.slice\(n\)/);
+  assert.match(flow, /nw\.forEach\(p=>p\.proof=pr\)/);
+});
+
+test("legacy late attachment remains single-attach and requires finance receive permission", () => {
+  const flow = section("A.proofSave=async d=>", "{let t=0;const dec=");
+  assert.match(flow, /!p\.proof/);
+  assert.match(flow, /!need\('fin\.receive'\)/);
+  assert.match(flow, /p\.proof=await proofRead\(el\.files\[0\]\)/);
+  assert.match(flow, /audit\('fin\.proof'/);
+});
+
+test("proof viewer frontend capability remains distinct from server authorization", () => {
+  const flow = section("A.proofView=d=>", "A.proofSave=async d=>");
+  assert.match(flow, /can\('payment_proof\.read'\)/);
+  assert.ok(flow.indexOf("payment_proof.read") < flow.indexOf("S.pays.find"));
+  assert.match(map, /client-side UX gate, not a trusted authorization boundary/i);
+});
+
+test("normalized payment and document parents remain distinct", () => {
+  const payments = tableBody("v67_payments");
+  const documents = tableBody("v67_documents");
+  assert.match(payments, /id uuid primary key/i);
+  assert.match(payments, /legacy_id text unique/i);
+  assert.match(payments, /receipt_no text unique/i);
+  assert.match(documents, /num_nonnulls\(member_id,application_id,claim_id\)=1/i);
+  assert.doesNotMatch(documents, /payment_id/i);
+});
+
+test("compatibility map forbids guessing payment mappings and preserves legacy evidence", () => {
+  assert.match(map, /receipt number alone[\s\S]*insufficient/i);
+  assert.match(map, /Keep legacy reads available/i);
+  assert.match(map, /No Production data or proof contents were read/i);
+  assert.match(map, /five business decisions/i);
+});
