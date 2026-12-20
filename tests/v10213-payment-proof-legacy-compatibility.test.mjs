@@ -96,7 +96,7 @@ test("crosswalk design uses stable legacy payment IDs and preserves shared proof
 });
 
 test("disposable PostgreSQL prototype enforces crosswalk uniqueness and shared-proof associations", () => {
-  assert.match(crosswalkSql, /PRIMARY KEY \\(source_system, source_record_id\\)/);
+  assert.ok(crosswalkSql.includes("PRIMARY KEY (source_system, source_record_id)"));
   assert.match(crosswalkSql, /payment_id uuid NOT NULL UNIQUE REFERENCES/);
   assert.match(crosswalkSql, /CREATE UNIQUE INDEX v10215_one_active_proof_per_payment/);
   assert.match(crosswalkSql, /v10215_authorized_fixture_proofs/);
