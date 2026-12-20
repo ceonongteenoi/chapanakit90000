@@ -16,7 +16,7 @@ begin
   where n.nspname = 'public'
     and p.proname = 'v67_admin_correct_member_fund_relationship'
     and pg_get_function_identity_arguments(p.oid) =
-      'p_relationship_id uuid, p_expected_member_id uuid, p_expected_fund_id uuid, p_new_member_id uuid, p_new_fund_id uuid, p_reason text';
+      'uuid, uuid, uuid, uuid, uuid, text';
 
   if v_proc is null then
     raise exception 'V101.60 Admin correction RPC is missing from pg_proc';
