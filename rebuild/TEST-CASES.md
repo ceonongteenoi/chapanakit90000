@@ -484,3 +484,30 @@
 | REL-18 | Release request history opened | Displays synthetic requests only; no claim of actual publication |
 
 หมายเหตุ: REL-01 ถึง REL-06 และ REL-18 เป็น UI Sandbox; REL-07 ถึง REL-17 ต้องทดสอบกับ Backend, private storage, authorization และ Audit ก่อนใช้งานจริง.
+
+ 
+## 26. Document Access Audit & Retention
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| DAR-01 | Open access audit center | Clearly identifies synthetic fixtures; no live access-log claim |
+| DAR-02 | Filter by access activity | Only matching view/print/download/denied fixtures remain |
+| DAR-03 | Filter by review status | Visible rows and summary counts use the same filtered set |
+| DAR-04 | Search event, actor or document | Search affects synthetic rows only |
+| DAR-05 | Inspect successful view event | Shows safe metadata and no document contents |
+| DAR-06 | Inspect denied access event | Shows denial reason without exposing private data |
+| DAR-07 | Review print event | Treats print as a distinct capability and event |
+| DAR-08 | Review download event | Production requires authorization, short-lived access and audit |
+| DAR-09 | Submit retention proposal without owner | Blocks submission |
+| DAR-10 | Submit retention proposal without reason/source | Blocks submission |
+| DAR-11 | Submit a review or archive proposal | Saves browser-memory proposal only; does not move a file |
+| DAR-12 | Propose legal hold | Records a draft proposal only; real hold must be enforced server-side |
+| DAR-13 | Propose disposal | Does not delete anything; requires approved schedule, no active hold and independent authorization |
+| DAR-14 | Finance/receipt evidence reaches proposed expiry | Must not auto-delete; route to owner/compliance review |
+| DAR-15 | Audit record reaches proposed expiry | Preserve required evidentiary history and verify approved audit-retention policy |
+| DAR-16 | User requests another fund's access history | Backend denies out-of-scope access |
+| DAR-17 | Audit service or hold check is unavailable | Sensitive access/disposal fails closed |
+| DAR-18 | Attempt to edit or erase prior access event | Backend prevents mutation; corrections are appended as new events |
+
+หมายเหตุ: DAR-01 ถึง DAR-12 เป็น UI Sandbox; DAR-13 ถึง DAR-18 ต้องทดสอบกับ Backend, private storage, legal-hold control และ Audit ที่ได้รับอนุมัติก่อนใช้งานจริง.
+
