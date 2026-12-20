@@ -40,7 +40,7 @@ test("proof view reads the in-memory legacy payment proof object",()=>{
  assert.match(proof,/S\.pays\.find\(x=>x\.id===d\.id\)/);
  assert.match(proof,/const pr=p\.proof/);
  assert.doesNotMatch(proof,/V67Adapter|v67_documents|payment_proofs|sbDownload/);
- assert.match(doc,/do not establish that any person has accessed a proof improperly/);
+ assert.match(doc,/does not establish that any person has accessed a proof improperly/i);
 });
 test("migration contract preserves legacy data and requires payment-bound reconciliation",()=>{
  assert.match(doc,/payment_id/);
