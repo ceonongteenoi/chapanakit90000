@@ -355,6 +355,43 @@
   </div>
  </div>
 </div>
+
+<div class="card table-card" id="capaEffectivenessCenter">
+ <div class="card-head"><div><h2>CAPA Effectiveness Review Center</h2><div class="sub">ติดตามผลมาตรการแก้ไขและป้องกัน · ตรวจสอบว่าปัญหาลดลงและไม่เกิดซ้ำ · ข้อมูลสังเคราะห์</div></div><span class="pill amber">Sandbox</span></div>
+ <div class="notice"><div><b>ขอบเขตการทดลอง</b>บันทึกผลตรวจประสิทธิผลในหน่วยความจำเบราว์เซอร์เท่านั้น ไม่ได้ตรวจระบบหรือหลักฐานจริง ไม่ได้ปิดเหตุการณ์ต้นทาง และไม่ดำเนินมาตรการ CAPA จริง</div></div>
+ <div class="grid">
+  <div class="card"><div class="stat-top">รายการทบทวน</div><div class="stat-value" id="capaTotal">0</div><div class="stat-foot">บันทึกผลตรวจทั้งหมด</div></div>
+  <div class="card"><div class="stat-top">ได้ผล</div><div class="stat-value" id="capaEffective">0</div><div class="stat-foot">ผลตรวจตัวอย่าง</div></div>
+  <div class="card"><div class="stat-top">ได้ผลบางส่วน/ไม่ได้ผล</div><div class="stat-value" id="capaNeedsWork">0</div><div class="stat-foot">ต้องติดตามต่อ</div></div>
+  <div class="card"><div class="stat-top">รอตรวจ</div><div class="stat-value" id="capaPending">0</div><div class="stat-foot">ยังไม่มีผลประเมิน</div></div>
+ </div>
+ <div class="filters"><input id="capaSearch" placeholder="ค้นหารหัส CAPA / RCA / ผู้รับผิดชอบ"><select id="capaOutcomeFilter"><option value="all">ทุกผลประเมิน</option><option value="effective">ได้ผล</option><option value="partial">ได้ผลบางส่วน</option><option value="ineffective">ไม่ได้ผล</option><option value="pending">รอตรวจ</option></select><select id="capaScopeFilter"><option value="all">ทุกขอบเขต</option><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select></div>
+ <div class="table-wrap"><table><thead><tr><th>รหัสติดตาม</th><th>แฟ้ม RCA</th><th>มาตรการ/ผลตรวจล่าสุด</th><th>ผู้รับผิดชอบ</th><th>กำหนดตรวจซ้ำ</th><th>ผล</th><th>เปิดดู</th></tr></thead><tbody id="capaRows"></tbody></table></div>
+ <div class="section-grid">
+  <div class="card">
+   <div class="card-head"><h2>บันทึกการตรวจประสิทธิผล</h2></div>
+   <label>แฟ้ม RCA ที่เกี่ยวข้อง</label><select id="capaRca"><option value="DEMO-RCA-001">DEMO-RCA-001 · การส่งมอบหลักฐาน</option><option value="DEMO-RCA-002">DEMO-RCA-002 · ความสมบูรณ์ของหลักฐาน</option><option value="DEMO-RCA-003">DEMO-RCA-003 · การเข้าถึง</option></select>
+   <label>ขอบเขต</label><select id="capaScope"><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select>
+   <label>มาตรการที่นำมาตรวจ</label><input id="capaAction" placeholder="อ้างอิงมาตรการ CAPA ที่ได้รับอนุมัติ">
+   <label>วิธีตรวจ / เกณฑ์ความสำเร็จ</label><input id="capaMethod" placeholder="ระบุวิธีตรวจและเกณฑ์ที่วัดผลได้">
+   <label>หลักฐานผลการตรวจ / เลขอ้างอิง</label><input id="capaEvidence" placeholder="รหัสหลักฐานหรือเอกสารผลทดสอบ">
+   <label>ผลประเมิน</label><select id="capaOutcome"><option value="pending">รอตรวจ/หลักฐานไม่พอ</option><option value="effective">ได้ผลตามเกณฑ์</option><option value="partial">ได้ผลบางส่วน</option><option value="ineffective">ไม่ได้ผล/เกิดซ้ำ</option></select>
+   <label>รายละเอียดผลตรวจและข้อจำกัด</label><input id="capaFindings" placeholder="บันทึกผลที่พบโดยไม่สรุปเกินหลักฐาน">
+   <label>ความเสี่ยงคงเหลือ</label><input id="capaResidual" placeholder="ระบุความเสี่ยงที่ยังเหลือ">
+   <label>การดำเนินการติดตามต่อ (กรณีต้องปรับปรุง)</label><input id="capaFollowup" placeholder="ระบุมาตรการเพิ่มเติมหรือแผนตรวจซ้ำ">
+   <div class="filters"><input id="capaOwner" placeholder="เจ้าของมาตรการ"><input id="capaReviewer" placeholder="ผู้ทบทวนผล (ต้องเป็นอิสระ)"></div>
+   <div class="filters"><input id="capaNextDate" type="date" aria-label="วันตรวจประสิทธิผลครั้งถัดไป"><input id="capaActor" placeholder="ผู้บันทึกผลตรวจ"></div>
+   <label>เหตุผล/เอกสารอ้างอิงการทบทวน</label><input id="capaReason" placeholder="เหตุผลการประเมินและอ้างอิงอนุมัติ">
+   <button class="btn primary" id="capaSave">เพิ่มผลตรวจประสิทธิผล</button>
+   <div class="demo-result" id="capaResult">ทุกผลตรวจเป็นรายการใหม่ แก้ไขหรือลบประวัติเดิมไม่ได้</div>
+  </div>
+  <div class="card">
+   <div class="card-head"><h2>รายละเอียดและประวัติการติดตาม</h2></div>
+   <div id="capaDetail" class="demo-result">เลือกบันทึกจากตารางเพื่อดูรายละเอียด</div>
+   <div class="profile-section"><b>หลักเกณฑ์การอ่านผล</b><p>“ได้ผล” ต้องมีเกณฑ์ตรวจและหลักฐานรองรับ “ได้ผลบางส่วน” หรือ “ไม่ได้ผล” ต้องกำหนดผู้รับผิดชอบและแผนติดตามใหม่ ส่วน “รอตรวจ” ไม่ถือว่าเป็นการผ่าน</p><p>ผลตรวจ CAPA ไม่ได้หมายความว่าเหตุการณ์ต้นทางปิดแล้ว การปิดเหตุการณ์ต้องผ่านกระบวนการอนุมัติแยกต่างหาก</p></div>
+  </div>
+ </div>
+</div>
 </div></div></section>
 <div class="footer-note">Parallel Rebuild V1 · Sandbox UI · Synthetic data only · Not connected to Production</div>
 </div></main></div>
@@ -872,6 +909,38 @@ document.getElementById("rcaSave").addEventListener("click",()=>{
 });
 ["rcaSearch","rcaDomain","rcaStatus"].forEach(id=>document.getElementById(id).addEventListener("input",renderRca));
 renderRca();selectRca("DEMO-RCA-001");
+
+
+const capaReviews=[
+ {id:"DEMO-CAPA-001",rca:"DEMO-RCA-001",scope:"funeral",action:"ทบทวนรายการตรวจรับและยืนยันการส่งมอบสองฝ่าย",method:"สุ่มตรวจแบบบันทึกการส่งมอบตามเกณฑ์ที่อนุมัติ",evidence:"DEMO-REF-CAPA-001",outcome:"pending",findings:"ยังไม่มีผลตรวจจริงในชุดข้อมูลตัวอย่าง",residual:"ยังไม่ประเมิน",followup:"กำหนดรอบตรวจหลังใช้งานจริง",owner:"เจ้าของกระบวนการตัวอย่าง",reviewer:"",nextDate:"",actor:"ผู้ประเมินตัวอย่าง",reason:"สร้างรายการติดตามตัวอย่าง",at:new Date().toLocaleString("th-TH")},
+ {id:"DEMO-CAPA-002",rca:"DEMO-RCA-002",scope:"funeral",action:"ตรวจสอบกระบวนการจัดเก็บและทดสอบความสมบูรณ์",method:"เทียบผลตรวจต้นทางและปลายทางตามเกณฑ์ที่อนุมัติ",evidence:"",outcome:"partial",findings:"ข้อมูลตัวอย่างระบุว่ายังต้องตรวจสอบเพิ่มเติม",residual:"ยังมีความไม่แน่นอนด้านกระบวนการจัดเก็บ",followup:"ตรวจสอบระบบต้นทางและบันทึกผลรอบใหม่",owner:"เจ้าของระบบตัวอย่าง",reviewer:"ผู้ทบทวนอิสระตัวอย่าง",nextDate:"",actor:"ผู้ประเมินตัวอย่าง",reason:"บันทึกผลตัวอย่างที่ยังไม่สมบูรณ์",at:new Date().toLocaleString("th-TH")}
+];
+let capaSelectedId="";
+const capaOutcomeLabel={effective:"ได้ผล",partial:"ได้ผลบางส่วน",ineffective:"ไม่ได้ผล",pending:"รอตรวจ"};
+const capaScopeLabel={funeral:"ฌาปนกิจ",welfare:"สวัสดิการ",shared:"ส่วนกลาง"};
+function renderCapa(){
+ const q=document.getElementById("capaSearch").value.trim().toLowerCase(),out=document.getElementById("capaOutcomeFilter").value,scope=document.getElementById("capaScopeFilter").value,body=document.getElementById("capaRows");body.replaceChildren();
+ const latestByRca=new Map();capaReviews.forEach(x=>{const old=latestByRca.get(x.rca);if(!old||x.at>=old.at)latestByRca.set(x.rca,x);});
+ const visible=[...capaReviews].filter(x=>(out==="all"||x.outcome===out)&&(scope==="all"||x.scope===scope)&&[x.id,x.rca,x.action,x.owner,x.actor,x.findings].join(" ").toLowerCase().includes(q));
+ visible.forEach(x=>{const tr=document.createElement("tr");[x.id,x.rca,x.action,x.owner,x.nextDate||"—",capaOutcomeLabel[x.outcome]].forEach(v=>{const td=document.createElement("td");td.textContent=v||"—";tr.appendChild(td);});const td=document.createElement("td"),b=document.createElement("button");b.className="btn";b.textContent="ดูผลตรวจ";b.addEventListener("click",()=>selectCapa(x.id));td.appendChild(b);tr.appendChild(td);body.appendChild(tr);});
+ if(!visible.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="ไม่พบรายการติดตาม";tr.appendChild(td);body.appendChild(tr);}
+ document.getElementById("capaTotal").textContent=capaReviews.length;document.getElementById("capaEffective").textContent=capaReviews.filter(x=>x.outcome==="effective").length;document.getElementById("capaNeedsWork").textContent=capaReviews.filter(x=>x.outcome==="partial"||x.outcome==="ineffective").length;document.getElementById("capaPending").textContent=capaReviews.filter(x=>x.outcome==="pending").length;
+}
+function selectCapa(id){
+ const x=capaReviews.find(v=>v.id===id);if(!x)return;capaSelectedId=id;const box=document.getElementById("capaDetail");box.replaceChildren();
+ [["รหัสติดตาม",x.id],["แฟ้ม RCA",x.rca],["ขอบเขต",capaScopeLabel[x.scope]],["มาตรการ",x.action],["วิธีตรวจ/เกณฑ์",x.method],["หลักฐาน",x.evidence],["ผลประเมิน",capaOutcomeLabel[x.outcome]],["ผลการตรวจ",x.findings],["ความเสี่ยงคงเหลือ",x.residual],["แผนติดตาม",x.followup],["เจ้าของมาตรการ",x.owner],["ผู้ทบทวน",x.reviewer],["ตรวจซ้ำวันที่",x.nextDate],["ผู้บันทึก",x.actor],["เหตุผล",x.reason],["เวลาบันทึก",x.at]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+(v||"—");box.appendChild(p);});
+}
+document.getElementById("capaSave").addEventListener("click",()=>{
+ const rca=document.getElementById("capaRca").value,outcome=document.getElementById("capaOutcome").value,action=document.getElementById("capaAction").value.trim(),method=document.getElementById("capaMethod").value.trim(),evidence=document.getElementById("capaEvidence").value.trim(),findings=document.getElementById("capaFindings").value.trim(),owner=document.getElementById("capaOwner").value.trim(),reviewer=document.getElementById("capaReviewer").value.trim(),actor=document.getElementById("capaActor").value.trim(),reason=document.getElementById("capaReason").value.trim(),followup=document.getElementById("capaFollowup").value.trim(),nextDate=document.getElementById("capaNextDate").value,result=document.getElementById("capaResult");
+ if(!action||!method||!findings||!owner||!reviewer||!actor||!reason){result.textContent="กรุณาระบุมาตรการ วิธีตรวจ ผลตรวจ เจ้าของมาตรการ ผู้ทบทวน ผู้บันทึก และเหตุผลให้ครบ";return;}
+ if(reviewer===owner||reviewer===actor){result.textContent="ผู้ทบทวนต้องเป็นอิสระจากเจ้าของมาตรการและผู้บันทึกผล";return;}
+ if(outcome==="effective"&&!evidence){result.textContent="ผลประเมินว่าได้ผลต้องมีเลขอ้างอิงหลักฐานประกอบ";return;}
+ if((outcome==="partial"||outcome==="ineffective")&&(!followup||!nextDate)){result.textContent="ผลบางส่วน/ไม่ได้ผลต้องระบุแผนติดตามและวันตรวจซ้ำ";return;}
+ const x={id:"DEMO-CAPA-"+String(capaReviews.length+1).padStart(3,"0"),rca,scope:document.getElementById("capaScope").value,action,method,evidence,outcome,findings,residual:document.getElementById("capaResidual").value.trim(),followup,owner,reviewer,nextDate,actor,reason,at:new Date().toLocaleString("th-TH")};
+ capaReviews.push(x);capaSelectedId=x.id;renderCapa();selectCapa(x.id);result.textContent=x.id+" · เพิ่มผลตรวจประสิทธิผลจำลองแล้ว · ไม่ได้ปิดเหตุการณ์ต้นทาง";
+});
+["capaSearch","capaOutcomeFilter","capaScopeFilter"].forEach(id=>document.getElementById(id).addEventListener("input",renderCapa));
+renderCapa();selectCapa("DEMO-CAPA-001");
 
 </script>
 </body></html>
