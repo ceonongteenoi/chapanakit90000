@@ -11,6 +11,11 @@ const mapping = await readFile(new URL("docs/V10214-payment-identity-and-legacy-
 const crosswalk = await readFile(new URL("docs/V10215-payment-legacy-crosswalk-and-shared-proof-design.md", root), "utf8");
 const crosswalkSql = await readFile(new URL("tests/postgres/v10215-crosswalk-shared-proof.sql", root), "utf8");
 const authorizationAudit = await readFile(new URL("docs/V10216-payment-proof-authorization-inheritance-audit.md", root), "utf8");
+const authorizationAudit17 = await readFile(new URL("docs/V10217-payment-proof-role-and-fund-scope-audit.md", root), "utf8");
+const storageAudit18 = await readFile(new URL("docs/V10218-payment-proof-storage-boundary-audit.md", root), "utf8");
+const storageMigration = await readFile(new URL("supabase/migrations/20261128042701_shared_auth_role_based_kv.sql", root), "utf8");
+const storageInventory = await readFile(new URL("docs/V10166-storage-object-metadata-scope-audit.md", root), "utf8");
+const storageContract = await readFile(new URL("docs/V10183-storage-authorization-boundary-contract.md", root), "utf8");
 const coreRls = await readFile(new URL("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql", root), "utf8");
 const v70Sync = await readFile(new URL("supabase/functions/v70-sync/index.ts", root), "utf8");
 
@@ -149,7 +154,22 @@ test("V102.17 audit accounts for later payment-scope migrations and fund predica
   assert.match(fundScope, /f\.is_central = false/);
   assert.match(readScope, /f\.tambon_id = private\.v67_profile_tambon\(\)/);
   assert.match(readScope, /f\.is_central = false/);
-  assert.match(authorizationAudit, /20261201011426_v70_scope_payments_claims_member_funds_and_levy_items\.sql/);
-  assert.match(authorizationAudit, /tambon-based, not fund-assignment-based/);
-  assert.match(authorizationAudit, /broad Executive\/Auditor payment SELECT branch/);
+  assert.match(authorizationAudit17, /20261201011426_v70_scope_payments_claims_member_funds_and_levy_items\.sql/);
+  assert.match(authorizationAudit17, /tambon-based, not fund-assignment-based/);
+  assert.match(authorizationAudit17, /broad Executive\/Auditor payment SELECT branch/);
+});
+
+test("V102.18 Storage policies are bucket-role based and do not bind objects to payment or parent scope", () => {
+  assert.match(storageMigration, /values \('docs','docs',false\)/);
+  assert.match(storageMigration, /create policy docs_read on storage\.objects[\s\S]*?bucket_id = 'docs' and public\.app_role\(\) in \('admin','treasurer','registrar','auditor'\)/);
+  assert.match(storageMigration, /create policy docs_insert on storage\.objects[\s\S]*?bucket_id = 'docs' and public\.app_role\(\) in \('admin','treasurer','registrar'\)/);
+  assert.match(storageMigration, /create policy docs_update on storage\.objects[\s\S]*?bucket_id = 'docs' and public\.app_role\(\) in \('admin','treasurer','registrar'\)/);
+  assert.match(storageMigration, /create policy docs_delete on storage\.objects[\s\S]*?bucket_id = 'docs' and public\.app_role\(\) = 'admin'/);
+  const storagePolicies = storageMigration.slice(storageMigration.indexOf("create policy docs_read"), storageMigration.indexOf("do $$"));
+  assert.doesNotMatch(storagePolicies, /v67_documents|v67_payments|member_id|application_id|claim_id|tambon_id|fund_id/);
+  assert.match(storageMigration, /auth\.jwt\(\).*app_metadata/);
+  assert.match(storageInventory, /do not join/);
+  assert.match(storageContract, /Legacy KV blobs/);
+  assert.match(storageAudit18, /Storage authorization and payment-row RLS are independent boundaries/);
+  assert.match(storageAudit18, /No object path or file content was inspected/);
 });
