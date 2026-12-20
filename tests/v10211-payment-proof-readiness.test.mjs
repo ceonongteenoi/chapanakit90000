@@ -9,7 +9,8 @@ const contract = await readFile(new URL("docs/V10210-payment-proof-normalized-de
 const readiness = await readFile(new URL("docs/V10211-payment-proof-test-implementation-readiness.md", root), "utf8");
 
 function tableBody(sql, tableName) {
-  const match = sql.match(new RegExp("create table if not exists public\." + tableName + "\s*\(([\s\\S]*?)\\n\);", "i"));
+  const pattern = "create table if not exists public\\\\." + tableName + "\\\\s*\\\\(([\\\\s\\\\S]*?)\\\\n\\\\);";
+  const match = sql.match(new RegExp(pattern, "i"));
   assert.ok(match, "Could not locate public." + tableName + " definition");
   return match[1];
 }
@@ -19,7 +20,7 @@ test("payment parent has stable UUID and required member relationship", () => {
   assert.match(payments, /id uuid primary key/i);
   assert.match(payments, /member_id uuid not null references public\.v67_members\(id\)/i);
   assert.match(payments, /fund_id uuid references public\.v67_funds\(id\)/i);
-  assert.match(payments, /payment_status text[\s\\S]*pending[\s\\S]*paid[\s\\S]*voided[\s\\S]*refunded/i);
+  assert.match(payments, /payment_status text[\s\S]*pending[\s\S]*paid[\s\S]*voided[\s\S]*refunded/i);
 });
 
 test("legacy normalized documents do not silently accept a payment parent", () => {
@@ -36,7 +37,7 @@ test("fund and profile definitions contain the scope inputs required by the cont
   const profiles = tableBody(core, "v67_profiles");
   assert.match(funds, /tambon_id uuid references public\.v67_tambons\(id\)/i);
   assert.match(funds, /is_central boolean not null/i);
-  assert.match(profiles, /app_role text not null[\s\\S]*admin[\s\\S]*treasurer[\s\\S]*collector/i);
+  assert.match(profiles, /app_role text not null[\s\S]*admin[\s\S]*treasurer[\s\S]*collector/i);
   assert.match(profiles, /permission_overrides jsonb not null/i);
   assert.match(profiles, /is_active boolean not null/i);
 });
