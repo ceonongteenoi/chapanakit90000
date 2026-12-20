@@ -30,6 +30,7 @@ The existing ledger sets `expires_at` to 30 days, but the unique constraint on `
 - Same-key/different-reason payload conflict.
 - Forced command-audit failure rolls back the relationship update and ledger reservation.
 - Two concurrent same-key/same-payload calls serialize to one completed ledger record and one command audit event.
+- Two concurrent same-key/different-payload calls produce one winner, one stable conflict, one ledger record, and one command audit event.
 
 ## Release gate
 
