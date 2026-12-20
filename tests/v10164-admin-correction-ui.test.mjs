@@ -76,6 +76,12 @@ test("operation keys use cryptographically secure randomness only", () => {
   assert.doesNotMatch(keyGeneration, /Math\.random\(\)/);
 });
 
+test("only a confirmed completed RPC releases the retry lock", () => {
+  assert.match(source, /result\.status!=='completed'[\s\S]*?ADMIN_CORRECTION\.result=result;ADMIN_CORRECTION\.error='';ADMIN_CORRECTION\.attempted=false;ADMIN_CORRECTION\.data=null/);
+  assert.match(source, /ADMIN_CORRECTION\.busy\|\|ADMIN_CORRECTION\.attempted\?'disabled'/);
+  assert.match(source, /ADMIN_CORRECTION\.attempted\?'disabled':'\'\+\>ตรวจทานก่อนยืนยัน/);
+});
+
 test("Admin correction in-memory records and operation key are cleared on logout", () => {
   assert.match(source, /function adminCorrectionReset\(\)/);
   assert.match(source, /if\(typeof adminCorrectionReset==='function'\)adminCorrectionReset\(\)/);
