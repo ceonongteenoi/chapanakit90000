@@ -42,3 +42,18 @@ The version workflow UI records synthetic browser-memory proposals only. It does
 - Supersede and rollback are new audited release events. Never rewrite or delete prior approval history. Rollback must reference a previously approved version and pass current authorization and compatibility checks.
 - Receipt template/versioning remains paused; no receipt sequence, issue, or numbering configuration is included.
 - Production implementation requires private document storage, malware/content validation, short-lived authorized access, audit integrity, backup/restore coverage, and business-owner approval.
+
+
+## 24. Document Release & Distribution
+
+The release center records synthetic requests in browser memory only. It does not create, print, download, publish, or share a document.
+
+- Release requires an immutable approved version, current source verification, owner sign-off, and a release gate.
+- Authorization must be recalculated server-side for every view, print, download, and export. Never trust client-supplied fund, tambon, role, or member identifiers.
+- Member-specific records are self-only for members; staff access requires explicit fund/tambon scope and a documented operational purpose.
+- Private files must remain in private storage. Use short-lived, single-purpose signed URLs after authorization; avoid permanent public URLs and prevent leakage through logs, analytics, referrers, or cache.
+- Print, download, view, and bulk export are distinct capabilities. Log actor, recipient/subject scope, document/version, purpose, timestamp, outcome, and correlation ID without logging sensitive document contents.
+- Fail closed for sensitive delivery if authorization, approval state, or audit recording cannot be confirmed. Define revocation and superseded-version behavior before production.
+- Bulk export requires separate elevated permission, explicit reason, scope checks, rate/volume controls, and auditable approval where appropriate.
+- Receipt release remains paused. No receipt numbering, issuance, or real document delivery is implemented.
+- Production rollout requires private-storage policy, retention, backup/restore, security review, and business-owner approval.
