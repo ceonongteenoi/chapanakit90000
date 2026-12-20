@@ -1,0 +1,29 @@
+name: V101.97 Levy payment reconciliation audit
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'supabase/migrations/**'
+      - 'supabase/functions/v70-sync/index.ts'
+      - 'docs/V10197-levy-payment-reconciliation-audit.md'
+      - 'tests/v10197-levy-payment-reconciliation-audit.test.mjs'
+      - '.github/workflows/v10197-levy-payment-reconciliation-audit.yml'
+  push:
+    branches:
+      - 'audit/v10197-levy-payment-reconciliation'
+    paths:
+      - 'index.html'
+      - 'supabase/migrations/**'
+      - 'supabase/functions/v70-sync/index.ts'
+      - 'docs/V10197-levy-payment-reconciliation-audit.md'
+      - 'tests/v10197-levy-payment-reconciliation-audit.test.mjs'
+      - '.github/workflows/v10197-levy-payment-reconciliation-audit.yml'
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10197-levy-payment-reconciliation-audit.test.mjs
