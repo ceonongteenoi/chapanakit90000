@@ -135,3 +135,14 @@ The live Supabase inventory observed on 2026-12-20 is the canonical discovery ba
 - Treat the member-portal and admin-users functions as custom-auth boundaries because platform JWT verification is disabled for them; retain their explicit token validation and add negative tests before any protocol change.
 - Security Advisor findings (callable SECURITY DEFINER correction function, disabled leaked-password protection, and backup-schema RLS/no-policy notices) require reviewed remediation decisions; they do not authorize automatic Production changes.
 - All implementation, migration, data import and security-setting changes must first be rehearsed in a separate non-production environment with synthetic data and explicit approval.
+
+
+## 12. Production V100 to Rebuild V1 Mapping Constraints
+
+- Rebuild V1 is currently synthetic browser-memory UI and is not connected to Supabase.
+- Production V100's V67 adapter reads normalized V67/V70 data, but its application projection currently selects raw `applicant_data` JSONB and member personal fields into the browser. This is not an approved privacy-minimized DTO; do not copy it to Rebuild.
+- `v67_applications` has no top-level fund_id and no same-member/same-fund active-application uniqueness guard in the observed indexes. Application fund identity and duplicate policy require a trusted server-side mapping and concurrency-safe enforcement.
+- The `docs` bucket is private, but its Storage object policies are role-based and do not visibly verify a matching `v67_documents` metadata row and member/application/claim scope. Storage access must be secured independently from metadata access.
+- V70 sync records idempotency in `v70_sync_operations`, but ledger and domain writes are separate requests. Treat uncertain ledger-finalization responses as an unresolved command state; inspect the existing operation key before retry.
+- `v67_payments.receipt_no` has a unique index; `v70_donations.receipt_no` does not have a matching unique index in the observed index inventory. Do not assume a cross-source receipt-number guarantee.
+- Use `v67_profiles` as the approved staff role source. Do not use the legacy `staff-admin` app_metadata authority path for new integration until the two paths are reconciled.
