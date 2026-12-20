@@ -17,6 +17,27 @@ export function evaluateGenericFinancialStatusTransition({ operation, entity, pa
     };
   }
 
+  // Member lifecycle and jurisdiction changes must use a dedicated audited command.
+  // Generic CRUD cannot safely prove the actor's authority for status changes or
+  // prevent an in-scope editor from moving a member across tambon boundaries.
+  if (entity === "member" && operation === "update" &&
+      ["member_status", "tambon_id"].some((field) => Object.prototype.hasOwnProperty.call(payload, field))) {
+    return {
+      allowed: false,
+      code: "MEMBER_LIFECYCLE_REQUIRES_DEDICATED_WORKFLOW",
+      message: "การเปลี่ยนสถานะสมาชิกหรือย้ายตำบลต้องผ่าน Workflow เฉพาะที่ตรวจสิทธิ์และบันทึก Audit อย่างครบถ้วน",
+    };
+  }
+
+  if (entity === "member_fund" && operation === "update" &&
+      Object.prototype.hasOwnProperty.call(payload, "status")) {
+    return {
+      allowed: false,
+      code: "MEMBER_FUND_STATUS_REQUIRES_DEDICATED_WORKFLOW",
+      message: "การเปลี่ยนสถานะสมาชิกในกองทุนต้องผ่าน Workflow เฉพาะที่ตรวจสิทธิ์และบันทึก Audit อย่างครบถ้วน",
+    };
+  }
+
   const statusField = {
     payment: "payment_status",
     donation: "payment_status",
