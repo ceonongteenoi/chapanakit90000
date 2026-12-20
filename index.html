@@ -4688,8 +4688,8 @@ async function loadLegacyKvReadOnly(profile){
   if(!profile||profile.role!=='admin')throw new Error('การอ่านคลังข้อมูลเดิมอนุญาตเฉพาะ Admin ที่ยืนยันโปรไฟล์แล้ว');
   const rows=await sbf('/rest/v1/kv?select=key,data&key=not.like.b:*&order=key.asc');
   if(!Array.isArray(rows)||!rows.length)throw new Error('ไม่พบข้อมูลในคลังเดิม จึงไม่แสดงข้อมูลว่างแทนข้อมูลจริง');
-  const allowed=new Set(['settings','funds','members','apps','pays','exps','claims','levies','audit','notes','views','counters']);
-  const arrayKeys=new Set(['funds','members','apps','pays','exps','claims','levies','audit','notes','views']);
+  const allowed=new Set(['settings','funds','members','apps','pays','exps','claims','levies','audit','notes','views','counters','duplicateReviews','memberLinks']);
+  const arrayKeys=new Set(['funds','members','apps','pays','exps','claims','levies','audit','notes','views','duplicateReviews','memberLinks']);
   const next=emptyProductionState(),seen=new Set();
   for(const row of rows){
     const key=String(row&&row.key||'');
