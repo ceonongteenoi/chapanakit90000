@@ -37,7 +37,7 @@ The combined workflow still lacks these proofs:
 - catalog-level assertion that both triggers exist, are enabled, and reference the intended functions;
 - forged custom-GUC attempts by Admin and Treasurer, including direct UPDATE with temporary identity-column grants to exercise the trigger rather than only the ordinary grant boundary;
 - duplicate target-pair conflict for the correction RPC;
-- forced row-audit and command-audit failure rollback;
+- forced row-audit failure rollback (V101.60 now covers forced command-audit failure rollback);
 - concurrent correction and audit-chain serialization;
 - idempotency replay and payload mismatch, if command idempotency is adopted.
 
@@ -134,6 +134,6 @@ A branch-only remediation has now been added:
 
 V101.60 replaces the GUC bypass with a private capability row bound to `pg_current_xact_id()`, backend PID, authenticated actor, relationship, and exact old/new identity. The BEFORE trigger consumes the matching row once. The RPC validates Admin, reason, expected old identity, target existence, duplicate pair, and active-fund rule, then writes the row audit and reason-bearing command event in the same transaction.
 
-The SQL test explicitly attempts forged legacy GUC updates as Admin and Treasurer while temporarily granting identity-column UPDATE inside a rolled-back transaction. It also checks trigger catalog state, capability-table privileges, successful Admin RPC, both audit events, chain linkage, and capability consumption.
+The SQL test explicitly attempts forged legacy GUC updates as Admin and Treasurer while temporarily granting identity-column UPDATE inside a rolled-back transaction. It also checks trigger catalog state, capability-table privileges, successful Admin RPC, both audit events, chain linkage, capability consumption, and a forced command-audit failure that must roll back the relationship mutation, row audit, and capability together.
 
 **Not yet executed:** no GitHub Actions run has been triggered from this branch update. V101.60 is source-added only; its SQL correctness is not yet established. Keep V101.55 NO-GO until V101.60 passes the disposable workflow and independent review.
