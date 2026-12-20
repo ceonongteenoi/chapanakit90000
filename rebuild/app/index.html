@@ -83,7 +83,26 @@
  <div class="demo-result">แนวทางควบคุม: รายการยอดไม่ตรงหรือไม่พบยอดอ้างอิงต้องเข้าสู่การตรวจสอบพร้อมหลักฐาน ผู้ใช้ห้ามแก้ยอดต้นทางจากหน้ากระทบยอด และการปรับปรุงเงินจริงต้องเป็นธุรกรรมใหม่ที่มีเหตุผลและ Audit Log</div>
 </div></section>
 <section id="receipts" class="page hidden"><div class="page-head"><div><div class="eyebrow">Receipts & documents</div><h1>ใบเสร็จและเอกสาร</h1><div class="sub">กำหนดรูปแบบและเลขที่ใบเสร็จหลังยืนยันแบบฟอร์มจริง</div></div></div><div class="card"><div class="empty">ยังไม่เปิดใช้งานการออกใบเสร็จใน Sandbox<br><br>ขั้นตอนถัดไปคือออกแบบต้นฉบับตามแบบใบเสร็จจริงของแต่ละกลุ่มและกองทุน และทดสอบเลขที่แยกชุดก่อนเปิดใช้</div></div></section>
-<section id="reports" class="page hidden"><div class="page-head"><div><div class="eyebrow">Reports & intelligence</div><h1>รายงานและวิเคราะห์</h1><div class="sub">พื้นที่รวมรายงานการดำเนินงานและข้อมูลตรวจสอบ</div></div></div><div class="grid"><div class="card"><div class="stat-top">รายงานสมาชิก</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">แยกตำบลและกองทุน</div></div><div class="card"><div class="stat-top">รายงานใบสมัคร</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">สถานะและระยะเวลาดำเนินการ</div></div><div class="card"><div class="stat-top">รายงานการเงิน</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">รับชำระและค่าใช้จ่าย</div></div><div class="card"><div class="stat-top">Admin Intelligence</div><div class="stat-value">V1</div><div class="stat-foot">วิเคราะห์จากข้อมูลที่มีสิทธิ์เท่านั้น</div></div></div></section>
+<section id="reports" class="page hidden"><div class="page-head"><div><div class="eyebrow">Reports & intelligence</div><h1>รายงานและวิเคราะห์</h1><div class="sub">พื้นที่รวมรายงานการดำเนินงานและข้อมูลตรวจสอบ</div></div></div><div class="grid"><div class="card"><div class="stat-top">รายงานสมาชิก</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">แยกตำบลและกองทุน</div></div><div class="card"><div class="stat-top">รายงานใบสมัคร</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">สถานะและระยะเวลาดำเนินการ</div></div><div class="card"><div class="stat-top">รายงานการเงิน</div><div class="stat-value">พร้อมออกแบบ</div><div class="stat-foot">รับชำระและค่าใช้จ่าย</div></div><div class="card"><div class="stat-top">Admin Intelligence</div><div class="stat-value">V1</div><div class="stat-foot">วิเคราะห์จากข้อมูลที่มีสิทธิ์เท่านั้น</div></div></div>
+<div class="card table-card" id="financeReportPanel">
+ <div class="card-head"><div><h2>Admin Intelligence · รายงานการเงินและความโปร่งใส</h2><div class="sub">แยกกองทุน/ตำบล และแยกยอดยืนยันแล้วออกจากยอดรอตรวจสอบ</div></div><span class="status wait">ข้อมูลสังเคราะห์</span></div>
+ <div class="notice" style="margin:0 0 14px"><div><b>ข้อควรทราบ</b>ยอดด้านล่างเป็นชุดข้อมูลจำลองเพื่อทดสอบสูตรรายงาน ไม่ใช่ยอดรับ–จ่ายจริง และไม่ควรนำไปใช้อ้างอิงทางบัญชี</div></div>
+ <div class="filters"><select id="finRepFund" aria-label="กรองกองทุนรายงาน"><option value="">ทุกกองทุน</option><option value="ฌาปนกิจ 4 ตำบล">ฌาปนกิจ 4 ตำบล</option><option value="กองทุนสวัสดิการลาดบัวขาว">กองทุนสวัสดิการลาดบัวขาว</option></select><select id="finRepTambon" aria-label="กรองตำบลรายงาน"><option value="">ทุกตำบล</option><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select><select id="finRepStatus" aria-label="กรองสถานะรายงาน"><option value="">รวมทุกสถานะ</option><option value="verified">เฉพาะยืนยันแล้ว</option><option value="pending">เฉพาะรอตรวจสอบ</option></select></div>
+ <div class="grid" style="margin-bottom:14px">
+  <div class="card"><div class="stat-top">รายรับยืนยันแล้ว</div><div class="stat-value" id="finRepIncome">฿0</div><div class="stat-foot">ไม่รวมยอดรอตรวจสอบ</div></div>
+  <div class="card"><div class="stat-top">รายจ่ายยืนยันแล้ว</div><div class="stat-value" id="finRepExpense">฿0</div><div class="stat-foot">ไม่รวมยอดรอตรวจสอบ</div></div>
+  <div class="card"><div class="stat-top">คงเหลือสุทธิยืนยันแล้ว</div><div class="stat-value" id="finRepNet">฿0</div><div class="stat-foot">รายรับยืนยันแล้ว − รายจ่ายยืนยันแล้ว</div></div>
+  <div class="card"><div class="stat-top">ยอดรอตรวจสอบ</div><div class="stat-value" id="finRepPending">฿0</div><div class="stat-foot">แสดงแยก ไม่รวมในยอดสุทธิ</div></div>
+ </div>
+ <div class="table-wrap"><table id="finRepTable"><thead><tr><th>กองทุน</th><th>ตำบล</th><th>รายรับ</th><th>รายจ่าย</th><th>สถานะ</th><th>รหัสตรวจสอบ</th></tr></thead><tbody>
+ <tr data-finrep data-fund="ฌาปนกิจ 4 ตำบล" data-tambon="ลาดบัวขาว" data-status="verified" data-income="12500" data-expense="3200"><td>ฌาปนกิจ 4 ตำบล</td><td>ลาดบัวขาว</td><td>฿12,500</td><td>฿3,200</td><td><span class="status ok">ยืนยันแล้ว</span></td><td>DEMO-AUD-101</td></tr>
+ <tr data-finrep data-fund="ฌาปนกิจ 4 ตำบล" data-tambon="หนองรี" data-status="verified" data-income="8600" data-expense="0"><td>ฌาปนกิจ 4 ตำบล</td><td>หนองรี</td><td>฿8,600</td><td>฿0</td><td><span class="status ok">ยืนยันแล้ว</span></td><td>DEMO-AUD-102</td></tr>
+ <tr data-finrep data-fund="ฌาปนกิจ 4 ตำบล" data-tambon="หนองรี" data-status="pending" data-income="0" data-expense="1400"><td>ฌาปนกิจ 4 ตำบล</td><td>หนองรี</td><td>฿0</td><td>฿1,400</td><td><span class="status">รอตรวจสอบ</span></td><td>DEMO-AUD-103</td></tr>
+ <tr data-finrep data-fund="กองทุนสวัสดิการลาดบัวขาว" data-tambon="ลาดบัวขาว" data-status="verified" data-income="4200" data-expense="500"><td>กองทุนสวัสดิการลาดบัวขาว</td><td>ลาดบัวขาว</td><td>฿4,200</td><td>฿500</td><td><span class="status ok">ยืนยันแล้ว</span></td><td>DEMO-AUD-104</td></tr>
+ <tr data-finrep data-fund="กองทุนสวัสดิการลาดบัวขาว" data-tambon="หนองขาม" data-status="pending" data-income="1800" data-expense="0"><td>กองทุนสวัสดิการลาดบัวขาว</td><td>หนองขาม</td><td>฿1,800</td><td>฿0</td><td><span class="status">รอตรวจสอบ</span></td><td>DEMO-AUD-105</td></tr>
+ </tbody></table></div>
+ <div class="footer-note">ไม่มีการส่งออกหรือบันทึกยอดจาก Sandbox · รายงานจริงต้องคำนวณจาก ledger ที่ผ่านการตรวจสิทธิ์ฝั่ง Server และกระทบยอดแล้ว</div>
+</div></section>
 <section id="notifications" class="page hidden">
 <div class="page-head"><div><div class="eyebrow">Notifications & task center</div><h1>ศูนย์แจ้งเตือนและงานค้าง</h1><div class="sub">รวมงานติดตามจากหลายตำบลและกองทุน · ข้อมูลสังเคราะห์เท่านั้น</div></div><span class="pill blue">Sandbox</span></div>
 <div class="grid">
@@ -436,6 +455,23 @@ function filterReconciliation(){
 }
 ["recSearch","recFund","recTambon","recStatus"].forEach(id=>document.getElementById(id)?.addEventListener(id==="recSearch"?"input":"change",filterReconciliation));
 document.querySelectorAll("[data-rec-detail]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.recDetail;alert(id+"\n\n"+(recDetails[id]||"ไม่มีรายละเอียด"))}));
+
+
+function filterFinancialReport(){
+ const fund=document.getElementById("finRepFund").value,tambon=document.getElementById("finRepTambon").value,status=document.getElementById("finRepStatus").value;
+ let income=0,expense=0,pending=0,visible=0;
+ document.querySelectorAll("#finRepTable tbody tr[data-finrep]").forEach(row=>{
+  const match=(!fund||row.dataset.fund===fund)&&(!tambon||row.dataset.tambon===tambon)&&(!status||row.dataset.status===status);
+  row.hidden=!match;
+  if(match){visible++;const inc=Number(row.dataset.income),exp=Number(row.dataset.expense);if(row.dataset.status==="verified"){income+=inc;expense+=exp}else{pending+=inc+exp}}
+ });
+ document.getElementById("finRepIncome").textContent="฿"+income.toLocaleString("th-TH");
+ document.getElementById("finRepExpense").textContent="฿"+expense.toLocaleString("th-TH");
+ document.getElementById("finRepNet").textContent="฿"+(income-expense).toLocaleString("th-TH");
+ document.getElementById("finRepPending").textContent="฿"+pending.toLocaleString("th-TH");
+}
+["finRepFund","finRepTambon","finRepStatus"].forEach(id=>document.getElementById(id)?.addEventListener("change",filterFinancialReport));
+filterFinancialReport();
 
 </script>
 </body></html>
