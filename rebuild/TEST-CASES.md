@@ -302,3 +302,29 @@
 | HLT-18 | Sandbox detail is opened | Shows synthetic fixture detail only; no remediation or source mutation |
 
 หมายเหตุ: HLT-01 ถึง HLT-04 และ HLT-18 เป็นการตรวจ UI Sandbox; HLT-05 ถึง HLT-17 ต้องทดสอบกับ Backend/แหล่งข้อมูลจริงในสภาพแวดล้อมที่ได้รับอนุมัติก่อนใช้งาน
+
+
+## 18. Backup & Disaster Recovery
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| BDR-01 | Open Backup Center Sandbox | Clearly identifies all entries as synthetic; no live backup claim |
+| BDR-02 | Filter by backup status | Rows and summary counts reflect the same filtered set |
+| BDR-03 | Filter by backup type | Only matching database/files/config fixtures appear |
+| BDR-04 | Search backup ID or description | Search filters fixtures without external calls |
+| BDR-05 | Backup job is missed or stale | Reports failed/stale state and alerts owner; never Healthy |
+| BDR-06 | Backup completes with checksum mismatch | Marks backup unverified and blocks restore approval |
+| BDR-07 | Database backup exists but document store is missing | Restore readiness fails; linked files must be included |
+| BDR-08 | Restore drill starts | Runs only in isolated recovery environment |
+| BDR-09 | Restore drill verifies data | Checks schema, counts, member/application links and file references |
+| BDR-10 | Restore drill fails | Records evidence and corrective action; does not mark recovery ready |
+| BDR-11 | Production restore is requested | Requires separate change plan, authorized approval, reason and go/no-go checkpoint |
+| BDR-12 | Backup operator attempts sole Production approval | Denied; separation of duties enforced server-side |
+| BDR-13 | Restore crosses fund/tambon boundary | Scope and relationship validation fails safely |
+| BDR-14 | Welfare fund recovery runs | Preserves collection-only behavior and creates no application records |
+| BDR-15 | Backup retention expires | Applies approved retention/hold policy and records disposal event |
+| BDR-16 | Backup credentials are exposed | Access is revoked/rotated and incident is audited without logging secrets |
+| BDR-17 | Recovery objective is measured | Reports actual RPO/RTO against approved targets; no invented target values |
+| BDR-18 | Sandbox detail is opened | Displays fixture information only; no backup, restore or credential action occurs |
+
+หมายเหตุ: BDR-01 ถึง BDR-04 และ BDR-18 เป็นการตรวจ UI Sandbox; BDR-05 ถึง BDR-17 ต้องทดสอบกับบริการและ Backend ในสภาพแวดล้อมที่ได้รับอนุมัติ
