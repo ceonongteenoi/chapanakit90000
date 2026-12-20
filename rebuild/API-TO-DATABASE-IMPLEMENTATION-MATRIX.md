@@ -122,3 +122,8 @@ No proposed route is assumed to exist just because a similarly named Edge Functi
 ## 9. Verification boundary
 
 This is a traceability document based on prior read-only source/schema discovery. It does not create migrations, policies, routes, RPCs, Edge Functions, buckets or records. No member-level records, secrets or private document contents were accessed. No Preview, Merge, Deploy or Production write was performed.
+
+
+## P0. Security remediation phase map
+
+See `P0-SECURITY-REMEDIATION-PLAN.md` for the staged implementation plan. P0-A binds Storage objects to document metadata and parent scope; P0-B removes workflow transitions from generic sync and direct Data API writes; P0-C denies routine financial hard deletes and introduces audited reversal/archive commands. All work is staging-only until separately approved. Application duplicate uniqueness is blocked pending normalization of the missing first-class fund relationship.
