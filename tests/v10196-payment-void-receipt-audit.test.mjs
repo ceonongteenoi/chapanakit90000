@@ -19,13 +19,16 @@ const settled = between("function isSettledPayment", "function isSettledExpense"
 const receiptRenderer = between("function receipt(p){", "A.remind=d=>");
 
 test("normalized payment schema has explicit void metadata and distinct statuses", () => {
-  const match = schema.match(/create table(?: if not exists)? public\.v67_payments\s*\(([\s\\S]*?)\\n\);/i);
-  assert.ok(match, "v67_payments table definition missing");
-  const block = match[1];
-  assert.match(block, /payment_status text not null[\s\\S]*?'pending','paid','voided','refunded'/);
-  assert.match(block, /voided_at timestamptz/);
-  assert.match(block, /voided_by uuid/);
-  assert.match(block, /void_reason text/);
+  const start = schema.toLowerCase().indexOf("create table if not exists public.v67_payments");
+  assert.ok(start >= 0, "v67_payments table definition missing");
+  const end = schema.indexOf("\n);", start);
+  assert.ok(end > start, "v67_payments table definition end missing");
+  const block = schema.slice(start, end);
+  assert.ok(block.includes("payment_status text not null"));
+  assert.ok(block.includes("'pending','paid','voided','refunded'"));
+  assert.ok(block.includes("voided_at timestamptz"));
+  assert.ok(block.includes("voided_by uuid"));
+  assert.ok(block.includes("void_reason text"));
 });
 test("V67 payment projection currently omits normalized void metadata", () => {
   const line = projection.match(/v67_payments:'([^']+)'/);
