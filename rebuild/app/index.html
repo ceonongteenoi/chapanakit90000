@@ -434,6 +434,43 @@
  <div class="profile-section"><b>หลักควบคุม</b><p>ผู้ร้องขอห้ามอนุมัติคำขอของตนเอง ผู้สอบสวนห้ามรับรองผล RCA ของตนเอง เจ้าของ CAPA ห้ามอนุมัติแผนหรือรับรองผล CAPA ของตนเอง กรณีความรุนแรงสูง/วิกฤตต้องมีผู้ทบทวนอิสระและหลักฐานที่ตรวจสอบได้ การอนุมัติทุกประเภทต้องมีเหตุผลและขอบเขตชัดเจน</p><p>สถานะ “เสนอปิดเหตุการณ์” เป็นเพียงข้อเสนอ ไม่ปิด Incident จริง การอนุมัติในหน้านี้ไม่แก้ไขข้อมูลต้นทางและไม่แทนการอนุมัติจาก Backend</p></div>
 </div>
 
+
+<div class="card table-card" id="authorityDelegationCenter">
+ <div class="card-head"><div><h2>Approval Authority Matrix &amp; Delegation Center</h2><div class="sub">ตารางอำนาจอนุมัติและการมอบหมายอำนาจแบบมีขอบเขต · Sandbox</div></div><span class="pill amber">ข้อมูลสังเคราะห์</span></div>
+ <div class="notice"><span>ⓘ</span><div><b>ตารางนี้เป็นข้อเสนอเชิงนโยบาย ไม่ใช่สิทธิ์ใช้งานจริง</b>การมอบหมายและการตรวจสิทธิ์ทำงานในหน่วยความจำเบราว์เซอร์เท่านั้น Production ต้องตรวจตัวตน บทบาท ขอบเขต และอำนาจจาก Backend ทุกครั้ง</div></div>
+ <div class="profile-section"><b>ตารางอำนาจอนุมัติเบื้องต้น</b><p>ใช้เป็นโครงร่างสำหรับให้เจ้าของระบบตรวจทานก่อนประกาศใช้งานจริง โดย Admin มีความสามารถเชิงระบบได้ทั้งหมด แต่ไม่สามารถข้ามการแยกหน้าที่หรืออนุมัติคำขอของตนเอง</p>
+  <div class="table-wrap"><table><thead><tr><th>ประเภทคำขอ</th><th>ผู้มีอำนาจหลัก</th><th>ตรวจทานร่วม</th><th>กรณีสูง/วิกฤต</th><th>ข้อห้าม</th></tr></thead><tbody>
+   <tr><td>ทบทวน RCA</td><td>Reviewer / Admin</td><td>ผู้สอบสวนต้องไม่ใช่ผู้อนุมัติ</td><td>ผู้ทบทวนอิสระ + ผู้ดูแลหลักฐานตามนโยบาย</td><td>ห้ามผู้สอบสวนอนุมัติผลตนเอง</td></tr>
+   <tr><td>อนุมัติแผน CAPA</td><td>Approver / Admin</td><td>Reviewer ตรวจความครบถ้วน</td><td>ผู้อนุมัติอิสระ + ผู้ดูแลความเสี่ยงตามนโยบาย</td><td>ห้ามเจ้าของ CAPA อนุมัติแผนตนเอง</td></tr>
+   <tr><td>รับรองผล CAPA</td><td>Reviewer / Admin</td><td>Approver รับทราบผลเมื่อกำหนด</td><td>ผู้ตรวจประสิทธิผลอิสระและหลักฐานยืนยัน</td><td>ห้ามเจ้าของ CAPA หรือผู้บันทึกผลรับรองเอง</td></tr>
+   <tr><td>เสนอปิดเหตุการณ์</td><td>Approver / Admin</td><td>Reviewer ต้องให้ความเห็นประกอบ</td><td>อนุมัติร่วมตาม authority matrix ที่ประกาศ</td><td>ข้อเสนอไม่ใช่การปิดเหตุการณ์จริง</td></tr>
+  </tbody></table></div>
+  <div class="sub">บทบาท Registrar, Treasurer, Auditor และ Member ไม่มีอำนาจอนุมัติรายการ Governance ตามตารางนี้โดยอัตโนมัติ การมอบหมายไม่สามารถเพิ่มบทบาทพื้นฐานหรือขยายขอบเขตเกินสิทธิ์เดิม</div>
+ </div>
+ <div class="profile-section"><b>สร้างคำขอมอบหมายอำนาจ</b>
+  <div class="filters" style="margin-top:10px">
+   <select id="authDelegationType" aria-label="ประเภทอำนาจ"><option value="RCA_REVIEW">ทบทวน RCA</option><option value="CAPA_APPROVAL">อนุมัติแผน CAPA</option><option value="CAPA_EFFECTIVENESS">รับรองผล CAPA</option><option value="INCIDENT_CLOSURE_RECOMMENDATION">พิจารณาข้อเสนอปิดเหตุการณ์</option></select>
+   <select id="authDelegationFund" aria-label="ขอบเขตกองทุน"><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select>
+   <select id="authDelegationTambon" aria-label="ขอบเขตตำบล"><option value="all">ทุกตำบล (ต้องมีอำนาจครอบคลุมทั้งหมด)</option><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select>
+  </div>
+  <div class="filters"><input id="authDelegator" placeholder="ผู้มอบอำนาจ (รหัสผู้ใช้)" aria-label="ผู้มอบอำนาจ"><input id="authDelegate" placeholder="ผู้รับมอบอำนาจ (รหัสผู้ใช้)" aria-label="ผู้รับมอบอำนาจ"><input id="authStart" type="date" aria-label="วันเริ่มมีผล"><input id="authEnd" type="date" aria-label="วันสิ้นสุด"></div>
+  <div class="filters"><input id="authReason" placeholder="เหตุผลและขอบเขตภารกิจที่มอบหมาย" aria-label="เหตุผลการมอบหมาย"><button class="btn primary" id="authCreate">＋ สร้างคำขอมอบหมาย</button><span id="authCreateResult" class="sub" aria-live="polite"></span></div>
+ </div>
+ <div class="profile-section"><b>ทะเบียนคำขอมอบหมายและการควบคุม</b>
+  <div class="filters" style="margin-top:10px"><input id="authSearch" placeholder="ค้นหารหัส / ผู้มอบ / ผู้รับ" aria-label="ค้นหาการมอบหมาย"><select id="authStatusFilter"><option value="all">ทุกสถานะ</option><option value="draft">ร่าง</option><option value="submitted">รออนุมัติ</option><option value="active">อนุมัติแล้ว</option><option value="rejected">ไม่อนุมัติ</option><option value="revoked">เพิกถอน</option><option value="expired">หมดอายุ</option></select></div>
+  <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ประเภท</th><th>ผู้มอบ → ผู้รับ</th><th>ขอบเขต</th><th>ระยะเวลา</th><th>สถานะ</th><th>เลือก</th></tr></thead><tbody id="authDelegationRows"></tbody></table></div>
+ </div>
+ <div class="profile-section"><b>พิจารณาคำขอ / เพิกถอน</b>
+  <div class="filters" style="margin-top:10px"><select id="authDecision"><option value="approve">อนุมัติ</option><option value="reject">ไม่อนุมัติ</option><option value="revoke">เพิกถอน</option></select><input id="authDecisionActor" placeholder="ผู้ดำเนินการ / ผู้อนุมัติ" aria-label="ผู้ดำเนินการ"><input id="authDecisionReason" placeholder="เหตุผลการตัดสินใจ" aria-label="เหตุผลการตัดสินใจ"><button class="btn primary" id="authApply">บันทึกผล</button></div>
+  <div id="authDelegationDetail" class="demo-result">เลือกรายการเพื่อดูรายละเอียดและประวัติ</div>
+ </div>
+ <div class="profile-section"><b>ทดลองตรวจอำนาจตามบทบาทและขอบเขต</b>
+  <div class="filters" style="margin-top:10px"><select id="authCheckRole"><option>Admin</option><option>Reviewer</option><option>Approver</option><option>Registrar</option><option>Treasurer</option><option>Auditor</option><option>Member</option></select><select id="authCheckType"><option value="RCA_REVIEW">ทบทวน RCA</option><option value="CAPA_APPROVAL">อนุมัติแผน CAPA</option><option value="CAPA_EFFECTIVENESS">รับรองผล CAPA</option><option value="INCIDENT_CLOSURE_RECOMMENDATION">เสนอปิดเหตุการณ์</option></select><select id="authCheckFund"><option value="funeral">ฌาปนกิจ</option><option value="welfare">สวัสดิการ</option><option value="shared">ส่วนกลาง</option></select><select id="authCheckTambon"><option>ลาดบัวขาว</option><option>หนองรี</option><option>ทุ่งขวาง</option><option>หนองขาม</option></select><button class="btn" id="authCheck">ตรวจสิทธิ์ตัวอย่าง</button></div>
+  <div id="authCheckResult" class="demo-result">ผลตรวจเป็นเพียงตัวอย่างจากตารางที่เสนอ ไม่ใช่การยืนยันสิทธิ์จริง</div>
+ </div>
+ <div class="profile-section"><b>หลักการมอบหมาย</b><p>มอบหมายได้เฉพาะประเภทงาน กองทุน ตำบล และช่วงเวลาที่ระบุ ห้ามมอบหมายต่อ ผู้รับมอบต้องมีบทบาทพื้นฐานที่รองรับงานนั้นอยู่แล้ว การมอบหมายไม่ยกเว้นข้อห้ามเรื่องผู้ร้องขอ ผู้สอบสวน หรือเจ้าของ CAPA อนุมัติเรื่องของตนเอง และไม่สามารถข้ามการอนุมัติร่วมในกรณีความเสี่ยงสูง/วิกฤตได้</p></div>
+</div>
+
 </section>
 <div class="footer-note">Parallel Rebuild V1 · Sandbox UI · Synthetic data only · Not connected to Production</div>
 </div></main></div>
@@ -1048,6 +1085,73 @@ govEl("govApply").addEventListener("click",()=>{
 govEl("govRows").addEventListener("click",e=>{const b=e.target.closest("[data-gov-select]");if(!b)return;govSelectedId=b.dataset.govSelect;govShowDetail();});
 ["govSearch","govStatus","govScopeFilter"].forEach(id=>govEl(id).addEventListener("input",govRender));
 govRender();
+
+
+/* Approval Authority Matrix & Delegation Center — synthetic browser-memory workflow */
+const authDelegations=[
+ {id:"DEMO-DEL-001",type:"RCA_REVIEW",fund:"funeral",tambon:"ลาดบัวขาว",delegator:"DEMO-ADMIN-01",delegate:"DEMO-REVIEW-02",start:"2026-12-01",end:"2027-01-31",reason:"รองรับการทบทวน RCA ในช่วงปฏิบัติงาน",status:"active",history:[{actor:"DEMO-ADMIN-02",action:"approved",reason:"อนุมัติภายใต้ขอบเขตที่กำหนด",at:"20/12/2569"}]},
+ {id:"DEMO-DEL-002",type:"CAPA_APPROVAL",fund:"shared",tambon:"all",delegator:"DEMO-ADMIN-03",delegate:"DEMO-APPROVER-04",start:"2026-12-15",end:"2027-01-15",reason:"คำขอตัวอย่างที่รอการอนุมัติ",status:"submitted",history:[{actor:"DEMO-ADMIN-03",action:"submitted",reason:"ส่งคำขอมอบหมาย",at:"20/12/2569"}]}
+];
+let authSelectedId="DEMO-DEL-001";
+const authTypeNames={RCA_REVIEW:"ทบทวน RCA",CAPA_APPROVAL:"อนุมัติแผน CAPA",CAPA_EFFECTIVENESS:"รับรองผล CAPA",INCIDENT_CLOSURE_RECOMMENDATION:"เสนอปิดเหตุการณ์"};
+const authFundNames={funeral:"ฌาปนกิจ",welfare:"สวัสดิการ",shared:"ส่วนกลาง"};
+const authStatusNames={draft:"ร่าง",submitted:"รออนุมัติ",active:"อนุมัติแล้ว",rejected:"ไม่อนุมัติ",revoked:"เพิกถอน",expired:"หมดอายุ"};
+const authBaseRoles={RCA_REVIEW:["Admin","Reviewer"],CAPA_APPROVAL:["Admin","Approver"],CAPA_EFFECTIVENESS:["Admin","Reviewer"],INCIDENT_CLOSURE_RECOMMENDATION:["Admin","Approver"]};
+function authEl(id){return document.getElementById(id);}
+function authDateNow(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function authAddHistory(x,actor,action,reason){x.history.push({actor,action,reason,at:new Date().toLocaleString("th-TH")});}
+function authRender(){
+ const q=authEl("authSearch").value.trim().toLowerCase(),st=authEl("authStatusFilter").value;
+ const rows=authDelegations.filter(x=>(st==="all"||x.status===st)&&[x.id,x.delegator,x.delegate,x.reason].join(" ").toLowerCase().includes(q));
+ const body=authEl("authDelegationRows");body.textContent="";
+ rows.forEach(x=>{const tr=document.createElement("tr");[x.id,authTypeNames[x.type],x.delegator+" → "+x.delegate,authFundNames[x.fund]+" / "+x.tambon,x.start+" – "+x.end,authStatusNames[x.status]].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});const td=document.createElement("td"),b=document.createElement("button");b.type="button";b.className="btn";b.textContent="เลือก";b.dataset.authSelect=x.id;td.appendChild(b);tr.appendChild(td);body.appendChild(tr);});
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="ไม่พบรายการ";tr.appendChild(td);body.appendChild(tr);}
+ if(authSelectedId&&!authDelegations.some(x=>x.id===authSelectedId))authSelectedId=authDelegations[0]?.id||null;
+ authShowDetail();
+}
+function authShowDetail(){
+ const x=authDelegations.find(v=>v.id===authSelectedId),box=authEl("authDelegationDetail");box.textContent="";
+ if(!x){box.textContent="ยังไม่มีรายการที่เลือก";return;}
+ [["รหัส",x.id],["ประเภท",authTypeNames[x.type]],["ผู้มอบ",x.delegator],["ผู้รับ",x.delegate],["ขอบเขต",authFundNames[x.fund]+" / "+x.tambon],["ระยะเวลา",x.start+" ถึง "+x.end],["สถานะ",authStatusNames[x.status]],["เหตุผล",x.reason]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+v;box.appendChild(p);});
+ const h=document.createElement("p");h.textContent="ประวัติ";box.appendChild(h);
+ x.history.forEach(e=>{const p=document.createElement("p");p.textContent=[e.at,e.actor,e.action,e.reason].join(" · ");box.appendChild(p);});
+}
+authEl("authCreate").addEventListener("click",()=>{
+ const type=authEl("authDelegationType").value,fund=authEl("authDelegationFund").value,tambon=authEl("authDelegationTambon").value,delegator=authEl("authDelegator").value.trim(),delegate=authEl("authDelegate").value.trim(),start=authEl("authStart").value,end=authEl("authEnd").value,reason=authEl("authReason").value.trim(),out=authEl("authCreateResult");
+ if(!delegator||!delegate||!start||!end||!reason){out.textContent="กรุณากรอกผู้มอบ ผู้รับ ช่วงเวลา และเหตุผลให้ครบ";return;}
+ if(delegator===delegate){out.textContent="ผู้มอบและผู้รับมอบต้องเป็นคนละบัญชี";return;}
+ if(start>end||end<authDateNow()){out.textContent="ช่วงวันที่ไม่ถูกต้องหรือหมดอายุแล้ว";return;}
+ const id="DEMO-DEL-"+String(authDelegations.length+1).padStart(3,"0"),x={id,type,fund,tambon,delegator,delegate,start,end,reason,status:"draft",history:[]};
+ authAddHistory(x,delegator,"draft_created",reason);authDelegations.push(x);authSelectedId=id;authRender();out.textContent=id+" · สร้างคำขอร่างแล้ว";
+});
+authEl("authApply").addEventListener("click",()=>{
+ const x=authDelegations.find(v=>v.id===authSelectedId),action=authEl("authDecision").value,actor=authEl("authDecisionActor").value.trim(),reason=authEl("authDecisionReason").value.trim(),box=authEl("authDelegationDetail");
+ if(!x){box.textContent="กรุณาเลือกรายการ";return;}
+ if(!actor||!reason){box.textContent="ต้องระบุผู้ดำเนินการและเหตุผล";return;}
+ if(action==="approve"){
+  if(x.status!=="submitted"&&x.status!=="draft"){box.textContent="อนุมัติได้เฉพาะคำขอร่างหรือคำขอที่ส่งแล้ว";return;}
+  if(actor===x.delegator||actor===x.delegate){box.textContent="ผู้อนุมัติต้องไม่ใช่ผู้มอบหรือผู้รับมอบอำนาจ";return;}
+  if(x.end<authDateNow()){box.textContent="ไม่สามารถอนุมัติการมอบหมายที่หมดอายุแล้ว";return;}
+  x.status="active";
+ }else if(action==="reject"){
+  if(!["draft","submitted"].includes(x.status)){box.textContent="ไม่สามารถปฏิเสธรายการในสถานะนี้";return;}
+  if(actor===x.delegator){box.textContent="ผู้มอบอำนาจไม่สามารถเป็นผู้พิจารณาคำขอของตนเอง";return;}
+  x.status="rejected";
+ }else{
+  if(x.status!=="active"){box.textContent="เพิกถอนได้เฉพาะรายการที่อนุมัติแล้ว";return;}
+  if(actor!==x.delegator&&actor!=="DEMO-ADMIN-SYSTEM"){box.textContent="การเพิกถอนต้องทำโดยผู้มอบหรือ Admin ที่ได้รับอนุญาต";return;}
+  x.status="revoked";
+ }
+ authAddHistory(x,actor,action,reason);authRender();
+});
+authEl("authDelegationRows").addEventListener("click",e=>{const b=e.target.closest("[data-auth-select]");if(!b)return;authSelectedId=b.dataset.authSelect;authShowDetail();});
+["authSearch","authStatusFilter"].forEach(id=>authEl(id).addEventListener("input",authRender));
+authEl("authCheck").addEventListener("click",()=>{
+ const role=authEl("authCheckRole").value,type=authEl("authCheckType").value,fund=authEl("authCheckFund").value,tambon=authEl("authCheckTambon").value,eligible=authBaseRoles[type].includes(role);
+ const delegated=authDelegations.some(x=>x.status==="active"&&x.type===type&&x.fund===fund&&(x.tambon==="all"||x.tambon===tambon)&&x.delegate===("DEMO-"+role.toUpperCase()+"-CHECK")&&x.start<=authDateNow()&&x.end>=authDateNow());
+ authEl("authCheckResult").textContent=eligible?"ตามตารางที่เสนอ: บทบาท "+role+" มีอำนาจประเภท "+authTypeNames[type]+" แต่ต้องตรวจผู้ร้องขอ/ผู้สอบสวน/เจ้าของ CAPA และ scope จริงก่อนตัดสิน":delegated?"พบการมอบหมายที่ตรงเงื่อนไขตัวอย่าง แต่ยังต้องยืนยันบทบาทพื้นฐานและการแยกหน้าที่":"ตามตารางที่เสนอ: ไม่พบอำนาจอนุมัติสำหรับบทบาท "+role+" ในงาน "+authTypeNames[type]+"; การมอบหมายไม่สามารถยกระดับบทบาทพื้นฐานได้";
+});
+authRender();
 
 </script>
 </body></html>
