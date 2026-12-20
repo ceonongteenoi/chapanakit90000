@@ -57,7 +57,7 @@ test("ambiguous submission retries preserve the original key and block cancel-an
 });
 
 test("Admin correction in-memory records and operation key are cleared on logout", () => {
-  assert.match(source, /function adminCorrectionReset\\(\\)/);
-  assert.match(source, /if\\(typeof adminCorrectionReset==='function'\\)adminCorrectionReset\\(\\)/);
+  assert.match(source, /function adminCorrectionReset\(\)/);
+  assert.match(source, /if\(typeof adminCorrectionReset==='function'\)adminCorrectionReset\(\)/);
   assert.match(source, /operationKey:'',result:null/);
 });
