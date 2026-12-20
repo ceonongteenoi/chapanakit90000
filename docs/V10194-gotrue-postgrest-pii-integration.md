@@ -9,8 +9,8 @@ This change adds a disposable Supabase GoTrue Auth service beside PostgreSQL and
 - GoTrue creates eleven synthetic users spanning seven role labels and four synthetic tambons, then issues access tokens.
 - JWT subject, role, and audience claims are checked against the returned GoTrue user.
 - PostgREST validates the GoTrue-issued token using the same disposable HMAC secret.
-- Same-tambon Registrar and Admin are allowed; Registrar in each of the other three synthetic tambons is denied.
-- Executive, Treasurer, Collector, Auditor, Member, and inactive Registrar are denied application PII access even when the fixture supplies an explicit `applications.read=true` override.
+- Same-tambon Registrar and Admin are allowed; Registrar in each of the other three synthetic tambons is denied. Permission override behavior is checked against the production `private.v67_has_permission(text)` semantics.
+- Registrar with no override inherits the production role default; explicit `false` and malformed overrides fail closed. Admin remains authorized even with an explicit `false` override, matching the production helper's unconditional Admin grant. Executive, Treasurer, Collector, Auditor, Member, and inactive Registrar are denied application PII access even when the fixture supplies an explicit `applications.read=true` override.
 - Tampered signatures are rejected.
 - The DTO exposes only an allowlisted application identifier, application number, and last four ID-card digits; the test fixture uses a formatted ID-card value to verify punctuation is removed before taking the final four digits.
 - Authenticated users cannot directly SELECT the application table.
