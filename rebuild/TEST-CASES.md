@@ -406,3 +406,29 @@
 | TPL-18 | User attempts to change another fund's template | Backend denies out-of-scope access regardless of client controls |
 
 หมายเหตุ: TPL-01 ถึง TPL-08 เป็น UI inventory fixture; TPL-09 ถึง TPL-18 ต้องทดสอบกับ Backend, private storage และเอกสารต้นฉบับที่ผ่านการยืนยัน.
+
+
+## 23. Document Verification Workflow
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| DV-01 | Open verification workflow | Explicitly identifies browser-only draft; no upload/OCR claim |
+| DV-02 | Save without source reference | Save is rejected with a validation message |
+| DV-03 | Enter invalid page count | Rejects empty, non-integer, zero and out-of-range page count |
+| DV-04 | Save without reviewer | Save is rejected |
+| DV-05 | Save without reason | Save is rejected |
+| DV-06 | Leave any required checklist item unchecked | Save is rejected and missing checks are identified |
+| DV-07 | Complete all checks with source metadata | Saves a draft in browser memory only |
+| DV-08 | Save a completed checklist | Result explicitly says owner review is still required |
+| DV-09 | Select another template | Draft references selected template ID |
+| DV-10 | Enter sensitive member data in findings | User-facing guidance prohibits sensitive data; backend must enforce secure handling |
+| DV-11 | Attempt to treat checklist completion as approval | No approved/published state is created |
+| DV-12 | Reviewer lacks fund/tambon scope | Backend denies review action |
+| DV-13 | Reviewer attempts own high-impact approval | Backend enforces separation of duties |
+| DV-14 | Source is replaced after review | Source checksum/version mismatch invalidates prior verification |
+| DV-15 | Page count changes | Requires a fresh all-page review |
+| DV-16 | Review is amended | Creates a new append-only review event with reason and actor |
+| DV-17 | Access source evidence | Private storage and short-lived authorized access are required |
+| DV-18 | Publish template after review | Requires owner approval, authorized approver, version and release gate |
+
+หมายเหตุ: DV-01 ถึง DV-09 เป็น UI Sandbox; DV-10 ถึง DV-18 ต้องทดสอบกับ Backend, ระบบจัดเก็บเอกสารส่วนตัว และกระบวนการอนุมัติจริง.
