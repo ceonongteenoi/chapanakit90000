@@ -51,7 +51,7 @@ test("UI requires a review step, a reason, and a confirmed result", () => {
 });
 
 test("ambiguous submission retries preserve the original key and block cancel-and-regenerate", () => {
-  assert.match(source, /ADMIN_CORRECTION\\.attempted=true/);
-  assert.match(source, /if\\(ADMIN_CORRECTION\\.attempted\\)return toast/);
+  assert.match(source, /ADMIN_CORRECTION\.attempted=true/);
+  assert.match(source, /if\(ADMIN_CORRECTION\.attempted\)return toast/);
   assert.match(source, /Keep the same operation key and payload on retry/);
 });
