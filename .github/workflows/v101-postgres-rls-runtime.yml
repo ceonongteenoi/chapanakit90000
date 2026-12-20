@@ -32,6 +32,7 @@ on:
   push:
     branches:
       - "test/v101-member-fund-rls-runtime"
+      - "test/v10161-rpc-catalog-v3"
     paths:
       - "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"
       - "supabase/migrations/20261129155733_v67_legacy_compatibility_fields.sql"
