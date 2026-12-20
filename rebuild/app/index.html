@@ -204,7 +204,8 @@ document.getElementById("saveAccess").addEventListener("click",()=>{
  u.tambon=document.getElementById("accessTambon").value;u.status=document.getElementById("accessStatus").value;
  const after=u.role+"/"+u.fund+"/"+u.tambon+"/"+u.status;
  accessHistory.push(new Date().toLocaleString("th-TH")+" · "+id+" · "+before+" → "+after+" · actor=DEMO-ADMIN · reason=Sandbox test");
- renderAccessUsers();
+ auditEvents.unshift({time:new Date().toLocaleString("th-TH"),actor:"DEMO-ADMIN · Admin",category:"access",action:"จำลองเปลี่ยนบทบาท/ขอบเขต",target:id,scope:accessFundLabels[u.fund]+" · "+u.tambon,outcome:"success",reason:"Sandbox test; before="+before+"; after="+after});
+ renderAccessUsers();renderAudit();
  document.getElementById("accessResult").textContent="จำลองเปลี่ยนการกำหนดสิทธิ์แล้วในหน่วยความจำเท่านั้น — ไม่มีการเปลี่ยนบัญชีจริงหรือบันทึกลงฐานข้อมูล";
 });
 renderAccessUsers();loadAccessUser();
