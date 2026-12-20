@@ -44,6 +44,7 @@ on:
       - "docs/V10218-payment-proof-storage-boundary-audit.md"
       - "docs/V10219-payment-proof-jwt-profile-consistency-audit.md"
       - "docs/V10220-payment-proof-api-server-boundary.md"
+      - "docs/V10221-payment-proof-file-format-size-compatibility-audit.md"
       - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
       - "docs/V10166-storage-object-metadata-scope-audit.md"
       - "docs/V10183-storage-authorization-boundary-contract.md"
