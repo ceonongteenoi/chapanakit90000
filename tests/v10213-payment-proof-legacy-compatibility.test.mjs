@@ -247,7 +247,9 @@ test("V102.21 records legacy proof format and size behavior without treating it 
 
 test("V102.22 keeps Treasurer proof access denied until fund assignment scope is selected", () => {
   assert.match(treasurerScope22, /No per-user-to-fund assignment relation is present/i);
-  assert.match(treasurerScope22, /Option A[\\s\\S]*Option B[\\s\\S]*Option C/);
+  assert.ok(treasurerScope22.includes("### Option A"));
+  assert.ok(treasurerScope22.includes("### Option B"));
+  assert.ok(treasurerScope22.includes("### Option C"));
   assert.match(treasurerScope22, /Treasurer payment-proof access remains denied until the scope model is selected/i);
   assert.match(treasurerScope22, /Do not grant Treasurer access to central funds based only on tambon equality/i);
   assert.match(treasurerScope22, /Production remains NO-GO/i);
