@@ -54,9 +54,11 @@ test("idempotency ledger is server-only and actor-bound", () => {
 
 test("design and readiness documents preserve unresolved business decisions", () => {
   const combined = (contract + "\\n" + readiness).toLowerCase();
-  for (const phrase of ["one current file", "accepted file formats", "collectors may upload/replace", "members will ever be allowed", "retention after payment void/refund"]) {
+  for (const phrase of ["accepted file formats", "collectors may upload/replace", "members will ever be allowed", "retention after payment void/refund"]) {
     assert.ok(combined.includes(phrase), "Missing unresolved decision: " + phrase);
   }
+  assert.match(combined, /resolved — one current proof with retained versions/i);
+  assert.match(combined, /option a/i);
 });
 
 test("readiness document separates PostgreSQL from Supabase integration guarantees", () => {
