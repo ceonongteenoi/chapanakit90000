@@ -73,3 +73,29 @@ The center is a synthetic, browser-memory-only review surface. It does not conne
 - Archive, hold, review, and disposal proposal are not equivalent to execution. Fail closed if authorization, hold status, approval, or audit integrity cannot be verified.
 - Production rollout requires a record-class inventory, approved schedule, owner sign-off, legal/compliance review, server-side policy enforcement, private storage integration, and tested recovery.
 
+
+ 
+## 26. Document Lifecycle & Legal Hold Workflow
+
+This workflow is a proposed control model. The current UI is synthetic and browser-memory-only; it does not create, enforce, release, or record a real legal/investigation hold.
+
+### Case and state model
+- Each case identifies exact document IDs and immutable versions, record class, fund/tambon scope, requester, reason, authority/reference, timestamps, and append-only transition history.
+- Proposed lifecycle: Draft → Submitted → Under review → Hold active → Release requested → Hold released → Closed. Rejected cases retain their decision and reason.
+- Review-only cases may close after documented review. A hold request cannot become active without authority/reference, independent approval, scope verification, and an audit event.
+- The requester must not approve their own case. Production authorization must use server-derived identity and capabilities, not client-supplied actor or role fields.
+- A release request requires confirmation that the underlying matter has ended and that no other active hold applies. Release approval must be independent and audited.
+- Releasing a hold does not authorize disposal. Disposal remains a separate workflow governed by the approved retention schedule and independent authorization.
+
+### Required safeguards
+- Enforce holds at the storage and document-service layer so deletion, overwrite, lifecycle expiration, and bulk export cannot bypass them.
+- Resolve all active holds for a document across all matters and scopes; one released case must not cancel another active hold.
+- Preserve original evidence and versions. Corrections are additive; never rewrite prior decisions or event history.
+- Fail closed when authorization, hold status, document identity, or audit integrity cannot be verified.
+- Require reason, authority/reference, reviewer identity, decision, timestamp, affected scope, and evidence reference for every approval or rejection.
+- A production implementation must support conflict checks, concurrent updates/version checks, notifications to record owners, periodic hold review, expiry reminders, and a documented release checklist.
+- Test that backup restore, archive jobs, retention jobs, and exports all respect active holds.
+
+### Acceptance gate
+No production enablement until legal/records owners approve the authority matrix and lifecycle policy; backend enforcement and immutable audit are implemented; cross-fund/tambon scope and concurrent hold cases are tested; storage/backup/retention jobs cannot bypass holds; and an isolated end-to-end test is passed. This contract does not authorize Production changes, file deletion, retention jobs, deployment, or credential changes.
+
