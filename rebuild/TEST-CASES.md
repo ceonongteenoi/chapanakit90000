@@ -564,3 +564,29 @@
 | ECOC-18 | Open history after backup restore | Restores immutable evidence identity, event history, verification metadata, and active holds |
 
 หมายเหตุ: ECOC-01 ถึง ECOC-13 เป็น UI Sandbox; ECOC-14 ถึง ECOC-18 ต้องทดสอบกับ Backend, private storage, checksum service, authorization, backup และ Audit จริงในสภาพแวดล้อมที่ได้รับอนุมัติก่อนเปิดใช้งาน.
+
+
+## 29. Evidence Exception & Incident Review
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| EIR-01 | Open exception center | Clearly identifies synthetic records and browser-memory-only behavior |
+| EIR-02 | Submit report without reporter | Blocks submission |
+| EIR-03 | Submit report without description or impact | Blocks submission |
+| EIR-04 | Submit complete exception report | Creates a new reported case and initial history event only |
+| EIR-05 | Filter by severity, status, and scope | Visible cases and summary counts remain consistent |
+| EIR-06 | Search by incident ID, evidence ID, reporter, or reference | Returns matching synthetic cases only |
+| EIR-07 | Select an exception | Shows provenance references, impact, status, and event history |
+| EIR-08 | Advance a reported case directly to resolved | Rejects invalid state transition |
+| EIR-09 | Advance reported case to triage | Requires actor and reason and appends history |
+| EIR-10 | Record containment action | Appends a containment event; does not actually quarantine or revoke access |
+| EIR-11 | Resolve a case | Requires actor and reason; preserves earlier events |
+| EIR-12 | Close a resolved case | Appends closure event and prevents further mutation of closed case |
+| EIR-13 | Attempt to edit/delete an earlier review event | Production backend denies mutation; correction is a new linked event |
+| EIR-14 | High/critical integrity incident | Production preserves original bytes and blocks release pending independent review |
+| EIR-15 | Missing or disputed handoff | Routes to custodian reconciliation and preserves both parties' evidence |
+| EIR-16 | Scope mismatch or unexpected access | Backend checks authorization, records audit event, and applies approved containment |
+| EIR-17 | Audit, identity, or incident service unavailable | Sensitive operations fail closed; no unlogged resolution or release |
+| EIR-18 | Reopen a closed incident | Requires a new linked incident/reopen event; original closure history remains immutable |
+
+หมายเหตุ: EIR-01 ถึง EIR-12 เป็น UI Sandbox; EIR-13 ถึง EIR-18 ต้องทดสอบกับ Backend, private storage, identity, authorization, incident response และ Audit จริงก่อนเปิดใช้งาน.
