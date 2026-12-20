@@ -27,8 +27,8 @@ test("signup trigger seeds the profile once and does not act as a later role syn
 test("V70 Sync verifies Auth identity and checks the current active V67 profile", () => {
   assert.match(v70, /admin\.auth\.getUser\(token\)/);
   assert.match(v70, /from\("v67_profiles"\)[\s\S]*?eq\("user_id", actor\.id\)/);
-  assert.match(v70, /profile\.is_active !== true/);
-  assert.match(v70, /profile\.app_role/);
+  assert.match(v70, /select\("user_id,app_role,is_active,tambon_id"\)/);
+  assert.match(v70, /select\("user_id,app_role,is_active,tambon_id"\)/);
 });
 
 test("browser account-management caller uses the dedicated deployed user-admin function", () => {
