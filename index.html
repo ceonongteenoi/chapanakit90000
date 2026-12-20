@@ -6598,6 +6598,7 @@ A.adminIntelRefresh=adminIntelRefresh;
    UI and RPC client are deliberately release-gated. Do not enable until the
    V101.63 migration has been separately approved and applied to the target DB. */
 const V10164_ADMIN_CORRECTION_ENABLED=false;
+/* attempted=true means the same payload/key must be retried after an ambiguous network result. */
 const ADMIN_CORRECTION={busy:false,submitting:false,data:null,error:'',selectedId:'',search:'',newMemberId:'',newFundId:'',reason:'',preview:false,attempted:false,operationKey:'',result:null};
 function adminCorrectionClearReview(){
   ADMIN_CORRECTION.preview=false;
