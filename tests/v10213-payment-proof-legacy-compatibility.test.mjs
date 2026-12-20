@@ -9,6 +9,7 @@ const map = await readFile(new URL("docs/V10213-payment-proof-legacy-compatibili
 const htmlSync = await readFile(new URL("supabase/functions/v70-sync/index.ts", root), "utf8");
 const mapping = await readFile(new URL("docs/V10214-payment-identity-and-legacy-mapping-gap.md", root), "utf8");
 const crosswalk = await readFile(new URL("docs/V10215-payment-legacy-crosswalk-and-shared-proof-design.md", root), "utf8");
+const crosswalkSql = await readFile(new URL("tests/postgres/v10215-crosswalk-shared-proof.sql", root), "utf8");
 
 function section(start, end) {
   const a = html.indexOf(start);
@@ -92,6 +93,15 @@ test("crosswalk design uses stable legacy payment IDs and preserves shared proof
   assert.match(crosswalk, /one asset and create one payment association per verified payment row/);
   assert.match(crosswalk, /same source key with changed payload/);
   assert.match(crosswalk, /NO-GO for Production migration/);
+});
+
+test("disposable PostgreSQL prototype enforces crosswalk uniqueness and shared-proof associations", () => {
+  assert.match(crosswalkSql, /PRIMARY KEY \\(source_system, source_record_id\\)/);
+  assert.match(crosswalkSql, /payment_id uuid NOT NULL UNIQUE REFERENCES/);
+  assert.match(crosswalkSql, /CREATE UNIQUE INDEX v10215_one_active_proof_per_payment/);
+  assert.match(crosswalkSql, /v10215_authorized_fixture_proofs/);
+  assert.match(crosswalkSql, /ON DELETE RESTRICT/);
+  assert.match(crosswalkSql, /ROLLBACK;/);
 });
 
 test("compatibility map forbids guessing payment mappings and preserves legacy evidence", () => {
