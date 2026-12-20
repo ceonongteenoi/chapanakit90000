@@ -615,3 +615,28 @@
 | RCA-18 | Identity, scope, audit, or linked evidence cannot be verified | Production workflow fails closed and does not approve or close the investigation |
 
 หมายเหตุ: RCA-01 ถึง RCA-15 เป็น UI Sandbox/ข้อกำหนดเชิงทดสอบ; RCA-16 ถึง RCA-18 ต้องทดสอบกับ Backend, authorization, immutable audit, evidence registry และผู้ทบทวนอิสระก่อนใช้งานจริง.
+
+## 31. CAPA Effectiveness Review
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| CAPA-01 | Open the effectiveness center | Shows synthetic review records and the Sandbox limitation |
+| CAPA-02 | Filter by outcome and fund scope | Shows only matching review entries |
+| CAPA-03 | Open a review record | Shows linked RCA, action, method, evidence, outcome, residual risk, owner, reviewer, and timestamp |
+| CAPA-04 | Save without action, method, findings, owner, reviewer, actor, or reason | Rejects the incomplete review |
+| CAPA-05 | Assign reviewer equal to action owner | Rejects the review |
+| CAPA-06 | Assign reviewer equal to the person recording the result | Rejects the review |
+| CAPA-07 | Mark action effective without an evidence reference | Rejects the success result |
+| CAPA-08 | Mark action partially effective without follow-up plan and next review date | Rejects the incomplete follow-up |
+| CAPA-09 | Mark action ineffective without follow-up plan and next review date | Rejects the incomplete follow-up |
+| CAPA-10 | Mark result as pending | Does not count the action as effective or closed |
+| CAPA-11 | Add a new effectiveness review | Appends a new review record; prior review records remain unchanged |
+| CAPA-12 | Record residual risk | Displays remaining risk separately from the effectiveness outcome |
+| CAPA-13 | Record a follow-up review date | Retains the scheduled date for subsequent review |
+| CAPA-14 | Review a CAPA linked to a high/critical incident | Production requires an independent reviewer and approved authority |
+| CAPA-15 | Attempt to close the source incident through the CAPA center | Does not change the source incident status |
+| CAPA-16 | Evidence or audit reference cannot be verified | Production must not accept an effective result; fail closed |
+| CAPA-17 | Review identifies recurrence or ineffectiveness | Requires a new corrective/preventive action and risk reassessment |
+| CAPA-18 | Verify long-term effectiveness | Production requires a later independent effectiveness check and immutable audit record |
+
+หมายเหตุ: CAPA-01 ถึง CAPA-15 เป็น UI Sandbox; CAPA-16 ถึง CAPA-18 ต้องทดสอบกับ Backend, immutable audit, evidence registry, authorization และกระบวนการติดตามจริงก่อนใช้งาน.
