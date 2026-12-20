@@ -250,3 +250,29 @@
 | DQ-14 | Export quality findings | Requires explicit export permission and audit event |
 
 หมายเหตุ: DQ-01 ถึง DQ-03 เป็น UI Sandbox; DQ-04 ถึง DQ-14 ต้องทดสอบกับ Backend ที่ได้รับอนุมัติก่อนใช้ข้อมูลจริง
+
+
+## 16. Data Correction Approval Workflow
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| CORR-01 | Create a correction proposal | Requires target, field, reason, scope, evidence policy and target version |
+| CORR-02 | Propose a field outside the allowlist | Rejects the proposal; source record remains unchanged |
+| CORR-03 | Proposer attempts to review or approve own proposal | Backend denies self-review and self-approval |
+| CORR-04 | Reviewer attempts final approval | Backend denies; reviewer can only assess and record a reason |
+| CORR-05 | Approver acts outside assigned fund/tambon scope | Backend denies regardless of client filters |
+| CORR-06 | Admin approves across scopes | Allowed only with reason, evidence and all standard safeguards |
+| CORR-07 | Reject a proposal without reason | Rejection is blocked until a reason is supplied |
+| CORR-08 | Material correction lacks required evidence | Cannot advance to approval |
+| CORR-09 | Target record version changed after proposal | Approval/apply stops as stale and requires re-review |
+| CORR-10 | Apply request is retried | Idempotency prevents duplicate correction |
+| CORR-11 | Correction is applied | Owning domain service commits atomically and appends before/after audit references |
+| CORR-12 | Audit event is queried or exported | Actor, timestamp, scope, reason and proposal linkage are preserved; audit is immutable |
+| CORR-13 | Welfare collection record is corrected | Uses finance controls only; no application workflow is created |
+| CORR-14 | Correction crosses fund/tambon boundary | Server validates scope and rejects unauthorized cross-scope mutation |
+| CORR-15 | Member attempts to open staff correction queue | Backend denies access; member remains self-only |
+| CORR-16 | Sandbox correction detail is opened | Clearly identifies synthetic data and does not mutate source records |
+| CORR-17 | Apply fails after approval | Source remains unchanged; proposal is not marked applied |
+| CORR-18 | Approved proposal is reversed | Uses linked compensating event; original audit history remains intact |
+
+หมายเหตุ: CORR-16 เป็นการตรวจ UI Sandbox เท่านั้น; CORR-01 ถึง CORR-15 และ CORR-17 ถึง CORR-18 ต้องทดสอบกับ Backend ที่ได้รับอนุมัติก่อนใช้ข้อมูลจริง
