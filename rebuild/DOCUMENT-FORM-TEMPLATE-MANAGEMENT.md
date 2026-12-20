@@ -29,3 +29,16 @@ The verification workflow is a browser-only checklist for recording a synthetic 
 - Do not enter national ID numbers, names, addresses, phone numbers, signatures, beneficiary details, or other member data in the Sandbox.
 - Backend implementation must verify reviewer capability and fund/tambon scope, keep source files private, preserve immutable review events, and separate reviewer from approver for high-impact templates.
 - Source file checksum, actual page-image evidence, version comparison, owner approval, and publication remain future backend requirements.
+
+
+## 23. Document Version Control & Approval Workflow
+
+The version workflow UI records synthetic browser-memory proposals only. It does not approve, publish, sign, store files, or change the active official template.
+
+- Every proposal must identify template ID, proposed version, source reference/checksum, actor, action, and reason/change description.
+- The lifecycle is proposal → source verification → reviewer assessment → owner sign-off → authorized approval → release gate. The exact authority matrix must be configured and enforced by the backend, not inferred from client controls.
+- The proposer must not approve their own high-impact change. Review and approval require independent identities and validated fund/tambon scope. Admin capability does not bypass reason, evidence, audit, or separation-of-duties controls.
+- Approved versions are immutable. A change creates a new version linked to the prior version with source checksum, diff/evidence references, actor, approver, timestamp, and reason. Concurrent edits require optimistic version checks.
+- Supersede and rollback are new audited release events. Never rewrite or delete prior approval history. Rollback must reference a previously approved version and pass current authorization and compatibility checks.
+- Receipt template/versioning remains paused; no receipt sequence, issue, or numbering configuration is included.
+- Production implementation requires private document storage, malware/content validation, short-lived authorized access, audit integrity, backup/restore coverage, and business-owner approval.
