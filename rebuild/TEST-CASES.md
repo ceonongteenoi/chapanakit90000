@@ -692,3 +692,29 @@
 | AUTH-18 | Use Admin or delegation to bypass dual approval for high/critical requests | Authorization denied unless approved authority matrix is satisfied |
 
 หมายเหตุ: AUTH-01 ถึง AUTH-13 เป็นการทดสอบ UI Sandbox ด้วยข้อมูลสังเคราะห์; AUTH-14 ถึง AUTH-18 ต้องทดสอบ Backend, server-derived scope, role authority, audit และ separation-of-duties ก่อน Production.
+
+
+## AUTO. Workflow Automation & Escalation Center
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| AUTO-01 | Open the automation center | Clearly labels synthetic records and browser-memory-only behavior |
+| AUTO-02 | Create a rule with missing trigger/target/scope | Rejects incomplete rule |
+| AUTO-03 | Configure SLA below 1 or above 720 hours | Rejects invalid range |
+| AUTO-04 | Configure cooldown below 1 or above 168 hours | Rejects invalid range |
+| AUTO-05 | Create a valid rule | Adds a local Sandbox rule; no background scheduler is created |
+| AUTO-06 | Disable a rule | Stops future rule matching in Production; Sandbox only toggles local state |
+| AUTO-07 | Re-enable a rule | Records a new rule-state event; does not send a notification |
+| AUTO-08 | Apply a welfare application trigger | Blocks application submission/review/approval automation while welfare is collection-only |
+| AUTO-09 | Open an escalation case | Shows source reference, scope, due date, level, status, and history |
+| AUTO-10 | Acknowledge without actor or reason | Rejects action |
+| AUTO-11 | Escalate without actor or reason | Rejects action |
+| AUTO-12 | Escalate beyond maximum level | Rejects action |
+| AUTO-13 | Repeat the same case/rule/level within cooldown | Idempotency prevents duplicate notification |
+| AUTO-14 | Pause a case | Requires actor/reason and prevents reminders while paused |
+| AUTO-15 | Resolve without actor or reason/evidence outcome | Rejects resolution |
+| AUTO-16 | Resolve a tracking case | Closes tracking only; source Governance/Incident/RCA/CAPA remains unchanged |
+| AUTO-17 | Attempt out-of-scope recipient or forged client role | Backend denies and records an audit event |
+| AUTO-18 | Queue, audit, identity, or source-state service unavailable | Sensitive transitions fail closed; no unlogged delivery or resolution |
+
+หมายเหตุ: AUTO-01 ถึง AUTO-16 เป็นข้อกำหนด/การทดสอบ Sandbox; AUTO-17 ถึง AUTO-18 ต้องทดสอบ Backend, queue, identity, authorization, immutable audit และระบบแจ้งเตือนจริงก่อน Production.
