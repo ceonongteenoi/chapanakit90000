@@ -1,0 +1,22 @@
+name: V101.94 payment proof operation boundary audit
+on:
+  push:
+    branches:
+      - audit/v10194-payment-proof-operation-contract
+  pull_request:
+    branches:
+      - main
+    paths:
+      - index.html
+      - docs/V10194-payment-proof-operation-boundary-audit.md
+      - tests/v10194-payment-proof-operation-boundary.test.mjs
+      - .github/workflows/v10194-payment-proof-operation-boundary.yml
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10194-payment-proof-operation-boundary.test.mjs
