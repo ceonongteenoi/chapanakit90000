@@ -2212,7 +2212,7 @@ let mpLastInput=Date.now();
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(mpGetToken())mpLastInput=Date.now()},{passive:true}));
 setInterval(()=>{if(mpGetToken()&&Date.now()-mpLastInput>30*60*1000){mpClear();if($('#mw').classList.contains('on'))closeModal();toast('หมดเวลาใช้งานสมาชิก กรุณาเข้าสู่ระบบใหม่','warn')}},15000);
 
-function logout(){stopCam();if(sess)audit('auth.logout',sess.username||sess.memberId,'ออกจากระบบ');sess=null;sessionStorage.removeItem('ck52');save();closeDrawer();closeModal();render();toast('ออกจากระบบเรียบร้อย','info')}
+function logout(){stopCam();if(typeof adminCorrectionReset==='function')adminCorrectionReset();if(sess)audit('auth.logout',sess.username||sess.memberId,'ออกจากระบบ');sess=null;sessionStorage.removeItem('ck52');save();closeDrawer();closeModal();render();toast('ออกจากระบบเรียบร้อย','info')}
 setInterval(()=>{if(!sess)return;const lim=S.settings.idle*60000,idle=Date.now()-sess.act,c=$('#sessChip');
   if(c){const left=Math.max(0,Math.round((lim-idle)/60000));c.textContent='หมดอายุใน '+left+' นาที';c.classList.toggle('p-warn',left<=3)}
   if(idle>lim){toast('หมดเวลาใช้งานอัตโนมัติ ('+S.settings.idle+' นาที)','warn');logout()}},1000);
@@ -6600,6 +6600,9 @@ A.adminIntelRefresh=adminIntelRefresh;
 const V10164_ADMIN_CORRECTION_ENABLED=false;
 /* attempted=true means the same payload/key must be retried after an ambiguous network result. */
 const ADMIN_CORRECTION={busy:false,submitting:false,data:null,error:'',selectedId:'',search:'',newMemberId:'',newFundId:'',reason:'',preview:false,attempted:false,operationKey:'',result:null};
+function adminCorrectionReset(){
+  Object.assign(ADMIN_CORRECTION,{busy:false,submitting:false,data:null,error:'',selectedId:'',search:'',newMemberId:'',newFundId:'',reason:'',preview:false,attempted:false,operationKey:'',result:null});
+}
 function adminCorrectionClearReview(){
   ADMIN_CORRECTION.preview=false;
   ADMIN_CORRECTION.attempted=false;
