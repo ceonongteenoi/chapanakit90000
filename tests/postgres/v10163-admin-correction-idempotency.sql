@@ -5,7 +5,50 @@
 
 -- Catalog and direct-access boundary.
 do $test$
+declare
+  v_function oid;
+  v_owner text;
+  v_config text[];
 begin
+  select p.oid, r.rolname, p.proconfig
+    into v_function, v_owner, v_config
+  from pg_proc p
+  join pg_namespace n on n.oid=p.pronamespace
+  join pg_roles r on r.oid=p.proowner
+  where n.nspname='public'
+    and p.proname='v67_admin_correct_member_fund_relationship_v2'
+    and p.pronargs=7
+    and p.proargtypes[0]='uuid'::regtype
+    and p.proargtypes[1]='uuid'::regtype
+    and p.proargtypes[2]='uuid'::regtype
+    and p.proargtypes[3]='uuid'::regtype
+    and p.proargtypes[4]='uuid'::regtype
+    and p.proargtypes[5]='text'::regtype
+    and p.proargtypes[6]='text'::regtype
+    and p.prosecdef;
+  if v_function is null then
+    raise exception 'V101.63 RPC missing exact signature or SECURITY DEFINER';
+  end if;
+  if not (v_config @> array['search_path=""']) then
+    raise exception 'V101.63 RPC does not pin an empty search_path';
+  end if;
+  if v_owner in ('anon','authenticated','service_role','authenticator') then
+    raise exception 'V101.63 RPC has an untrusted owner: %', v_owner;
+  end if;
+  if exists (
+    select 1 from aclexplode(coalesce(
+      (select proacl from pg_proc where oid=v_function),
+      acldefault('f',(select proowner from pg_proc where oid=v_function))
+    )) a
+    where a.grantee=0 and a.privilege_type='EXECUTE'
+  ) then
+    raise exception 'PUBLIC unexpectedly has EXECUTE on V101.63 RPC';
+  end if;
+  if has_function_privilege('anon',v_function,'EXECUTE')
+     or has_function_privilege('service_role',v_function,'EXECUTE')
+     or not has_function_privilege('authenticated',v_function,'EXECUTE') then
+    raise exception 'V101.63 RPC EXECUTE grants do not match the contract';
+  end if;
   if has_table_privilege('anon','public.v70_sync_operations','SELECT')
      or has_table_privilege('authenticated','public.v70_sync_operations','SELECT')
      or has_table_privilege('authenticated','public.v70_sync_operations','INSERT')
