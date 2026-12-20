@@ -17,9 +17,9 @@ select set_config('test.v10162_new_member_id',
 select set_config('test.v10162_new_fund_id',
   (select id::text from public.v67_funds where fund_code='RLS-CENTRAL'), false);
 select set_config('test.v10162_other_member_id',
-  (select id::text from public.v67_members where first_name='Fixture' and last_name='BanLao3'), false);
+  (select id::text from public.v67_members where first_name='Fixture' and last_name='BanLao2'), false);
 select set_config('test.v10162_other_fund_id',
-  (select id::text from public.v67_funds where fund_code='RLS-LOCAL-NONG-REE'), false);
+  (select id::text from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'), false);
 
 -- Wrong actor: capability is bound to a Treasurer, but request actor is Admin.
 begin;
