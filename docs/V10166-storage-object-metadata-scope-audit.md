@@ -47,16 +47,16 @@ Before any policy migration:
 1. Inventory every writer, reader, overwrite, delete, and signed-URL path for bucket `docs`; preserve compatibility with the existing KV blob namespace `b/<hash>` without exporting object names or file contents.
 2. Decide whether legacy KV blobs and normalized `v67_documents` attachments should remain separate namespaces/buckets or be migrated through an explicit, audited mapping. Do not assume the current KV blob tokens are document IDs.
 3. For new normalized documents, prove the relationship between each upload path and a metadata row. Define a safe reservation flow (metadata first, upload second, compensating cleanup on failure) or a narrowly authorized server-side RPC.
-3. Define authorization for each parent type:
+4. Define authorization for each parent type:
    - member document: owner/role plus member tambon scope;
    - application document: application scope and lifecycle;
    - claim document: claim scope and lifecycle;
    - Admin cross-tambon access with audit where required.
-4. Decide whether Auditor should read all documents, only permitted parent records, or a restricted document subset.
-5. Preserve private bucket behavior and short-lived signed URLs. Do not expose public URLs.
-6. Enforce maximum size and allowed MIME types at the bucket/server layer only after legitimate legacy file types and sizes are inventoried. The proposed V100.90 browser checks are defense in depth only.
-7. Test on a disposable Supabase environment with synthetic accounts/files and real JWT/PostgREST/Storage behavior: same-tambon allow, cross-tambon deny, wrong-parent deny, path substitution deny, upsert, signed download expiry, unauthorized delete, and rollback/cleanup.
-8. Keep a compatibility/backfill plan for existing objects. No mass rewrite, deletion, or path migration without a separately reviewed mapping and backup.
+5. Decide whether Auditor should read all documents, only permitted parent records, or a restricted document subset.
+6. Preserve private bucket behavior and short-lived signed URLs. Do not expose public URLs.
+7. Enforce maximum size and allowed MIME types at the bucket/server layer only after legitimate legacy file types and sizes are inventoried. The proposed V100.90 browser checks are defense in depth only.
+8. Test on a disposable Supabase environment with synthetic accounts/files and real JWT/PostgREST/Storage behavior: same-tambon allow, cross-tambon deny, wrong-parent deny, path substitution deny, upsert, signed download expiry, unauthorized delete, and rollback/cleanup.
+9. Keep a compatibility/backfill plan for existing objects. No mass rewrite, deletion, or path migration without a separately reviewed mapping and backup.
 
 ## Explicit non-actions
 
