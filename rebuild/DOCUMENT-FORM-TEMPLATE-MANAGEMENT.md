@@ -134,3 +134,34 @@ The Evidence & Chain of Custody center is a proposed evidence-register and custo
 
 ### Acceptance gate
 Production enablement requires approved evidence classes and owners, verified source intake, server-derived identity and scope, private storage, server-side checksum calculation and re-verification, append-only audit, transfer acknowledgement, exception handling, retention/legal-hold integration, backup/restore tests, and owner/security approval. This contract does not authorize Production writes, real document uploads, deletion, release, deployment, or receipt issuance.
+
+
+## 28. Evidence Exception & Incident Review
+
+The exception center is a proposed incident-intake and review workflow. The current interface contains synthetic examples only and stores changes in browser memory. It does not quarantine files, revoke access, notify owners, create real security incidents, or change evidence records.
+
+### Event classification and intake
+- Classify exceptions such as missing evidence, incomplete or disputed handoff, checksum/integrity mismatch, unexpected access, duplicate evidence identity, scope mismatch, and other provenance gaps.
+- Capture incident ID, linked evidence ID and immutable version where known, source/reference, reporter, timestamp, fund/tambon scope, severity, description, operational impact, and initial action.
+- Do not copy private document contents, national identifiers, member details, passwords, tokens, or signed URLs into incident descriptions or audit logs.
+- Preserve uncertainty explicitly. An unverified report is not proof of misconduct, tampering, or loss; use neutral status and record the evidence needed to assess it.
+
+### Triage, containment, and resolution
+- Proposed lifecycle: Reported → Triage → Contained (when needed) → Resolved → Closed. Invalid transitions require an authorized exception/reopen process rather than silently changing history.
+- Severity is a prioritization signal, not a substitute for impact assessment or authority. Critical/high integrity or unauthorized-access reports require prompt routing to the designated records/security owner.
+- Preserve original evidence bytes, immutable versions, custody events, access logs, and relevant system metadata. Do not overwrite, delete, or recreate the original to hide a discrepancy.
+- Containment is executed only by an authorized server-side service: for example, temporarily withholding release or restricting access to an affected evidence object. The Sandbox's status label does not perform containment.
+- Resolution records root-cause assessment, evidence reviewed, affected scope, corrective action reference, residual risk, reviewer identity, and reason. Closure requires independent review for high-impact incidents.
+- The reporter must not approve their own high-impact resolution. Admin privileges do not bypass scope, evidence, reason, separation-of-duties, or audit requirements.
+- Reopening creates a new linked event or incident version; prior resolution and closure history remains immutable.
+
+### Security, audit, and integration
+- Recalculate actor identity, fund/tambon scope, and capabilities server-side. Never trust client-supplied role, reporter, severity, or scope as authorization.
+- Append immutable events for report, triage, evidence preservation, containment, owner notification, investigation, resolution, closure, and reopening. Include actor, timestamp, reason, evidence references, outcome, and correlation ID.
+- Fail closed if identity, audit integrity, evidence version, legal-hold state, or containment status cannot be verified.
+- Integrate with Chain of Custody, Evidence Registry, Security & Access Monitoring, Document Access Audit, Legal Hold, Notification & Task Center, and Backup/Disaster Recovery.
+- An integrity mismatch or disputed handoff must not be automatically resolved by recomputing a hash or changing the custodian field. Preserve the original finding and require independent investigation.
+- Record owner notifications and acknowledgement as auditable events. Do not expose incident details to users outside the affected scope.
+
+### Acceptance gate
+Production enablement requires an approved incident classification/severity policy, designated incident and records owners, server-derived identity and scope, immutable event history, private evidence preservation, tested containment/release controls, legal-hold integration, independent resolution for high-impact cases, owner notification, backup/restore coverage, and an end-to-end incident drill. This contract does not authorize Production changes, actual quarantine, access revocation, file deletion, deployment, or receipt issuance.
