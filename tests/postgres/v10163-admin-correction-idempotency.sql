@@ -85,8 +85,8 @@ select set_config('test.v10163_new_member_id',
 select set_config('test.v10163_new_fund_id',
   (select id::text from public.v67_funds where fund_code='RLS-CENTRAL'), false);
 
--- First call executes; second identical call must return the stored response
--- even though its expected-old identity is now stale.
+-- First call commits. A second HTTP-like transaction must return the stored
+-- response even though its expected-old identity is now stale.
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
@@ -99,11 +99,17 @@ select set_config('test.v10163_first_response',
     current_setting('test.v10163_new_fund_id')::uuid,
     'Verified correction after register review',
     'v10163-replay-key-001'
-  )::text, true);
+  )::text, false);
+reset role;
 select set_config('test.v10163_audit_count_after_first',
   (select count(*)::text from public.v67_audit_events
    where entity_type='v67_member_funds'
-     and entity_id=current_setting('test.v10163_relationship_id')), true);
+     and entity_id=current_setting('test.v10163_relationship_id')), false);
+commit;
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 select set_config('test.v10163_replay_response',
   public.v67_admin_correct_member_fund_relationship_v2(
     current_setting('test.v10163_relationship_id')::uuid,
@@ -113,7 +119,7 @@ select set_config('test.v10163_replay_response',
     current_setting('test.v10163_new_fund_id')::uuid,
     'Verified correction after register review',
     'v10163-replay-key-001'
-  )::text, true);
+  )::text, false);
 reset role;
 
 do $test$
@@ -136,7 +142,6 @@ begin
   end if;
 end
 $test$;
-
 commit;
 
 -- Same key, changed normalized reason: conflict and no new audit/mutation.
