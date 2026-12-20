@@ -1,0 +1,29 @@
+name: V101.98 fund reconciliation report boundary
+on:
+  push:
+    branches:
+      - audit/v10198-fund-reconciliation-report-boundary
+    paths:
+      - 'index.html'
+      - 'supabase/migrations/**'
+      - 'docs/V10198-fund-reconciliation-report-boundary.md'
+      - 'tests/v10198-fund-reconciliation-report-boundary.test.mjs'
+      - '.github/workflows/v10198-fund-reconciliation-report-boundary.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'supabase/migrations/**'
+      - 'docs/V10198-fund-reconciliation-report-boundary.md'
+      - 'tests/v10198-fund-reconciliation-report-boundary.test.mjs'
+      - '.github/workflows/v10198-fund-reconciliation-report-boundary.yml'
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10198-fund-reconciliation-report-boundary.test.mjs
