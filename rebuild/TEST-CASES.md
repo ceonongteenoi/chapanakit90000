@@ -182,3 +182,25 @@
 | FINREP-14 | สร้างรายงานซ้ำด้วย cutoff เดิม | ใช้ source watermark/snapshot เพื่อให้ตรวจสอบย้อนกลับได้ |
 
 หมายเหตุ: FINREP-01 ถึง FINREP-09 เป็นการตรวจ fixture และการคำนวณใน Sandbox; FINREP-10 ถึง FINREP-14 ต้องทดสอบกับ Backend/ledger แยกที่ได้รับอนุมัติ
+
+
+## 13. Member & Application Intelligence Reports
+
+| ID | สถานการณ์ | ผลที่คาดหวัง |
+|---|---|---|
+| OPSREP-01 | เปิดรายงานสมาชิกและใบสมัครใน Sandbox | แสดงคำเตือนว่าข้อมูลเป็น fixture สังเคราะห์ |
+| OPSREP-02 | กรองรายงานตามกองทุน | ตารางและตัวเลขสรุปแสดงเฉพาะกองทุนที่เลือก |
+| OPSREP-03 | กรองรายงานตามตำบล | ตารางและตัวเลขสรุปแสดงเฉพาะตำบลที่เลือก |
+| OPSREP-04 | กรองกองทุนและตำบลพร้อมกัน | ทุก metric คำนวณจากแถวที่ตรงกับทั้งสอง filter |
+| OPSREP-05 | นับสมาชิก | นับ distinct member_id ไม่ใช่จำนวน membership rows ที่ซ้ำ |
+| OPSREP-06 | นับใบสมัคร | นับ distinct application_id |
+| OPSREP-07 | มีสมาชิก pending verification | ไม่รวมในจำนวนสมาชิกสถานะ active |
+| OPSREP-08 | มีใบสมัคร returned/rejected | ไม่รวมในจำนวน approved |
+| OPSREP-09 | กองทุนสวัสดิการ collection-only | ไม่มี application submit/review/approve metrics หรือ workflow |
+| OPSREP-10 | Join สมาชิกกับหลายกองทุน/หลายคำร้อง | ป้องกัน join fan-out และนับซ้ำ |
+| OPSREP-11 | รายงานแสดงข้อมูลสมาชิก | ไม่แสดงเลขบัตรประชาชนเต็มหรือข้อมูลส่วนบุคคลที่ไม่จำเป็น |
+| OPSREP-12 | ผู้ใช้ขอข้อมูลนอก scope | Backend ปฏิเสธ/กรองตาม scope ที่ยืนยันจาก Server |
+| OPSREP-13 | ส่งออกรายงาน | ตรวจ permission แยกและบันทึก Audit event |
+| OPSREP-14 | สร้างรายงานย้อนหลัง | ใช้ cutoff, timezone และ source watermark เพื่อให้ตรวจสอบซ้ำได้ |
+
+หมายเหตุ: OPSREP-01 ถึง OPSREP-09 เป็นการตรวจ fixture/filter ใน Sandbox; OPSREP-10 ถึง OPSREP-14 ต้องทดสอบกับ Backend/identity ที่ได้รับอนุมัติ
