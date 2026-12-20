@@ -228,11 +228,13 @@ test("user-confirmed option A allows one active proof per payment and retains re
 
 test("V102.21 records legacy proof format and size behavior without treating it as server policy", () => {
   assert.ok(fileCompatibility21.includes("browser-reported `application/pdf`"));
-  assert.ok(fileCompatibility21.includes("900,000` bytes"));
-  assert.ok(fileCompatibility21.includes("450,000` characters"));
+  assert.ok(fileCompatibility21.includes("`900,000` bytes"));
+  assert.ok(fileCompatibility21.includes("`450,000` characters"));
   assert.match(fileCompatibility21, /not a byte-size limit/i);
   assert.match(fileCompatibility21, /No such allowlist is approved/i);
-  assert.match(fileCompatibility21, /original bytes received[\\s\\S]*normalized\\/transcoded bytes[\\s\\S]*final object bytes/i);
+  assert.ok(fileCompatibility21.includes("original bytes received from the browser"));
+  assert.ok(fileCompatibility21.includes("normalized/transcoded bytes"));
+  assert.ok(fileCompatibility21.includes("final object bytes stored in the private bucket"));
   assert.ok(storageInventory67.includes("accepts any `image/*` plus PDF"));
   assert.match(fileCompatibility21, /Production rollout remains NO-GO/i);
 });
