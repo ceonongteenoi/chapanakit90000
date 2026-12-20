@@ -75,9 +75,24 @@ for select to v10194_pii_executor using (
   exists (
     select 1 from v10194_fixture.profiles p
     where p.user_id=auth.uid() and p.is_active=true
-      and (p.app_role='admin' or
-        (p.app_role='registrar' and p.permission_overrides->>'applications.read'='true'
-         and p.tambon_id=applications.tambon_id))
+      and (
+        p.app_role='admin'
+        or (
+          p.app_role='registrar'
+          and (
+            case
+              when p.permission_overrides ? 'applications.read' then
+                case
+                  when p.permission_overrides->>'applications.read' in ('true','false')
+                    then (p.permission_overrides->>'applications.read')::boolean
+                  else false
+                end
+              else true
+            end
+          )
+          and p.tambon_id=applications.tambon_id
+        )
+      )
   )
 );
 create policy executor_reads_audit_chain on v10194_fixture.audit_events
