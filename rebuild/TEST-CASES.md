@@ -718,3 +718,29 @@
 | AUTO-18 | Queue, audit, identity, or source-state service unavailable | Sensitive transitions fail closed; no unlogged delivery or resolution |
 
 หมายเหตุ: AUTO-01 ถึง AUTO-16 เป็นข้อกำหนด/การทดสอบ Sandbox; AUTO-17 ถึง AUTO-18 ต้องทดสอบ Backend, queue, identity, authorization, immutable audit และระบบแจ้งเตือนจริงก่อน Production.
+
+
+## INT. System Integration & API Readiness Center
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| INT-01 | Inspect proposed API registry | Every route is clearly marked proposed and not live |
+| INT-02 | Run a static contract check | Lists required contract controls without claiming endpoint execution |
+| INT-03 | Submit a forged actor or role from Browser | Backend derives identity and authority from trusted session data |
+| INT-04 | Submit an out-of-fund or out-of-tambon request | Backend denies access and records a scoped audit event |
+| INT-05 | Submit an unknown or malformed payload | Server schema validation rejects it with a stable error code |
+| INT-06 | Retry a non-repeatable write with the same idempotency key | Returns the original result without duplicate mutation |
+| INT-07 | Update a stale record version | Rejects or requires conflict resolution; no silent overwrite |
+| INT-08 | Commit a financial write with a partial failure | Transaction rolls back consistently; ledger remains reconcilable |
+| INT-09 | Attempt same-fund duplicate application | Blocks duplicate according to the application policy |
+| INT-10 | Detect a cross-fund duplicate | Warns without incorrectly blocking a permitted separate-fund membership |
+| INT-11 | Attempt welfare application submit/review/approve | Denies while welfare remains collection-only |
+| INT-12 | Attempt self-approval or bypass of dual control | Backend denies according to separation-of-duties and authority matrix |
+| INT-13 | Change evidence after request submission | Revalidates source/evidence versions and pauses or rejects stale decision |
+| INT-14 | Access a document outside authorized scope or under legal hold | Denies unauthorized access or destructive action |
+| INT-15 | Retry notification delivery | Applies outbox idempotency, cooldown, retry, and dead-letter policy |
+| INT-16 | Notification recipient is outside fund/tambon scope | Does not deliver; records a security/audit event |
+| INT-17 | Restore from backup and execute rollback plan | Demonstrates verified recovery in non-production environment |
+| INT-18 | Mark Sandbox checklist items complete | Does not represent live API, database, security, or deployment certification |
+
+หมายเหตุ: INT-01 ถึง INT-02 และ INT-18 เป็นการตรวจ UI/เอกสาร Sandbox; INT-03 ถึง INT-17 ต้องทดสอบกับ Backend และ Staging ที่แยกจาก Production ก่อนอนุมัติใช้งานจริง.
