@@ -5,6 +5,7 @@ import test from "node:test";
 const migration = await readFile(new URL("../supabase/migrations/20261220133000_v10163_admin_correction_idempotency.sql", import.meta.url), "utf8");
 const postgres = await readFile(new URL("./postgres/v10163-admin-correction-idempotency.sql", import.meta.url), "utf8");
 const concurrent = await readFile(new URL("./postgres/v10163-admin-correction-concurrent.sql", import.meta.url), "utf8");
+const concurrentConflict = await readFile(new URL("./postgres/v10163-admin-correction-conflict-concurrent.sql", import.meta.url), "utf8");
 const syncSource = await readFile(new URL("../supabase/functions/v70-sync/index.ts", import.meta.url), "utf8");
 
 test("V101.63 installs a distinct seven-argument SECURITY DEFINER RPC", () => {
@@ -57,4 +58,9 @@ test("concurrent same-key requests assert one ledger reservation and one command
 test("Admin correction reserves a key namespace excluded by generic Sync validation", () => {
   assert.ok(migration.includes("v_operation_key := 'amfc/' || p_operation_key"));
   assert.ok(syncSource.includes("^[A-Za-z0-9._:-]{8,128}$"));
+});
+
+test("concurrent changed-payload requests assert one winner and one conflict", () => {
+  assert.match(concurrentConflict, /exactly one completed ledger row/i);
+  assert.match(concurrentConflict, /more than one command audit event/i);
 });
