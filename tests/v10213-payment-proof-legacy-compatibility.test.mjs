@@ -6,6 +6,8 @@ const root = new URL("../", import.meta.url);
 const html = await readFile(new URL("index.html", root), "utf8");
 const core = await readFile(new URL("supabase/migrations/20261129150434_v67_core_schema_and_rls.sql", root), "utf8");
 const map = await readFile(new URL("docs/V10213-payment-proof-legacy-compatibility-map.md", root), "utf8");
+const htmlSync = await readFile(new URL("supabase/functions/v70-sync/index.ts", root), "utf8");
+const mapping = await readFile(new URL("docs/V10214-payment-identity-and-legacy-mapping-gap.md", root), "utf8");
 
 function section(start, end) {
   const a = html.indexOf(start);
@@ -60,6 +62,20 @@ test("normalized payment and document parents remain distinct", () => {
   assert.match(payments, /receipt_no text unique/i);
   assert.match(documents, /num_nonnulls\(member_id,application_id,claim_id\)=1/i);
   assert.doesNotMatch(documents, /payment_id/i);
+});
+
+
+test("V70 payment sync does not accept or return a legacy payment key", () => {
+  const source = htmlSync;
+  const payment = source.match(/payment:\s*\{([\\s\\S]*?)\\n\s*\},\\n\s*expense:/);
+  assert.ok(payment, "Could not locate V70 payment entity allowlist");
+  assert.match(payment[1], /insert:\s*\[[^\\]]*receipt_no/);
+  assert.doesNotMatch(payment[1], /insert:\s*\[[^\\]]*legacy_id/);
+  assert.match(payment[1], /select:\s*"id,receipt_no/);
+  assert.doesNotMatch(payment[1], /select:\s*"[^"]*legacy_id/);
+  assert.match(source, /if \(!allowed\.includes\(key\)\) throw new Error/);
+  assert.match(source, /entity_id:\s*result\?\.id \|\| entityId/);
+  assert.match(mapping, /does not persist a durable legacy-payment-to-normalized-payment crosswalk/i);
 });
 
 test("compatibility map forbids guessing payment mappings and preserves legacy evidence", () => {
