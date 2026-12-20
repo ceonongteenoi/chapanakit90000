@@ -279,3 +279,30 @@ This center defines a proposed authority matrix and a controlled, time-bounded d
 
 ### Acceptance gate
 Production enablement requires formal approval of the authority matrix, server-side policy versioning, role/capability and scope checks, delegation approval and revocation endpoints, effective-date enforcement, conflict detection, separation-of-duties and dual-control tests, immutable audit, notifications, and end-to-end security testing. This contract does not authorize Production permission changes, account creation, deployment, merge, or live Supabase writes.
+
+
+## 33. Workflow Automation & Escalation Center
+
+This module defines configurable workflow reminders and escalation policy. The current implementation is a browser-memory Sandbox with synthetic records only; it does not schedule background jobs, deliver messages, or change source workflows.
+
+### Rule configuration
+- A rule identifies one trigger (pending review, pending approval, changes requested, missing evidence, overdue, or high/critical incident), target role/owner, fund scope, tambon scope, provisional SLA duration, cooldown, and enabled/disabled state.
+- SLA and cooldown values are configurable proposals. They are not official organizational deadlines until formally approved by the governing authority and documented in policy.
+- Welfare fund is collection-only in the current business process. Automation may track collection tasks only; it must not create application submission, review, or approval work for the welfare fund.
+- Rule changes require an authorized administrator, documented reason, versioning, and audit in Production. Sandbox toggles and rule creation are local demonstrations only.
+
+### Escalation and notification behavior
+- Proposed levels: initial responsible owner, role supervisor/workflow owner, then Admin or independent reviewer according to the approved authority matrix and severity. Escalation is a notification/routing event only; it never grants approval authority or changes the source request, Incident, RCA, CAPA, member, finance, or receipt record.
+- Apply an idempotency key per case, rule, and escalation level. Enforce the rule cooldown to prevent repeated duplicate notifications. Production must use durable queue/outbox processing, retry policy, delivery receipts, dead-letter handling, and monitoring.
+- Distinguish queued, simulated, sent, delivered, failed, and acknowledged states. The Sandbox uses only “queued/simulated”; it does not claim LINE, email, SMS, or Push delivery.
+- Notifications must be scoped to authorized recipients and contain minimal metadata. Do not include national identifiers, private document contents, credentials, access tokens, or signed URLs.
+
+### Case lifecycle and controls
+- Track source task/request reference, rule/version, fund/tambon scope, responsible role/user, due date, escalation level, status, and append-only event history.
+- Require actor and reason for acknowledgement, escalation, pause, and resolution. Resolution also requires a result/evidence reference or documented outcome; it closes only the tracking case and never closes the source workflow.
+- A closed tracking case is immutable. Reopening must create a new linked tracking case/event rather than erase the prior history.
+- Prevent escalation beyond the configured maximum level. Paused cases must not generate reminders until an authorized resume event is recorded. The Sandbox intentionally does not implement a scheduler or automatic pause/resume.
+- Validate source reference, current source state, account, role, fund/tambon scope, and authority server-side. If identity, source state, policy, audit, or notification service is unavailable, fail closed for sensitive transitions.
+
+### Production acceptance gate
+Production requires approved SLA and escalation policy, server-side rule administration, scheduler/queue/outbox, idempotency and cooldown enforcement, recipient scope validation, delivery telemetry, immutable audit, pause/resume and reopen controls, incident severity routing, welfare collection-only constraints, privacy review, and end-to-end failure/retry/concurrency tests. This contract does not authorize Production writes, external notifications, Merge, Preview, or Deploy.
