@@ -18,6 +18,7 @@ on:
       - docs/v10152-read-only-postgrest-privilege-inventory.sql
       - tests/v10152-read-only-postgrest-privilege-inventory.test.mjs
       - tests/v101-postgres-runtime-major-version.test.mjs
+      - tests/v10203-normalized-browser-pii-projection.test.mjs
       - .github/workflows/fund-mapping-regression.yml
 jobs:
   regression:
@@ -47,6 +48,8 @@ jobs:
         run: node --test tests/v10152-read-only-postgrest-privilege-inventory.test.mjs
       - name: Verify disposable PostgreSQL major-version parity
         run: node --test tests/v101-postgres-runtime-major-version.test.mjs
+      - name: Verify V102.03 normalized browser PII projection inventory
+        run: node --test tests/v10203-normalized-browser-pii-projection.test.mjs
 
   # One-time bootstrap so the new dedicated workflow can be exercised before it
   # is merged into the default branch. Future runs use v101-postgres-rls-runtime.yml.
