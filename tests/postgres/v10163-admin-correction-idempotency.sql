@@ -94,6 +94,8 @@ begin
 end
 $test$;
 
+commit;
+
 -- Same key, changed normalized reason: conflict and no new audit/mutation.
 begin;
 set local role authenticated;
