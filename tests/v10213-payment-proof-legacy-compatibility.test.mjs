@@ -206,5 +206,5 @@ test("V102.20 defines a server-authorized payment proof API and fail-closed life
   assert.match(paymentProofApi20, /Audit omission/);
   assert.match(paymentProofApi20, /Five business decisions still open/);
   assert.match(paymentProofApi20, /Release decision: NO-GO for Production/);
-  assert.doesNotMatch(paymentProofApi20, /Production SQL, RLS, Storage, Edge Function, Auth metadata, secrets, legacy migration, Preview, or deployment is authorized/);
+  assert.match(paymentProofApi20, /No Production SQL, RLS, Storage, Edge Function, Auth metadata, secrets, legacy migration, Preview, or deployment is authorized/);
 });
