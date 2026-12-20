@@ -4,7 +4,7 @@ Status: repository-only safety inventory. This is not a migration runner and app
 
 ## Why this gate is necessary
 
-The repository contains 48 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
+The repository contains 49 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
 
 ## Migration classes
 
@@ -33,6 +33,7 @@ The regression test classifies every migration path into exactly one of:
 | Migration | Classification | Reason |
 |---|---|---|
 | `20261220120000_v10160_nonforgeable_member_fund_correction.sql` | schema_or_policy | Adds a private transaction-bound one-use capability and an Admin correction RPC. Candidate only; tested in disposable PostgreSQL 17 and not approved for Production. |
+| `20261220133000_v10163_admin_correction_idempotency.sql` | schema_or_policy | Adds the versioned idempotent Admin correction RPC and revokes the legacy non-idempotent grant. Candidate only; tested in disposable PostgreSQL 17 and not approved for Production. |
 
 ## Runtime harness blockers discovered
 
@@ -44,7 +45,7 @@ A plain PostgreSQL container is not a drop-in Supabase test environment for the 
 4. The V67 core migration seeds four fixed tambon reference rows; this is now separately classified and guarded above.
 5. No `supabase/config.toml` or local Supabase bootstrap is present to prove the intended platform versions and service schemas.
 
-Therefore, do not claim that replaying the current 48-file chain is a valid runtime test. The repository now has a hand-reviewed disposable PostgreSQL 17 workflow at `.github/workflows/v101-postgres-rls-runtime.yml`. It provisions an ephemeral database, supplies a minimal Auth compatibility shim, applies a selected migration slice, and exercises synthetic role/JWT-claim cases. It is deliberately not a full Supabase stack: it does not run GoTrue, PostgREST, Storage, or the Supabase gateway. The six blocked migrations remain excluded from the runtime slice.
+Therefore, do not claim that replaying the current 49-file chain is a valid runtime test. The repository now has a hand-reviewed disposable PostgreSQL 17 workflow at `.github/workflows/v101-postgres-rls-runtime.yml`. It provisions an ephemeral database, supplies a minimal Auth compatibility shim, applies a selected migration slice, and exercises synthetic role/JWT-claim cases. It is deliberately not a full Supabase stack: it does not run GoTrue, PostgREST, Storage, or the Supabase gateway. The six blocked migrations remain excluded from the runtime slice.
 
 The V101.60 correction candidate is classified as `schema_or_policy` and has its own Node and PostgreSQL regression tests in that workflow. A passing run proves behavior only for the reviewed PostgreSQL slice and fixture roles; it does not prove deployed Supabase/PostgREST behavior or authorize Production migration.
 

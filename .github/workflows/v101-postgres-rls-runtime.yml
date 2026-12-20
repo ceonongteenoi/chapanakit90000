@@ -16,6 +16,9 @@ on:
       - "supabase/migrations/20261218090000_v10154_harden_member_fund_relationships.sql"
       - "supabase/migrations/20261218091500_v10155_admin_member_fund_correction.sql"
       - "supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql"
+      - "supabase/migrations/20261220133000_v10163_admin_correction_idempotency.sql"
+      - "tests/v10163-admin-correction-idempotency.test.mjs"
+      - "tests/postgres/v10163-admin-correction-idempotency.sql"
       - "tests/v10160-nonforgeable-member-fund-correction.test.mjs"
       - "tests/v10155-admin-member-fund-correction.test.mjs"
       - "tests/v10154-member-fund-hardening.test.mjs"
@@ -33,6 +36,7 @@ on:
     branches:
       - "test/v101-member-fund-rls-runtime"
       - "test/v10161-rpc-catalog-v3"
+      - "feat/v10163-admin-correction-idempotency"
     paths:
       - "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"
       - "supabase/migrations/20261129155733_v67_legacy_compatibility_fields.sql"
@@ -46,6 +50,10 @@ on:
       - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"
       - "supabase/migrations/20261218090000_v10154_harden_member_fund_relationships.sql"
       - "supabase/migrations/20261218091500_v10155_admin_member_fund_correction.sql"
+      - "supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql"
+      - "supabase/migrations/20261220133000_v10163_admin_correction_idempotency.sql"
+      - "tests/v10163-admin-correction-idempotency.test.mjs"
+      - "tests/postgres/v10163-admin-correction-idempotency.sql"
       - "tests/v10155-admin-member-fund-correction.test.mjs"
       - "tests/v10154-member-fund-hardening.test.mjs"
       - "tests/postgres/**"
@@ -102,7 +110,12 @@ jobs:
             supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql \
             supabase/migrations/20261218090000_v10154_harden_member_fund_relationships.sql \
             supabase/migrations/20261218091500_v10155_admin_member_fund_correction.sql \
+            supabase/migrations/20261201042513_v70_sync_operations_ledger.sql \
             supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql \
+            supabase/migrations/20261220133000_v10163_admin_correction_idempotency.sql \
+            tests/postgres/v10163-admin-correction-idempotency.sql \
+            tests/postgres/v10163-admin-correction-concurrent.sql \
+            tests/postgres/v10163-admin-correction-conflict-concurrent.sql \
             tests/postgres/v10161-correction-rpc-catalog.sql \
             tests/postgres/v10162-capability-mismatch-replay.sql
           do
@@ -115,6 +128,7 @@ jobs:
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           for file in \
             v101-bootstrap.sql \
+            20261201042513_v70_sync_operations_ledger.sql \
             20261129150434_v67_core_schema_and_rls.sql \
             20261129150551_v67_security_scope_audit_and_auth_triggers.sql \
             20261129155700_v67_member_relations_and_legacy_meta.sql \
@@ -278,3 +292,56 @@ jobs:
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10161-correction-rpc-catalog.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10162-capability-mismatch-replay.sql
+
+      - name: Verify V101.63 idempotent Admin correction contract
+        run: node --test tests/v10163-admin-correction-idempotency.test.mjs
+
+      - name: Apply V101.63 and verify idempotent Admin correction in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261220133000_v10163_admin_correction_idempotency.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10163-admin-correction-idempotency.sql
+
+      - name: Verify concurrent V101.63 same-key correction replay
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          request_sql="begin; set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true); select public.v67_admin_correct_member_fund_relationship_v2((select mf.id from public.v67_member_funds mf join public.v67_members m on m.id=mf.member_id join public.v67_funds f on f.id=mf.fund_id where m.first_name='Fixture' and m.last_name='NongBua' and f.fund_code='RLS-LOCAL-NONG-BUA'),(select id from public.v67_members where first_name='Fixture' and last_name='NongBua'),(select id from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'),(select id from public.v67_members where first_name='Fixture' and last_name='PaFaek'),(select id from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'),'Concurrent correction after duplicate review','v10163-concurrent-key-001'); commit;"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "$request_sql" > /tmp/v10163-concurrent-a.log 2>&1 &
+          pid_a=$!
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "$request_sql" > /tmp/v10163-concurrent-b.log 2>&1 &
+          pid_b=$!
+          wait "$pid_a"
+          wait "$pid_b"
+          cat /tmp/v10163-concurrent-a.log
+          cat /tmp/v10163-concurrent-b.log
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10163-admin-correction-concurrent.sql
+
+      - name: Verify concurrent V101.63 rejects same-key different-payload requests
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          request_a="begin; set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true); select public.v67_admin_correct_member_fund_relationship_v2((select mf.id from public.v67_member_funds mf join public.v67_members m on m.id=mf.member_id join public.v67_funds f on f.id=mf.fund_id where m.first_name='Fixture' and m.last_name='BanLao' and f.fund_code='RLS-CENTRAL'),(select id from public.v67_members where first_name='Fixture' and last_name='BanLao'),(select id from public.v67_funds where fund_code='RLS-CENTRAL'),(select id from public.v67_members where first_name='Fixture' and last_name='PaFaek'),(select id from public.v67_funds where fund_code='RLS-CENTRAL'),'Concurrent conflicting request reason one','v10163-conflict-key-001'); commit;"
+          request_b="begin; set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true); select public.v67_admin_correct_member_fund_relationship_v2((select mf.id from public.v67_member_funds mf join public.v67_members m on m.id=mf.member_id join public.v67_funds f on f.id=mf.fund_id where m.first_name='Fixture' and m.last_name='BanLao' and f.fund_code='RLS-CENTRAL'),(select id from public.v67_members where first_name='Fixture' and last_name='BanLao'),(select id from public.v67_funds where fund_code='RLS-CENTRAL'),(select id from public.v67_members where first_name='Fixture' and last_name='PaFaek'),(select id from public.v67_funds where fund_code='RLS-CENTRAL'),'Concurrent conflicting request reason two','v10163-conflict-key-001'); commit;"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "$request_a" > /tmp/v10163-conflict-a.log 2>&1 &
+          pid_a=$!
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "$request_b" > /tmp/v10163-conflict-b.log 2>&1 &
+          pid_b=$!
+          set +e
+          wait "$pid_a"
+          status_a=$?
+          wait "$pid_b"
+          status_b=$?
+          set -e
+          cat /tmp/v10163-conflict-a.log
+          cat /tmp/v10163-conflict-b.log
+          if [ "$status_a" -eq "$status_b" ]; then
+            echo "Expected exactly one successful request and one conflicting-payload rejection"
+            exit 1
+          fi
+          if ! grep -q "OPERATION_KEY_REUSED_WITH_DIFFERENT_PAYLOAD" /tmp/v10163-conflict-a.log /tmp/v10163-conflict-b.log; then
+            echo "Expected the losing request to reject the reused key with a different payload"
+            exit 1
+          fi
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10163-admin-correction-conflict-concurrent.sql
