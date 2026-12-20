@@ -7,6 +7,7 @@ const postgres = await readFile(new URL("./postgres/v10163-admin-correction-idem
 const concurrent = await readFile(new URL("./postgres/v10163-admin-correction-concurrent.sql", import.meta.url), "utf8");
 const concurrentConflict = await readFile(new URL("./postgres/v10163-admin-correction-conflict-concurrent.sql", import.meta.url), "utf8");
 const syncSource = await readFile(new URL("../supabase/functions/v70-sync/index.ts", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../.github/workflows/v101-postgres-rls-runtime.yml", import.meta.url), "utf8");
 
 test("V101.63 installs a distinct seven-argument SECURITY DEFINER RPC", () => {
   assert.match(migration, /v67_admin_correct_member_fund_relationship_v2[\s\S]*p_operation_key text[\s\S]*returns jsonb[\s\S]*security definer[\s\S]*set search_path = ''/i);
@@ -53,6 +54,22 @@ test("PostgreSQL tests cover replay, payload conflict, rollback and audit unique
 test("concurrent same-key requests assert one ledger reservation and one command audit", () => {
   assert.match(concurrent, /exactly one completed ledger row/i);
   assert.match(concurrent, /more than one command audit event/i);
+});
+
+
+test("concurrency workflow resolves synthetic fixture IDs before switching to RLS-limited authenticated role", () => {
+  for (const variable of ["request_sql", "request_a", "request_b"]) {
+    const operationKey = variable === "request_sql" ? "v10163-concurrent-key-001" : "v10163-conflict-key-001";
+    const line = workflow.split("\n").find((entry) => entry.trimStart().startsWith(variable + "=\"") && entry.includes(operationKey));
+    assert.ok(line, `missing workflow command ${variable} for ${operationKey}`);
+    const roleIndex = line.indexOf("set local role authenticated");
+    assert.ok(roleIndex > 0, `${variable} does not switch to authenticated role`);
+    for (const key of ["relationship_id", "old_member_id", "old_fund_id", "new_member_id", "new_fund_id"]) {
+      const fixtureIndex = line.indexOf("set_config('test.v10163_" + key + "'");
+      assert.ok(fixtureIndex >= 0 && fixtureIndex < roleIndex, `${variable} must resolve ${key} before RLS applies`);
+    }
+    assert.ok(!line.slice(roleIndex).includes("(select "), `${variable} must not resolve fixture rows after switching to authenticated role`);
+  }
 });
 
 test("Admin correction reserves a key namespace excluded by generic Sync validation", () => {

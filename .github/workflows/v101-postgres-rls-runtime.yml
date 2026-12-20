@@ -34,6 +34,29 @@ on:
       - "tests/v10176-sync-fund-purpose-boundary.test.mjs"
       - "docs/V10176-sync-fund-purpose-readiness.md"
       - "tests/v101-member-fund-rls-scope-contract.test.mjs"
+      - "tests/v10211-payment-proof-readiness.test.mjs"
+      - "tests/v10213-payment-proof-legacy-compatibility.test.mjs"
+      - "docs/V10213-payment-proof-legacy-compatibility-map.md"
+      - "docs/V10214-payment-identity-and-legacy-mapping-gap.md"
+      - "docs/V10215-payment-legacy-crosswalk-and-shared-proof-design.md"
+      - "docs/V10216-payment-proof-authorization-inheritance-audit.md"
+      - "docs/V10217-payment-proof-role-and-fund-scope-audit.md"
+      - "docs/V10218-payment-proof-storage-boundary-audit.md"
+      - "docs/V10219-payment-proof-jwt-profile-consistency-audit.md"
+      - "docs/V10220-payment-proof-api-server-boundary.md"
+      - "docs/V10221-payment-proof-file-format-size-compatibility-audit.md"
+      - "docs/V10222-treasurer-fund-assignment-decision-gate.md"
+      - "docs/V10223-collector-proof-upload-replace-capability-audit.md"
+      - "docs/V10224-payment-proof-visibility-retention-audit.md"
+      - "tests/v10224-payment-proof-visibility-retention.test.mjs"
+      - "tests/v10225-legacy-storage-role-revocation.test.mjs"
+      - "docs/V10225-legacy-storage-role-revocation-audit.md"
+      - "supabase/migrations/20261129150514_v67_seed_funds_profiles_and_indexes.sql"
+      - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
+      - "docs/V10166-storage-object-metadata-scope-audit.md"
+      - "docs/V10183-storage-authorization-boundary-contract.md"
+      - "supabase/migrations/20261128042701_shared_auth_role_based_kv.sql"
+      - "index.html"
       - ".github/workflows/v101-postgres-rls-runtime.yml"
   push:
     branches:
@@ -124,7 +147,8 @@ jobs:
             tests/postgres/v10163-admin-correction-concurrent.sql \
             tests/postgres/v10163-admin-correction-conflict-concurrent.sql \
             tests/postgres/v10165-legacy-rpc-privilege.sql \
-            tests/postgres/v10162-capability-mismatch-replay.sql
+            tests/postgres/v10162-capability-mismatch-replay.sql \
+            tests/postgres/v10215-crosswalk-shared-proof.sql
           do
             docker cp "$file" "$pg_container:/tmp/$(basename "$file")"
           done
@@ -152,6 +176,24 @@ jobs:
 
       - name: Verify static member-fund policy contract
         run: node --test tests/v101-member-fund-rls-scope-contract.test.mjs
+
+      - name: Verify V102.11 payment-proof source contract
+        run: node --test tests/v10211-payment-proof-readiness.test.mjs
+
+      - name: Verify V102.13 legacy payment-proof compatibility contract
+        run: node --test tests/v10213-payment-proof-legacy-compatibility.test.mjs
+
+      - name: Verify V102.24 proof visibility and retention contract
+        run: node --test tests/v10224-payment-proof-visibility-retention.test.mjs
+
+      - name: Verify V102.25 legacy Storage role revocation contract
+        run: node --test tests/v10225-legacy-storage-role-revocation.test.mjs
+
+      - name: Verify V102.15 crosswalk and shared-proof constraints in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10215-crosswalk-shared-proof.sql
 
       - name: Verify RLS, fund/tambon isolation, application visibility, and audit controls
         run: |
@@ -324,7 +366,7 @@ jobs:
         run: |
           set -euo pipefail
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
-          request_sql="begin; set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true); select public.v67_admin_correct_member_fund_relationship_v2((select mf.id from public.v67_member_funds mf join public.v67_members m on m.id=mf.member_id join public.v67_funds f on f.id=mf.fund_id where m.first_name='Fixture' and m.last_name='NongBua' and f.fund_code='RLS-LOCAL-NONG-BUA'),(select id from public.v67_members where first_name='Fixture' and last_name='NongBua'),(select id from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'),(select id from public.v67_members where first_name='Fixture' and last_name='PaFaek'),(select id from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'),'Concurrent correction after duplicate review','v10163-concurrent-key-001'); commit;"
+          request_sql="select set_config('test.v10163_relationship_id',(select mf.id::text from public.v67_member_funds mf join public.v67_members m on m.id=mf.member_id join public.v67_funds f on f.id=mf.fund_id where m.first_name='Fixture' and m.last_name='NongBua' and f.fund_code='RLS-LOCAL-NONG-BUA'),false); select set_config('test.v10163_old_member_id',(select id::text from public.v67_members where first_name='Fixture' and last_name='NongBua'),false); select set_config('test.v10163_old_fund_id',(select id::text from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'),false); select set_config('test.v10163_new_member_id',(select id::text from public.v67_members where first_name='Fixture' and last_name='PaFaek'),false); select set_config('test.v10163_new_fund_id',(select id::text from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'),false); begin; set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true); select public.v67_admin_correct_member_fund_relationship_v2(current_setting('test.v10163_relationship_id')::uuid,current_setting('test.v10163_old_member_id')::uuid,current_setting('test.v10163_old_fund_id')::uuid,current_setting('test.v10163_new_member_id')::uuid,current_setting('test.v10163_new_fund_id')::uuid,'Concurrent correction after duplicate review','v10163-concurrent-key-001'); commit;"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "$request_sql" > /tmp/v10163-concurrent-a.log 2>&1 &
           pid_a=$!
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "$request_sql" > /tmp/v10163-concurrent-b.log 2>&1 &
@@ -339,8 +381,8 @@ jobs:
         run: |
           set -euo pipefail
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
-          request_a="begin; set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true); select public.v67_admin_correct_member_fund_relationship_v2((select mf.id from public.v67_member_funds mf join public.v67_members m on m.id=mf.member_id join public.v67_funds f on f.id=mf.fund_id where m.first_name='Fixture' and m.last_name='BanLao' and f.fund_code='RLS-CENTRAL'),(select id from public.v67_members where first_name='Fixture' and last_name='BanLao'),(select id from public.v67_funds where fund_code='RLS-CENTRAL'),(select id from public.v67_members where first_name='Fixture' and last_name='PaFaek'),(select id from public.v67_funds where fund_code='RLS-CENTRAL'),'Concurrent conflicting request reason one','v10163-conflict-key-001'); commit;"
-          request_b="begin; set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true); select public.v67_admin_correct_member_fund_relationship_v2((select mf.id from public.v67_member_funds mf join public.v67_members m on m.id=mf.member_id join public.v67_funds f on f.id=mf.fund_id where m.first_name='Fixture' and m.last_name='BanLao' and f.fund_code='RLS-CENTRAL'),(select id from public.v67_members where first_name='Fixture' and last_name='BanLao'),(select id from public.v67_funds where fund_code='RLS-CENTRAL'),(select id from public.v67_members where first_name='Fixture' and last_name='PaFaek'),(select id from public.v67_funds where fund_code='RLS-CENTRAL'),'Concurrent conflicting request reason two','v10163-conflict-key-001'); commit;"
+          request_a="select set_config('test.v10163_relationship_id',(select mf.id::text from public.v67_member_funds mf join public.v67_members m on m.id=mf.member_id join public.v67_funds f on f.id=mf.fund_id where m.first_name='Fixture' and m.last_name='BanLao' and f.fund_code='RLS-CENTRAL'),false); select set_config('test.v10163_old_member_id',(select id::text from public.v67_members where first_name='Fixture' and last_name='BanLao'),false); select set_config('test.v10163_old_fund_id',(select id::text from public.v67_funds where fund_code='RLS-CENTRAL'),false); select set_config('test.v10163_new_member_id',(select id::text from public.v67_members where first_name='Fixture' and last_name='PaFaek'),false); select set_config('test.v10163_new_fund_id',(select id::text from public.v67_funds where fund_code='RLS-CENTRAL'),false); begin; set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true); select public.v67_admin_correct_member_fund_relationship_v2(current_setting('test.v10163_relationship_id')::uuid,current_setting('test.v10163_old_member_id')::uuid,current_setting('test.v10163_old_fund_id')::uuid,current_setting('test.v10163_new_member_id')::uuid,current_setting('test.v10163_new_fund_id')::uuid,'Concurrent conflicting request reason one','v10163-conflict-key-001'); commit;"
+          request_b="select set_config('test.v10163_relationship_id',(select mf.id::text from public.v67_member_funds mf join public.v67_members m on m.id=mf.member_id join public.v67_funds f on f.id=mf.fund_id where m.first_name='Fixture' and m.last_name='BanLao' and f.fund_code='RLS-CENTRAL'),false); select set_config('test.v10163_old_member_id',(select id::text from public.v67_members where first_name='Fixture' and last_name='BanLao'),false); select set_config('test.v10163_old_fund_id',(select id::text from public.v67_funds where fund_code='RLS-CENTRAL'),false); select set_config('test.v10163_new_member_id',(select id::text from public.v67_members where first_name='Fixture' and last_name='PaFaek'),false); select set_config('test.v10163_new_fund_id',(select id::text from public.v67_funds where fund_code='RLS-CENTRAL'),false); begin; set local role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true); select public.v67_admin_correct_member_fund_relationship_v2(current_setting('test.v10163_relationship_id')::uuid,current_setting('test.v10163_old_member_id')::uuid,current_setting('test.v10163_old_fund_id')::uuid,current_setting('test.v10163_new_member_id')::uuid,current_setting('test.v10163_new_fund_id')::uuid,'Concurrent conflicting request reason two','v10163-conflict-key-001'); commit;"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "$request_a" > /tmp/v10163-conflict-a.log 2>&1 &
           pid_a=$!
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "$request_b" > /tmp/v10163-conflict-b.log 2>&1 &
