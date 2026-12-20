@@ -67,7 +67,8 @@ begin
   if tg_op = 'INSERT' then
     select f.is_active into v_fund_active
     from public.v67_funds f
-    where f.id = new.fund_id;
+    where f.id = new.fund_id
+    for share;
 
     if not found or v_fund_active is distinct from true then
       raise exception 'new member-fund relationship requires an active fund'
@@ -75,13 +76,15 @@ begin
     end if;
   elsif tg_op = 'UPDATE'
         and new.status = 'active'
-        and old.status is distinct from 'active' then
+        and (old.status is distinct from 'active'
+             or new.fund_id is distinct from old.fund_id) then
     select f.is_active into v_fund_active
     from public.v67_funds f
-    where f.id = new.fund_id;
+    where f.id = new.fund_id
+    for share;
 
     if not found or v_fund_active is distinct from true then
-      raise exception 'reactivated member-fund relationship requires an active fund'
+      raise exception 'active member-fund relationship requires an active fund'
         using errcode = '23514';
     end if;
   end if;
@@ -186,7 +189,7 @@ begin
   select f.is_active into v_target_fund_active
   from public.v67_funds f
   where f.id = p_new_fund_id
-  for key share;
+  for share;
 
   if not found then
     raise exception 'Target fund does not exist'
