@@ -215,7 +215,7 @@ test("V102.20 defines a server-authorized payment proof API and fail-closed life
 
 
 test("user-confirmed option A allows one active proof per payment and retains replaced versions", () => {
-  assert.match(proofDesign10, /option A[\\s\\S]*?at most one current\\/active proof file/i);
+  assert.ok(proofDesign10.includes("at most one current/active proof file"));
   assert.match(proofDesign10, /previous versions remain retained as superseded history/i);
   assert.match(proofDesign10, /Resolved — one current proof with retained versions/i);
   assert.match(proofReadiness11, /Tests must reject two active proofs for one payment/i);
@@ -231,10 +231,14 @@ test("V102.21 records legacy proof format and size behavior without treating it 
   assert.ok(fileCompatibility21.includes("`900,000` bytes"));
   assert.ok(fileCompatibility21.includes("`450,000` characters"));
   assert.match(fileCompatibility21, /not a byte-size limit/i);
-  assert.match(fileCompatibility21, /No such allowlist is approved/i);
+  assert.ok(fileCompatibility21.includes("JPEG, PNG, WebP, and PDF only"));
+  assert.ok(fileCompatibility21.includes("HEIC/HEIF, GIF, TIFF"));
+  assert.ok(fileCompatibility21.includes("clear Thai-language explanation"));
+  assert.ok(paymentProofApi20.includes("JPEG, PNG, WebP, and PDF only"));
+  assert.ok(paymentProofApi20.includes("Do not silently convert unsupported formats"));
   assert.ok(fileCompatibility21.includes("original bytes received from the browser"));
   assert.ok(fileCompatibility21.includes("normalized/transcoded bytes"));
   assert.ok(fileCompatibility21.includes("final object bytes stored in the private bucket"));
   assert.ok(storageInventory67.includes("accepts any `image/*` plus PDF"));
-  assert.match(fileCompatibility21, /Production rollout remains NO-GO/i);
+  assert.ok(fileCompatibility21.includes("Production rollout remains NO-GO"));
 });
