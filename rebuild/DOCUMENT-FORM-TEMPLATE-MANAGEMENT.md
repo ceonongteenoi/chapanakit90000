@@ -359,3 +359,19 @@ The backend integration blueprint is grounded in a read-only inventory of the ex
 
 ### Acceptance gate
 Complete code-to-schema mapping, original application-field mapping, storage/function grant review, non-production authorization-negative tests, financial concurrency/idempotency tests, audit/outbox tests, backup restore and rollback rehearsal. No Production schema/data changes, Merge, Preview or Deploy follow from this blueprint.
+
+
+## 36. Code-to-Schema Mapping and Integration Blockers
+
+The Production V100 source and Rebuild V1 prototype have been inspected against the live Supabase schema.
+
+- Production V100 reads normalized V67/V70 tables through a read-only adapter. It also contains a legacy KV read fallback for Admin when normalized member/application tables are empty. Legacy KV synchronization is explicitly disabled.
+- Rebuild V1 currently contains nine synthetic page sections and browser-memory fixtures only. It has no live Supabase/Auth/Edge Function connection.
+- The V67 adapter selects raw `v67_applications.applicant_data` JSONB into the browser and also selects member date of birth, phone, address and notes. This is a known broad PII projection; do not copy it into Rebuild. Replace with narrow server-side DTOs and purpose-bound detail reads.
+- `v67_applications` has no top-level fund_id and no unique same-member/same-fund active-application constraint. Existing RLS policies scope by tambon/permission but do not enforce cross-fund warning or welfare collection-only restrictions. Application writes remain blocked until fund identity and concurrency-safe duplicate enforcement are designed.
+- The private `docs` bucket has role-based Storage policies that do not visibly bind each object path to the scope of a `v67_documents` row. Metadata RLS does not automatically protect the Storage object itself.
+- `v70_sync_operations` has a unique user/operation-key index, but the Edge Function's ledger write, domain write and ledger finalization are separate requests, not one transaction.
+- `v67_payments.receipt_no` is unique within payments; `v70_donations.receipt_no` has no equivalent unique index in the inspected index inventory. Do not reset or redesign numbering until both sources and numbering scope are reconciled.
+- The active `v67-user-admin` function checks `v67_profiles`; the legacy `staff-admin` function checks Auth app_metadata. New work must use the single approved authority source.
+
+No Production write, schema change, policy change, Storage change, Auth change, Preview, Merge or Deploy was performed.
