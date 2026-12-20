@@ -874,3 +874,49 @@
 | API-MAP-24 | Complete mapping review | Design traceability only; does not certify live API, staging or Production readiness |
 
 หมายเหตุ: API-MAP-01 ถึง API-MAP-24 เป็นการตรวจเอกสาร/แผนทดสอบ; การยืนยันพฤติกรรมจริงต้องรันกับ implementation ใน isolated non-production environment.
+
+
+## SEC. RLS & Edge Function Security Acceptance
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| SEC-01 | Anonymous caller queries public business tables | No direct table privilege/data exposure |
+| SEC-02 | Authenticated user without active v67_profiles | Denied by every staff API and RLS helper |
+| SEC-03 | Registrar reads another tambon member | Denied with no metadata/field leakage |
+| SEC-04 | Registrar reads application in own tambon | Only approved application DTO fields are returned |
+| SEC-05 | Registrar attempts application decision through generic sync | Rejected; only dedicated decision workflow can transition state |
+| SEC-06 | Registrar attempts to set application status via generic update | Rejected even if row-level UPDATE scope passes |
+| SEC-07 | User submits arbitrary applicant_data keys | Strict original-form field schema rejects unknown/sensitive fields |
+| SEC-08 | Treasurer attempts to mark own expense paid/approved | Separation-of-duties rule denies where dual control applies |
+| SEC-09 | Treasurer attempts hard-delete expense | Denied; use approved reversal/archive process |
+| SEC-10 | Treasurer attempts hard-delete fund | Denied; use deactivation/archive with dependency checks |
+| SEC-11 | Admin attempts hard-delete donation/financial history | Denied; use immutable reversal/void lineage |
+| SEC-12 | Generic sync updates claim to approved/paid | Rejected; dedicated state transition and independent approval required |
+| SEC-13 | Generic sync delete member_fund or beneficiary | Explicitly denied or routed to a purpose-built lifecycle command |
+| SEC-14 | Staff reads member DTO | Excludes DOB, phone, address, notes and sensitive beneficiary data unless a specific capability/purpose is granted |
+| SEC-15 | User guesses a Storage object path within docs bucket | Denied unless matching document metadata, parent scope and purpose all pass |
+| SEC-16 | Treasurer accesses document outside assigned tambon | Denied at Storage object layer, not only metadata table |
+| SEC-17 | Upload oversized or unsupported document | Rejected before trusted metadata binding |
+| SEC-18 | Upload object with no matching v67_documents row | Remains quarantined/untrusted; no download path granted |
+| SEC-19 | Legal-hold document deletion/replacement | Denied and audited |
+| SEC-20 | Member login with concurrent failed PIN attempts | Atomic counter and lockout enforce the threshold deterministically |
+| SEC-21 | Member login repeatedly from distributed clients | Rate limit and monitoring prevent unbounded PIN guessing |
+| SEC-22 | Member session after logout/revocation | Rejected immediately |
+| SEC-23 | Member session after 30-minute idle timeout | Rejected and revoked |
+| SEC-24 | Member session after 12-hour absolute expiry | Rejected and revoked |
+| SEC-25 | Member A requests Member B payment history | Session-derived member identity returns only Member A's records |
+| SEC-26 | Staff Registrar uses member portal staff action for another tambon | Denied |
+| SEC-27 | v67-user-admin audit append fails | Command does not report unqualified success; recoverable state is visible |
+| SEC-28 | v67-user-admin Auth/profile update partially fails | Reconciliation record permits deterministic repair without duplicate account |
+| SEC-29 | Two Admins are demoted concurrently leaving zero active Admins | At least one active Admin remains |
+| SEC-30 | Legacy staff-admin/admin-users is invoked by a v67-profile Admin with no matching app_metadata role | New system does not depend on legacy authority; legacy route is retired or explicitly isolated |
+| SEC-31 | admin-users called without Authorization bearer | Returns 401 despite verify_jwt=false |
+| SEC-32 | CORS preflight from unapproved origin | Production allowlist policy is applied; CORS is not treated as authentication |
+| SEC-33 | RLS enabled but role uses table owner/service credential | Privileged bypass is explicit, server-only and independently authorization-checked |
+| SEC-34 | Security-definer function is invoked by non-Admin | Function body validates active v67_profiles Admin and reason; no bypass |
+| SEC-35 | API/RLS tests are performed only as Admin | Test suite remains incomplete; must include every role and four tambon scopes |
+| SEC-36 | Static policy inspection is marked as runtime proof | Rejected; negative tests must run in isolated non-production with synthetic users |
+| SEC-37 | v70-sync matrix says application entity is absent | Correct matrix to state application is allowlisted, but workflow remains unsafe/incomplete |
+| SEC-38 | Release review checks P0 remediation | Rebuild remains blocked until Storage scope, workflow state transitions and financial deletion controls pass |
+
+หมายเหตุ: SEC-01 ถึง SEC-38 เป็น acceptance criteria; ยังไม่ได้รันทดสอบ impersonation/negative access กับบัญชีจริงหรือแก้ policy บน Production.
