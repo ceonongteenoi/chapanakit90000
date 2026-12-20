@@ -123,3 +123,8 @@ No SQL writes, schema changes, migration application, seed/import, data reset, E
 ## 10. Code-to-Schema Findings
 
 See `CODE-TO-SCHEMA-MAPPING.md` for the source-backed page/table map and blockers. The highest-priority blockers are broad browser-side `applicant_data`/member PII projection, missing relational fund identity and duplicate invariant for applications, Storage object policies that do not visibly enforce document-row scope, and non-transactional V70 sync ledger/domain writes. Rebuild V1 remains synthetic and disconnected.
+
+
+## 11. Server-side API Contract & Security Design
+
+See `SERVER-SIDE-API-CONTRACT.md` for the proposed route registry, minimal DTO contracts, server-derived authorization, application invariants, transactional finance/receipt commands, Storage authorization, idempotency, error model and implementation gates. These contracts are design-only; no endpoint is live or connected to Rebuild V1.
