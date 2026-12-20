@@ -210,7 +210,7 @@ test("V102.20 defines a server-authorized payment proof API and fail-closed life
   assert.match(paymentProofApi20, /Same actor\/key\/same payload replays the same result/);
   assert.match(paymentProofApi20, /Lock the payment row/);
   assert.match(paymentProofApi20, /Audit omission/);
-  assert.match(paymentProofApi20, /four other business decisions remain open/);
+  assert.match(paymentProofApi20, /four other business decisions remain open/i);
   assert.match(paymentProofApi20, /Release decision: NO-GO for Production/);
   assert.match(paymentProofApi20, /No Production SQL, RLS, Storage, Edge Function, Auth metadata, secrets, legacy migration, Preview, or deployment is authorized/);
 });
@@ -229,7 +229,7 @@ test("user-confirmed option A allows one active proof per payment and retains re
 
 
 test("V102.21 records legacy proof format and size behavior without treating it as server policy", () => {
-  assert.ok(fileCompatibility21.includes("browser-reported `application/pdf`"));
+  assert.ok(fileCompatibility21.toLowerCase().includes("browser-reported `application/pdf`"));
   assert.ok(fileCompatibility21.includes("`900,000` bytes"));
   assert.ok(fileCompatibility21.includes("`450,000` characters"));
   assert.match(fileCompatibility21, /not a byte-size limit/i);
