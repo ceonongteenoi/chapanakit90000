@@ -55,6 +55,6 @@ test("concurrent same-key requests assert one ledger reservation and one command
 });
 
 test("Admin correction reserves a key namespace excluded by generic Sync validation", () => {
-  assert.match(migration, /v_operation_key := 'amfc\\/' \\|\\| p_operation_key/i);
-  assert.match(syncSource, /\\^\\[A-Za-z0-9\\._:-\\]\\{8,128\\}\\$/);
+  assert.ok(migration.includes("v_operation_key := 'amfc/' || p_operation_key"));
+  assert.ok(syncSource.includes("^[A-Za-z0-9._:-]{8,128}$"));
 });
