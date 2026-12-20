@@ -4,6 +4,7 @@ import test from "node:test";
 
 const migration = await readFile(new URL("../supabase/migrations/20261220133000_v10163_admin_correction_idempotency.sql", import.meta.url), "utf8");
 const postgres = await readFile(new URL("./postgres/v10163-admin-correction-idempotency.sql", import.meta.url), "utf8");
+const concurrent = await readFile(new URL("./postgres/v10163-admin-correction-concurrent.sql", import.meta.url), "utf8");
 
 test("V101.63 installs a distinct seven-argument SECURITY DEFINER RPC", () => {
   assert.match(migration, /v67_admin_correct_member_fund_relationship_v2[\s\S]*p_operation_key text[\s\S]*returns jsonb[\s\S]*security definer[\s\S]*set search_path = ''/i);
@@ -45,4 +46,9 @@ test("PostgreSQL tests cover replay, payload conflict, rollback and audit unique
   assert.match(postgres, /forced_v10163_audit_failure/i);
   assert.match(postgres, /completed ledger row survived failed correction/i);
   assert.match(postgres, /row audit count changed on replay/i);
+});
+
+test("concurrent same-key requests assert one ledger reservation and one command audit", () => {
+  assert.match(concurrent, /exactly one completed ledger row/i);
+  assert.match(concurrent, /more than one command audit event/i);
 });
