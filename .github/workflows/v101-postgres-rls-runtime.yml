@@ -35,6 +35,9 @@ on:
       - "docs/V10176-sync-fund-purpose-readiness.md"
       - "tests/v101-member-fund-rls-scope-contract.test.mjs"
       - "tests/v10211-payment-proof-readiness.test.mjs"
+      - "tests/v10213-payment-proof-legacy-compatibility.test.mjs"
+      - "docs/V10213-payment-proof-legacy-compatibility-map.md"
+      - "index.html"
       - ".github/workflows/v101-postgres-rls-runtime.yml"
   push:
     branches:
@@ -156,6 +159,9 @@ jobs:
 
       - name: Verify V102.11 payment-proof source contract
         run: node --test tests/v10211-payment-proof-readiness.test.mjs
+
+      - name: Verify V102.13 legacy payment-proof compatibility contract
+        run: node --test tests/v10213-payment-proof-legacy-compatibility.test.mjs
 
       - name: Verify RLS, fund/tambon isolation, application visibility, and audit controls
         run: |
