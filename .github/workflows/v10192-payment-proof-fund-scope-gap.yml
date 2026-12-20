@@ -1,0 +1,25 @@
+name: V101.92 payment proof fund-scope gap audit
+
+on:
+  push:
+    branches:
+      - audit/v10192-payment-fund-scope-gap
+  pull_request:
+    branches:
+      - main
+    paths:
+      - supabase/migrations/20261129150434_v67_core_schema_and_rls.sql
+      - supabase/migrations/20261201023034_v70_scope_member_requests_and_document_uploads.sql
+      - docs/V10192-payment-proof-fund-scope-gap-audit.md
+      - tests/v10192-payment-proof-fund-scope-gap.test.mjs
+      - .github/workflows/v10192-payment-proof-fund-scope-gap.yml
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10192-payment-proof-fund-scope-gap.test.mjs
