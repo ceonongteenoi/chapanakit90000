@@ -2,11 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [sql, design] = await Promise.all([
-  read("tests/postgres/v10313-application-atomic-command.sql"),
-  read("docs/V10312-application-atomic-transaction-and-command-design.md"),
-]);
+const sql = await readFile(new URL("../tests/postgres/v10313-application-atomic-command.sql", import.meta.url), "utf8");
 
 test("V103.13 is a disposable fixture and tears down its schema", () => {
   assert.match(sql, /V103\.13 disposable application command transaction prototype/);
@@ -40,8 +36,8 @@ test("application, history, audit, outbox and command result share rollback boun
   assert.match(sql, /partial command effects survived rollback/);
 });
 
-test("design records that the prototype is not a production or full concurrency proof", () => {
-  assert.match(design, /one PostgreSQL transaction/i);
-  assert.match(design, /disposable PostgreSQL prototype/i);
-  assert.match(design, /No Production query/i);
+test("prototype explicitly excludes Production and is fixture-only", () => {
+  assert.match(sql, /Synthetic fixture schema only/);
+  assert.match(sql, /drop schema v10313_fixture cascade/);
+  assert.match(sql, /application_fund_not_eligible/);
 });
