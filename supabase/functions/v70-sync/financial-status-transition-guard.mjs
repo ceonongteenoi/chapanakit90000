@@ -17,6 +17,20 @@ export function evaluateGenericFinancialStatusTransition({ operation, entity, pa
     };
   }
 
+  // These relationship tables currently lack row-audit triggers in the inspected
+  // Production trigger inventory. Fail closed until an atomic audited command exists.
+  if (["member_fund", "beneficiary"].includes(entity)) {
+    return {
+      allowed: false,
+      code: entity === "member_fund"
+        ? "MEMBER_FUND_REQUIRES_AUDITED_WORKFLOW"
+        : "BENEFICIARY_REQUIRES_AUDITED_WORKFLOW",
+      message: entity === "member_fund"
+        ? "การเพิ่มหรือแก้ไขความสัมพันธ์สมาชิก-กองทุนถูกระงับชั่วคราวจนกว่าจะมี Workflow ที่บันทึก Audit ในธุรกรรมเดียว"
+        : "การเพิ่มหรือแก้ไขผู้รับผลประโยชน์ถูกระงับชั่วคราวจนกว่าจะมี Workflow ที่บันทึก Audit ในธุรกรรมเดียว",
+    };
+  }
+
   // Member lifecycle and jurisdiction changes must use a dedicated audited command.
   // Generic CRUD cannot safely prove the actor's authority for status changes or
   // prevent an in-scope editor from moving a member across tambon boundaries.
