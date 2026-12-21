@@ -38,5 +38,5 @@ test("audit records no version or transition ledger and preserves auth provision
 
 test("V103.27 disposable prototype is not represented as production parity", () => {
   assert.match(report, /V103\.27 is necessary test evidence but not a production release gate/);
-  assert.match(report, /does not:[\\s\\S]*reproduce the live v67_profiles table grants/);
+  assert.match(report, /does not:[\s\S]*reproduce the live v67_profiles table grants/);
 });
