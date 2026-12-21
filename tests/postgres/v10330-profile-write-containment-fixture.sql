@@ -1,7 +1,9 @@
 -- DISPOSABLE PostgreSQL 17 fixture. Synthetic data only; never run on Production.
-CREATE ROLE anon NOLOGIN;
-CREATE ROLE authenticated NOLOGIN;
-CREATE ROLE service_role NOLOGIN BYPASSRLS;
+-- PostgreSQL roles are cluster-wide, so allow the fixture to be loaded into
+-- more than one disposable database in the same CI service.
+DO $ BEGIN CREATE ROLE anon NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $;
+DO $ BEGIN CREATE ROLE authenticated NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $;
+DO $ BEGIN CREATE ROLE service_role NOLOGIN BYPASSRLS; EXCEPTION WHEN duplicate_object THEN NULL; END $;
 
 CREATE SCHEMA auth;
 CREATE TABLE auth.users (
