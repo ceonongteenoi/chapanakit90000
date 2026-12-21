@@ -57,3 +57,11 @@ test("idempotency and audit failure rollback are exercised in the disposable dat
   assert.match(assertions, /profile mutation survived audit failure/);
   assert.match(assertions, /operation ledger row survived audit failure/);
 });
+
+test("two concurrent Admin self-demotions serialize and preserve exactly one active Admin", () => {
+  assert.match(runner, /CREATE DATABASE v10330_concurrency/);
+  assert.match(runner, /pg_advisory_xact_lock\(10330, 1\)/);
+  assert.match(runner, /concurrent self demotion/);
+  assert.match(runner, /last_active_admin/);
+  assert.match(runner, /Expected exactly one active Admin/);
+});
