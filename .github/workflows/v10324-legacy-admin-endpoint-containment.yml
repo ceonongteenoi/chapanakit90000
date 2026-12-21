@@ -6,6 +6,9 @@ on:
     paths:
       - "docs/V10324-legacy-admin-endpoint-containment.md"
       - "tests/v10324-legacy-admin-endpoint-containment.test.mjs"
+      - "tests/v10324-legacy-admin-canonical-guard.test.mjs"
+      - "supabase/functions/admin-users/index.ts"
+      - "supabase/functions/staff-admin/index.ts"
       - ".github/workflows/v10324-legacy-admin-endpoint-containment.yml"
 permissions:
   contents: read
@@ -17,4 +20,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/v10324-legacy-admin-endpoint-containment.test.mjs
+      - run: node --test tests/v10324-legacy-admin-endpoint-containment.test.mjs tests/v10324-legacy-admin-canonical-guard.test.mjs
