@@ -1,0 +1,22 @@
+name: V103.34 Local Isolated HTTP Authorization Harness
+
+on:
+  push:
+    branches:
+      - test/v10334-local-isolated-http-harness
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-http-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run loopback-only HTTP authorization tests
+        run: node --test tests/v10334-local-isolated-http-harness.test.mjs
