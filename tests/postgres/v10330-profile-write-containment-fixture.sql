@@ -22,30 +22,30 @@ CREATE TABLE public.v67_profiles (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.v67_profiles ENABLE ROW LEVEL SECURITY;
+
+-- SECURITY DEFINER helper avoids recursive RLS when policies inspect the actor's own profile.
+CREATE OR REPLACE FUNCTION public.v10330_is_current_actor_active_admin()
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $fn$
+  SELECT EXISTS (
+    SELECT 1 FROM public.v67_profiles p
+    WHERE p.user_id = auth.uid() AND p.app_role = 'admin' AND p.is_active
+  )
+$fn$;
+ALTER FUNCTION public.v10330_is_current_actor_active_admin() OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.v10330_is_current_actor_active_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.v10330_is_current_actor_active_admin() TO authenticated;
+
 CREATE POLICY v67_profiles_read ON public.v67_profiles FOR SELECT TO authenticated
-  USING (user_id = auth.uid() OR EXISTS (
-    SELECT 1 FROM public.v67_profiles actor
-    WHERE actor.user_id = auth.uid() AND actor.app_role = 'admin' AND actor.is_active
-  ));
+  USING (user_id = auth.uid() OR public.v10330_is_current_actor_active_admin());
 CREATE POLICY v67_profiles_admin_insert ON public.v67_profiles FOR INSERT TO authenticated
-  WITH CHECK (EXISTS (
-    SELECT 1 FROM public.v67_profiles actor
-    WHERE actor.user_id = auth.uid() AND actor.app_role = 'admin' AND actor.is_active
-  ));
+  WITH CHECK (public.v10330_is_current_actor_active_admin());
 CREATE POLICY v67_profiles_admin_update ON public.v67_profiles FOR UPDATE TO authenticated
-  USING (EXISTS (
-    SELECT 1 FROM public.v67_profiles actor
-    WHERE actor.user_id = auth.uid() AND actor.app_role = 'admin' AND actor.is_active
-  ))
-  WITH CHECK (EXISTS (
-    SELECT 1 FROM public.v67_profiles actor
-    WHERE actor.user_id = auth.uid() AND actor.app_role = 'admin' AND actor.is_active
-  ));
+  USING (public.v10330_is_current_actor_active_admin())
+  WITH CHECK (public.v10330_is_current_actor_active_admin());
 CREATE POLICY v67_profiles_admin_delete ON public.v67_profiles FOR DELETE TO authenticated
-  USING (EXISTS (
-    SELECT 1 FROM public.v67_profiles actor
-    WHERE actor.user_id = auth.uid() AND actor.app_role = 'admin' AND actor.is_active
-  ));
+  USING (public.v10330_is_current_actor_active_admin());
 
 GRANT USAGE ON SCHEMA public, auth TO authenticated, service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.v67_profiles TO authenticated, service_role;
