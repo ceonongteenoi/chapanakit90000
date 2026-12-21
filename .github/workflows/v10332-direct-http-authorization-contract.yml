@@ -1,0 +1,21 @@
+name: V103.32 Direct HTTP Authorization Contract
+
+on:
+  push:
+    branches:
+      - test/v10332-direct-http-authorization-contract
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run isolated HTTP authorization contract tests
+        run: node --test tests/v10332-direct-http-authorization-contract.test.mjs
