@@ -37,3 +37,14 @@ This stage deliberately does not implement token issuance or call any endpoint. 
 
 ## Release boundaries
 No Production SQL, grants, RLS, Auth users/sessions, Edge Functions, secrets, member data, Vercel Preview, PR, Merge, or Deploy are changed by V103.33.
+
+
+## Account inventory observation (2026-12-21)
+A read-only Supabase project inventory returned exactly one accessible project:
+- `chapanakit90000` / `yskgbuytmmwhpdgdvgzz`
+- Region: `ap-northeast-1`
+- Status: `ACTIVE_HEALTHY`
+
+This is the known Production project. No separate non-production Supabase project is currently visible to the connected account. Therefore no direct HTTP integration test can safely proceed yet.
+
+Creating a separate project is intentionally not automatic: it requires the user to choose the organization and review any quoted recurring cost before creation. Do not use a Supabase development branch of Production as a substitute for a separately isolated project without reviewing the branch's cost and migration/data behavior first.
