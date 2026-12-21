@@ -14,3 +14,14 @@ Security finding confirmed in retrieved source:
 - Both use service-role Auth Admin APIs after this metadata-only authorization check.
 
 This is a point-in-time snapshot. Re-fetch and compare active version/hash immediately before any deployment. No deployment or Production mutation was performed.
+
+
+## Canonical account-management endpoint
+
+| Function | Status | Active version | verify_jwt | SHA-256 |
+|---|---|---:|---|---|
+| v67-user-admin | ACTIVE | 9 | true | `d09a971d4e81ed6d8dd2c20e725cb1453a000095384e1e948dc81d19d6f31517` |
+
+Captured source: `supabase/deployed-source-snapshots/2026-12-21/v67-user-admin/index.ts`.
+
+The deployed v9 source verifies the caller token, loads the caller's `v67_profiles` row, requires active `app_role=admin`, lists Auth users joined to profile rows, creates Auth identities without setting role authority in `app_metadata`, and creates/updates role, active state, tambon and permission overrides in `v67_profiles`. This is the canonical account-management route used by the current `index.html` caller in the audited main baseline.
