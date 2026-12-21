@@ -122,12 +122,12 @@ END $$;
 COMMIT;
 
 -- Replaying an identical request returns the original operation; changing its payload conflicts.
-BEGIN;
-SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000003001',true);
-SET LOCAL ROLE authenticated;
-DO $$
+-- Run this assertion as the fixture owner so the test does not grant application roles
+-- read access to the private operation ledger merely to inspect its generated identifier.
+DO $
 DECLARE first_id bigint; replay_id bigint;
 BEGIN
+  PERFORM set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000003001',false);
   SELECT id INTO first_id FROM public.staff_role_operations WHERE idempotency_key='v10330-key-01';
   replay_id := public.v10330_transition_profile(
     '00000000-0000-0000-0000-000000003004','registrar',true,'verified role change','v10330-key-01'
@@ -143,5 +143,4 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN
     IF SQLERRM <> 'idempotency_conflict' THEN RAISE; END IF;
   END;
-END $$;
-COMMIT;
+END $;
