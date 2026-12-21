@@ -124,7 +124,7 @@ COMMIT;
 -- Replaying an identical request returns the original operation; changing its payload conflicts.
 -- Run this assertion as the fixture owner so the test does not grant application roles
 -- read access to the private operation ledger merely to inspect its generated identifier.
-DO $
+DO $$
 DECLARE first_id bigint; replay_id bigint;
 BEGIN
   PERFORM set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000003001',false);
@@ -143,7 +143,7 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN
     IF SQLERRM <> 'idempotency_conflict' THEN RAISE; END IF;
   END;
-END $;
+END $$;
 
 
 -- An audit-write failure must roll back both the profile mutation and operation ledger row.
