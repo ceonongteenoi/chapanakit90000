@@ -144,3 +144,43 @@ BEGIN
     IF SQLERRM <> 'idempotency_conflict' THEN RAISE; END IF;
   END;
 END $;
+
+
+-- An audit-write failure must roll back both the profile mutation and operation ledger row.
+CREATE OR REPLACE FUNCTION public.v10330_force_audit_failure()
+RETURNS trigger LANGUAGE plpgsql SET search_path = ''
+AS $fn$
+BEGIN
+  RAISE EXCEPTION 'injected_audit_failure';
+END;
+$fn$;
+CREATE TRIGGER v10330_injected_audit_failure
+BEFORE INSERT ON public.staff_role_audit
+FOR EACH ROW EXECUTE FUNCTION public.v10330_force_audit_failure();
+
+DO $$
+DECLARE before_role text; after_role text;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000003001',false);
+  SELECT app_role INTO before_role FROM public.v67_profiles
+  WHERE user_id='00000000-0000-0000-0000-000000003005';
+  BEGIN
+    PERFORM public.v10330_transition_profile(
+      '00000000-0000-0000-0000-000000003005','auditor',true,'rollback audit failure','v10330-rollback-01'
+    );
+    RAISE EXCEPTION 'audit failure did not abort transition';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'injected_audit_failure' THEN RAISE; END IF;
+  END;
+  SELECT app_role INTO after_role FROM public.v67_profiles
+  WHERE user_id='00000000-0000-0000-0000-000000003005';
+  IF after_role IS DISTINCT FROM before_role THEN
+    RAISE EXCEPTION 'profile mutation survived audit failure';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.staff_role_operations WHERE idempotency_key='v10330-rollback-01') THEN
+    RAISE EXCEPTION 'operation ledger row survived audit failure';
+  END IF;
+END $$;
+
+DROP TRIGGER v10330_injected_audit_failure ON public.staff_role_audit;
+DROP FUNCTION public.v10330_force_audit_failure();
