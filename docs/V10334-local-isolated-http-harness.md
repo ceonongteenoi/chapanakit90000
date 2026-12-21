@@ -38,3 +38,7 @@ node --test tests/v10334-local-isolated-http-harness.test.mjs
 
 ## Change boundary
 This stage adds test and documentation files on an isolated Git branch. No Pull Request is opened, to avoid triggering Vercel Preview workflows. No Merge, Preview, Deploy, Supabase change, or Production operation is performed.
+
+## Local verification record
+
+The authoring-session Node.js run executed this exact test file's HTTP harness logic with Node's built-in test runner: 9 tests passed, 0 failed. This local run is separate from GitHub Actions; CI status must be checked independently.
