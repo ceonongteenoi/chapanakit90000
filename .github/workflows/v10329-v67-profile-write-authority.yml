@@ -1,0 +1,21 @@
+name: V103.29 v67 profile write authority audit
+on:
+  push:
+    branches:
+      - audit/v10329-v67-profile-write-authority
+    paths:
+      - "docs/V10329-v67-profile-write-authority-audit.md"
+      - "tests/v10329-v67-profile-write-authority.test.mjs"
+      - "supabase/deployed-source-snapshots/2026-12-21/**"
+      - ".github/workflows/v10329-v67-profile-write-authority.yml"
+permissions:
+  contents: read
+jobs:
+  source-audit-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10329-v67-profile-write-authority.test.mjs
