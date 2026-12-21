@@ -67,7 +67,7 @@ A catalog function scan alone cannot prove there are no REST clients or dynamic 
 
 ## 5. Disposable integration test matrix
 
-Use synthetic users and a disposable database only; never point these tests at Production.
+Use synthetic users and a disposable PostgreSQL 17 fixture only; never point these tests at Production. The fixture is a model of the observed grant/trigger shape, not proof of full Supabase Auth, PostgREST, RLS, or Production parity.
 
 - Admin direct INSERT/UPDATE/DELETE denied after ACL change.
 - Executive, Registrar, Collector, Auditor, Member direct INSERT/UPDATE/DELETE denied.
