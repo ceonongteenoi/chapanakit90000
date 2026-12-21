@@ -1,0 +1,42 @@
+name: V103.25 Disposable PostgreSQL last-Admin concurrency
+on:
+  push:
+    branches:
+      - planning/v10325-last-admin-transaction-safety
+    paths:
+      - "tests/postgres/v10325-last-admin-fixture.sql"
+      - "tests/run-v10325-last-admin-concurrency.sh"
+      - "tests/v10325-last-admin-postgres.test.mjs"
+      - ".github/workflows/v10325-last-admin-postgres.yml"
+permissions:
+  contents: read
+jobs:
+  postgres-concurrency:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: v10325_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d v10325_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: v10325_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10325-last-admin-transaction-safety.test.mjs tests/v10325-last-admin-postgres.test.mjs
+      - run: bash tests/run-v10325-last-admin-concurrency.sh
