@@ -74,3 +74,74 @@ BEGIN
       AND target_id='00000000-0000-0000-0000-000000003004'
   ) THEN RAISE EXCEPTION 'audit actor attribution failed'; END IF;
 END $$;
+
+
+-- The command is not executable by anon or service_role, even though service_role bypasses RLS.
+DO $$
+BEGIN
+  IF has_function_privilege('anon',
+       'public.v10330_transition_profile(uuid,text,boolean,text,text)', 'EXECUTE')
+     OR has_function_privilege('service_role',
+       'public.v10330_transition_profile(uuid,text,boolean,text,text)', 'EXECUTE')
+  THEN RAISE EXCEPTION 'untrusted role unexpectedly has command EXECUTE'; END IF;
+  IF NOT has_function_privilege('authenticated',
+       'public.v10330_transition_profile(uuid,text,boolean,text,text)', 'EXECUTE')
+  THEN RAISE EXCEPTION 'authenticated command EXECUTE missing'; END IF;
+END $$;
+
+-- Missing auth.uid() and a non-Admin actor must both be rejected by the command.
+BEGIN;
+SET LOCAL ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.v10330_transition_profile(
+      '00000000-0000-0000-0000-000000003004','registrar',true,'missing identity','v10330-noauth-01'
+    );
+    RAISE EXCEPTION 'unauthenticated command unexpectedly succeeded';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'unauthenticated' THEN RAISE; END IF;
+  END;
+END $$;
+COMMIT;
+
+BEGIN;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000003003',true);
+SET LOCAL ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.v10330_transition_profile(
+      '00000000-0000-0000-0000-000000003004','registrar',true,'registrar denied','v10330-nonadmin-01'
+    );
+    RAISE EXCEPTION 'non-Admin command unexpectedly succeeded';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'actor_not_authorized' THEN RAISE; END IF;
+  END;
+END $$;
+COMMIT;
+
+-- Replaying an identical request returns the original operation; changing its payload conflicts.
+BEGIN;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000003001',true);
+SET LOCAL ROLE authenticated;
+DO $$
+DECLARE first_id bigint; replay_id bigint;
+BEGIN
+  SELECT id INTO first_id FROM public.staff_role_operations WHERE idempotency_key='v10330-key-01';
+  replay_id := public.v10330_transition_profile(
+    '00000000-0000-0000-0000-000000003004','registrar',true,'verified role change','v10330-key-01'
+  );
+  IF first_id IS NULL OR replay_id <> first_id THEN
+    RAISE EXCEPTION 'idempotent replay did not return original operation';
+  END IF;
+  BEGIN
+    PERFORM public.v10330_transition_profile(
+      '00000000-0000-0000-0000-000000003004','collector',true,'verified role change','v10330-key-01'
+    );
+    RAISE EXCEPTION 'idempotency payload mismatch unexpectedly succeeded';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'idempotency_conflict' THEN RAISE; END IF;
+  END;
+END $$;
+COMMIT;
