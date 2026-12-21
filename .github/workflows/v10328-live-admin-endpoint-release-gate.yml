@@ -1,0 +1,24 @@
+name: V103.28 Live admin endpoint release gate
+on:
+  push:
+    branches:
+      - audit/v10328-live-admin-endpoint-release-gate
+    paths:
+      - "docs/V10328-live-admin-endpoint-release-gate.md"
+      - "tests/v10328-live-admin-endpoint-release-gate.test.mjs"
+      - "supabase/deployed-source-snapshots/2026-12-21/**"
+      - "supabase/functions/admin-users/index.ts"
+      - "supabase/functions/staff-admin/index.ts"
+      - "index.html"
+      - ".github/workflows/v10328-live-admin-endpoint-release-gate.yml"
+permissions:
+  contents: read
+jobs:
+  source-release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10328-live-admin-endpoint-release-gate.test.mjs
