@@ -1,0 +1,23 @@
+name: V103.21 Edge Function RPC authorization source audit
+on:
+  push:
+    branches:
+      - audit/v10321-edge-function-rpc-authorization
+    paths:
+      - "docs/V10321-edge-function-rpc-authorization-audit.md"
+      - "tests/v10321-edge-function-rpc-authorization.test.mjs"
+      - ".github/workflows/v10321-edge-function-rpc-authorization.yml"
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
+      - "supabase/source-only-migrations/**"
+permissions:
+  contents: read
+jobs:
+  static-source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10321-edge-function-rpc-authorization.test.mjs
