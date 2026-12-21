@@ -1,0 +1,44 @@
+name: V103.30 Profile Write Containment PostgreSQL Prototype
+on:
+  push:
+    branches:
+      - planning/v10330-profile-write-containment
+    paths:
+      - "docs/V10330-profile-write-containment.md"
+      - "tests/postgres/v10330-profile-write-containment-fixture.sql"
+      - "tests/postgres/v10330-profile-write-containment-assertions.sql"
+      - "tests/postgres/run-v10330-profile-write-containment.sh"
+      - "tests/v10330-profile-write-containment.test.mjs"
+      - ".github/workflows/v10330-profile-write-containment.yml"
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10330-profile-write-containment.test.mjs
+  postgres-prototype:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: v10330_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d v10330_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/v10330_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run disposable PostgreSQL containment prototype
+        run: bash tests/postgres/run-v10330-profile-write-containment.sh
