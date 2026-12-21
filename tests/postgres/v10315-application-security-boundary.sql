@@ -1,4 +1,4 @@
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 -- V103.15 negative security-boundary checks against the V103.13 disposable fixture.
 -- This does not emulate signed JWT verification, GoTrue, PostgREST, or Production RLS.
 
