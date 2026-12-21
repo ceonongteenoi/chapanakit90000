@@ -7,7 +7,7 @@ const doc = readFileSync(new URL("../docs/V10326-atomic-staff-role-transition.md
 test("actor and role authority are server-derived from canonical profile", () => {
   assert.match(doc, /verified session `auth\.uid\(\)` is the only actor identity/);
   assert.match(doc, /`v67_profiles` is the canonical source/);
-  assert.match(doc, /never accept actor UUID, actor role/);
+  assert.match(doc, /Never accept actor UUID, actor role, capabilities, or fund scope from request JSON/);
   assert.match(doc, /JWT claims and Auth `app_metadata`.*not an authorization fallback/);
 });
 
@@ -39,7 +39,7 @@ test("Auth synchronization occurs after commit and cannot restore authority", ()
 test("deployed writers, grants and release gates must be verified before implementation", () => {
   assert.match(doc, /all deployed writers/);
   assert.match(doc, /direct table DML/);
-  assert.match(doc, /Revoke PUBLIC\/anon execution/);
+  assert.match(doc, /revoke PUBLIC\/anon execution/);
   assert.match(doc, /explicit approval before Production/);
   assert.match(doc, /no SQL migration\/function\/trigger/);
 });
