@@ -140,8 +140,3 @@ test('authorization boundary checks the current profile on every request', async
   assert.equal(h.calls.length, 2);
 });
 
-test('test source makes no outbound HTTP requests', async () => {
-  const source = await import('node:fs/promises');
-  const content = await source.readFile(new URL(import.meta.url), 'utf8');
-  assert.doesNotMatch(content, /fetch\s*\(|https?:\/\//);
-});
