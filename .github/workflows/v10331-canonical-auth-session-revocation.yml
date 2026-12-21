@@ -1,0 +1,20 @@
+name: V103.31 Canonical Auth Session Revocation Contract
+on:
+  push:
+    branches:
+      - planning/v10331-canonical-auth-session-revocation
+    paths:
+      - "docs/V10331-canonical-auth-session-revocation.md"
+      - "tests/v10331-canonical-auth-session-revocation.test.mjs"
+      - ".github/workflows/v10331-canonical-auth-session-revocation.yml"
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10331-canonical-auth-session-revocation.test.mjs
