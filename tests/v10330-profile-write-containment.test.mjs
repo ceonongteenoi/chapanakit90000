@@ -8,6 +8,7 @@ const runner = readFileSync(new URL("./postgres/run-v10330-profile-write-contain
 const doc = readFileSync(new URL("../docs/V10330-profile-write-containment.md", import.meta.url), "utf8");
 
 test("fixture models the direct grants and then removes application-role DML", () => {
+  assert.match(fixture, /EXCEPTION WHEN duplicate_object THEN NULL/);
   assert.match(fixture, /GRANT SELECT, INSERT, UPDATE, DELETE ON public\.v67_profiles TO authenticated, service_role/);
   assert.match(fixture, /REVOKE INSERT, UPDATE, DELETE ON public\.v67_profiles FROM authenticated, service_role/);
   assert.match(fixture, /GRANT SELECT ON public\.v67_profiles TO authenticated/);
