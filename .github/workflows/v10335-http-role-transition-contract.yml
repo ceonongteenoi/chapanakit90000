@@ -1,0 +1,22 @@
+name: V103.35 Local HTTP Staff Role-Transition Contract
+
+on:
+  push:
+    branches:
+      - test/v10335-http-role-transition-contract
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  role-transition-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run local HTTP role-transition contract tests
+        run: node --test tests/v10335-http-role-transition-contract.test.mjs
