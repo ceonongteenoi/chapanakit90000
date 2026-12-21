@@ -1,43 +1,43 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
-const doc = readFileSync(new URL('../docs/V10330-profile-write-containment.md', import.meta.url), 'utf8');
+const fixture = readFileSync(new URL("./postgres/v10330-profile-write-containment-fixture.sql", import.meta.url), "utf8");
+const assertions = readFileSync(new URL("./postgres/v10330-profile-write-containment-assertions.sql", import.meta.url), "utf8");
+const runner = readFileSync(new URL("./postgres/run-v10330-profile-write-containment.sh", import.meta.url), "utf8");
+const doc = readFileSync(new URL("../docs/V10330-profile-write-containment.md", import.meta.url), "utf8");
 
-test('documents the live authenticated direct-DML risk without overstating Data API reachability', () => {
-  assert.match(doc, /Authenticated has table-level SELECT, INSERT, UPDATE, DELETE grants/);
-  assert.match(doc, /potential path, not a confirmed exploit/);
-  assert.match(doc, /Data API exposed-schema configuration was not established/);
+test("fixture models the direct grants and then removes application-role DML", () => {
+  assert.match(fixture, /GRANT SELECT, INSERT, UPDATE, DELETE ON public\.v67_profiles TO authenticated, service_role/);
+  assert.match(fixture, /REVOKE INSERT, UPDATE, DELETE ON public\.v67_profiles FROM authenticated, service_role/);
+  assert.match(fixture, /GRANT SELECT ON public\.v67_profiles TO authenticated/);
 });
 
-test('preserves the server-owned auth.users provisioning trigger as a narrow exception', () => {
-  assert.match(doc, /auth\.users AFTER INSERT provisioning behavior/);
-  assert.match(doc, /SECURITY DEFINER trigger function is owned by the database owner/);
-  assert.match(doc, /raw_user_meta_data must never determine authorization role/);
+test("SECURITY DEFINER signup trigger survives direct DML revocation", () => {
+  assert.match(fixture, /FUNCTION public\.v67_handle_new_user\(\)[\s\S]*SECURITY DEFINER/);
+  assert.match(fixture, /ALTER FUNCTION public\.v67_handle_new_user\(\) OWNER TO postgres/);
+  assert.match(assertions, /signup provisioning failed/);
+  assert.match(assertions, /invalid metadata role did not fall back to member/);
 });
 
-test('requires caller identity preservation and no service-role actor impersonation', () => {
-  assert.match(doc, /caller-identity-preserving command/);
-  assert.match(doc, /command must see the end-user JWT so auth\.uid\(\) identifies the real actor/);
-  assert.match(doc, /do not let a service-role JWT impersonate the acting staff member/);
+test("narrow command derives actor from auth.uid and is not executable by service role", () => {
+  assert.match(fixture, /actor uuid := auth\.uid\(\)/);
+  assert.match(fixture, /REVOKE ALL ON FUNCTION public\.v10330_transition_profile[\s\S]*FROM PUBLIC, anon, service_role/);
+  assert.match(fixture, /GRANT EXECUTE ON FUNCTION public\.v10330_transition_profile[\s\S]*TO authenticated/);
+  assert.match(assertions, /audit actor attribution failed/);
 });
 
-test('requires atomic lock, last-admin guard, idempotency, and transactional audit', () => {
-  for (const phrase of [
-    'global roster advisory lock',
-    'at least one active Admin',
-    'profile mutation, idempotency operation record, and audit event in one transaction',
-    'Any audit failure rolls back the profile change',
-    'exact idempotent replay'
-  ]) assert.ok(doc.includes(phrase), phrase);
+test("direct authenticated and service-role writes are denied while command works", () => {
+  assert.match(assertions, /authenticated direct INSERT unexpectedly succeeded/);
+  assert.match(assertions, /authenticated direct UPDATE unexpectedly succeeded/);
+  assert.match(assertions, /authenticated direct DELETE unexpectedly succeeded/);
+  assert.match(assertions, /service_role direct UPDATE unexpectedly succeeded/);
+  assert.match(assertions, /verified role change/);
 });
 
-test('requires disposable negative tests and explicit production release approval', () => {
-  for (const phrase of [
-    'Admin direct INSERT/UPDATE/DELETE denied',
-    'Auth user creation still provisions one member profile',
-    'Injected audit failure rolls back profile mutation and operation ledger',
-    'No Production migration',
-    'User explicitly approves the exact Production migration/deployment'
-  ]) assert.ok(doc.includes(phrase), phrase);
+test("last active Admin invariant and release caveat remain explicit", () => {
+  assert.match(fixture, /last_active_admin/);
+  assert.match(assertions, /last active Admin demotion unexpectedly succeeded/);
+  assert.match(doc, /No Production migration/);
+  assert.match(doc, /disposable PostgreSQL 17 fixture/);
 });
