@@ -20,7 +20,7 @@ test("one shared roster lock prevents disjoint-row demotion races", () => {
 test("all state-changing paths must share the lock and network calls stay outside it", () => {
   assert.match(doc, /Every command that can promote, demote, or deactivate an Admin must acquire the same lock/);
   assert.match(doc, /do not call Auth Admin APIs or network services while holding the lock/);
-  assert.match(doc, /alternate writers/);
+  assert.match(doc, /alternate Edge Function writers/);
 });
 
 test("concurrency matrix covers two-admin race, single-admin denial, promotions and replay", () => {
