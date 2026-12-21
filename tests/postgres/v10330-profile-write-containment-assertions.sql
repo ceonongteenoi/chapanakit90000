@@ -47,15 +47,16 @@ BEGIN
 END $$;
 RESET ROLE;
 
--- Last active Admin remains protected; only the remaining active Admin may not demote itself.
+-- First remove the second Admin while the first remains active, then prove the sole Admin cannot demote itself.
 BEGIN;
-SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000003002',true);
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000003001',true);
 SET LOCAL ROLE authenticated;
+SELECT public.v10330_transition_profile('00000000-0000-0000-0000-000000003002','registrar',true,'remove second admin','v10330-key-02');
 DO $$
 BEGIN
   BEGIN
     PERFORM public.v10330_transition_profile(
-      '00000000-0000-0000-0000-000000003002','registrar',true,'last admin check','v10330-key-02'
+      '00000000-0000-0000-0000-000000003001','registrar',true,'last admin check','v10330-key-03'
     );
     RAISE EXCEPTION 'last active Admin demotion unexpectedly succeeded';
   EXCEPTION WHEN OTHERS THEN
