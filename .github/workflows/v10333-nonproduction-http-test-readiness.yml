@@ -1,0 +1,18 @@
+name: V103.33 Non-Production HTTP Test Readiness
+on:
+  push:
+    branches:
+      - planning/v10333-nonproduction-http-test-readiness
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate non-production target safety gates
+        run: node --test tests/v10333-nonproduction-http-test-readiness.test.mjs
