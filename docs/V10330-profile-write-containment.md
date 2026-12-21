@@ -75,7 +75,7 @@ Use synthetic users and a disposable PostgreSQL 17 fixture only; never point the
 - Approved atomic command succeeds for active authorized Admin and records actor from auth.uid().
 - Non-Admin, inactive Admin, missing JWT, spoofed actor, unknown capability, ambiguous target, invalid fields, and stale version are rejected.
 - Last active Admin demotion, deactivation, and deletion rejected.
-- Two concurrent Admin demotions/deactivations serialize; exactly one may proceed if it would otherwise leave zero Admins.
+- Two concurrent Admin self-demotions run in separate PostgreSQL sessions against a fresh disposable database; the shared advisory lock serializes them, the first commits, the second is rejected with `last_active_admin`, and exactly one active Admin remains.
 - Idempotent exact replay returns original result; changed actor/payload is rejected.
 - Injected audit failure rolls back profile mutation and operation ledger.
 - Auth user creation still provisions one member profile; duplicate provisioning is harmless; invalid app_metadata role falls back to member.
