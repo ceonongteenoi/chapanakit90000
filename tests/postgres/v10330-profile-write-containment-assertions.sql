@@ -31,7 +31,7 @@ BEGIN
     RAISE EXCEPTION 'authenticated direct DELETE unexpectedly succeeded';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   PERFORM public.v10330_transition_profile(
-    '00000000-0000-0000-0000-000000003003','registrar',true,'verified role change','v10330-key-01'
+    '00000000-0000-0000-0000-000000003004','registrar',true,'verified role change','v10330-key-01'
   );
 END $$;
 COMMIT;
@@ -70,6 +70,6 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.staff_role_audit
     WHERE actor_id='00000000-0000-0000-0000-000000003001'
-      AND target_id='00000000-0000-0000-0000-000000003003'
+      AND target_id='00000000-0000-0000-0000-000000003004'
   ) THEN RAISE EXCEPTION 'audit actor attribution failed'; END IF;
 END $$;
