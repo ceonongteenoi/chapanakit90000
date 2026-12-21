@@ -44,8 +44,8 @@ test("last active Admin invariant and release caveat remain explicit", () => {
 
 
 test("RLS policies use a non-recursive current-actor helper", () => {
-  assert.match(fixture, /FUNCTION public\\.v10330_is_current_actor_active_admin\\(\\)[\\s\\S]*SECURITY DEFINER/);
-  assert.match(fixture, /ALTER FUNCTION public\\.v10330_is_current_actor_active_admin\\(\\) OWNER TO postgres/);
-  assert.match(fixture, /USING \\(user_id = auth\\.uid\\(\\) OR public\\.v10330_is_current_actor_active_admin\\(\\)\\)/);
-  assert.doesNotMatch(fixture, /CREATE POLICY v67_profiles_read[\\s\\S]*?SELECT 1 FROM public\\.v67_profiles actor/);
+  assert.match(fixture, /FUNCTION public\.v10330_is_current_actor_active_admin\(\)[\s\S]*SECURITY DEFINER/);
+  assert.match(fixture, /ALTER FUNCTION public\.v10330_is_current_actor_active_admin\(\) OWNER TO postgres/);
+  assert.match(fixture, /USING \(user_id = auth\.uid\(\) OR public\.v10330_is_current_actor_active_admin\(\)\)/);
+  assert.doesNotMatch(fixture, /CREATE POLICY v67_profiles_read[\s\S]*?SELECT 1 FROM public\.v67_profiles actor/);
 });
