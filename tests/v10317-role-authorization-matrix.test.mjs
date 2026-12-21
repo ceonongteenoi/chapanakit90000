@@ -7,7 +7,7 @@ const matrix = await readFile(new URL("docs/V10317-role-authorization-matrix.md"
 
 test("all non-Admin role permissions remain unresolved and deny by default", () => {
   for (const role of ["Executive", "Treasurer", "Registrar", "Collector", "Auditor"]) {
-    assert.match(matrix, new RegExp(String.raw`\\| ${role} \\| U \\|`));
+    assert.ok(matrix.includes(`| ${role} | U |`), `${role} must remain unresolved`);
   }
   assert.match(matrix, /non-Admin staff privileged actions must be denied/);
 });
