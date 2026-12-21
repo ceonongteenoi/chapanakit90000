@@ -1,0 +1,20 @@
+name: V103.30 Profile Write Containment Contract
+
+on:
+  push:
+    branches:
+      - planning/v10330-profile-write-containment
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10330-profile-write-containment.test.mjs
