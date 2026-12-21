@@ -1,0 +1,20 @@
+name: V103.25 Last active Admin transaction safety contract
+on:
+  push:
+    branches:
+      - planning/v10325-last-admin-transaction-safety
+    paths:
+      - "docs/V10325-last-admin-transaction-safety.md"
+      - "tests/v10325-last-admin-transaction-safety.test.mjs"
+      - ".github/workflows/v10325-last-admin-transaction-safety.yml"
+permissions:
+  contents: read
+jobs:
+  design-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10325-last-admin-transaction-safety.test.mjs
