@@ -49,3 +49,11 @@ test("RLS policies use a non-recursive current-actor helper", () => {
   assert.match(fixture, /USING \(user_id = auth\.uid\(\) OR public\.v10330_is_current_actor_active_admin\(\)\)/);
   assert.doesNotMatch(fixture, /CREATE POLICY v67_profiles_read[^;]*SELECT 1 FROM public\\.v67_profiles actor/);
 });
+
+test("idempotency and audit failure rollback are exercised in the disposable database", () => {
+  assert.match(assertions, /idempotent replay did not return original operation/);
+  assert.match(assertions, /idempotency_conflict/);
+  assert.match(assertions, /injected_audit_failure/);
+  assert.match(assertions, /profile mutation survived audit failure/);
+  assert.match(assertions, /operation ledger row survived audit failure/);
+});
