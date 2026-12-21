@@ -1,0 +1,26 @@
+name: V103.24 Legacy Admin endpoint containment contract
+on:
+  push:
+    branches:
+      - planning/v10324-legacy-admin-endpoint-containment
+    paths:
+      - "docs/V10324-legacy-admin-endpoint-containment.md"
+      - "docs/V10324.01-live-source-capture-and-canonical-admin-guard-patch.md"
+      - "docs/V10324.02-legacy-endpoint-retirement-and-canonical-route.md"
+      - "tests/v10324-legacy-admin-endpoint-containment.test.mjs"
+      - "tests/v10324-legacy-admin-canonical-guard.test.mjs"
+      - "supabase/functions/admin-users/index.ts"
+      - "supabase/functions/staff-admin/index.ts"
+      - "supabase/deployed-source-snapshots/2026-12-21/**"
+      - ".github/workflows/v10324-legacy-admin-endpoint-containment.yml"
+permissions:
+  contents: read
+jobs:
+  static-containment-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10324-legacy-admin-endpoint-containment.test.mjs tests/v10324-legacy-admin-canonical-guard.test.mjs
