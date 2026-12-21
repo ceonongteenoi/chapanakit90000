@@ -30,7 +30,8 @@ test("v70-sync source still exposes generic application insert/update allowlist"
 });
 
 test("application-read uses caller JWT and keeps raw application payload out of projection", () => {
-  assert.match(appRead, /clientFactory\(url, publicKey, \{/);\n  assert.match(appRead, /global: \{ headers: \{ Authorization: `Bearer \\${token}` \} \}/);
+  assert.match(appRead, /clientFactory\(url, publicKey, \{/);
+  assert.match(appRead, /global: \{ headers: \{ Authorization: `Bearer \\${token}` \} \}/);
   assert.match(appRead, /Authorization: `Bearer \$\{token\}`/);
   assert.match(appRead, /DETAIL_READ_ROLES = new Set\(\["admin", "registrar"\]\)/);
   assert.match(appRead, /hasApplicationReadPermission\(profile\)/);
