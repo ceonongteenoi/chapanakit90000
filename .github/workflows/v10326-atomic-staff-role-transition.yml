@@ -1,0 +1,20 @@
+name: V103.26 Atomic staff role transition contract
+on:
+  push:
+    branches:
+      - planning/v10326-atomic-staff-role-transition
+    paths:
+      - "docs/V10326-atomic-staff-role-transition.md"
+      - "tests/v10326-atomic-staff-role-transition.test.mjs"
+      - ".github/workflows/v10326-atomic-staff-role-transition.yml"
+permissions:
+  contents: read
+jobs:
+  design-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10326-atomic-staff-role-transition.test.mjs
