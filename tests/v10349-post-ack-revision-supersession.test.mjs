@@ -8,7 +8,7 @@ function ackRevision(job,provider,canonical){
  if(canonical.revision===job.revision) return {status:'acknowledged_revision',revision:job.revision,globally_current:true};
  return {status:'acknowledged_superseded_revision',revision:job.revision,latestRevision:canonical.revision,globally_current:false};
 }
-function nextJob(existing,canonical){const rev=canonical.revision;if(existing.some(x=>x.revision===rev))return existing;return [...existing,{revision:rev,status:'pending'}];}
+function nextJob(existing,canonical){const rev=canonical.revision;if(!Number.isSafeInteger(rev)||rev<1)throw Error('invalid_revision');if(existing.some(x=>x.revision===rev))return existing;if(existing.some(x=>Number.isSafeInteger(x.revision)&&x.revision>rev))return existing;return [...existing,{revision:rev,status:'pending'}];}
 test('exact provider and canonical revision acknowledges current revision',()=>assert.deepEqual(ackRevision({revision:7},{revision:7},{revision:7}),{status:'acknowledged_revision',revision:7,globally_current:true}));
 test('canonical advances after provider write; old job is acknowledged only as superseded',()=>assert.deepEqual(ackRevision({revision:7},{revision:7},{revision:8}),{status:'acknowledged_superseded_revision',revision:7,latestRevision:8,globally_current:false}));
 test('superseded acknowledgement must not be reported as globally current',()=>assert.equal(ackRevision({revision:7},{revision:7},{revision:8}).globally_current,false));
