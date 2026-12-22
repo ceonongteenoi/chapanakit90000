@@ -1,0 +1,21 @@
+name: V103.44 Worker crash-recovery contract
+on:
+  push:
+    branches:
+      - test/v10344-worker-crash-recovery-contract
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'tests/v10344-worker-crash-recovery-contract.test.mjs'
+      - 'docs/V10344-worker-crash-recovery-contract.md'
+      - '.github/workflows/v10344-worker-crash-recovery-contract.yml'
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10344-worker-crash-recovery-contract.test.mjs
