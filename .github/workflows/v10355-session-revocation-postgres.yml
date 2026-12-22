@@ -1,0 +1,47 @@
+name: V103.55 PostgreSQL session revocation
+on:
+  push:
+    branches: [test/v10355-postgres-session-revocation]
+    paths:
+      - 'tests/postgres/v10355-session-revocation-fixture.sql'
+      - 'tests/run-v10355-session-revocation-postgres.sh'
+      - 'tests/v10355-session-revocation-postgres.test.mjs'
+      - '.github/workflows/v10355-session-revocation-postgres.yml'
+  pull_request:
+    paths:
+      - 'tests/postgres/v10355-session-revocation-fixture.sql'
+      - 'tests/run-v10355-session-revocation-postgres.sh'
+      - 'tests/v10355-session-revocation-postgres.test.mjs'
+      - '.github/workflows/v10355-session-revocation-postgres.yml'
+jobs:
+  postgres-session-revocation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: session_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d session_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: session_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run source contract tests
+        run: node --test tests/v10355-session-revocation-postgres.test.mjs
+      - name: Run PostgreSQL session revocation tests
+        run: bash tests/run-v10355-session-revocation-postgres.sh
