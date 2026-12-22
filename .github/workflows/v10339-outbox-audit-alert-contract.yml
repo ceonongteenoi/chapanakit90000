@@ -1,0 +1,16 @@
+name: V103.39 Outbox audit alert contract
+on:
+  push:
+    branches: [test/v10339-outbox-audit-alert-contract]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/v10339-outbox-audit-alert-contract.test.mjs
