@@ -1,0 +1,14 @@
+name: V103.48 Canonical recheck before acknowledgement
+on:
+  push:
+    branches:
+      - test/v10348-canonical-recheck-before-ack
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10348-canonical-recheck-before-ack.test.mjs
