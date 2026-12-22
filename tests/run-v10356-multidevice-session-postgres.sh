@@ -5,7 +5,7 @@ export PGPORT="${PGPORT:-5432}"
 psql -v ON_ERROR_STOP=1 -f tests/postgres/v10356-multidevice-session-fixture.sql
 psql -v ON_ERROR_STOP=1 <<'SQL'
 INSERT INTO v10356_fixture.profiles(subject_id) VALUES ('member-1');
-INSERT INTO v10356_fixture.sessions(session_id,subject_id,device_id,session_version,expires_at)
+INSERT INTO v10356_fixture.sessions(session_id,subject_id,device_id,session_version,expires_at,revoked_at)
 VALUES
  ('session-a','member-1','phone',1,clock_timestamp()+interval '1 hour'),
  ('session-b','member-1','tablet',1,clock_timestamp()+interval '1 hour'),
