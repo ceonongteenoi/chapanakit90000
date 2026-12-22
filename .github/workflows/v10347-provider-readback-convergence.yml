@@ -1,0 +1,14 @@
+name: V103.47 Provider read-back convergence contract
+on:
+  push:
+    branches:
+      - test/v10347-provider-readback-convergence
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10347-provider-readback-convergence.test.mjs
