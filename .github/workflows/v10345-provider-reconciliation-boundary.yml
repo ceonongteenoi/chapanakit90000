@@ -1,0 +1,21 @@
+name: V103.45 Provider reconciliation boundary contract
+on:
+  push:
+    branches:
+      - test/v10345-provider-reconciliation-boundary
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'tests/v10345-provider-reconciliation-boundary.test.mjs'
+      - 'docs/V10345-provider-reconciliation-boundary.md'
+      - '.github/workflows/v10345-provider-reconciliation-boundary.yml'
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10345-provider-reconciliation-boundary.test.mjs

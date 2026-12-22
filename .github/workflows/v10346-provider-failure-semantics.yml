@@ -1,0 +1,21 @@
+name: V103.46 Provider failure semantics contract
+on:
+  push:
+    branches:
+      - test/v10346-provider-failure-semantics
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'tests/v10346-provider-failure-semantics.test.mjs'
+      - 'docs/V10346-provider-failure-semantics.md'
+      - '.github/workflows/v10346-provider-failure-semantics.yml'
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10346-provider-failure-semantics.test.mjs
