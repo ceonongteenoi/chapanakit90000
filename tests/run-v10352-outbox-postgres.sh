@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "\${PGHOST:?PGHOST required}"; : "\${PGUSER:?PGUSER required}"; : "\${PGPASSWORD:?PGPASSWORD required}"; : "\${PGDATABASE:?PGDATABASE required}"
-export PGPORT="\${PGPORT:-5432}"
+: "${PGHOST:?PGHOST required}"; : "${PGUSER:?PGUSER required}"; : "${PGPASSWORD:?PGPASSWORD required}"; : "${PGDATABASE:?PGDATABASE required}"
+export PGPORT="${PGPORT:-5432}"
 psql -v ON_ERROR_STOP=1 -f tests/postgres/v10352-outbox-fixture.sql
 psql -v ON_ERROR_STOP=1 -c "SELECT v10352_fixture.enqueue('subject-a',1,'auth'),v10352_fixture.enqueue('subject-b',1,'auth'),v10352_fixture.enqueue('subject-a',1,'notice'),v10352_fixture.enqueue('subject-a',1,'auth');"
 count="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM v10352_fixture.outbox;")"
