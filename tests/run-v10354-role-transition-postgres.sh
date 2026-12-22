@@ -28,6 +28,10 @@ last_revision="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT revision FROM v10354_fix
 last_audit="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM v10354_fixture.role_audit WHERE subject_id='last-admin';")"
 [[ "$last_role" = "admin" && "$last_revision" = "1" && "$last_audit" = "0" ]] || { cat /tmp/v10354-last-admin.log; echo "Last-admin rejection left partial state" >&2; exit 1; }
 
+# Remove the isolated last-admin fixture from the next race scenario so the
+# two race subjects are the only active administrators in that scenario.
+psql -v ON_ERROR_STOP=1 -c "UPDATE v10354_fixture.profiles SET is_active=false WHERE subject_id='last-admin';"
+
 # Concurrent attempts to demote two admins: serialization must allow exactly one.
 psql -v ON_ERROR_STOP=1 -c "INSERT INTO v10354_fixture.profiles VALUES ('admin-a','admin',true,1),('admin-b','admin',true,1);"
 psql -v ON_ERROR_STOP=1 -c "SELECT v10354_fixture.apply_role_transition('admin-a',2,'staff','root-actor');" >/tmp/v10354-race-a.log 2>&1 &
