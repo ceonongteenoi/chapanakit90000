@@ -1,0 +1,14 @@
+name: V103.50 Durable outbox recovery
+on:
+  push:
+    branches:
+      - test/v10350-durable-outbox-recovery
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10350-durable-outbox-recovery.test.mjs
