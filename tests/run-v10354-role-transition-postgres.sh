@@ -34,9 +34,11 @@ psql -v ON_ERROR_STOP=1 -c "SELECT v10354_fixture.apply_role_transition('admin-a
 pa=$!
 psql -v ON_ERROR_STOP=1 -c "SELECT v10354_fixture.apply_role_transition('admin-b',2,'staff','root-actor');" >/tmp/v10354-race-b.log 2>&1 &
 pb=$!
-wait "$pa"
-if wait "$pb"; then
-  echo "Both concurrent admin demotions succeeded; last-admin guard failed" >&2; exit 1
+if wait "$pa"; then status_a=0; else status_a=1; fi
+if wait "$pb"; then status_b=0; else status_b=1; fi
+if [[ "$status_a" -eq "$status_b" ]]; then
+  cat /tmp/v10354-race-a.log /tmp/v10354-race-b.log
+  echo "Expected exactly one concurrent admin demotion to succeed" >&2; exit 1
 fi
 active_admins="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM v10354_fixture.profiles WHERE role_name='admin' AND is_active=true;")"
 race_audit="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM v10354_fixture.role_audit WHERE subject_id IN ('admin-a','admin-b');")"
