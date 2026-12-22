@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 function setup(){
- return {canonical:{role:'member',active:true,revision:1},provider:{role:'member',active:true,revision:1},job:{state:'pending',lease:null,attempts:0,nextAt:0,revision:1},audit:[],providerCalls:[]};
+ return {canonical:{role:'member',active:true,revision:1},provider:{role:'member',active:true,revision:0},job:{state:'pending',lease:null,attempts:0,nextAt:0,revision:1},audit:[],providerCalls:[]};
 }
 function claim(s,worker,now,ttl=10){
  if(s.job.state==='completed'||s.job.state==='dead'||s.job.nextAt>now) return null;
