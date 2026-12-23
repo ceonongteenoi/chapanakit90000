@@ -18,6 +18,9 @@ on:
       - "supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql"
       - "supabase/migrations/20261220133000_v10163_admin_correction_idempotency.sql"
       - "supabase/migrations/20261220150000_v10165_revoke_legacy_admin_correction_service_role.sql"
+      - "supabase/migrations/20261223120000_v10360_treasurer_fund_assignments.sql"
+      - "tests/v10360-treasurer-fund-assignments.test.mjs"
+      - "tests/postgres/v10360-treasurer-fund-assignments.sql"
       - "tests/v10163-admin-correction-idempotency.test.mjs"
       - "tests/postgres/v10163-admin-correction-idempotency.sql"
       - "tests/postgres/v10165-legacy-rpc-privilege.sql"
@@ -145,6 +148,8 @@ jobs:
             supabase/migrations/20261220120000_v10160_nonforgeable_member_fund_correction.sql \
             supabase/migrations/20261220133000_v10163_admin_correction_idempotency.sql \
             supabase/migrations/20261220150000_v10165_revoke_legacy_admin_correction_service_role.sql \
+            supabase/migrations/20261223120000_v10360_treasurer_fund_assignments.sql \
+            tests/postgres/v10360-treasurer-fund-assignments.sql \
             tests/postgres/v10163-admin-correction-idempotency.sql \
             tests/postgres/v10163-admin-correction-concurrent.sql \
             tests/postgres/v10163-admin-correction-conflict-concurrent.sql \
@@ -366,6 +371,16 @@ jobs:
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261220150000_v10165_revoke_legacy_admin_correction_service_role.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10165-legacy-rpc-privilege.sql
+
+      - name: Verify V103.60 Treasurer assignment migration contract
+        run: node --test tests/v10360-treasurer-fund-assignments.test.mjs
+
+      - name: Apply V103.60 and verify Treasurer assignment isolation in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261223120000_v10360_treasurer_fund_assignments.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10360-treasurer-fund-assignments.sql
 
       - name: Verify concurrent V101.63 same-key correction replay
         run: |
