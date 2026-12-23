@@ -21,6 +21,9 @@ on:
       - "supabase/migrations/20261223120000_v10360_treasurer_fund_assignments.sql"
       - "supabase/migrations/20261223140000_v10366_application_fund_links.sql"
       - "supabase/migrations/20261223150000_v10367_document_fund_scope.sql"
+      - "supabase/functions/application-document-upload/index.ts"
+      - "tests/v10368-application-document-upload.test.mjs"
+      - "docs/V10368-application-document-upload-api-candidate.md"
       - "tests/v10367-document-fund-scope.test.mjs"
       - "tests/postgres/v10367-document-fund-scope-fixture.sql"
       - "tests/postgres/v10367-document-fund-scope.sql"
@@ -200,6 +203,9 @@ jobs:
 
       - name: Verify V103.67 document fund scope contract
         run: node --test tests/v10367-document-fund-scope.test.mjs
+
+      - name: Verify V103.68 application document upload API contract
+        run: node --test tests/v10368-application-document-upload.test.mjs
 
       - name: Verify static member-fund policy contract
         run: node --test tests/v101-member-fund-rls-scope-contract.test.mjs
