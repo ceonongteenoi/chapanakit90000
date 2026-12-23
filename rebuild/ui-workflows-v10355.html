@@ -35,8 +35,9 @@ function render(key){const s=screens[key];document.getElementById("crumb").textC
 document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.screen)));
 document.getElementById("menu").addEventListener("click",()=>document.getElementById("side").classList.toggle("open"));
 document.getElementById("primary").addEventListener("click",()=>alert("ฟังก์ชันนี้ยังปิดอยู่ใน UI Preview และไม่มีการบันทึกข้อมูล"));
-document.getElementById("screen").addEventListener("input",e=>{if(e.target.id==="q"){const q=e.target.value.toLowerCase();document.querySelectorAll("#memberRows tr").forEach(r=>r.classList.toggle("hidden",!r.dataset.search.toLowerCase().includes(q)));}});
-document.getElementById("screen").addEventListener("change",()=>{const f=document.getElementById("fundFilter")?.value||"",s=document.getElementById("stateFilter")?.value||"";document.querySelectorAll("#memberRows tr").forEach(r=>r.classList.toggle("hidden",!!((f&&r.dataset.fund!==f)||(s&&r.dataset.state!==s))));});
+function applyMemberFilters(){const q=(document.getElementById("q")?.value||"").trim().toLowerCase();const f=document.getElementById("fundFilter")?.value||"";const s=document.getElementById("stateFilter")?.value||"";document.querySelectorAll("#memberRows tr").forEach(r=>{const matchesQuery=!q||r.dataset.search.toLowerCase().includes(q);const matchesFund=!f||r.dataset.fund===f;const matchesState=!s||r.dataset.state===s;r.classList.toggle("hidden",!(matchesQuery&&matchesFund&&matchesState));});}
+document.getElementById("screen").addEventListener("input",e=>{if(e.target.id==="q")applyMemberFilters();});
+document.getElementById("screen").addEventListener("change",e=>{if(["fundFilter","stateFilter"].includes(e.target.id))applyMemberFilters();});
 document.getElementById("screen").addEventListener("click",e=>{const d=e.target.closest("[data-detail]");if(d){const m=sampleMembers[Number(d.dataset.detail)];document.getElementById("memberInfo").textContent=m.n+" · "+m.id+" · "+m.tambon+" · "+m.fund;document.getElementById("memberDetail").classList.add("open");}const o=e.target.closest("[data-open]");if(o)document.getElementById(o.dataset.open).classList.toggle("open");});
 render("members");
 </script></body></html>
