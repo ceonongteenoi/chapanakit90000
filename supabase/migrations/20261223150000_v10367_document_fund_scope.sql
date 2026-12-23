@@ -236,6 +236,11 @@ begin
     return false;
   end if;
 
+  -- Preserve the existing global Admin/Auditor review path, including orphan remediation.
+  if private.v67_profile_role() in ('admin','auditor') then
+    return true;
+  end if;
+
   select count(*) into v_count
   from public.v67_documents d
   where d.storage_bucket = p_bucket and d.storage_path = p_path;
@@ -247,15 +252,6 @@ begin
   from public.v67_documents d
   where d.storage_bucket = p_bucket and d.storage_path = p_path
   limit 1;
-
-  if private.v67_profile_role() in ('admin','auditor') then
-    return true;
-  end if;
-
-  if v_doc.member_id is not null
-     and v_doc.member_id = private.v67_profile_member() then
-    return true;
-  end if;
 
   if private.v67_profile_role() = 'registrar'
      and private.v67_has_permission('documents.read')
