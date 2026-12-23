@@ -55,6 +55,8 @@ const classes = {
     "20261220150000_v10165_revoke_legacy_admin_correction_service_role.sql",
     // V103.60 adds explicit per-user Treasurer fund assignments and scoped policies.
     "20261223120000_v10360_treasurer_fund_assignments.sql",
+    // V103.66 is a server-only application-to-fund junction candidate with exact-key backfill and quarantine.
+    "20261223140000_v10366_application_fund_links.sql",
   ],
   reference_seed: ["20261129150434_v67_core_schema_and_rls.sql"],
   seed_data: ["20261129150514_v67_seed_funds_profiles_and_indexes.sql"],
@@ -77,7 +79,7 @@ const blocked = [
 ];
 
 test("all repository SQL migrations are explicitly classified exactly once", () => {
-  assert.equal(files.length, 51, "migration count changed; review and update this inventory");
+  assert.equal(files.length, 52, "migration count changed; review and update this inventory");
   assert.equal(unique.size, flattened.length, "a migration appears in multiple classes");
   assert.deepEqual([...files].sort(), [...flattened].sort(), "unclassified or stale migration inventory");
 });
