@@ -15,6 +15,17 @@ where not exists (
   select 1 from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-3'
 );
 
+-- Second synthetic Treasurer in BanLao verifies many-Treasurers-per-fund behavior.
+insert into auth.users (id, raw_app_meta_data, raw_user_meta_data)
+values (
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  '{"app_role":"treasurer"}',
+  '{"display_name":"V103.60 Second BanLao Treasurer"}'
+);
+update public.v67_profiles
+set tambon_id=(select id from public.v67_tambons where code='BAN_LAO')
+where user_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+
 -- Admin can assign an active Treasurer to a same-tambon active non-central fund.
 begin;
 set local role authenticated;
@@ -46,6 +57,32 @@ begin
 end
 $test$;
 commit;
+
+-- A second active Treasurer in the same tambon may be assigned to the same fund.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+select public.v67_admin_assign_treasurer_fund(
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO'),
+  'Second Treasurer assigned to same local fund'
+);
+commit;
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', true);
+do $test$
+begin
+  if not private.v67_treasurer_has_fund_access(
+    (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO'),
+    'funds.read'
+  ) then
+    raise exception 'Second same-tambon Treasurer should access the shared assigned fund';
+  end if;
+end
+$test$;
+rollback;
 
 -- Assignment creation is recorded by the existing immutable row-audit chain.
 do $test$
