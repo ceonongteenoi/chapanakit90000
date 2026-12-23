@@ -1,6 +1,11 @@
 -- V103.66 candidate: normalize the many-to-many fund selection on an application.
 -- This migration is intentionally isolated on a feature branch; it is not applied to Production.
 -- Fund identity is resolved only by exact legacy_id or fund_code matches. No tambon/name inference.
+-- Application eligibility is explicit in the database; the collection-only legacy fund F5 is disabled.
+
+alter table public.v67_funds
+  add column if not exists accepts_applications boolean not null default true;
+update public.v67_funds set accepts_applications = false where legacy_id = 'F5';
 
 create table if not exists public.v67_application_funds (
   application_id uuid not null references public.v67_applications(id) on delete cascade,
@@ -17,7 +22,7 @@ create table if not exists public.v67_application_fund_mapping_issues (
   id uuid primary key default gen_random_uuid(),
   application_id uuid not null references public.v67_applications(id) on delete cascade,
   source_fund_key text,
-  issue_code text not null check (issue_code in ('unmapped_fund_key','ambiguous_fund_key','malformed_fund_list','malformed_fund_key')),
+  issue_code text not null check (issue_code in ('unmapped_fund_key','ambiguous_fund_key','malformed_fund_list','malformed_fund_key','fund_not_application_eligible')),
   detected_at timestamptz not null default now()
 );
 
@@ -50,8 +55,9 @@ with source_items as (
   select
     s.application_id,
     s.source_fund_key,
-    count(distinct f.id) as candidate_count,
-    (array_agg(distinct f.id order by f.id))[1] as candidate_fund_id
+    count(distinct f.id) as matched_count,
+    count(distinct f.id) filter (where f.accepts_applications) as eligible_count,
+    (array_agg(distinct f.id order by f.id) filter (where f.accepts_applications))[1] as candidate_fund_id
   from (select distinct application_id, source_fund_key from source_items) s
   left join public.v67_funds f
     on f.legacy_id = s.source_fund_key
@@ -61,7 +67,7 @@ with source_items as (
 insert into public.v67_application_funds(application_id, fund_id, source_fund_key)
 select application_id, candidate_fund_id, source_fund_key
 from candidates
-where candidate_count = 1
+where matched_count = 1 and eligible_count = 1
 on conflict (application_id, fund_id) do nothing;
 
 with source_items as (
@@ -76,7 +82,8 @@ with source_items as (
   select
     s.application_id,
     s.source_fund_key,
-    count(distinct f.id) as candidate_count
+    count(distinct f.id) as matched_count,
+    count(distinct f.id) filter (where f.accepts_applications) as eligible_count
   from (select distinct application_id, source_fund_key from source_items) s
   left join public.v67_funds f
     on f.legacy_id = s.source_fund_key
@@ -85,9 +92,11 @@ with source_items as (
 )
 insert into public.v67_application_fund_mapping_issues(application_id, source_fund_key, issue_code)
 select application_id, source_fund_key,
-       case when candidate_count = 0 then 'unmapped_fund_key' else 'ambiguous_fund_key' end
+       case when matched_count = 0 then 'unmapped_fund_key'
+            when matched_count = 1 and eligible_count = 0 then 'fund_not_application_eligible'
+            else 'ambiguous_fund_key' end
 from candidates
-where candidate_count <> 1
+where matched_count <> 1 or eligible_count <> 1
 on conflict do nothing;
 
 insert into public.v67_application_fund_mapping_issues(application_id, source_fund_key, issue_code)
