@@ -86,6 +86,7 @@ begin
   end if;
   if private.v67_treasurer_has_fund_access(v_cross_tambon, 'payments.read') then
     raise exception 'Cross-tambon fund must be denied';
+  end if;
 
   select count(*) into v_funds from public.v67_funds;
   if v_funds <> 1 then
