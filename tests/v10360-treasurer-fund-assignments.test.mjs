@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const migration = await readFile(new URL("../supabase/migrations/20261223120000_v10360_treasurer_fund_assignments.sql", import.meta.url), "utf8");
+const app = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
 test("assignment storage is private, audited, and one-active-per-user-fund", () => {
   assert.match(migration, /create table if not exists private\.v67_user_fund_assignments/i);
@@ -69,4 +70,16 @@ test("Storage, Auth, and payment-proof authorization are not changed", () => {
   assert.doesNotMatch(migration, /storage\.objects/i);
   assert.doesNotMatch(migration, /auth\.users/i);
   assert.doesNotMatch(migration, /payment_proofs?/i);
+});
+
+test("Admin UI loads Treasurer assignments through the gated RPC and uses server-side grant/revoke RPCs", () => {
+  assert.match(app, /มอบหมายกองทุน Treasurer/);
+  assert.match(app, /v67_admin_list_treasurer_fund_assignments/);
+  assert.match(app, /v67_admin_assign_treasurer_fund/);
+  assert.match(app, /v67_admin_revoke_treasurer_fund/);
+  assert.match(app, /data-form="taAssign"/);
+  assert.match(app, /data-form="taRevoke"/);
+  assert.match(app, /function taRender/);
+  assert.match(app, /u\.role==='treasurer'&&u\.active/);
+  assert.match(app, /fund\.is_central/);
 });
