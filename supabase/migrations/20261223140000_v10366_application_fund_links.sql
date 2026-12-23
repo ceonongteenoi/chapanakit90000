@@ -41,9 +41,11 @@ grant all on public.v67_application_funds, public.v67_application_fund_mapping_i
 with source_items as (
   select a.id as application_id, item.value #>> '{}' as source_fund_key
   from public.v67_applications a
-  cross join lateral jsonb_array_elements(a.applicant_data -> 'funds') as item(value)
-  where jsonb_typeof(a.applicant_data -> 'funds') = 'array'
-    and jsonb_typeof(item.value) = 'string'
+  cross join lateral jsonb_array_elements(
+    case when jsonb_typeof(a.applicant_data -> 'funds') = 'array'
+      then a.applicant_data -> 'funds' else '[]'::jsonb end
+  ) as item(value)
+  where jsonb_typeof(item.value) = 'string'
 ), candidates as (
   select
     s.application_id,
@@ -65,9 +67,11 @@ on conflict (application_id, fund_id) do nothing;
 with source_items as (
   select a.id as application_id, item.value #>> '{}' as source_fund_key
   from public.v67_applications a
-  cross join lateral jsonb_array_elements(a.applicant_data -> 'funds') as item(value)
-  where jsonb_typeof(a.applicant_data -> 'funds') = 'array'
-    and jsonb_typeof(item.value) = 'string'
+  cross join lateral jsonb_array_elements(
+    case when jsonb_typeof(a.applicant_data -> 'funds') = 'array'
+      then a.applicant_data -> 'funds' else '[]'::jsonb end
+  ) as item(value)
+  where jsonb_typeof(item.value) = 'string'
 ), candidates as (
   select
     s.application_id,
