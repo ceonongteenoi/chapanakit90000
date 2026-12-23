@@ -28,6 +28,9 @@ test("Treasurer document visibility requires a linked fund and existing assignme
   assert.match(migration, /private\.v67_treasurer_has_fund_access\(/);
   assert.match(migration, /df\.document_id = v_doc\.id/);
   assert.match(migration, /df\.document_id = v67_documents\.id/);
+  assert.match(migration, /v67_application_funds_refresh_document_links/);
+  assert.match(migration, /v67_member_funds_refresh_document_links/);
+  assert.match(migration, /v67_claims_refresh_document_links/);
 });
 
 test("document links and mapping issues are private, RLS enabled, and inaccessible to browser roles", () => {
