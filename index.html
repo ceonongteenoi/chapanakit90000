@@ -5102,13 +5102,32 @@ A.glMake=A.glDemo=A.glWipe=()=>toast('จัดการบัญชีและ
 /* ===== v63.1: จัดการบัญชี Supabase Auth ผ่าน Edge Function admin-users ===== */
 const UA={users:[],busy:false,loaded:false,error:''};
 const TA={assignments:[],funds:[],tambons:[],busy:false,error:'',loaded:false};
+function taEligibleFunds(userId){
+ const user=UA.users.find(u=>u.id===userId);
+ if(!user||user.role!=='treasurer'||!user.active)return [];
+ const tambonId=TA.tambons.find(t=>t.name===user.tambon)?.id;
+ if(!tambonId)return [];
+ return TA.funds.filter(f=>f.tambon_id===tambonId&&f.is_active&&!f.is_central);
+}
+function taUpdateFundOptions(userId){
+ const select=$('#taFund');if(!select)return;
+ const current=select.value,funds=taEligibleFunds(userId);
+ const tambons=new Map(TA.tambons.map(t=>[t.id,t.name]));
+ const label=f=>[f.name||'กองทุนไม่ระบุชื่อ',f.fund_code||'',tambons.get(f.tambon_id)||'ไม่ระบุตำบล'].filter(Boolean).join(' · ');
+ select.innerHTML=funds.map(f=>'<option value="'+esc(f.id)+'">'+esc(label(f))+'</option>').join('');
+ if(funds.some(f=>f.id===current))select.value=current;
+ const submit=$('#taAssignForm button[type="submit"]');if(submit)submit.disabled=!funds.length;
+ const note=$('#taFundScopeNote');if(note)note.textContent=funds.length?'':'ไม่พบกองทุนที่เปิดใช้งานและไม่ใช่กองทุนกลางในตำบลของ Treasurer ที่เลือก';
+}
+CHG.taUser=el=>taUpdateFundOptions(el.value);
 function taRender(){
  const names=new Map(UA.users.map(u=>[u.id,u.name||u.email||u.id]));
  const tambons=new Map(TA.tambons.map(t=>[t.id,t.name]));
  const fundLabel=f=>[f.name||'กองทุนไม่ระบุชื่อ',f.fund_code||'',tambons.get(f.tambon_id)||'ไม่ระบุตำบล'].filter(Boolean).join(' · ');
  const treasurers=UA.users.filter(u=>u.role==='treasurer'&&u.active);
+ const eligibleFunds=taEligibleFunds(treasurers[0]?.id);
  const userOptions=treasurers.map(u=>'<option value="'+esc(u.id)+'">'+esc((u.name||u.email)+' · '+(u.tambon||'ไม่ระบุตำบล'))+'</option>').join('');
- const fundOptions=TA.funds.map(f=>'<option value="'+esc(f.id)+'">'+esc(fundLabel(f))+'</option>').join('');
+ const fundOptions=eligibleFunds.map(f=>'<option value="'+esc(f.id)+'">'+esc(fundLabel(f))+'</option>').join('');
  if(TA.error)return '<div class="bn warn">'+esc(TA.error)+'</div><button class="btn s" data-act="taLoad">ลองโหลดอีกครั้ง</button>';
  if(TA.busy&&!TA.loaded)return '<div class="empty">กำลังโหลดรายการมอบหมายกองทุน…</div>';
  const rows=TA.assignments.map(a=>{
@@ -5119,12 +5138,12 @@ function taRender(){
  return '<div class="bn info">กำหนดสิทธิ์เป็นรายบัญชี Treasurer · เฉพาะกองทุนที่เปิดใช้งาน ไม่ใช่กองทุนกลาง และอยู่ในตำบลเดียวกับบัญชี · การเปลี่ยนแปลงบันทึกเหตุผลและตรวจสอบย้อนหลังได้</div>'+
  '<form id="taAssignForm" data-form="taAssign" class="card" style="padding:14px;margin:12px 0">'+
  '<h4 style="margin:0 0 10px">มอบหมายกองทุนให้ Treasurer</h4>'+
- '<div class="g2"><div class="field"><label>บัญชี Treasurer</label><select class="input" name="user_id" id="taUser" required>'+userOptions+'</select></div>'+
+ '<div class="g2"><div class="field"><label>บัญชี Treasurer</label><select class="input" name="user_id" id="taUser" data-onchange="taUser" required>'+userOptions+'</select></div>'+
  '<div class="field"><label>กองทุนที่เปิดใช้งาน</label><select class="input" name="fund_id" id="taFund" required>'+fundOptions+'</select></div></div>'+
  '<div class="field"><label>เหตุผลการมอบหมาย (อย่างน้อย 10 ตัวอักษร)</label><textarea class="input" name="reason" minlength="10" maxlength="1000" rows="2" required placeholder="ระบุหน้าที่หรือเหตุผลในการมอบหมาย"></textarea></div>'+
- '<button class="btn primary" type="submit" '+(!treasurers.length||!TA.funds.length?'disabled':'')+'>ยืนยันมอบหมายกองทุน</button>'+
+ '<button class="btn primary" type="submit" '+(!treasurers.length||!eligibleFunds.length?'disabled':'')+'>ยืนยันมอบหมายกองทุน</button>'+
  (!treasurers.length?'<p class="xs fa">ยังไม่มีบัญชี Treasurer ที่เปิดใช้งาน</p>':'')+
- (!TA.funds.length?'<p class="xs fa">ไม่พบกองทุนที่เปิดใช้งานและไม่ใช่กองทุนกลาง</p>':'')+
+ (!eligibleFunds.length?'<p id="taFundScopeNote" class="xs fa">ไม่พบกองทุนที่เปิดใช้งานและไม่ใช่กองทุนกลางในตำบลของ Treasurer ที่เลือก</p>':'<p id="taFundScopeNote" class="xs fa"></p>')+
  '</form>'+
  '<div class="row wrap" style="margin:14px 0"><h4 class="grow">ประวัติการมอบหมายและเพิกถอน</h4><button class="btn s" data-act="taLoad">รีเฟรช</button></div>'+
  (rows?'<div class="tw"><table class="t"><thead><tr><th>เจ้าหน้าที่</th><th>กองทุน</th><th>ตำบล</th><th>สถานะ</th><th>วันที่มอบหมาย</th><th>เหตุผล / ประวัติ</th><th>จัดการ</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">ยังไม่มีประวัติการมอบหมายกองทุน</div>');
