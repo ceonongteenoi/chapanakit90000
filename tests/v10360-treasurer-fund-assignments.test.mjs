@@ -34,6 +34,10 @@ test("Admin RPCs enforce target Treasurer and same-tambon active non-central fun
 
 test("Treasurer policies require exact fund assignment; claims update and fund create/delete stay gated", () => {
   assert.match(migration, /create policy v67_funds_read[\s\S]*v67_treasurer_has_fund_access\(id, 'funds\.read'\)/i);
+  assert.match(migration, /drop policy if exists v67_funds_manage/i);
+  assert.match(migration, /drop policy if exists v67_levy_rounds_manage/i);
+  assert.match(migration, /drop policy if exists v67_levy_items_manage/i);
+  assert.match(migration, /drop policy if exists v67_expenses_manage/i);
   assert.match(migration, /create policy v67_member_funds_insert[\s\S]*v67_treasurer_has_fund_access\(fund_id, 'funds\.update'\)/i);
   assert.match(migration, /create policy v67_payments_update[\s\S]*v67_treasurer_has_fund_access\(fund_id, 'payments\.update'\)/i);
   assert.match(migration, /create policy v67_claims_update[\s\S]*array\['admin','executive'\]/i);
