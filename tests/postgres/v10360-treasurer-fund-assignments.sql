@@ -26,6 +26,22 @@ update public.v67_profiles
 set tambon_id=(select id from public.v67_tambons where code='BAN_LAO')
 where user_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
+-- Ensure a deterministic active relationship fixture for the fund-read RLS assertion.
+do $fixture$
+declare
+  v_member uuid := (select id from public.v67_members where first_name='Fixture' and last_name='BanLao');
+  v_fund uuid := (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO');
+begin
+  update public.v67_member_funds
+  set status='active'
+  where member_id=v_member and fund_id=v_fund;
+  if not found then
+    insert into public.v67_member_funds(member_id,fund_id,status)
+    values (v_member,v_fund,'active');
+  end if;
+end
+$fixture$;
+
 -- Admin can assign an active Treasurer to a same-tambon active non-central fund.
 begin;
 set local role authenticated;
