@@ -72,9 +72,9 @@ test("Treasurer access follows the approved explicit per-user fund assignment de
 });
 
 test("application fund identity and welfare collection-only boundaries remain explicit", () => {
-  assert.match(spec, /no normalized authoritative `fund_id`/);
+  assert.match(spec, /no normalized authoritative fund_id/i);
   assert.match(spec, /Same-fund duplicate blocking and cross-fund warnings must not infer/);
-  assert.match(spec, /Welfare fund: keep collection-only/);
+  assert.match(spec, /Welfare fund: keep collection-only/i);
 });
 
 test("Production migration and Edge Function drift evidence is not confused with repository tests", () => {
@@ -82,5 +82,5 @@ test("Production migration and Edge Function drift evidence is not confused with
   assert.match(productionAudit, /20261220133000_v10163_admin_correction_idempotency/);
   assert.match(productionAudit, /20261220150000_v10165_revoke_legacy_admin_correction_service_role/);
   assert.match(productionAudit, /Production v7 is not byte-identical to repository/);
-  assert.match(spec, /do not assume a GitHub change has reached Production/i);
+  assert.match(spec, /Do not assume GitHub changes have reached Production/i);
 });
