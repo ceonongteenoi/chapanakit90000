@@ -31,6 +31,17 @@ begin
     and issue_code='malformed_fund_list';
   if v_count <> 1 then raise exception 'malformed fund list must be quarantined'; end if;
 
+  select count(*) into v_count
+  from public.v67_application_funds
+  where application_id='a0366000-0000-4000-8000-000000000104';
+  if v_count <> 1 then raise exception 'valid string key must be preserved beside malformed array items'; end if;
+
+  select count(*) into v_count
+  from public.v67_application_fund_mapping_issues
+  where application_id='a0366000-0000-4000-8000-000000000104'
+    and issue_code='malformed_fund_key';
+  if v_count <> 1 then raise exception 'non-string fund array items must be quarantined'; end if;
+
   if has_table_privilege('authenticated','public.v67_application_funds','select') then
     raise exception 'browser authenticated role must not read application fund links directly';
   end if;
