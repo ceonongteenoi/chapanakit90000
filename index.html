@@ -5105,7 +5105,7 @@ const TA={assignments:[],funds:[],tambons:[],busy:false,error:'',loaded:false};
 function taEligibleFunds(userId){
  const user=UA.users.find(u=>u.id===userId);
  if(!user||user.role!=='treasurer'||!user.active)return [];
- const tambonId=TA.tambons.find(t=>t.name===user.tambon)?.id;
+ const tambonId=user.tambon_id;
  if(!tambonId)return [];
  return TA.funds.filter(f=>f.tambon_id===tambonId&&f.is_active&&!f.is_central);
 }
@@ -5159,7 +5159,7 @@ async function uaRequest(action,payload={}){
   if(body.permission_overrides&&Array.isArray(body.permission_overrides.allow)){const raw={};Object.entries(V67_OLD_PERMS).forEach(([vk,olds])=>{if(olds.some(k=>body.permission_overrides.deny.includes(k)))raw[vk]=false;else if(olds.some(k=>body.permission_overrides.allow.includes(k)))raw[vk]=true});body.permission_overrides=raw}
   const r=await fetch(SB.cfg.url+'/functions/v1/v67-user-admin',{method:'POST',headers:{apikey:SB.cfg.key,Authorization:'Bearer '+SB.cfg.sess.at,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'จัดการบัญชีไม่สำเร็จ');
-  const shape=u=>({id:u.id,email:u.email||'',name:u.display_name||'',role:u.role||'member',active:!!u.active,tambon:'รวม 4 ตำบล',permission_overrides:v67MapOverrides(u.permission_overrides),last_sign_in_at:u.last_sign_in_at||null,created_at:u.created_at||null});
+  const shape=u=>({id:u.id,email:u.email||'',name:u.display_name||'',role:u.role||'member',active:!!u.active,tambon_id:u.tambon_id||null,tambon:'รวม 4 ตำบล',permission_overrides:v67MapOverrides(u.permission_overrides),last_sign_in_at:u.last_sign_in_at||null,created_at:u.created_at||null});
   if(action==='list'){const users=await Promise.all((j.users||[]).map(async u=>{const x=shape(u);if(u.tambon_id){const t=await sbf('/rest/v1/v67_tambons?select=name&id=eq.'+encodeURIComponent(u.tambon_id)+'&limit=1');x.tambon=t&&t[0]?t[0].name:'พื้นที่ที่กำหนด'}return x}));return {users}}
   return {user:j.user?shape(j.user):null,ok:j.ok===true};
 }
