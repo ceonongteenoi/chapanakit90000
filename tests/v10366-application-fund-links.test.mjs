@@ -24,6 +24,7 @@ test("legacy backfill accepts exact fund keys only and quarantines unknown or am
   assert.match(migration, /unmapped_fund_key/);
   assert.match(migration, /ambiguous_fund_key/);
   assert.match(migration, /malformed_fund_list/);
+  assert.match(migration, /malformed_fund_key/);
   assert.match(migration, /count\(distinct f\.id\)/i);
 });
 
@@ -47,4 +48,5 @@ test("synthetic PostgreSQL assertions cover exact mapping, duplicate keys, and f
   assert.match(assertions, /unknown fund key must be quarantined/);
   assert.match(assertions, /ambiguous fund key must be quarantined/);
   assert.match(assertions, /malformed fund list must be quarantined/);
+  assert.match(assertions, /non-string fund array items must be quarantined/);
 });
