@@ -17,7 +17,7 @@ create table if not exists public.v67_application_fund_mapping_issues (
   id uuid primary key default gen_random_uuid(),
   application_id uuid not null references public.v67_applications(id) on delete cascade,
   source_fund_key text,
-  issue_code text not null check (issue_code in ('unmapped_fund_key','ambiguous_fund_key','malformed_fund_list')),
+  issue_code text not null check (issue_code in ('unmapped_fund_key','ambiguous_fund_key','malformed_fund_list','malformed_fund_key')),
   detected_at timestamptz not null default now()
 );
 
@@ -88,6 +88,16 @@ select application_id, source_fund_key,
        case when candidate_count = 0 then 'unmapped_fund_key' else 'ambiguous_fund_key' end
 from candidates
 where candidate_count <> 1
+on conflict do nothing;
+
+insert into public.v67_application_fund_mapping_issues(application_id, source_fund_key, issue_code)
+select distinct a.id, null, 'malformed_fund_key'
+from public.v67_applications a
+cross join lateral jsonb_array_elements(
+  case when jsonb_typeof(a.applicant_data -> 'funds') = 'array'
+    then a.applicant_data -> 'funds' else '[]'::jsonb end
+) as item(value)
+where jsonb_typeof(item.value) <> 'string'
 on conflict do nothing;
 
 insert into public.v67_application_fund_mapping_issues(application_id, source_fund_key, issue_code)
