@@ -183,7 +183,7 @@ jobs:
             20261201014533_v70_scope_member_funds_reads_by_tambon.sql \
             20261201023222_v70_enforce_fund_and_levy_write_permissions.sql \
             20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql \
-            20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql
+            20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql \\
             20261223140000_v10366_application_fund_links.sql
           do
             docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f "/tmp/$file"
