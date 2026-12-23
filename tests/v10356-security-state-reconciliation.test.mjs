@@ -63,24 +63,24 @@ test("workflow distinguishes baseline gap detectors from post-hardening regressi
   assert.match(spec, /baseline V67 RLS smoke suite first[\s\S]*?Only after that baseline does the workflow apply V101\.54/);
 });
 
-test("Treasurer individual fund assignment remains an explicit unresolved decision", () => {
-  assert.match(decision, /No per-user-to-fund assignment relation is present/);
-  assert.match(decision, /Option A — Tambon-wide non-central scope/);
-  assert.match(decision, /Option B — Explicit per-user fund assignments/);
-  assert.match(spec, /tambon-wide non-central scope/i);
-  assert.match(spec, /Do not silently add a new assignment table/);
+test("Treasurer access follows the approved explicit per-user fund assignment decision", () => {
+  assert.match(decision, /Selected: \*\*Option B — Explicit per-user fund assignments\*\*/);
+  assert.match(decision, /Unassigned same-tambon funds are denied/);
+  assert.match(decision, /Cross-tambon assignment and access are denied/);
+  assert.match(spec, /selected Option B, explicit per-user fund assignments/i);
+  assert.match(spec, /Same-tambon but unassigned funds are denied/i);
 });
 
 test("application fund identity and welfare collection-only boundaries remain explicit", () => {
-  assert.match(spec, /no normalized authoritative `fund_id`/);
+  assert.match(spec, /no normalized authoritative fund_id/i);
   assert.match(spec, /Same-fund duplicate blocking and cross-fund warnings must not infer/);
-  assert.match(spec, /Welfare fund: keep collection-only/);
+  assert.match(spec, /Welfare fund:[\s\S]{0,40}Keep collection-only/i);
 });
 
 test("Production migration and Edge Function drift evidence is not confused with repository tests", () => {
   assert.match(productionAudit, /20261220120000_v10160_nonforgeable_member_fund_correction/);
   assert.match(productionAudit, /20261220133000_v10163_admin_correction_idempotency/);
   assert.match(productionAudit, /20261220150000_v10165_revoke_legacy_admin_correction_service_role/);
-  assert.match(productionAudit, /Production v7 is not byte-identical to repository/);
-  assert.match(spec, /do not assume a GitHub change has reached Production/i);
+  assert.match(productionAudit, /Production .*v7 is not byte-identical to the repository/);
+  assert.match(spec, /Do not assume GitHub changes have reached Production/i);
 });

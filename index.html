@@ -5101,6 +5101,35 @@ A.glMake=A.glDemo=A.glWipe=()=>toast('จัดการบัญชีและ
 
 /* ===== v63.1: จัดการบัญชี Supabase Auth ผ่าน Edge Function admin-users ===== */
 const UA={users:[],busy:false,loaded:false,error:''};
+const TA={assignments:[],funds:[],tambons:[],busy:false,error:'',loaded:false};
+function taRender(){
+ const names=new Map(UA.users.map(u=>[u.id,u.name||u.email||u.id]));
+ const tambons=new Map(TA.tambons.map(t=>[t.id,t.name]));
+ const fundLabel=f=>[f.name||'กองทุนไม่ระบุชื่อ',f.fund_code||'',tambons.get(f.tambon_id)||'ไม่ระบุตำบล'].filter(Boolean).join(' · ');
+ const treasurers=UA.users.filter(u=>u.role==='treasurer'&&u.active);
+ const userOptions=treasurers.map(u=>'<option value="'+esc(u.id)+'">'+esc((u.name||u.email)+' · '+(u.tambon||'ไม่ระบุตำบล'))+'</option>').join('');
+ const fundOptions=TA.funds.map(f=>'<option value="'+esc(f.id)+'">'+esc(fundLabel(f))+'</option>').join('');
+ if(TA.error)return '<div class="bn warn">'+esc(TA.error)+'</div><button class="btn s" data-act="taLoad">ลองโหลดอีกครั้ง</button>';
+ if(TA.busy&&!TA.loaded)return '<div class="empty">กำลังโหลดรายการมอบหมายกองทุน…</div>';
+ const rows=TA.assignments.map(a=>{
+  const user=names.get(a.user_id)||a.user_name||a.user_id;
+  const status=a.is_active?'<span class="pill p-ok">กำลังใช้งาน</span>':'<span class="pill p-muted">เพิกถอนแล้ว</span>';
+  return '<tr><td><b>'+esc(user)+'</b><div class="xs fa">'+esc(a.user_id)+'</div></td><td>'+esc(a.fund_name||'—')+'<div class="xs fa">'+esc(a.fund_code||'')+'</div></td><td>'+esc(a.tambon_name||'—')+'</td><td>'+status+'</td><td class="xs">'+(a.assigned_at?esc(new Date(a.assigned_at).toLocaleString('th-TH')):'—')+'</td><td class="xs">'+esc(a.assignment_reason||'—')+(a.revocation_reason?'<div class="fa">เหตุผลเพิกถอน: '+esc(a.revocation_reason)+'</div>':'')+'</td><td>'+(a.is_active?'<button class="btn t danger" data-act="taRevoke" data-user-id="'+esc(a.user_id)+'" data-fund-id="'+esc(a.fund_id)+'" data-user-name="'+esc(user)+'" data-fund-name="'+esc(a.fund_name||a.fund_code||'กองทุน')+'">เพิกถอน</button>':'—')+'</td></tr>';
+ }).join('');
+ return '<div class="bn info">กำหนดสิทธิ์เป็นรายบัญชี Treasurer · เฉพาะกองทุนที่เปิดใช้งาน ไม่ใช่กองทุนกลาง และอยู่ในตำบลเดียวกับบัญชี · การเปลี่ยนแปลงบันทึกเหตุผลและตรวจสอบย้อนหลังได้</div>'+
+ '<form id="taAssignForm" data-form="taAssign" class="card" style="padding:14px;margin:12px 0">'+
+ '<h4 style="margin:0 0 10px">มอบหมายกองทุนให้ Treasurer</h4>'+
+ '<div class="g2"><div class="field"><label>บัญชี Treasurer</label><select class="input" name="user_id" id="taUser" required>'+userOptions+'</select></div>'+
+ '<div class="field"><label>กองทุนที่เปิดใช้งาน</label><select class="input" name="fund_id" id="taFund" required>'+fundOptions+'</select></div></div>'+
+ '<div class="field"><label>เหตุผลการมอบหมาย (อย่างน้อย 10 ตัวอักษร)</label><textarea class="input" name="reason" minlength="10" maxlength="1000" rows="2" required placeholder="ระบุหน้าที่หรือเหตุผลในการมอบหมาย"></textarea></div>'+
+ '<button class="btn primary" type="submit" '+(!treasurers.length||!TA.funds.length?'disabled':'')+'>ยืนยันมอบหมายกองทุน</button>'+
+ (!treasurers.length?'<p class="xs fa">ยังไม่มีบัญชี Treasurer ที่เปิดใช้งาน</p>':'')+
+ (!TA.funds.length?'<p class="xs fa">ไม่พบกองทุนที่เปิดใช้งานและไม่ใช่กองทุนกลาง</p>':'')+
+ '</form>'+
+ '<div class="row wrap" style="margin:14px 0"><h4 class="grow">ประวัติการมอบหมายและเพิกถอน</h4><button class="btn s" data-act="taLoad">รีเฟรช</button></div>'+
+ (rows?'<div class="tw"><table class="t"><thead><tr><th>เจ้าหน้าที่</th><th>กองทุน</th><th>ตำบล</th><th>สถานะ</th><th>วันที่มอบหมาย</th><th>เหตุผล / ประวัติ</th><th>จัดการ</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">ยังไม่มีประวัติการมอบหมายกองทุน</div>');
+}
+
 const UA_ROLES=['admin','executive','treasurer','registrar','collector','auditor'];
 async function uaRequest(action,payload={}){
   await sbAuth();
@@ -5142,7 +5171,49 @@ V.usersAdmin=function(){
  '<div class="field"><label>บทบาท</label><select class="input" name="role">'+UA_ROLES.filter(r=>r!=='admin').map(r=>'<option value="'+r+'">'+esc(uaRoleName(r))+'</option>').join('')+'</select></div>'+ 
  '<div class="field"><label>ขอบเขตตำบล</label><select class="input" name="tambon">'+['รวม 4 ตำบล',...TAMBON].map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></div></div>'+ 
  '<button class="btn primary" type="submit">สร้างบัญชี</button></form></div>'+ 
- '<div class="card an" style="margin-top:14px"><div class="row wrap"><h3 class="grow">บัญชีผู้ใช้ทั้งหมด</h3><button class="btn s" data-act="uaLoad">รีเฟรช</button></div><div id="uaList"><div class="empty">กำลังโหลดบัญชีผู้ใช้…</div></div></div>';
+ '<div class="card an" style="margin-top:14px"><div class="row wrap"><h3 class="grow">บัญชีผู้ใช้ทั้งหมด</h3><button class="btn s" data-act="uaLoad">รีเฟรช</button></div><div id="uaList"><div class="empty">กำลังโหลดบัญชีผู้ใช้…</div></div></div>'+
+ '<div class="card an" style="margin-top:14px"><div class="row wrap"><h3 class="grow">มอบหมายกองทุน Treasurer</h3><span class="pill p-info">V103.60</span></div><div id="taPanel"><div class="empty">กำลังโหลดรายการมอบหมาย…</div></div></div>';
+};
+A.taLoad=async()=>{
+ if(!sess||sess.role!=='admin')return;
+ if(TA.busy)return;TA.busy=true;TA.error='';
+ const el=$('#taPanel');if(el)el.innerHTML='<div class="empty">กำลังโหลดรายการมอบหมาย…</div>';
+ try{
+  const [history,funds,tambons]=await Promise.all([
+   sbf('/rest/v1/rpc/v67_admin_list_treasurer_fund_assignments',{m:'POST',b:'{}'}),
+   sbf('/rest/v1/v67_funds?select=id,name,fund_code,tambon_id,is_central,is_active&is_active=eq.true&is_central=eq.false&order=name.asc'),
+   sbf('/rest/v1/v67_tambons?select=id,name&order=name.asc')
+  ]);
+  TA.assignments=Array.isArray(history&&history.assignments)?history.assignments:[];
+  TA.funds=Array.isArray(funds)?funds:[];
+  TA.tambons=Array.isArray(tambons)?tambons:[];
+  TA.loaded=true;
+ }catch(e){TA.error='โหลดข้อมูลมอบหมายกองทุนไม่สำเร็จ: '+e.message+(e.message.includes('404')?' · ต้องติดตั้ง Migration V103.60 ในฐานข้อมูลก่อนจึงจะใช้หน้านี้ได้':'')}
+ finally{TA.busy=false;const box=$('#taPanel');if(box)box.innerHTML=taRender()}
+};
+A.taRevoke=d=>{
+ if(!need('users.manage'))return;
+ openModal('เพิกถอนสิทธิ์กองทุน Treasurer',
+  '<div class="bn warn">กำลังเพิกถอนสิทธิ์ของ <b>'+esc(d.userName||'เจ้าหน้าที่')+'</b> จากกองทุน <b>'+esc(d.fundName||'กองทุน')+'</b> การเพิกถอนมีผลกับการเข้าถึงข้อมูลในฐานข้อมูล</div>'+
+  '<form id="taRevokeForm" data-form="taRevoke" data-user-id="'+esc(d.userId)+'" data-fund-id="'+esc(d.fundId)+'"><div class="field"><label>เหตุผลการเพิกถอน (อย่างน้อย 10 ตัวอักษร)</label><textarea class="input" name="reason" minlength="10" maxlength="1000" rows="3" required></textarea></div></form>',
+  '<button class="btn ghost" data-act="modalClose">ยกเลิก</button><button class="btn danger" data-act="submitForm" data-f="taRevokeForm">ยืนยันเพิกถอน</button>','sm');
+};
+F.taAssign=async f=>{
+ if(!need('users.manage'))return;
+ const d=Object.fromEntries(new FormData(f).entries());
+ const u=UA.users.find(x=>x.id===d.user_id),fund=TA.funds.find(x=>x.id===d.fund_id);
+ const fundTambon=TA.tambons.find(x=>x.id===fund?.tambon_id)?.name;
+ if(!u||u.role!=='treasurer'||!u.active||!fund||!fund.is_active||fund.is_central||fundTambon!==u.tambon)return toast('ขอบเขต Treasurer/กองทุนไม่ถูกต้อง','bad');
+ if(String(d.reason||'').trim().length<10)return toast('กรุณาระบุเหตุผลอย่างน้อย 10 ตัวอักษร','bad');
+ try{await sbf('/rest/v1/rpc/v67_admin_assign_treasurer_fund',{m:'POST',b:JSON.stringify({p_user_id:d.user_id,p_fund_id:d.fund_id,p_reason:String(d.reason).trim()})});toast('มอบหมายกองทุนสำเร็จ','ok');f.reset();await A.taLoad()}
+ catch(e){toast('มอบหมายไม่สำเร็จ: '+e.message,'bad')}
+};
+F.taRevoke=async f=>{
+ if(!need('users.manage'))return;
+ const reason=String(f.elements.reason.value||'').trim();
+ if(reason.length<10)return toast('กรุณาระบุเหตุผลอย่างน้อย 10 ตัวอักษร','bad');
+ try{await sbf('/rest/v1/rpc/v67_admin_revoke_treasurer_fund',{m:'POST',b:JSON.stringify({p_user_id:f.dataset.userId,p_fund_id:f.dataset.fundId,p_reason:reason})});closeModal();toast('เพิกถอนสิทธิ์กองทุนแล้ว','ok');await A.taLoad()}
+ catch(e){toast('เพิกถอนสิทธิ์ไม่สำเร็จ: '+e.message,'bad')}
 };
 A.uaLoad=async()=>{
   if(!sess||sess.role!=='admin')return toast('เฉพาะผู้ดูแลระบบเท่านั้น','bad');
@@ -5150,7 +5221,7 @@ A.uaLoad=async()=>{
   const el=$('#uaList');if(el)el.innerHTML='<div class="empty">กำลังโหลดบัญชีผู้ใช้…</div>';
   try{const j=await uaRequest('list');UA.users=Array.isArray(j.users)?j.users:[];UA.loaded=true}
   catch(e){UA.error=e.message}
-  finally{UA.busy=false;const box=$('#uaList');if(box)box.innerHTML=uaTable();const sub=document.querySelector('#view .ch .sub');if(sub)sub.textContent=UA.users.length+' บัญชี'}
+  finally{UA.busy=false;const box=$('#uaList');if(box)box.innerHTML=uaTable();const sub=document.querySelector('#view .ch .sub');if(sub)sub.textContent=UA.users.length+' บัญชี';await A.taLoad()}
 };
 F.uaCreate=async f=>{
   if(!need('users.manage'))return;

@@ -246,14 +246,14 @@ test("V102.21 records legacy proof format and size behavior without treating it 
 });
 
 
-test("V102.22 keeps Treasurer proof access denied until fund assignment scope is selected", () => {
-  assert.match(treasurerScope22, /No per-user-to-fund assignment relation is present/i);
-  assert.ok(treasurerScope22.includes("### Option A"));
-  assert.ok(treasurerScope22.includes("### Option B"));
-  assert.ok(treasurerScope22.includes("### Option C"));
-  assert.match(treasurerScope22, /Treasurer payment-proof access remains denied until the scope model is selected/i);
-  assert.match(treasurerScope22, /Do not grant Treasurer access to central funds based only on tambon equality/i);
-  assert.match(treasurerScope22, /Production remains NO-GO/i);
+test("V102.22 records approved Option B while keeping payment-proof authorization gated", () => {
+  assert.ok(treasurerScope22.includes("Selected: **Option B — Explicit per-user fund assignments**"));
+  assert.match(treasurerScope22, /Unassigned same-tambon funds are denied/i);
+  assert.match(treasurerScope22, /Cross-tambon assignment and access are denied/i);
+  assert.ok(treasurerScope22.includes("Central funds are not implicitly included. This decision does not grant central-fund access."));
+  assert.match(treasurerScope22, /No payment-proof access is enabled merely by recording this decision/i);
+  assert.match(treasurerScope22, /This is an approved authorization design, not an implementation or Production change/i);
+  assert.ok(treasurerScope22.includes("Do not apply migrations, alter RLS/Auth/Storage"));
 });
 
 
