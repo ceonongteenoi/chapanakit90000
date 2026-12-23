@@ -11,6 +11,7 @@ create table if not exists private.v67_document_funds (
 );
 create index if not exists v67_document_funds_fund_idx
   on private.v67_document_funds(fund_id, document_id);
+alter table private.v67_document_funds enable row level security;
 
 create table if not exists private.v67_document_fund_issues (
   id bigint generated always as identity primary key,
@@ -19,6 +20,7 @@ create table if not exists private.v67_document_fund_issues (
   detected_at timestamptz not null default now(),
   unique (document_id, issue_code)
 );
+alter table private.v67_document_fund_issues enable row level security;
 revoke all on private.v67_document_funds, private.v67_document_fund_issues
   from public, anon, authenticated;
 grant all on private.v67_document_funds, private.v67_document_fund_issues to service_role;
