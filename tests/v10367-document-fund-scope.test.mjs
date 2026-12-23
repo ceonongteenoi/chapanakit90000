@@ -34,6 +34,8 @@ test("document links and mapping issues are private, RLS enabled, and inaccessib
   assert.match(migration, /create table if not exists private\.v67_document_funds/);
   assert.match(migration, /create table if not exists private\.v67_document_fund_issues/);
   assert.match(migration, /revoke all on private\.v67_document_funds, private\.v67_document_fund_issues[\s\S]*from public, anon, authenticated/);
+  assert.match(migration, /alter table private\.v67_document_funds enable row level security/);
+  assert.match(migration, /alter table private\.v67_document_fund_issues enable row level security/);
   assert.match(migration, /on public\.v67_documents\s+for each row execute function private\.v67_refresh_document_fund_links/);
 });
 
