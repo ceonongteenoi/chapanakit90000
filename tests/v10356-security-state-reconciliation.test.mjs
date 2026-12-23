@@ -63,12 +63,12 @@ test("workflow distinguishes baseline gap detectors from post-hardening regressi
   assert.match(spec, /baseline V67 RLS smoke suite first[\s\S]*?Only after that baseline does the workflow apply V101\.54/);
 });
 
-test("Treasurer individual fund assignment remains an explicit unresolved decision", () => {
-  assert.match(decision, /No per-user-to-fund assignment relation is present/);
-  assert.match(decision, /Option A — Tambon-wide non-central scope/);
-  assert.match(decision, /Option B — Explicit per-user fund assignments/);
-  assert.match(spec, /tambon-wide non-central scope/i);
-  assert.match(spec, /Do not silently add a new assignment table/);
+test("Treasurer access follows the approved explicit per-user fund assignment decision", () => {
+  assert.match(decision, /Selected: \*\*Option B — Explicit per-user fund assignments\*\*/);
+  assert.match(decision, /Unassigned same-tambon funds are denied/);
+  assert.match(decision, /Cross-tambon assignment and access are denied/);
+  assert.match(spec, /selected Option B, explicit per-user fund assignments/i);
+  assert.match(spec, /Same-tambon but unassigned funds are denied/i);
 });
 
 test("application fund identity and welfare collection-only boundaries remain explicit", () => {
