@@ -218,6 +218,26 @@ after insert or update of member_id, application_id, claim_id
 on public.v67_documents
 for each row execute function private.v67_refresh_document_fund_links();
 
+create or replace function private.v67_document_has_fund_access(p_document_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from private.v67_document_funds df
+    where df.document_id = p_document_id
+      and private.v67_treasurer_has_fund_access(
+        df.fund_id,
+        case when df.source_parent = 'claim' then 'claims.read' else 'members.read' end
+      )
+  );
+$function$;
+revoke all on function private.v67_document_has_fund_access(uuid) from public, anon;
+grant execute on function private.v67_document_has_fund_access(uuid) to authenticated;
+
 create or replace function private.v67_storage_document_read_access(
   p_bucket text,
   p_path text
@@ -315,14 +335,7 @@ using (
   )
   or (
     private.v67_profile_role() = 'treasurer'
-    and exists (
-      select 1 from private.v67_document_funds df
-      where df.document_id = v67_documents.id
-        and private.v67_treasurer_has_fund_access(
-          df.fund_id,
-          case when df.source_parent = 'claim' then 'claims.read' else 'members.read' end
-        )
-    )
+    and private.v67_document_has_fund_access(v67_documents.id)
   )
 );
 
