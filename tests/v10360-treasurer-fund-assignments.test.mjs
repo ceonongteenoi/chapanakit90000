@@ -39,6 +39,10 @@ test("Treasurer policies require exact fund assignment; claims update and fund c
   assert.match(migration, /create policy v67_claims_update[\s\S]*array\['admin','executive'\]/i);
   assert.match(migration, /create policy v67_funds_insert[\s\S]*private\.v67_profile_role\(\) = 'admin'/i);
   assert.match(migration, /create policy v67_funds_delete[\s\S]*private\.v67_profile_role\(\) = 'admin'/i);
+  const fundUpdate = migration.split("create policy v67_funds_update")[1]?.split("drop policy if exists v67_funds_delete")[0] ?? "";
+  assert.match(fundUpdate, /tambon_id = private\.v67_profile_tambon\(\)/i);
+  assert.match(fundUpdate, /is_central = false/i);
+  assert.match(fundUpdate, /is_active = true/i);
   assert.doesNotMatch(migration, /create policy v67_member_funds_delete/i);
 });
 
