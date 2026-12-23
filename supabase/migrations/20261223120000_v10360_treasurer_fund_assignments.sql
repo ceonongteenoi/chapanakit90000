@@ -34,6 +34,8 @@ create index if not exists v67_user_fund_assignments_fund_active
   on private.v67_user_fund_assignments(fund_id, user_id)
   where is_active;
 
+alter table private.v67_user_fund_assignments enable row level security;
+
 revoke all on table private.v67_user_fund_assignments
   from public, anon, authenticated, service_role;
 
@@ -115,7 +117,8 @@ begin
   for share;
 
   if not found or v_target_active is distinct from true
-     or v_target_role is distinct from 'treasurer' then
+     or v_target_role is distinct from 'treasurer'
+     or v_target_tambon is null then
     raise exception 'Target must be an active Treasurer profile'
       using errcode = '22023';
   end if;
@@ -127,6 +130,7 @@ begin
   for share;
 
   if not found or v_fund_active is distinct from true
+     or v_fund_tambon is null
      or v_fund_central is distinct from false
      or v_fund_tambon is distinct from v_target_tambon then
     raise exception 'Fund must be active, non-central and in the Treasurer profile tambon'
