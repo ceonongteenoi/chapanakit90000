@@ -101,7 +101,7 @@ Deno.serve(async (req: Request) => {
     if (!token) return reply(401, { error: "กรุณาเข้าสู่ระบบใหม่" });
 
     const url = Deno.env.get("SUPABASE_URL") || "";
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY") || "";
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     if (!url || !serviceKey) return reply(500, { error: "Server configuration is missing" });
 
     const configuredLimit = Number(Deno.env.get("APPLICATION_DOCUMENT_MAX_BYTES") || "");
@@ -211,6 +211,15 @@ Deno.serve(async (req: Request) => {
           existing.document_type === documentType &&
           existing.mime_type === mimeType &&
           Number(existing.file_size) === bytes.length) {
+        const prefix = `applications/${applicationId}/${documentType}`;
+        const objectName = storagePath.slice(prefix.length + 1);
+        const { data: objects, error: listError } = await admin.storage
+          .from("docs")
+          .list(prefix, { limit: 5, search: objectName });
+        if (listError) throw listError;
+        if (!(objects || []).some((object: { name: string }) => object.name === objectName)) {
+          return reply(409, { error: "พบทะเบียนเอกสารเดิม แต่ไม่พบไฟล์จริง กรุณาให้ผู้ดูแลตรวจสอบ" });
+        }
         return reply(200, {
           document: {
             id: existing.id,
