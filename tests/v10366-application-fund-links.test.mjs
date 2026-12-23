@@ -26,7 +26,7 @@ test("legacy backfill accepts exact fund keys only and quarantines unknown or am
   assert.match(migration, /malformed_fund_list/);
   assert.match(migration, /malformed_fund_key/);
   assert.match(migration, /accepts_applications boolean not null default true/);
-  assert.match(migration, /update public\\.v67_funds set accepts_applications = false where legacy_id = 'F5'/);
+  assert.ok(migration.includes("update public.v67_funds set accepts_applications = false where legacy_id = 'F5'"));
   assert.match(migration, /fund_not_application_eligible/);
   assert.match(migration, /count\(distinct f\.id\)/i);
 });
