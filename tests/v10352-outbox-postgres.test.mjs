@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const sql=readFileSync(new URL("./postgres/v10352-outbox-fixture.sql",import.meta.url),"utf8");
+const runner=readFileSync(new URL("./run-v10352-outbox-postgres.sh",import.meta.url),"utf8");
+test("fixture uses a real PostgreSQL atomic row claim with SKIP LOCKED",()=>{assert.ok(sql.includes("FOR UPDATE SKIP LOCKED"));assert.ok(sql.includes("clock_timestamp()"));});
+test("job identity is unique by subject, revision and kind",()=>{assert.ok(sql.includes("UNIQUE(subject_id, revision, job_kind)"));assert.ok(sql.includes("ON CONFLICT(subject_id,revision,job_kind) DO NOTHING"));});
+test("completion is fenced by owner, generation and expiry",()=>{assert.ok(sql.includes("lease_owner=p_worker"));assert.ok(sql.includes("lease_generation=p_generation"));assert.ok(sql.includes("lease_expires_at>clock_timestamp()"));});
+test("runner uses independent transactions to verify duplicate enqueue idempotency",()=>{assert.ok(runner.includes("p_enqueue_a"));assert.ok(runner.includes("p_enqueue_b"));assert.ok(runner.includes("concurrent_count"));assert.ok(runner.includes("stable job ID"));});
+test("runner uses independent psql workers and validates stale worker rejection",()=>{assert.ok(runner.includes("worker-a"));assert.ok(runner.includes("worker-b"));assert.ok(runner.includes("worker-c"));assert.ok(runner.includes("Stale worker unexpectedly completed"));});
