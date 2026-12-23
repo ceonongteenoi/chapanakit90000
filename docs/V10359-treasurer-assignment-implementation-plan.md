@@ -53,7 +53,7 @@ The predicate must use fully qualified relation names and `SET search_path = ''`
 
 | Surface | Canonical fund resolution | Treasurer rule |
 |---|---|---|
-| `v67_funds` | row `id` | `funds.read` / `funds.create` / `funds.update` plus assignment to row ID; do not allow a Treasurer to create an unassigned fund. Fund creation should remain Admin-only unless separately approved. |
+| `v67_funds` | row `id` | `funds.read` / `funds.update` plus assignment to row ID; Treasurer INSERT and DELETE remain denied because a newly created fund cannot already have a prior assignment. Fund creation/deletion remain Admin-only unless separately approved. |
 | `v67_member_funds` | row `fund_id` | `members.read` or `funds.update` plus assignment; retain member/fund consistency. |
 | `v67_levy_rounds` | row `fund_id` | existing `payments.read/create/update` capability plus assignment. |
 | `v67_levy_items` | `levy_round_id -> v67_levy_rounds.fund_id` | existing payment capability plus assignment to round fund; retain member consistency. |
