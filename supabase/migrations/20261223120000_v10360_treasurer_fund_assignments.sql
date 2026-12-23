@@ -607,35 +607,50 @@ using (
       and private.v67_treasurer_has_fund_access(fund_id, 'expenses.update'))
 );
 
--- Donations: Treasurer scope follows the donation's canonical fund_id. Delete remains Admin-only.
-drop policy if exists v70_donations_read on public.v70_donations;
-create policy v70_donations_read on public.v70_donations
-for select to authenticated
-using (
-  private.v67_profile_role() = any (array['admin','executive','auditor']::text[])
-  or (private.v67_profile_role() = 'treasurer'
-      and private.v67_treasurer_has_fund_access(fund_id, 'payments.read'))
-);
-drop policy if exists v70_donations_insert on public.v70_donations;
-create policy v70_donations_insert on public.v70_donations
-for insert to authenticated
-with check (
-  private.v67_profile_role() = 'admin'
-  or (private.v67_profile_role() = 'treasurer'
-      and private.v67_treasurer_has_fund_access(fund_id, 'payments.create'))
-);
-drop policy if exists v70_donations_update on public.v70_donations;
-create policy v70_donations_update on public.v70_donations
-for update to authenticated
-using (
-  private.v67_profile_role() = 'admin'
-  or (private.v67_profile_role() = 'treasurer'
-      and private.v67_treasurer_has_fund_access(fund_id, 'payments.update'))
-)
-with check (
-  private.v67_profile_role() = 'admin'
-  or (private.v67_profile_role() = 'treasurer'
-      and private.v67_treasurer_has_fund_access(fund_id, 'payments.update'))
-);
+-- Donations: this optional table exists in the live catalog but not in the core disposable bootstrap.
+-- Apply its fund-assignment policies only where the table is present.
+do $v10360_donations$
+begin
+  if to_regclass('public.v70_donations') is not null then
+    execute 'drop policy if exists v70_donations_read on public.v70_donations';
+    execute $policy$
+      create policy v70_donations_read on public.v70_donations
+      for select to authenticated
+      using (
+        private.v67_profile_role() = any (array['admin','executive','auditor']::text[])
+        or (private.v67_profile_role() = 'treasurer'
+            and private.v67_treasurer_has_fund_access(fund_id, 'payments.read'))
+      )
+    $policy$;
+
+    execute 'drop policy if exists v70_donations_insert on public.v70_donations';
+    execute $policy$
+      create policy v70_donations_insert on public.v70_donations
+      for insert to authenticated
+      with check (
+        private.v67_profile_role() = 'admin'
+        or (private.v67_profile_role() = 'treasurer'
+            and private.v67_treasurer_has_fund_access(fund_id, 'payments.create'))
+      )
+    $policy$;
+
+    execute 'drop policy if exists v70_donations_update on public.v70_donations';
+    execute $policy$
+      create policy v70_donations_update on public.v70_donations
+      for update to authenticated
+      using (
+        private.v67_profile_role() = 'admin'
+        or (private.v67_profile_role() = 'treasurer'
+            and private.v67_treasurer_has_fund_access(fund_id, 'payments.update'))
+      )
+      with check (
+        private.v67_profile_role() = 'admin'
+        or (private.v67_profile_role() = 'treasurer'
+            and private.v67_treasurer_has_fund_access(fund_id, 'payments.update'))
+      )
+    $policy$;
+  end if;
+end;
+$v10360_donations$;
 
 commit;
