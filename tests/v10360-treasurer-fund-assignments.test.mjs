@@ -83,3 +83,13 @@ test("Admin UI loads Treasurer assignments through the gated RPC and uses server
   assert.match(app, /u\.role==='treasurer'&&u\.active/);
   assert.match(app, /fund\.is_central/);
 });
+
+test("Admin assignment selector filters funds to the selected Treasurer tambon", () => {
+  assert.match(app, /function taEligibleFunds\(userId\)/);
+  assert.match(app, /const tambonId=user\.tambon_id/);
+  assert.match(app, /tambon_id:u\.tambon_id\|\|null/);
+  assert.match(app, /TA\.funds\.filter\(f=>f\.tambon_id===tambonId&&f\.is_active&&!f\.is_central\)/);
+  assert.match(app, /data-onchange="taUser"/);
+  assert.match(app, /CHG\.taUser=el=>taUpdateFundOptions\(el\.value\)/);
+  assert.match(app, /taFundScopeNote/);
+});
