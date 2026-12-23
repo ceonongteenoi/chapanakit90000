@@ -5191,19 +5191,6 @@ A.taLoad=async()=>{
  }catch(e){TA.error='โหลดข้อมูลมอบหมายกองทุนไม่สำเร็จ: '+e.message+(e.message.includes('404')?' · ต้องติดตั้ง Migration V103.60 ในฐานข้อมูลก่อนจึงจะใช้หน้านี้ได้':'')}
  finally{TA.busy=false;const box=$('#taPanel');if(box)box.innerHTML=taRender()}
 };
-A.taAssign=async f=>{
- if(!need('users.manage'))return;
- const d=Object.fromEntries(new FormData(f).entries());
- if(!d.user_id||!d.fund_id||String(d.reason||'').trim().length<10)return toast('กรุณาเลือก Treasurer/กองทุน และระบุเหตุผลอย่างน้อย 10 ตัวอักษร','bad');
- const u=UA.users.find(x=>x.id===d.user_id),fund=TA.funds.find(x=>x.id===d.fund_id);
- if(!u||u.role!=='treasurer'||!u.active)return toast('บัญชีเป้าหมายต้องเป็น Treasurer ที่เปิดใช้งาน','bad');
- const fundTambon=TA.tambons.find(x=>x.id===fund?.tambon_id)?.name;
- if(!fund||!fund.is_active||fund.is_central||!fundTambon||fundTambon!==u.tambon)return toast('กองทุนต้องเปิดใช้งาน ไม่ใช่กองทุนกลาง และอยู่ตำบลเดียวกับ Treasurer','bad');
- try{
-  await sbf('/rest/v1/rpc/v67_admin_assign_treasurer_fund',{m:'POST',b:JSON.stringify({p_user_id:d.user_id,p_fund_id:d.fund_id,p_reason:String(d.reason).trim()})});
-  toast('มอบหมายกองทุนสำเร็จ','ok');f.reset();await A.taLoad();
- }catch(e){toast('มอบหมายไม่สำเร็จ: '+e.message,'bad')}
-};
 A.taRevoke=d=>{
  if(!need('users.manage'))return;
  openModal('เพิกถอนสิทธิ์กองทุน Treasurer',
