@@ -32,6 +32,15 @@ test("Admin RPCs enforce target Treasurer and same-tambon active non-central fun
   assert.match(migration, /char_length\(v_reason\) < 10/i);
 });
 
+test("assignment history is exposed only through an Admin-gated RPC", () => {
+  assert.match(migration, /v67_admin_list_treasurer_fund_assignments\(\)/i);
+  assert.match(migration, /Only an active Admin may list Treasurer fund assignments/i);
+  assert.match(migration, /revoke all on function public\.v67_admin_list_treasurer_fund_assignments\(\)[\s\S]*from public, anon, service_role/i);
+  assert.match(migration, /grant execute on function public\.v67_admin_list_treasurer_fund_assignments\(\)[\s\S]*to authenticated/i);
+  assert.match(migration, /'assignment_reason', q\.assignment_reason/i);
+  assert.match(migration, /'revocation_reason', q\.revocation_reason/i);
+});
+
 test("Treasurer policies require exact fund assignment; claims update and fund create/delete stay gated", () => {
   assert.match(migration, /create policy v67_funds_read[\s\S]*v67_treasurer_has_fund_access\(id, 'funds\.read'\)/i);
   assert.match(migration, /drop policy if exists v67_funds_manage/i);
