@@ -217,6 +217,72 @@ begin
 end;
 $function$;
 
+-- Admin-only read endpoint for the assignment management screen. The private
+-- assignment relation remains inaccessible directly to API roles.
+create or replace function public.v67_admin_list_treasurer_fund_assignments()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_actor uuid := auth.uid();
+  v_rows jsonb;
+begin
+  if v_actor is null or private.v67_profile_role() is distinct from 'admin' then
+    raise exception 'Only an active Admin may list Treasurer fund assignments'
+      using errcode = '42501';
+  end if;
+
+  select coalesce(
+    jsonb_agg(
+      jsonb_build_object(
+        'assignment_id', q.id,
+        'user_id', q.user_id,
+        'user_name', q.display_name,
+        'user_role', q.app_role,
+        'user_active', q.profile_active,
+        'tambon_id', q.profile_tambon_id,
+        'tambon_name', q.tambon_name,
+        'fund_id', q.fund_id,
+        'fund_name', q.fund_name,
+        'fund_code', q.fund_code,
+        'is_active', q.is_active,
+        'assigned_at', q.assigned_at,
+        'assigned_by', q.assigned_by,
+        'assignment_reason', q.assignment_reason,
+        'revoked_at', q.revoked_at,
+        'revoked_by', q.revoked_by,
+        'revocation_reason', q.revocation_reason
+      ) order by q.assigned_at desc
+    ),
+    '[]'::jsonb
+  )
+  into v_rows
+  from (
+    select
+      a.id, a.user_id, p.display_name, p.app_role,
+      p.is_active as profile_active, p.tambon_id as profile_tambon_id,
+      t.name as tambon_name, a.fund_id, f.name as fund_name,
+      f.fund_code, a.is_active, a.assigned_at, a.assigned_by,
+      a.assignment_reason, a.revoked_at, a.revoked_by, a.revocation_reason
+    from private.v67_user_fund_assignments a
+    join public.v67_profiles p on p.user_id = a.user_id
+    join public.v67_funds f on f.id = a.fund_id
+    left join public.v67_tambons t on t.id = p.tambon_id
+    order by a.assigned_at desc
+    limit 500
+  ) q;
+
+  return jsonb_build_object('assignments', v_rows);
+end;
+$function$;
+
+revoke all on function public.v67_admin_list_treasurer_fund_assignments()
+  from public, anon, service_role;
+grant execute on function public.v67_admin_list_treasurer_fund_assignments()
+  to authenticated;
+
 revoke all on function public.v67_admin_assign_treasurer_fund(uuid,uuid,text)
   from public, anon, service_role;
 revoke all on function public.v67_admin_revoke_treasurer_fund(uuid,uuid,text)
