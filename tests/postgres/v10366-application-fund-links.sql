@@ -5,8 +5,18 @@ begin
   select count(*) into v_count
   from public.v67_application_funds
   where application_id='a0366000-0000-4000-8000-000000000101'
-    and fund_id in ('a0366000-0000-4000-8000-000000000001','a0366000-0000-4000-8000-000000000005');
-  if v_count <> 2 then raise exception 'expected exact one-to-many F1/F5 links, got %', v_count; end if;
+    and fund_id in ('a0366000-0000-4000-8000-000000000001','a0366000-0000-4000-8000-000000000002');
+  if v_count <> 2 then raise exception 'expected exact one-to-many F1/F2 links, got %', v_count; end if;
+
+  select count(*) into v_count from public.v67_application_funds
+  where application_id='a0366000-0000-4000-8000-000000000101'
+    and fund_id='a0366000-0000-4000-8000-000000000005';
+  if v_count <> 0 then raise exception 'collection-only F5 must never be linked to an application'; end if;
+
+  select count(*) into v_count from public.v67_application_fund_mapping_issues
+  where application_id='a0366000-0000-4000-8000-000000000101'
+    and source_fund_key='F5' and issue_code='fund_not_application_eligible';
+  if v_count <> 1 then raise exception 'collection-only fund must be quarantined as application-ineligible'; end if;
 
   select count(*) into v_count
   from public.v67_application_funds
