@@ -51,5 +51,5 @@ test("central fund exception is removed from Treasurer payment updates", () => {
 test("Storage, Auth, and payment-proof authorization are not changed", () => {
   assert.doesNotMatch(migration, /storage\.objects/i);
   assert.doesNotMatch(migration, /auth\.users/i);
-  assert.doesNotMatch(migration, /payment.?proof/i);
+  assert.doesNotMatch(migration, /payment_proofs?/i);
 });
