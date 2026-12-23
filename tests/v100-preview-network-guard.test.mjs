@@ -120,3 +120,48 @@ test("V100 control layer forcibly disables legacy KV sync even if this device pr
   assert.match(sandbox.V.cloud(), /data-act="sbAdminEnable" disabled/);
   assert.match(sandbox.V.cloud(), /ปิดการซิงก์ใน Preview/);
 });
+
+
+test("the actual legacy sbUpload helper is stopped by the Preview network guard", async () => {
+  const uploadStart = html.indexOf("async function sbUpload(t){");
+  const uploadEnd = html.indexOf("async function sbDownload(t){", uploadStart);
+  assert.ok(uploadStart >= 0 && uploadEnd > uploadStart, "legacy upload helper source must exist");
+  const uploadSource = html.slice(uploadStart, uploadEnd);
+
+  const nativeCalls = [];
+  const nativeFetch = async (url, options = {}) => {
+    nativeCalls.push({ url, options });
+    return { ok: true, status: 200 };
+  };
+  const window = {
+    fetch: nativeFetch,
+    location: { href: "https://preview.example.test/" }
+  };
+  const sandbox = {
+    window,
+    URL,
+    Promise,
+    Error,
+    String,
+    Uint8Array,
+    TextEncoder,
+    atob,
+    BLK: new Map([["b:synthetic-hash", "data:application/pdf;base64,cGRm"]]),
+    SB: { cfg: {
+      url: "https://synthetic-project.supabase.co",
+      key: "synthetic-anon-key",
+      sess: { at: "synthetic-user-jwt" }
+    } },
+    sbAuth: async () => {},
+    fetch: window.fetch
+  };
+
+  vm.runInNewContext(scriptById("v100-preview-network-guard"), sandbox, { timeout: 1000 });
+  await vm.runInNewContext(uploadSource + "\nsbUpload('b:synthetic-hash');", sandbox, { timeout: 1000 })
+    .then(
+      () => assert.fail("legacy upload unexpectedly passed the Preview network guard"),
+      error => assert.match(error.message, /ปิดการอัปโหลดหรือเปลี่ยนแปลงไฟล์ Storage/)
+    );
+
+  assert.equal(nativeCalls.length, 0, "blocked upload must never reach native fetch");
+});
