@@ -215,6 +215,12 @@ jobs:
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10215-crosswalk-shared-proof.sql
 
+      - name: Verify RLS, fund/tambon isolation, application visibility, and audit controls
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v101-rls-runtime.sql
+
       - name: Verify V103.66 application-fund exact mapping and fail-closed quarantine
         run: |
           set -euo pipefail
@@ -222,12 +228,6 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10366-application-fund-links-fixture.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261223140000_v10366_application_fund_links.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10366-application-fund-links.sql
-
-      - name: Verify RLS, fund/tambon isolation, application visibility, and audit controls
-        run: |
-          set -euo pipefail
-          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v101-rls-runtime.sql
 
       - name: Verify disposable fund-purpose boundary prototype
         run: |
