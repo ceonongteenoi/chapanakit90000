@@ -226,6 +226,12 @@ grant execute on function public.v67_admin_assign_treasurer_fund(uuid,uuid,text)
 grant execute on function public.v67_admin_revoke_treasurer_fund(uuid,uuid,text)
   to authenticated;
 
+-- Remove broad legacy ALL policies before installing operation-specific fund scopes.
+drop policy if exists v67_funds_manage on public.v67_funds;
+drop policy if exists v67_levy_rounds_manage on public.v67_levy_rounds;
+drop policy if exists v67_levy_items_manage on public.v67_levy_items;
+drop policy if exists v67_expenses_manage on public.v67_expenses;
+
 -- Funds: assignment is required for Treasurer reads/updates. Creation/deletion stay Admin-only.
 drop policy if exists v67_funds_read on public.v67_funds;
 create policy v67_funds_read on public.v67_funds
