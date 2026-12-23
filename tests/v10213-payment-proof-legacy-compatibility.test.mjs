@@ -247,13 +247,13 @@ test("V102.21 records legacy proof format and size behavior without treating it 
 
 
 test("V102.22 records approved Option B while keeping payment-proof authorization gated", () => {
-  assert.match(treasurerScope22, /Selected: \\*\\*Option B — Explicit per-user fund assignments\\*\\*/i);
+  assert.ok(treasurerScope22.includes("Selected: **Option B — Explicit per-user fund assignments**"));
   assert.match(treasurerScope22, /Unassigned same-tambon funds are denied/i);
   assert.match(treasurerScope22, /Cross-tambon assignment and access are denied/i);
   assert.match(treasurerScope22, /Central funds are denied unless a later separate capability/i);
   assert.match(treasurerScope22, /No payment-proof access is enabled merely by recording this decision/i);
   assert.match(treasurerScope22, /This is an approved authorization design, not an implementation or Production change/i);
-  assert.match(treasurerScope22, /Do not apply migrations, alter RLS\\/Auth\\/Storage/i);
+  assert.ok(treasurerScope22.includes("Do not apply migrations, alter RLS/Auth/Storage"));
 });
 
 
