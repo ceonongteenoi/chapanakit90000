@@ -40,6 +40,20 @@ Do not describe the Treasurer assignment feature as fully operational for a Trea
 - Live Admin RPCs use `SECURITY DEFINER` with `search_path = ''`; function body checks active Admin via `auth.uid()`.
 - Supabase issue scan reports four generic authenticated SECURITY DEFINER warnings (three V103.60 RPCs plus the pre-existing Admin correction RPC) and leaked-password protection disabled. No setting or grant was changed during this inspection.
 
+
+## Additional table-integrity evidence (read-only)
+
+A follow-up catalog check confirmed:
+
+- Foreign keys to `v67_profiles(user_id)` and `v67_funds(id)` use `ON DELETE RESTRICT`.
+- Assignment reason is constrained to 10–1000 trimmed characters.
+- Revocation metadata is constrained to be absent while active and complete (including a 10–1000 character reason) when revoked.
+- An `AFTER INSERT OR UPDATE` trigger invokes `private.v67_audit_row()`.
+- The inspected table grants in `information_schema.role_table_grants` list only the `postgres` owner; no direct API-role table grants were present.
+- RLS is enabled on the private assignment relation and no direct table access was granted to `anon` or `authenticated` in the inspected ACL.
+
+These are catalog-level checks only. They do not prove the trigger's runtime output or authenticated RPC behavior; those still require controlled non-production tests.
+
 ## Remaining verification — read-only first
 
 - [ ] Verify current Vercel deployment commit and deployment state without triggering a deployment.
