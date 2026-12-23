@@ -81,6 +81,6 @@ test("Production migration and Edge Function drift evidence is not confused with
   assert.match(productionAudit, /20261220120000_v10160_nonforgeable_member_fund_correction/);
   assert.match(productionAudit, /20261220133000_v10163_admin_correction_idempotency/);
   assert.match(productionAudit, /20261220150000_v10165_revoke_legacy_admin_correction_service_role/);
-  assert.match(productionAudit, /Production v7 is not byte-identical to repository/);
+  assert.match(productionAudit, /Production .*v7 is not byte-identical to the repository/);
   assert.match(spec, /Do not assume GitHub changes have reached Production/i);
 });
