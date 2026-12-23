@@ -39,6 +39,17 @@ begin
     insert into public.v67_member_funds(member_id,fund_id,status)
     values (v_member,v_fund,'active');
   end if;
+
+  -- Preserve the central-fund relationship fixture consumed by the later V101.63
+  -- conflict/replay tests; it remains invisible to Treasurer under this migration.
+  if not exists (
+    select 1 from public.v67_member_funds mf
+    where mf.member_id=v_member
+      and mf.fund_id=(select id from public.v67_funds where fund_code='RLS-CENTRAL')
+  ) then
+    insert into public.v67_member_funds(member_id,fund_id,status)
+    values (v_member,(select id from public.v67_funds where fund_code='RLS-CENTRAL'),'active');
+  end if;
 end
 $fixture$;
 
