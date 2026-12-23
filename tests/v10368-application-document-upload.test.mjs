@@ -39,7 +39,7 @@ test("requires exact linked active application-eligible funds", () => {
 
 test("sniffs actual bytes and rejects empty, unsupported, mismatched, or oversized files", () => {
   for (const signature of ["%PDF-", "0xff, 0xd8, 0xff", "0x89, 0x50, 0x4e, 0x47", "GIF87a", "WEBP", "ftyp"]) {
-    assert.ok(source.includes(signature), \`missing file signature check: \${signature}\`);
+    assert.ok(source.includes(signature), "missing file signature check: " + signature);
   }
   assert.match(source, /file\.size <= 0/);
   assert.match(source, /file\.size > configuredLimit/);
