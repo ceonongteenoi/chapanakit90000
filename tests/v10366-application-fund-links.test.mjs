@@ -25,6 +25,9 @@ test("legacy backfill accepts exact fund keys only and quarantines unknown or am
   assert.match(migration, /ambiguous_fund_key/);
   assert.match(migration, /malformed_fund_list/);
   assert.match(migration, /malformed_fund_key/);
+  assert.match(migration, /accepts_applications boolean not null default true/);
+  assert.match(migration, /update public\\.v67_funds set accepts_applications = false where legacy_id = 'F5'/);
+  assert.match(migration, /fund_not_application_eligible/);
   assert.match(migration, /count\(distinct f\.id\)/i);
 });
 
@@ -46,6 +49,8 @@ test("synthetic PostgreSQL assertions cover exact mapping, duplicate keys, and f
   assert.match(fixture, /v10366-app-multi/);
   assert.match(fixture, /DUPLICATE-KEY/);
   assert.match(assertions, /unknown fund key must be quarantined/);
+  assert.match(assertions, /collection-only F5 must never be linked to an application/);
+  assert.match(assertions, /collection-only fund must be quarantined as application-ineligible/);
   assert.match(assertions, /ambiguous fund key must be quarantined/);
   assert.match(assertions, /malformed fund list must be quarantined/);
   assert.match(assertions, /non-string fund array items must be quarantined/);
