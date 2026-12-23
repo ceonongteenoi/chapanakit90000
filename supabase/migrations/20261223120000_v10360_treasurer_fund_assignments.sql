@@ -249,11 +249,17 @@ for update to authenticated
 using (
   private.v67_profile_role() = 'admin'
   or (private.v67_profile_role() = 'treasurer'
+      and tambon_id = private.v67_profile_tambon()
+      and is_central = false
+      and is_active = true
       and private.v67_treasurer_has_fund_access(id, 'funds.update'))
 )
 with check (
   private.v67_profile_role() = 'admin'
   or (private.v67_profile_role() = 'treasurer'
+      and tambon_id = private.v67_profile_tambon()
+      and is_central = false
+      and is_active = true
       and private.v67_treasurer_has_fund_access(id, 'funds.update'))
 );
 
