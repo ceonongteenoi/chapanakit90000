@@ -103,6 +103,17 @@ begin
 
   begin
     perform public.v67_admin_assign_treasurer_fund(
+      '55555555-5555-4555-8555-555555555555',
+      (select id from public.v67_funds where fund_code='RLS-INACTIVE-BAN-LAO'),
+      'Inactive fund assignment must fail'
+    );
+    raise exception 'Inactive fund assignment unexpectedly succeeded';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    perform public.v67_admin_assign_treasurer_fund(
       '66666666-6666-4666-8666-666666666666',
       (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO'),
       'Treasurer profile tambon mismatch must fail'
@@ -145,6 +156,32 @@ select public.v67_admin_assign_treasurer_fund(
   'Second same-tambon fund assignment'
 );
 commit;
+
+-- Multiple Treasurers may be assigned to the same fund; each still stays in their own tambon.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+select public.v67_admin_assign_treasurer_fund(
+  '66666666-6666-4666-8666-666666666666',
+  (select id from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'),
+  'Second Treasurer assignment to same-tambon fund'
+);
+commit;
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '66666666-6666-4666-8666-666666666666', true);
+do $test$
+begin
+  if not private.v67_treasurer_has_fund_access(
+    (select id from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA'),
+    'funds.read'
+  ) then
+    raise exception 'Second Treasurer assigned to the fund should have access';
+  end if;
+end
+$test$;
+rollback;
 
 begin;
 set local role authenticated;
