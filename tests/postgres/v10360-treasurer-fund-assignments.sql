@@ -2,6 +2,18 @@
 
 -- Synthetic fixtures are created by v101-rls-runtime.sql in disposable PostgreSQL.
 -- Apply V101.54/V101.55/V101.60/V101.63/V101.65 and V103.60 before this test.
+-- V101.54 intentionally deactivates the second baseline fund; add a fresh active
+-- same-tambon fund so unassigned-vs-assigned behavior is tested independently.
+insert into public.v67_funds (fund_code, name, tambon_id, is_central, is_active)
+select
+  'RLS-LOCAL-BAN-LAO-3',
+  'RLS Test Third Local Fund BanLao',
+  (select id from public.v67_tambons where code='BAN_LAO'),
+  false,
+  true
+where not exists (
+  select 1 from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-3'
+);
 
 -- Admin can assign an active Treasurer to a same-tambon active non-central fund.
 begin;
@@ -201,7 +213,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
 select public.v67_admin_assign_treasurer_fund(
   '55555555-5555-4555-8555-555555555555',
-  (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-2'),
+  (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-3'),
   'Second same-tambon fund assignment'
 );
 commit;
@@ -239,7 +251,7 @@ do $test$
 declare v_count bigint;
 begin
   if not private.v67_treasurer_has_fund_access(
-    (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-2'),
+    (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-3'),
     'funds.read'
   ) then
     raise exception 'Second assigned fund should be accessible';
