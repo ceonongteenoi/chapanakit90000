@@ -39,6 +39,24 @@ Therefore:
 3. Do not grant Treasurer access to payment proof or other document classes as part of V103.60/V103.63.
 4. Do not delete, move, rename, or re-upload the unmatched Storage object as part of this investigation.
 
+
+## Application code and parent-resolution findings
+
+A read-only source inspection of `index.html` found the legacy blob path still active in the shared-storage layer:
+
+- `sbUpload(token)` uploads directly to `/storage/v1/object/docs/<token-derived-path>` using the authenticated session.
+- `sbPush(...)` calls `sbUpload` for pending blob tokens before writing the legacy KV payload.
+- `sbDownload(token)` obtains a signed URL directly from the same bucket.
+- The source references `v67_documents` only in the Admin Intelligence Center table inventory; the upload/download helper does not insert or resolve a `v67_documents` row.
+
+Read-only Production schema inspection also confirms:
+
+- `v67_documents.member_id`, `application_id`, and `claim_id` have foreign keys to their respective parent tables, but there is no `fund_id` column.
+- `v67_applications` has `tambon_id` and `applicant_member_id`, but no canonical `fund_id`. A member may participate in multiple funds, so resolving an application document through the member alone is ambiguous.
+- `v67_claims` does have a canonical `fund_id`, so claim-linked documents may be resolvable through a validated `claim_id -> v67_claims.fund_id` relationship. This does not solve member-only or application-only documents.
+
+This means the issue is broader than the single unmatched object: the legacy blob workflow itself bypasses document metadata. A future migration must first replace or wrap that upload path with a trusted server-side document registration workflow. Do not retrofit a fund scope from the token, path, filename, tambon, or client payload. Application documents need an explicit authoritative fund relationship before Treasurer fund-level access can be enforced.
+
 ## Required design before implementation
 
 A future design must establish a canonical, server-verifiable chain:
