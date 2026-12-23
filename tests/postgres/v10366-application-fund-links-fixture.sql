@@ -14,5 +14,7 @@ values
  ('a0366000-0000-4000-8000-000000000102','v10366-app-duplicate','V10366-APP-DUPLICATE',
   '{"funds":["F1","F1"]}'::jsonb,'submitted'),
  ('a0366000-0000-4000-8000-000000000103','v10366-app-malformed','V10366-APP-MALFORMED',
-  '{"funds":"F1"}'::jsonb,'submitted')
+  '{"funds":"F1"}'::jsonb,'submitted'),
+ ('a0366000-0000-4000-8000-000000000104','v10366-app-malformed-item','V10366-APP-MALFORMED-ITEM',
+  '{"funds":["F1",7,null,{}]}'::jsonb,'submitted')
 on conflict (id) do nothing;
