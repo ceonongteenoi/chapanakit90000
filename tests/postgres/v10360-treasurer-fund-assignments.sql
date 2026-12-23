@@ -35,6 +35,21 @@ end
 $test$;
 commit;
 
+-- Assignment creation is recorded by the existing immutable row-audit chain.
+do $test$
+begin
+  if not exists (
+    select 1 from public.v67_audit_events
+    where entity_type='v67_user_fund_assignments'
+      and actor_id='11111111-1111-4111-8111-111111111111'::uuid
+      and actor_role='admin'
+      and action='INSERT'
+  ) then
+    raise exception 'Treasurer assignment insert did not produce an Admin-attributed audit event';
+  end if;
+end
+$test$;
+
 -- Treasurer can read only the assigned fund and member-fund link, not a same-tambon unassigned fund.
 begin;
 set local role authenticated;
