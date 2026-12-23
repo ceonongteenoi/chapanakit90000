@@ -44,10 +44,10 @@ Therefore:
 
 A read-only source inspection of `index.html` found the legacy blob path still active in the shared-storage layer:
 
-- `sbUpload(token)` uploads directly to `/storage/v1/object/docs/<token-derived-path>` using the authenticated session.
-- `sbPush(...)` calls `sbUpload` for pending blob tokens before writing the legacy KV payload.
-- `sbDownload(token)` obtains a signed URL directly from the same bucket.
-- The source references `v67_documents` only in the Admin Intelligence Center table inventory; the upload/download helper does not insert or resolve a `v67_documents` row.
+- `sbUpload(token)` implements direct uploads to `/storage/v1/object/docs/<token-derived-path>` using the authenticated session.
+- `sbPush(...)` calls `sbUpload` for pending blob tokens before writing the legacy KV payload; `sbDownload(token)` obtains a signed URL directly from the same bucket.
+- This is a legacy KV synchronization path, not evidence that ordinary member uploads currently use it. The client defaults `legacyKvDisabled` to `true`; `sbSync()` exits while disabled and checks for an Admin profile before syncing. The current V100 Preview hardening block also forces this legacy synchronizer off and replaces its enable action with a blocked action.
+- The source references `v67_documents` in the Admin Intelligence Center table inventory, but the legacy blob helper does not insert or resolve a `v67_documents` row.
 
 Read-only Production schema inspection also confirms:
 
@@ -55,7 +55,7 @@ Read-only Production schema inspection also confirms:
 - `v67_applications` has `tambon_id` and `applicant_member_id`, but no canonical `fund_id`. A member may participate in multiple funds, so resolving an application document through the member alone is ambiguous.
 - `v67_claims` does have a canonical `fund_id`, so claim-linked documents may be resolvable through a validated `claim_id -> v67_claims.fund_id` relationship. This does not solve member-only or application-only documents.
 
-This means the issue is broader than the single unmatched object: the legacy blob workflow itself bypasses document metadata. A future migration must first replace or wrap that upload path with a trusted server-side document registration workflow. Do not retrofit a fund scope from the token, path, filename, tambon, or client payload. Application documents need an explicit authoritative fund relationship before Treasurer fund-level access can be enforced.
+This means the single unmatched object and the legacy blob workflow need reconciliation, but the inspected code does not establish that this legacy path is currently enabled for ordinary users. Keep it disabled unless a separately approved migration replaces it. Before any future re-enable or replacement, require a trusted server-side document registration workflow. Do not retrofit a fund scope from the token, path, filename, tambon, or client payload. Application documents need an explicit authoritative fund relationship before Treasurer fund-level access can be enforced.
 
 ## Required design before implementation
 
