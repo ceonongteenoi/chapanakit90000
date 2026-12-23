@@ -30,9 +30,6 @@ create table if not exists private.v67_user_fund_assignments (
 create unique index if not exists v67_user_fund_assignments_one_active
   on private.v67_user_fund_assignments(user_id, fund_id)
   where is_active;
-create index if not exists v67_user_fund_assignments_user_active
-  on private.v67_user_fund_assignments(user_id, fund_id)
-  where is_active;
 create index if not exists v67_user_fund_assignments_fund_active
   on private.v67_user_fund_assignments(fund_id, user_id)
   where is_active;
