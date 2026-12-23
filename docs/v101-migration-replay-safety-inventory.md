@@ -36,6 +36,7 @@ The regression test classifies every migration path into exactly one of:
 | `20261220133000_v10163_admin_correction_idempotency.sql` | schema_or_policy | Adds the versioned idempotent Admin correction RPC and revokes the legacy non-idempotent grant. Candidate only; tested in disposable PostgreSQL 17 and not approved for Production. |
 | `20261223120000_v10360_treasurer_fund_assignments.sql` | schema_or_policy | Adds private per-user Treasurer fund assignments, Admin-only grant/revoke/history RPCs, and exact assignment-scoped RLS policies. Candidate only; tested in disposable PostgreSQL 17 and not approved for Production. |
 | `20261223140000_v10366_application_fund_links.sql` | schema_or_policy | Adds a server-only many-to-many application/fund junction, exact legacy-key backfill, and quarantine for unmapped/ambiguous/malformed selections. Candidate only; tested in disposable PostgreSQL 17 and not approved for Production. |
+| `20261223150000_v10367_document_fund_scope.sql` | schema_or_policy | Adds private document/fund links from exact claim, application, or single active member-fund parents; quarantines ambiguous/unmapped documents and requires an exact unique Storage bucket/path metadata match for scoped reads. Candidate only; tested in disposable PostgreSQL 17 and not approved for Production. |
 
 ## Runtime harness blockers discovered
 
