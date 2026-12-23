@@ -1,57 +1,55 @@
-# V102.22 — Treasurer Fund Assignment Decision Gate
+# V102.22 — Treasurer Fund Assignment Decision
 
-## Status
+## Decision
+Selected: **Option B — Explicit per-user fund assignments**, approved by the project owner on 2026-12-23.
 
-Repository-only authorization design audit. This document does not create a fund-assignment model, change any role or permission, modify RLS/Storage/Edge Functions, read or write Production data, or authorize Preview, Merge, or deployment.
+A Treasurer may access only active funds explicitly assigned to that user by an Admin. A user may have multiple assigned funds, and a fund may have multiple assigned Treasurers. Assignment does not automatically grant access to other funds in the same tambon.
 
-## Source facts established
+## Scope boundary
+- The user's active profile tambon remains a mandatory boundary for Treasurer assignments and access.
+- Admin may assign a Treasurer only to a fund in that Treasurer's profile tambon.
+- Cross-tambon assignment is denied by default. Any future central/multi-tambon portfolio capability requires a separate explicit business decision and separate permission.
+- Central funds are not implicitly included. This decision does not grant central-fund access.
+- Admin retains the existing separately audited cross-tambon authority.
+- Permission overrides may narrow permissions but must never widen the fund-assignment boundary.
 
-The reviewed V67 profile model stores one `tambon_id`, one `app_role`, and `permission_overrides` per user. The reviewed fund model stores `tambon_id` and `is_central` on each fund. No per-user-to-fund assignment relation is present in the reviewed schema.
+## Required model (design; not yet deployed)
+Create an authoritative user-to-fund assignment relation with, at minimum:
+- immutable assignment identifier;
+- user/profile identifier;
+- fund identifier;
+- active/revoked state;
+- created-by Admin identifier and timestamps;
+- revoked-by Admin identifier, timestamp and reason;
+- unique active assignment per user/fund pair (enforced transactionally);
+- audit history for grant, revoke and attempted invalid scope changes.
 
-The effective Treasurer payment UPDATE policy in `20261201011426_v70_scope_payments_claims_member_funds_and_levy_items.sql` checks that the payment's member belongs to the Treasurer's profile tambon. It does not join the payment's `fund_id` to a per-user fund assignment and does not require the payment fund to be non-central.
+Admin UI must support assigning multiple funds to one Treasurer, multiple Treasurers to one fund, revocation, and a clear effective-access preview. Revocation must take effect on the next request.
 
-The reviewed member-fund and fund write policies do constrain Treasurer actions to funds in the profile tambon with `is_central = false`. This does not establish a per-user fund assignment model for payment-proof operations.
+## Authorization requirements
+- All reads and writes must enforce the assignment server-side through RLS and/or trusted server-side functions.
+- Never trust client-supplied user id, role, tambon id, fund id, or assignment state as proof of authorization.
+- Resolve the target fund from canonical database relationships (e.g. payment -> member/fund or levy item -> levy round -> fund).
+- Treasurer access requires: active Treasurer role, relevant effective permission, active assignment to the canonical fund, active fund, and matching profile/fund tambon.
+- Unassigned same-tambon funds are denied.
+- Cross-tambon funds are denied.
+- Central funds are denied unless a later separate capability explicitly authorizes them.
+- Revoked or inactive assignments are denied immediately.
+- Admin assignment/revocation actions require reason and immutable audit.
+- No payment-proof access is enabled merely by recording this decision; the separate role/operation permission matrix remains a release gate.
 
-## Why the distinction matters
+## Required tests (synthetic actors and funds only)
+1. assigned active same-tambon fund is allowed;
+2. unassigned same-tambon fund is denied;
+3. cross-tambon assignment and access are denied;
+4. central-fund access is denied;
+5. multiple assigned funds and multiple Treasurers per fund work;
+6. revocation blocks the next request;
+7. inactive fund blocks access;
+8. forged client-supplied fund/tambon/role/assignment values cannot widen scope;
+9. permission overrides cannot bypass assignment scope;
+10. Admin grant/revoke requires reason and produces immutable audit;
+11. assignment lifecycle is idempotent and concurrent duplicate grants cannot create duplicate active rows.
 
-A tambon scope is not equivalent to an individual fund assignment. A Treasurer may be able to act on more than one non-central fund in the same tambon under current policy. Central funds are a separate category and must not be implicitly included by a tambon match.
-
-The normalized payment-proof endpoint must derive the payment's member, fund, tambon, and central status from canonical database rows. It must not trust client-supplied `fund_id`, `tambon_id`, role, or assignment claims.
-
-## Decision options — not yet selected
-
-### Option A — Tambon-wide non-central scope
-
-A Treasurer may access proofs for every active non-central fund whose `tambon_id` matches the Treasurer's active profile `tambon_id`. Central funds remain denied. This is simpler and aligns with the existing fund/member-fund Treasurer policy predicates, but it is not an individual fund assignment.
-
-### Option B — Explicit per-user fund assignments
-
-Create an authoritative user-to-fund assignment relation, managed by Admin. Treasurer proof access is limited to explicitly assigned active funds. Central funds require explicit assignment and a separate capability if they are to be included. This gives precise isolation but requires a reviewed schema, lifecycle, admin UI, migration/backfill policy, and RLS/Edge Function tests.
-
-### Option C — Explicit group/portfolio assignment
-
-Assign users to named fund portfolios or operational groups, then resolve those groups to active funds server-side. This can model shared responsibilities but introduces an additional authorization layer and requires lifecycle/audit controls for group membership and fund membership.
-
-## Safe default until selected
-
-- Admin retains cross-tambon and cross-fund authority, with mandatory reason and immutable audit for exceptional cross-scope actions.
-- Treasurer payment-proof access remains denied until the scope model is selected and implemented.
-- Do not treat the current tambon-based payment UPDATE policy as proof of an individual fund assignment.
-- Do not grant Treasurer access to central funds based only on tambon equality.
-- Collector, Executive, Auditor, Registrar, and Member proof permissions remain governed by their separate unresolved decisions.
-- No new second-approver requirement is introduced.
-
-## Required tests after a decision
-
-Use synthetic actors and funds only. Verify:
-1. same-tambon but unassigned fund behavior matches the selected model;
-2. cross-tambon fund access is denied for Treasurer;
-3. central-fund access is denied unless the selected model explicitly authorizes it;
-4. inactive or revoked assignments stop access on the next request;
-5. client-supplied fund/tambon/role/assignment values cannot widen scope;
-6. Admin cross-scope actions require reason and append an immutable audit event;
-7. permission overrides cannot bypass the selected scope boundary.
-
-## Release gate
-
-This is a decision record, not an implementation. Production remains NO-GO for normalized payment-proof rollout until the remaining business decisions are resolved and isolated Supabase integration tests pass. No Merge, Preview, or Deploy is requested.
+## Release gates
+This is an approved authorization design, not an implementation or Production change. Implement only in an isolated Git branch first. Do not create a Supabase development branch or incur new compute costs without cost approval. Do not apply migrations, alter RLS/Auth/Storage, read/write Production data, merge, Preview or deploy without the applicable explicit approval. Payment-proof authorization remains disabled until its separate role/operation matrix and integration tests are complete.
