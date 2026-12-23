@@ -71,7 +71,7 @@ declare
   v_funds bigint;
   v_links bigint;
   v_assigned uuid := (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO');
-  v_unassigned uuid := (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-2');
+  v_unassigned uuid := (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-3');
   v_central uuid := (select id from public.v67_funds where fund_code='RLS-CENTRAL');
   v_cross_tambon uuid := (select id from public.v67_funds where fund_code='RLS-LOCAL-NONG-BUA');
 begin
@@ -196,7 +196,7 @@ begin
   begin
     perform public.v67_admin_assign_treasurer_fund(
       '55555555-5555-4555-8555-555555555555',
-      (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-2'),
+      (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-3'),
       'Treasurer must not self assign additional funds'
     );
     raise exception 'Treasurer assignment RPC unexpectedly succeeded';
@@ -286,7 +286,7 @@ begin
     raise exception 'Revoked assignment remained accessible';
   end if;
   if not private.v67_treasurer_has_fund_access(
-    (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-2'),
+    (select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO-3'),
     'funds.read'
   ) then
     raise exception 'Other active assignment should remain accessible';
