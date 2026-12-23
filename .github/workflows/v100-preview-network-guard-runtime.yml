@@ -1,0 +1,27 @@
+name: V100 Preview network guard runtime
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "tests/v100-preview-network-guard.test.mjs"
+      - ".github/workflows/v100-preview-network-guard-runtime.yml"
+  push:
+    branches:
+      - "test/v100-preview-network-guard-runtime"
+    paths:
+      - "index.html"
+      - "tests/v100-preview-network-guard.test.mjs"
+      - ".github/workflows/v100-preview-network-guard-runtime.yml"
+permissions:
+  contents: read
+jobs:
+  preview-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exercise Preview network and control guards with synthetic requests
+        run: node --test tests/v100-preview-network-guard.test.mjs
