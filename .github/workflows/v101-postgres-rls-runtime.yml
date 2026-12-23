@@ -231,29 +231,6 @@ jobs:
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v101-rls-runtime.sql
 
-      - name: Apply V103.60 and verify Treasurer assignment isolation in disposable PostgreSQL
-        run: |
-          set -euo pipefail
-          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261223120000_v10360_treasurer_fund_assignments.sql
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10360-treasurer-fund-assignments.sql
-
-      - name: Verify V103.66 application-fund exact mapping and fail-closed quarantine
-        run: |
-          set -euo pipefail
-          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10366-application-fund-links-fixture.sql
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261223140000_v10366_application_fund_links.sql
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10366-application-fund-links.sql
-
-      - name: Verify V103.67 document fund resolution and fail-closed Storage reads
-        run: |
-          set -euo pipefail
-          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10367-document-fund-scope-fixture.sql
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261223150000_v10367_document_fund_scope.sql
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10367-document-fund-scope.sql
-
       - name: Verify disposable fund-purpose boundary prototype
         run: |
           set -euo pipefail
@@ -417,6 +394,29 @@ jobs:
 
       - name: Verify V103.60 Treasurer assignment migration contract
         run: node --test tests/v10360-treasurer-fund-assignments.test.mjs
+
+      - name: Apply V103.60 and verify Treasurer assignment isolation in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261223120000_v10360_treasurer_fund_assignments.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10360-treasurer-fund-assignments.sql
+
+      - name: Verify V103.66 application-fund exact mapping and fail-closed quarantine
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10366-application-fund-links-fixture.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261223140000_v10366_application_fund_links.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10366-application-fund-links.sql
+
+      - name: Verify V103.67 document fund resolution and fail-closed Storage reads
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10367-document-fund-scope-fixture.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261223150000_v10367_document_fund_scope.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10367-document-fund-scope.sql
 
       - name: Verify concurrent V101.63 same-key correction replay
         run: |
