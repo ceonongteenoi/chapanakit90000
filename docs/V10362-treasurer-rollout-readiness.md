@@ -54,6 +54,15 @@ A follow-up catalog check confirmed:
 
 These are catalog-level checks only. They do not prove the trigger's runtime output or authenticated RPC behavior; those still require controlled non-production tests.
 
+
+## Deployment evidence (read-only)
+
+- Vercel Production deployment ID: `dpl_GyL8qvVi7M7c9eXDSosm38Sz9XQH`.
+- Production deployment state: `READY`; alias includes `chapanakit90000.vercel.app`.
+- Deployed Git ref: `main`; deployed commit: `5df9a92d075dc48ac55e248325069b78e6b1a386`, matching the PR #315 merge commit.
+- The latest Preview deployment returned by the Vercel project lookup is older: branch `v10093-enrollment-pathway-inventory-preview`, commit `b8ee170d510484627d9e6e43068624958dea4ed7`, created 2026-12-17. It is not a valid Preview for V103.60 verification.
+- Vercel's aggregate runtime error query for the last 24 hours returned no runtime errors. This is not a substitute for authenticated browser/functional testing and does not establish that Admin assignment flows work.
+
 ## Remaining verification — read-only first
 
 - [ ] Verify current Vercel deployment commit and deployment state without triggering a deployment.
