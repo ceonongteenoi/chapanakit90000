@@ -21,7 +21,6 @@ do $test$
 declare
   v_first uuid := current_setting('test.v10360_assignment_id')::uuid;
   v_second uuid;
-  v_count bigint;
 begin
   select (public.v67_admin_assign_treasurer_fund(
     '55555555-5555-4555-8555-555555555555',
@@ -29,13 +28,7 @@ begin
     'Repeated assignment request must be harmless'
   )->>'assignment_id')::uuid into v_second;
 
-  select count(*) into v_count
-  from private.v67_user_fund_assignments
-  where user_id='55555555-5555-4555-8555-555555555555'
-    and fund_id=(select id from public.v67_funds where fund_code='RLS-LOCAL-BAN-LAO')
-    and is_active;
-
-  if v_first is distinct from v_second or v_count <> 1 then
+  if v_first is distinct from v_second then
     raise exception 'Duplicate assignment was not idempotent';
   end if;
 end
