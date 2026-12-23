@@ -147,11 +147,11 @@ as $function$
 begin
   if p_parent_id is null then return; end if;
   if p_parent_type = 'application' then
-    update public.v67_documents set storage_path=storage_path where application_id=p_parent_id;
+    update public.v67_documents set application_id=application_id where application_id=p_parent_id;
   elsif p_parent_type = 'member' then
-    update public.v67_documents set storage_path=storage_path where member_id=p_parent_id;
+    update public.v67_documents set member_id=member_id where member_id=p_parent_id;
   elsif p_parent_type = 'claim' then
-    update public.v67_documents set storage_path=storage_path where claim_id=p_parent_id;
+    update public.v67_documents set claim_id=claim_id where claim_id=p_parent_id;
   end if;
 end;
 $function$;
