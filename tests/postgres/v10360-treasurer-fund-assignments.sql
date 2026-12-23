@@ -88,6 +88,40 @@ end
 $test$;
 rollback;
 
+-- An assigned Treasurer cannot mutate a fund's tambon, central status or active state.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '55555555-5555-4555-8555-555555555555', true);
+do $test$
+begin
+  begin
+    update public.v67_funds
+    set tambon_id=(select id from public.v67_tambons where code='NONG_BUA')
+    where fund_code='RLS-LOCAL-BAN-LAO';
+    raise exception 'Treasurer changed fund tambon unexpectedly';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    update public.v67_funds set is_central=true
+    where fund_code='RLS-LOCAL-BAN-LAO';
+    raise exception 'Treasurer changed fund to central unexpectedly';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    update public.v67_funds set is_active=false
+    where fund_code='RLS-LOCAL-BAN-LAO';
+    raise exception 'Treasurer deactivated fund unexpectedly';
+  exception when insufficient_privilege then
+    null;
+  end;
+end
+$test$;
+rollback;
+
 -- Admin cannot assign a cross-tambon fund or a central fund, even when the target is an active Treasurer.
 begin;
 set local role authenticated;
