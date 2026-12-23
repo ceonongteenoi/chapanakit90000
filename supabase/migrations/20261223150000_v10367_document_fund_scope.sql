@@ -134,6 +134,84 @@ end;
 $function$;
 revoke all on function private.v67_refresh_document_fund_links() from public, anon, authenticated;
 
+-- Rebuild document links whenever a canonical parent relationship changes.
+create or replace function private.v67_touch_documents_for_parent(
+  p_parent_type text,
+  p_parent_id uuid
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if p_parent_id is null then return; end if;
+  if p_parent_type = 'application' then
+    update public.v67_documents set storage_path=storage_path where application_id=p_parent_id;
+  elsif p_parent_type = 'member' then
+    update public.v67_documents set storage_path=storage_path where member_id=p_parent_id;
+  elsif p_parent_type = 'claim' then
+    update public.v67_documents set storage_path=storage_path where claim_id=p_parent_id;
+  end if;
+end;
+$function$;
+revoke all on function private.v67_touch_documents_for_parent(text,uuid) from public, anon, authenticated;
+
+create or replace function private.v67_refresh_application_document_links()
+returns trigger language plpgsql security definer set search_path = ''
+as $function$
+begin
+  if tg_op <> 'INSERT' then
+    perform private.v67_touch_documents_for_parent('application',old.application_id);
+  end if;
+  if tg_op <> 'DELETE' then
+    perform private.v67_touch_documents_for_parent('application',new.application_id);
+  end if;
+  return null;
+end;
+$function$;
+revoke all on function private.v67_refresh_application_document_links() from public, anon, authenticated;
+
+create or replace function private.v67_refresh_member_document_links()
+returns trigger language plpgsql security definer set search_path = ''
+as $function$
+begin
+  if tg_op <> 'INSERT' then
+    perform private.v67_touch_documents_for_parent('member',old.member_id);
+  end if;
+  if tg_op <> 'DELETE' then
+    perform private.v67_touch_documents_for_parent('member',new.member_id);
+  end if;
+  return null;
+end;
+$function$;
+revoke all on function private.v67_refresh_member_document_links() from public, anon, authenticated;
+
+create or replace function private.v67_refresh_claim_document_links()
+returns trigger language plpgsql security definer set search_path = ''
+as $function$
+begin
+  perform private.v67_touch_documents_for_parent('claim',new.id);
+  return null;
+end;
+$function$;
+revoke all on function private.v67_refresh_claim_document_links() from public, anon, authenticated;
+
+drop trigger if exists v67_application_funds_refresh_document_links on public.v67_application_funds;
+create trigger v67_application_funds_refresh_document_links
+after insert or update or delete on public.v67_application_funds
+for each row execute function private.v67_refresh_application_document_links();
+
+drop trigger if exists v67_member_funds_refresh_document_links on public.v67_member_funds;
+create trigger v67_member_funds_refresh_document_links
+after insert or update or delete on public.v67_member_funds
+for each row execute function private.v67_refresh_member_document_links();
+
+drop trigger if exists v67_claims_refresh_document_links on public.v67_claims;
+create trigger v67_claims_refresh_document_links
+after update of fund_id on public.v67_claims
+for each row execute function private.v67_refresh_claim_document_links();
+
 drop trigger if exists v67_documents_refresh_fund_links on public.v67_documents;
 create trigger v67_documents_refresh_fund_links
 after insert or update of member_id, application_id, claim_id
