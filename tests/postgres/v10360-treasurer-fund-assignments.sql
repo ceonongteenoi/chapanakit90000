@@ -115,6 +115,15 @@ begin
   if not private.v67_treasurer_has_fund_access(v_assigned, 'funds.read') then
     raise exception 'Assigned same-tambon fund should be accessible';
   end if;
+  if not private.v67_has_permission('members.read') then
+    raise exception 'Treasurer fixture should retain members.read capability';
+  end if;
+  if not private.v67_treasurer_has_fund_access(v_assigned, 'members.read') then
+    raise exception 'Assigned fund should pass the members.read assignment predicate';
+  end if;
+  if (select count(*) from public.v67_members) <> 1 then
+    raise exception 'Treasurer fixture should see its same-tambon synthetic member';
+  end if;
   if private.v67_treasurer_has_fund_access(v_unassigned, 'funds.update') then
     raise exception 'Permission override must not bypass missing assignment';
   end if;
