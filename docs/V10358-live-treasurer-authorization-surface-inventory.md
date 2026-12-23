@@ -21,8 +21,10 @@ Source: read-only catalog inspection of Supabase project yskgbuytmmwhpdgdvgzz. N
 | v67_levy_items | Treasurer access joins item -> levy_round -> fund and checks tambon/non-central; read also checks member tambon | Require assignment to the round's canonical fund and retain member/fund consistency checks |
 | v67_payments SELECT | Permission + member in profile tambon; fund assignment is not checked | Resolve payment.fund_id and require assignment to that exact active non-central fund |
 | v67_payments UPDATE | Permission + member in profile tambon; fund is accepted when central OR its tambon equals member tambon | Require exact active assignment and explicitly deny central funds |
-| v67_claims SELECT | claims.read + claim tambon equals profile tambon | Claim-to-fund identity must be resolved canonically; require assignment if Treasurer claim access is approved |
-| v67_claims UPDATE | Treasurer + claim tambon equals profile tambon; no explicit operation permission in the inspected policy | Require an approved claims.update capability AND canonical fund assignment; otherwise deny Treasurer update |
+| v67_claims SELECT | claims.read + claim tambon equals profile tambon; v67_claims.fund_id has a canonical FK to v67_funds.id | Require assignment to the claim's canonical fund; deny null/unassigned fund for Treasurer |
+| v67_claims UPDATE | Treasurer + claim tambon equals profile tambon; no explicit operation permission in the inspected policy | Require an approved claims.update capability AND assignment to v67_claims.fund_id; otherwise deny Treasurer update |
+| v67_expenses | Treasurer read/insert/update/delete checks fund tambon and non-central status with expenses permissions, but not individual assignment | Require assignment to expenses.fund_id for every Treasurer operation |
+| v70_donations | Treasurer read/insert/update checks fund tambon and non-central status with payment permissions, but not individual assignment; delete is Admin-only | Require assignment to donations.fund_id for Treasurer read/insert/update; keep delete Admin-only |
 | storage.objects docs bucket | Treasurer and Registrar can read/insert/update any object in bucket docs based on role, without fund path binding | Define and enforce a canonical document-to-fund mapping before enabling per-fund document access; role-only bucket access is too broad for fund isolation |
 
 ## Additional observations
