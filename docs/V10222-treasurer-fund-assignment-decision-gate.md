@@ -8,7 +8,8 @@ A Treasurer may access only active funds explicitly assigned to that user by an 
 ## Scope boundary
 - The user's active profile tambon remains a mandatory boundary for Treasurer assignments and access.
 - Admin may assign a Treasurer only to a fund in that Treasurer's profile tambon.
-- Cross-tambon assignment is denied by default. Any future central/multi-tambon portfolio capability requires a separate explicit business decision and separate permission.
+- Cross-tambon assignment and access are denied by default. Any future central/multi-tambon portfolio capability requires a separate explicit business decision and separate permission.
+- Unassigned same-tambon funds are denied; tambon membership alone never grants Treasurer access.
 - Central funds are not implicitly included. This decision does not grant central-fund access.
 - Admin retains the existing separately audited cross-tambon authority.
 - Permission overrides may narrow permissions but must never widen the fund-assignment boundary.
