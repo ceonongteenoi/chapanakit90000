@@ -74,7 +74,7 @@ test("Treasurer access follows the approved explicit per-user fund assignment de
 test("application fund identity and welfare collection-only boundaries remain explicit", () => {
   assert.match(spec, /no normalized authoritative fund_id/i);
   assert.match(spec, /Same-fund duplicate blocking and cross-fund warnings must not infer/);
-  assert.match(spec, /Welfare fund:[\\s\\S]{0,40}Keep collection-only/i);
+  assert.match(spec, /Welfare fund:[\s\S]{0,40}Keep collection-only/i);
 });
 
 test("Production migration and Edge Function drift evidence is not confused with repository tests", () => {
