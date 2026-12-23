@@ -133,12 +133,9 @@ test("the actual legacy sbUpload helper is stopped by the Preview network guard"
     nativeCalls.push({ url, options });
     return { ok: true, status: 200 };
   };
-  const window = {
-    fetch: nativeFetch,
-    location: { href: "https://preview.example.test/" }
-  };
   const sandbox = {
-    window,
+    fetch: nativeFetch,
+    location: { href: "https://preview.example.test/" },
     URL,
     Promise,
     Error,
@@ -152,9 +149,9 @@ test("the actual legacy sbUpload helper is stopped by the Preview network guard"
       key: "synthetic-anon-key",
       sess: { at: "synthetic-user-jwt" }
     } },
-    sbAuth: async () => {},
-    fetch: window.fetch
+    sbAuth: async () => {}
   };
+  sandbox.window = sandbox;
 
   vm.runInNewContext(scriptById("v100-preview-network-guard"), sandbox, { timeout: 1000 });
   await vm.runInNewContext(uploadSource + "\nsbUpload('b:synthetic-hash');", sandbox, { timeout: 1000 })
