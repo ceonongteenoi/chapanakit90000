@@ -85,6 +85,43 @@ end
 $test$;
 commit;
 
+-- Admin can read active and revoked assignment history through the gated RPC.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+do $test$
+declare
+  v_result jsonb;
+begin
+  v_result := public.v67_admin_list_treasurer_fund_assignments();
+  if jsonb_typeof(v_result->'assignments') <> 'array'
+     or jsonb_array_length(v_result->'assignments') <> 1 then
+    raise exception 'Admin assignment history RPC should return the current assignment';
+  end if;
+  if v_result->'assignments'->0->>'user_id' <> '55555555-5555-4555-8555-555555555555'
+     or v_result->'assignments'->0->>'fund_code' <> 'RLS-LOCAL-BAN-LAO' then
+    raise exception 'Admin assignment history RPC returned incorrect identity mapping';
+  end if;
+end
+$test$;
+commit;
+
+-- Non-Admin callers cannot read the private assignment history through the RPC.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '55555555-5555-4555-8555-555555555555', true);
+do $test$
+begin
+  begin
+    perform public.v67_admin_list_treasurer_fund_assignments();
+    raise exception 'Treasurer unexpectedly read assignment history';
+  exception when insufficient_privilege then
+    null;
+  end;
+end
+$test$;
+rollback;
+
 -- A second active Treasurer in the same tambon may be assigned to the same fund.
 begin;
 set local role authenticated;
