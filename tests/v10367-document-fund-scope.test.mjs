@@ -22,7 +22,7 @@ test("scoped Storage reads require one exact metadata match while Admin/Auditor 
   assert.match(migration, /d\.storage_bucket = p_bucket and d\.storage_path = p_path/);
   assert.match(migration, /if v_count <> 1 then\s+return false/);
   assert.match(migration, /private\.v67_storage_document_read_access\(bucket_id,name\)/);
-  assert.match(migration, /Preserve the existing global Admin\\/Auditor review path/);
+  assert.ok(migration.includes('Preserve the existing global Admin/Auditor review path'));
   assert.ok(migration.indexOf("private.v67_profile_role() in ('admin','auditor')") < migration.indexOf("select count(*) into v_count"));
 });
 
