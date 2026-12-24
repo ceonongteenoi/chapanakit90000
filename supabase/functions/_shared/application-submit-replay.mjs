@@ -125,10 +125,9 @@ export function completeReplayReservation(reservation, fingerprint, applicationI
       !UUID_RE.test(applicationId || "")) {
     throw replayError("INVALID_REPLAY_COMPLETION");
   }
-  const decision = classifyReplay(
-    { ...reservation, status: "reserved", applicationId: null },
-    fingerprint,
-  );
-  if (decision.decision !== "reserve") throw replayError("INVALID_REPLAY_COMPLETION");
+  const sameIdentity = reservation.requestId === fingerprint.requestId &&
+    reservation.actorId === fingerprint.actorId &&
+    constantTimeHexEqual(reservation.payloadSha256, fingerprint.payloadSha256);
+  if (!sameIdentity) throw replayError("INVALID_REPLAY_COMPLETION");
   return { ...reservation, status: "completed", applicationId: applicationId.toLowerCase() };
 }
