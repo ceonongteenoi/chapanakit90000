@@ -50,6 +50,7 @@ declare
   v_application_no text;
   v_applicant_data jsonb;
   v_idc text;
+  v_idc_hash text;
   v_idc_sum integer := 0;
   v_i integer;
   v_dob date;
@@ -189,9 +190,13 @@ begin
       using errcode = '23505';
   end if;
 
-  if p_applicant_member_id is not null and exists (
-    select 1 from public.v67_member_funds mf
-    where mf.member_id = p_applicant_member_id
+  v_idc_hash := encode(extensions.digest(v_idc, 'sha256'), 'hex');
+
+  if exists (
+    select 1
+    from public.v67_members m
+    join public.v67_member_funds mf on mf.member_id = m.id
+    where (m.id_card_hash = v_idc_hash or m.id = p_applicant_member_id)
       and mf.status = 'active'
       and mf.fund_id = any(p_fund_ids)
   ) then
