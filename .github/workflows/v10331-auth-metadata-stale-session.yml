@@ -1,5 +1,6 @@
 name: V103.31 Auth Metadata and Stale-Session Contract
 
+# Source-only contract workflow. No deployment or external service access.
 on:
   push:
     branches:
