@@ -85,6 +85,32 @@ exception
 end $$;
 rollback;
 
+-- The four-tambon central funeral fund is intentionally eligible for applications.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+select public.v67_submit_application_atomic(
+  'a0368000-0000-4000-8000-000000000097'::uuid,
+  'V10368-RUNTIME-CENTRAL-APP',
+  null,
+  '{"full_name":"Synthetic Central Fund Applicant"}'::jsonb,
+  (select id from public.v67_tambons where code='BAN_LAO'),
+  array[(select id from public.v67_funds where legacy_id='F1')::uuid]
+);
+commit;
+
+do $
+declare v_count integer;
+begin
+  select count(*) into v_count
+  from public.v67_application_funds af
+  join public.v67_applications a on a.id=af.application_id
+  join public.v67_funds f on f.id=af.fund_id
+  where a.application_no='V10368-RUNTIME-CENTRAL-APP'
+    and f.legacy_id='F1';
+  if v_count <> 1 then raise exception 'central four-tambon funeral fund must be accepted'; end if;
+end $;
+
 -- Collection-only funds must be rejected even when they belong to the same tambon.
 begin;
 set local role authenticated;
