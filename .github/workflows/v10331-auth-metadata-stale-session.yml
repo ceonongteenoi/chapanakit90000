@@ -1,0 +1,24 @@
+name: V103.31 Auth Metadata and Stale-Session Contract
+
+on:
+  push:
+    branches:
+      - audit/v10331-auth-metadata-stale-session-gates
+    paths:
+      - 'docs/V10331-auth-metadata-stale-session-gates.md'
+      - 'tests/v10331-auth-metadata-stale-session.test.mjs'
+      - '.github/workflows/v10331-auth-metadata-stale-session.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10331-auth-metadata-stale-session.test.mjs
