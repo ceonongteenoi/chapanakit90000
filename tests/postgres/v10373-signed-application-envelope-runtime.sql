@@ -1,6 +1,7 @@
 -- V103.73 SQL runtime assertions against a fixed cross-runtime HMAC test vector.
 -- Run only after v10373-signed-application-envelope.sql in disposable PostgreSQL.
 -- The fixed clock is fixture-only; Production must use clock_timestamp().
+-- All role-boundary assertions run inside one disposable transaction.
 begin;
 
 do $valid$
