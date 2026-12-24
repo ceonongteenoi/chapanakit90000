@@ -52,7 +52,7 @@ function mapDatabaseError(error: { code?: string; message?: string }): number {
   const code = String(error?.code || "");
   if (code === "42501" || code === "PGRST301") return 403;
   if (code === "23505") return 409;
-  if (["22023", "22P02", "23503", "23514"].includes(code)) return 422;
+  if (["22023", "22007", "22008", "22P02", "23503", "23514"].includes(code)) return 422;
   return 400;
 }
 
