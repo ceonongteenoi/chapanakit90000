@@ -226,6 +226,9 @@ commit;
   exception when others then
     return false;
   end;
+  if v_issued is null or v_expires is null then
+    return false;
+  end if;
   if v_issued > v_now + 30 or v_expires < v_now or
      v_expires <= v_issued or v_expires - v_issued > 300 then
     return false;
