@@ -11,7 +11,6 @@ const now = 1_800_000_000;
 const actorId = "11111111-1111-4111-8111-111111111111";
 const requestId = "22222222-2222-4222-8222-222222222222";
 const applicationId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-const b64 = byte => Buffer.alloc(32, byte).toString("base64");
 
 function makeEnvelope(overrides = {}) {
   const payload = {
@@ -33,7 +32,6 @@ function makeEnvelope(overrides = {}) {
     lookupTokens: [{ keyVersion: "lookup-v1", tokenHex: "c".repeat(64) }],
     ...overrides,
   };
-  const canonical = JSON.stringify(payload, Object.keys(payload).sort());
   // Use a stable recursive canonical representation for nested values too.
   const sort = value => Array.isArray(value) ? value.map(sort) :
     value && typeof value === "object" ? Object.fromEntries(Object.keys(value).sort().map(k => [k, sort(value[k])])) : value;
@@ -95,7 +93,7 @@ test("durably visible reserved rows fail closed as an invariant violation", asyn
 });
 
 test("malformed, noncanonical, expired or invalid envelopes are rejected", async () => {
-  assert.rejects(
+  await assert.rejects(
     fingerprintVerifiedEnvelope("{ \"x\": 1 }", "d".repeat(64), now),
     error => error.code === "INVALID_VERIFIED_ENVELOPE",
   );
