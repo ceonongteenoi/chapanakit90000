@@ -26,6 +26,8 @@ test("narrow command derives actor from auth.uid and is not executable by servic
   assert.match(fixture, /REVOKE ALL ON FUNCTION public\.v10330_transition_profile[\s\S]*FROM PUBLIC, anon, service_role/);
   assert.match(fixture, /GRANT EXECUTE ON FUNCTION public\.v10330_transition_profile[\s\S]*TO authenticated/);
   assert.match(assertions, /audit actor attribution failed/);
+  assert.match(assertions, /member profile visibility is not self-only/);
+  assert.match(assertions, /inactive Admin command unexpectedly succeeded/);
 });
 
 test("direct authenticated and service-role writes are denied while command works", () => {
