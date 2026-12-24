@@ -21,9 +21,12 @@ on:
       - "supabase/migrations/20261223120000_v10360_treasurer_fund_assignments.sql"
       - "supabase/migrations/20261223140000_v10366_application_fund_links.sql"
       - "supabase/migrations/20261223150000_v10367_document_fund_scope.sql"
+      - "supabase/migrations/20261224100000_v10368_atomic_application_submit.sql"
+      - "tests/v10368-atomic-application-submit.test.mjs"
       - "tests/v10367-document-fund-scope.test.mjs"
       - "tests/postgres/v10367-document-fund-scope-fixture.sql"
       - "tests/postgres/v10367-document-fund-scope.sql"
+      - "tests/postgres/v10368-atomic-application-submit.sql"
       - "tests/v10366-application-fund-links.test.mjs"
       - "tests/postgres/v10366-application-fund-links-fixture.sql"
       - "tests/postgres/v10366-application-fund-links.sql"
@@ -169,7 +172,9 @@ jobs:
             tests/postgres/v10366-application-fund-links.sql \
             supabase/migrations/20261223150000_v10367_document_fund_scope.sql \
             tests/postgres/v10367-document-fund-scope-fixture.sql \
-            tests/postgres/v10367-document-fund-scope.sql
+            tests/postgres/v10367-document-fund-scope.sql \
+            supabase/migrations/20261224100000_v10368_atomic_application_submit.sql \
+            tests/postgres/v10368-atomic-application-submit.sql
           do
             docker cp "$file" "$pg_container:/tmp/$(basename "$file")"
           done
@@ -200,6 +205,9 @@ jobs:
 
       - name: Verify V103.67 document fund scope contract
         run: node --test tests/v10367-document-fund-scope.test.mjs
+
+      - name: Verify V103.68 atomic application submit contract
+        run: node --test tests/v10368-atomic-application-submit.test.mjs
 
       - name: Verify static member-fund policy contract
         run: node --test tests/v101-member-fund-rls-scope-contract.test.mjs
@@ -417,6 +425,13 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10367-document-fund-scope-fixture.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261223150000_v10367_document_fund_scope.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10367-document-fund-scope.sql
+
+      - name: Apply V103.68 and verify atomic application submission in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261224100000_v10368_atomic_application_submit.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10368-atomic-application-submit.sql
 
       - name: Verify concurrent V101.63 same-key correction replay
         run: |
