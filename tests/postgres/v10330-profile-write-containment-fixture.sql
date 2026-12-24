@@ -162,4 +162,6 @@ INSERT INTO auth.users(id,raw_app_meta_data,raw_user_meta_data) VALUES
 ('00000000-0000-0000-0000-000000003001','{"app_role":"admin"}','{"display_name":"Admin A"}'),
 ('00000000-0000-0000-0000-000000003002','{"app_role":"admin"}','{"display_name":"Admin B"}'),
 ('00000000-0000-0000-0000-000000003003','{"app_role":"registrar"}','{"display_name":"Registrar"}'),
-('00000000-0000-0000-0000-000000003004','{"app_role":"member"}','{"display_name":"Member"}');
+('00000000-0000-0000-0000-000000003004','{"app_role":"member"}','{"display_name":"Member"}'),
+('00000000-0000-0000-0000-000000003007','{"app_role":"admin"}','{"display_name":"Inactive Admin"}');
+UPDATE public.v67_profiles SET is_active=false WHERE user_id='00000000-0000-0000-0000-000000003007';
