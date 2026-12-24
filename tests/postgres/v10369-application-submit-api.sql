@@ -172,6 +172,48 @@ exception
 end $$;
 rollback;
 
+-- Existing member duplicate detection resolves the member by the same SHA-256 ID hash used by v67_members.
+do $$
+declare
+  v_member_id uuid;
+begin
+  insert into public.v67_members(
+    member_code, first_name, last_name, id_card_hash, id_card_last4,
+    date_of_birth, tambon_id, member_status
+  ) values (
+    'V10369-EXISTING-MEMBER',
+    'Synthetic',
+    'Existing Member',
+    encode(extensions.digest('3700501101614','sha256'),'hex'),
+    '1614',
+    '1970-01-01',
+    (select id from public.v67_tambons where code='BAN_LAO'),
+    'active'
+  )
+  returning id into v_member_id;
+
+  insert into public.v67_member_funds(member_id, fund_id, status)
+  values (v_member_id, (select id from public.v67_funds where legacy_id='F2'), 'active');
+end $$;
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $$
+begin
+  perform public.v67_submit_application_by_legacy_keys(
+    'a0369000-0000-4000-8000-000000000090'::uuid,
+    null,
+    '{"first":"V10369ExistingMember","last":"Applicant","idc":"3700501101614","dob":"1970-01-01","consent":true,"readAck":true,"beneficiaries":[{"name":"Synthetic Beneficiary"}]}'::jsonb,
+    'บ้านเหล่า',
+    array['F2']
+  );
+  raise exception 'existing active member same-fund application unexpectedly accepted';
+exception
+  when unique_violation then null;
+end $$;
+rollback;
+
 -- Registrar may submit the central fund with a local fund in their own tambon.
 begin;
 set local role authenticated;
