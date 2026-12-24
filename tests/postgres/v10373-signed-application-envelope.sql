@@ -168,7 +168,7 @@ revoke all on function private.v10373_verify_submission_envelope(text,text,text,
   from public, anon, authenticated, service_role;
 revoke all on function v10373_fixture.submit_gate(text,text,text,uuid,uuid,uuid,uuid[],jsonb,bigint)
   from public, anon, authenticated, service_role;
-grant execute on function v10373_fixture.submit_gate(text,text,text,uuid,uuid,uuid,uuid[],jsonb) to authenticated;
+grant execute on function v10373_fixture.submit_gate(text,text,text,uuid,uuid,uuid,uuid[],jsonb,bigint) to authenticated;
 
 -- The verifier and key table are not directly callable/readable by API roles.
 do $assert$
@@ -177,7 +177,7 @@ begin
     raise exception 'authenticated unexpectedly has signing-key table access';
   end if;
   if has_function_privilege('authenticated',
-    'private.v10373_verify_submission_envelope(text,text,text,uuid,uuid,uuid,uuid[],jsonb)','execute') then
+    'private.v10373_verify_submission_envelope(text,text,text,uuid,uuid,uuid,uuid[],jsonb,bigint)','execute') then
     raise exception 'authenticated unexpectedly has verifier execution';
   end if;
 end;
