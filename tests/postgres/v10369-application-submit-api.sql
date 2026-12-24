@@ -8,9 +8,18 @@ values
  ('a0369000-0000-4000-8000-000000000006','F6','V10369-BAN-LAO-2','V10369 Ban Lao second local fund',(select id from public.v67_tambons where code='BAN_LAO'),false,true,true)
 on conflict (legacy_id) do nothing;
 
-update public.v67_profiles
-set tambon_id=(select id from public.v67_tambons where code='BAN_LAO')
-where user_id='22222222-2222-4222-8222-222222222222';
+insert into public.v67_profiles(user_id, display_name, app_role, tambon_id, is_active)
+values (
+  '22222222-2222-4222-8222-222222222222',
+  'V10369 Synthetic Registrar',
+  'registrar',
+  (select id from public.v67_tambons where code='BAN_LAO'),
+  true
+)
+on conflict (user_id) do update
+set app_role='registrar',
+    tambon_id=excluded.tambon_id,
+    is_active=true;
 
 -- Admin can submit the central four-tambon fund together with its own tambon fund.
 begin;
