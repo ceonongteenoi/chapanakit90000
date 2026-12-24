@@ -225,6 +225,7 @@ begin
     select 1 from public.v67_members m
     where m.id = p_applicant_member_id
       and m.tambon_id = p_tambon_id
+      and m.member_status = 'active'
       and m.id_card_hash = v_idc_hash
   ) then
     raise exception 'Applicant member identity does not match the supplied national ID and selected tambon'
