@@ -37,6 +37,11 @@ test("creates an envelope with one lookup token per active or retiring HMAC key 
   assert.deepEqual(rotated.lookupTokens.map(x => x.keyVersion), ["lookup-v1", "lookup-v2"]);
   assert.ok(rotated.lookupTokens.every(x => isValidApplicantLookupToken(x.tokenHex)));
   assert.equal(rotated.lookupTokens[0].tokenHex, first.lookupTokens[0].tokenHex);
+  assert.notEqual(rotated.lookupTokens[0].tokenHex, rotated.lookupTokens[1].tokenHex);
+  const otherRequest = await encryptApplicantPiiWithKeyring(
+    ID, "b3c2d1e0-1234-4234-8234-123456789abc", rotatedKeyring,
+  );
+  assert.equal(otherRequest.lookupTokens[0].tokenHex, rotated.lookupTokens[0].tokenHex);
   assert.ok(!JSON.stringify(rotated).includes(ID));
 });
 
