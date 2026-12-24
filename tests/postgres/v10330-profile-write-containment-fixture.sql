@@ -28,12 +28,16 @@ ALTER TABLE public.v67_profiles ENABLE ROW LEVEL SECURITY;
 -- SECURITY DEFINER helper avoids recursive RLS when policies inspect the actor's own profile.
 CREATE OR REPLACE FUNCTION public.v10330_is_current_actor_active_admin()
 RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $fn$
-  SELECT EXISTS (
+BEGIN
+  -- PL/pgSQL prevents SQL-function inlining into the policy expression, which
+  -- otherwise causes PostgreSQL to detect recursive policy expansion.
+  RETURN EXISTS (
     SELECT 1 FROM public.v67_profiles p
     WHERE p.user_id = auth.uid() AND p.app_role = 'admin' AND p.is_active
-  )
+  );
+END;
 $fn$;
 ALTER FUNCTION public.v10330_is_current_actor_active_admin() OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.v10330_is_current_actor_active_admin() FROM PUBLIC, anon;
