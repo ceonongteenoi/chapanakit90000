@@ -55,6 +55,9 @@ export async function encryptApplicantNationalId(rawId, requestId, config) {
   const normalized = normalizeThaiNationalId(rawId);
   const encryptionKeyBytes = decodeKey(config.encryptionKeyBase64, "Applicant ID encryption key");
   const hmacKeyBytes = decodeKey(config.hmacKeyBase64, "Applicant ID lookup HMAC key");
+  if (encryptionKeyBytes.every((byte, index) => byte === hmacKeyBytes[index])) {
+    throw new Error("Applicant ID encryption and lookup keys must be independent");
+  }
 
   const encryptionKey = await crypto.subtle.importKey(
     "raw", encryptionKeyBytes, { name: "AES-GCM" }, false, ["encrypt"],
@@ -69,7 +72,8 @@ export async function encryptApplicantNationalId(rawId, requestId, config) {
     encryptionKey,
     encoder.encode(normalized),
   );
-  const hmac = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, encoder.encode(normalized)));
+  const lookupMessage = encoder.encode(`chapanakit:applicant-id:lookup:v1:${version}:${normalized}`);
+  const hmac = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, lookupMessage));
 
   return {
     ciphertextBase64: toBase64(new Uint8Array(ciphertext)),
