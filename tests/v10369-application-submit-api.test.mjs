@@ -62,6 +62,7 @@ test("generates server-side application numbers and includes them in the respons
 
 test("enforces essential application validation and same-fund duplicate rules server-side", () => {
   assert.match(migration, /Applicant national ID checksum is invalid/);
+  assert.match(migration, /substring\(v_idc, v_i, 1\)::integer \* \(14 - v_i\)/);
   assert.match(migration, /PDPA consent and application read acknowledgement are required/);
   assert.match(migration, /At least one named beneficiary is required/);
   assert.match(migration, /pg_advisory_xact_lock/);
