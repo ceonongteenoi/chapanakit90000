@@ -114,9 +114,11 @@ begin
   left join public.v67_funds f on f.id = x.fund_id
   where f.id is null
      or f.is_active is distinct from true
-     or f.is_central is distinct from false
      or f.accepts_applications is distinct from true
-     or f.tambon_id is distinct from p_tambon_id;
+     or not (
+       (f.is_central is true and f.tambon_id is null)
+       or (f.is_central is false and f.tambon_id = p_tambon_id)
+     );
 
   if v_invalid_fund_count <> 0 then
     raise exception 'One or more funds are inactive, collection-only, central or outside application tambon'
