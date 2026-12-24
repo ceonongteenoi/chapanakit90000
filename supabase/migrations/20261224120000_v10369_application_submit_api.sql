@@ -5,6 +5,7 @@
 begin;
 
 create sequence if not exists private.v67_application_no_seq;
+revoke all on sequence private.v67_application_no_seq from public, anon, authenticated, service_role;
 
 do $$
 declare
@@ -160,8 +161,9 @@ begin
   returning id into v_application_id;
 
   insert into public.v67_application_funds(application_id, fund_id, source_fund_key)
-  select v_application_id, x.fund_id, x.fund_id::text
-  from unnest(p_fund_ids) as x(fund_id);
+  select v_application_id, f.id, f.legacy_id
+  from unnest(p_fund_ids) as x(fund_id)
+  join public.v67_funds f on f.id = x.fund_id;
 
   v_saved_result := jsonb_build_object(
     'application_id', v_application_id,
