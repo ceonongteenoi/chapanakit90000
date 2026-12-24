@@ -53,7 +53,7 @@ select public.v67_submit_application_atomic(
 );
 commit;
 
-do $
+do $$
 declare
   v_count integer;
 begin
@@ -63,13 +63,13 @@ begin
   if has_table_privilege('authenticated','private.v67_application_submit_requests','select') then
     raise exception 'authenticated role must not read the private idempotency ledger';
   end if;
-end $;
+end $$;
 
 -- Reusing a request ID with a different canonical payload must fail closed.
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
-do $
+do $$
 begin
   perform public.v67_submit_application_atomic(
     'a0368000-0000-4000-8000-000000000099'::uuid,
@@ -82,7 +82,7 @@ begin
   raise exception 'request ID payload conflict unexpectedly accepted';
 exception
   when unique_violation then null;
-end $;
+end $$;
 rollback;
 
 -- Collection-only funds must be rejected even when they belong to the same tambon.
