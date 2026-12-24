@@ -1,6 +1,6 @@
 # V103.69 — Authenticated application submission API
 
-Status: repository-only candidate. The migration and Edge Function are not deployed and the current browser wizard is not wired to this endpoint.
+Status: repository-only candidate. The migration and Edge Function are not deployed and the current browser wizard is not wired to this endpoint. Production wizard save/submit is explicitly blocked from reporting a local-only save as successful until this integration is completed.
 
 ## Request contract
 
@@ -31,6 +31,10 @@ The API does not accept a client-generated application number. The database gene
 4. Signature and attachment upload require the separate document API, durable upload intent/recovery, and authorization review. This endpoint deliberately rejects binary content and does not claim documents are saved.
 5. Existing client-side fee fields are application declarations only. This endpoint does not create payments or receipts.
 6. A full disposable Supabase Auth/PostgREST/Edge Function integration test is still required; current tests are source-contract plus PostgreSQL runtime tests.
+
+## Production behavior safeguard
+
+The current `saveApp()` path is device-local and cannot persist in Production, where local save is disabled. V103.69 adds an explicit Production guard so the wizard cannot display a false success for a draft or submitted application. Preview/local workflows remain unchanged.
 
 ## Explicit non-actions
 
