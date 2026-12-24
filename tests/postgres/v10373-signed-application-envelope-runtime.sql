@@ -82,6 +82,45 @@ begin
   ) then
     raise exception 'applicant payload substitution was accepted';
   end if;
+
+  if private.v10373_verify_submission_envelope(
+    v_payload, v_signature, 'sign-v1',
+    '11111111-1111-4111-8111-111111111111',
+    '44444444-4444-4444-8444-444444444444',
+    '33333333-3333-4333-8333-333333333333',
+    array[
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
+      'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid
+    ],
+    v_applicant, 1798000000
+  ) then
+    raise exception 'request UUID substitution was accepted';
+  end if;
+
+  if private.v10373_verify_submission_envelope(
+    v_payload, v_signature, 'sign-v1',
+    '11111111-1111-4111-8111-111111111111',
+    '22222222-2222-4222-8222-222222222222',
+    '44444444-4444-4444-8444-444444444444',
+    array[
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
+      'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid
+    ],
+    v_applicant, 1798000000
+  ) then
+    raise exception 'tambon UUID substitution was accepted';
+  end if;
+
+  if private.v10373_verify_submission_envelope(
+    v_payload, v_signature, 'sign-v1',
+    '11111111-1111-4111-8111-111111111111',
+    '22222222-2222-4222-8222-222222222222',
+    '33333333-3333-4333-8333-333333333333',
+    array['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid],
+    v_applicant, 1798000000
+  ) then
+    raise exception 'fund selection substitution was accepted';
+  end if;
 end;
 $valid$;
 
