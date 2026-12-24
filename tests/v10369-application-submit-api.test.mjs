@@ -108,7 +108,7 @@ test("PostgreSQL runtime fixture has balanced DO blocks and valid dollar termina
 
 test("Production remains blocked until applicant ID encryption and keyed lookup are implemented", () => {
   assert.match(piiGate, /BLOCKED for browser wiring and every real-data environment/);
-  assert.match(piiGate, /must not persist the full national ID in/);
+  assert.match(piiGate, /Do not persist the full national ID in/);
   assert.match(piiGate, /separate keyed HMAC-SHA-256 lookup key/);
   assert.match(piiGate, /No encryption\/HMAC secrets have been provisioned or changed/);
 });
