@@ -31,6 +31,9 @@ on:
       - "tests/v10373-application-submit-envelope.test.mjs"
       - "supabase/functions/_shared/signing-keyring.mjs"
       - "tests/v10374-signing-keyring.test.mjs"
+      - "supabase/functions/_shared/application-submit-replay.mjs"
+      - "tests/v10375-application-submit-replay.test.mjs"
+      - "docs/V10375-atomic-application-submit-replay.md"
       - "docs/V10374-signing-keyring-prototype.md"
       - "tests/postgres/v10373-signed-application-envelope.sql"
       - "tests/postgres/v10373-signed-application-envelope-runtime.sql"
@@ -248,6 +251,9 @@ jobs:
 
       - name: Verify V103.74 versioned signing-key rotation
         run: node --test tests/v10374-signing-keyring.test.mjs
+
+      - name: Verify V103.75 atomic application-submit replay protection
+        run: node --test tests/v10375-application-submit-replay.test.mjs
 
       - name: Verify V103.73 canonical signed application envelope
         run: |
