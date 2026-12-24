@@ -57,7 +57,7 @@ function mapDatabaseError(error: { code?: string; message?: string }): number {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { status: 204, headers: CORS_HEADERS });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
   if (req.method !== "POST") return reply(405, { error: "Method not allowed" });
 
   try {
