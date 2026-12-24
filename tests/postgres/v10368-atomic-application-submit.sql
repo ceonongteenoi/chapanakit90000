@@ -12,6 +12,7 @@ begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 select public.v67_submit_application_atomic(
+  'a0368000-0000-4000-8000-000000000099'::uuid,
   'V10368-RUNTIME-APP-001',
   null,
   '{"full_name":"Synthetic Runtime Applicant","funds":["client-must-not-be-canonical"]}'::jsonb,
@@ -38,6 +39,52 @@ begin
   if v_count <> 1 then raise exception 'V103.68 must create exactly one canonical fund link'; end if;
 end $$;
 
+-- Same actor + request ID + payload must return the original application, not duplicate it.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+select public.v67_submit_application_atomic(
+  'a0368000-0000-4000-8000-000000000099'::uuid,
+  'V10368-RUNTIME-APP-001',
+  null,
+  '{"full_name":"Synthetic Runtime Applicant","funds":["different-ignored-client-value"]}'::jsonb,
+  (select id from public.v67_tambons where code='BAN_LAO'),
+  array['a0368000-0000-4000-8000-000000000001'::uuid]
+);
+commit;
+
+do $
+declare
+  v_count integer;
+begin
+  select count(*) into v_count from public.v67_applications
+  where application_no='V10368-RUNTIME-APP-001';
+  if v_count <> 1 then raise exception 'idempotent retry must not duplicate the application'; end if;
+  if has_table_privilege('authenticated','private.v67_application_submit_requests','select') then
+    raise exception 'authenticated role must not read the private idempotency ledger';
+  end if;
+end $;
+
+-- Reusing a request ID with a different canonical payload must fail closed.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $
+begin
+  perform public.v67_submit_application_atomic(
+    'a0368000-0000-4000-8000-000000000099'::uuid,
+    'V10368-RUNTIME-APP-CONFLICT',
+    null,
+    '{"full_name":"Different Applicant"}'::jsonb,
+    (select id from public.v67_tambons where code='BAN_LAO'),
+    array['a0368000-0000-4000-8000-000000000001'::uuid]
+  );
+  raise exception 'request ID payload conflict unexpectedly accepted';
+exception
+  when unique_violation then null;
+end $;
+rollback;
+
 -- Collection-only funds must be rejected even when they belong to the same tambon.
 begin;
 set local role authenticated;
@@ -45,6 +92,7 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 do $$
 begin
   perform public.v67_submit_application_atomic(
+    'a0368000-0000-4000-8000-000000000098'::uuid,
     'V10368-RUNTIME-APP-002',
     null,
     '{"full_name":"Synthetic Runtime Applicant"}'::jsonb,
