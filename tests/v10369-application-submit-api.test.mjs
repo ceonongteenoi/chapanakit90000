@@ -42,6 +42,8 @@ test("rejects duplicate or malformed fund keys and strips client funds from appl
 
 test("refuses binary attachments and signature payloads in applicant JSON", () => {
   assert.match(source, /BLOCKED_BINARY_FIELDS/);
+  assert.match(source, /const inspect = \(node: unknown, depth = 0\)/);
+  assert.match(source, /depth > 12/);
   assert.match(source, /ไฟล์ รูปบัตร และลายเซ็นต้องส่งผ่านระบบเอกสาร/);
   assert.match(source, /MAX_BODY_BYTES/);
 });
