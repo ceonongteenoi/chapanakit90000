@@ -29,7 +29,7 @@ The API does not accept a client-generated application number. The database gene
 1. Current wizard `saveApp()` still writes local state. It must be adapted to call this API only after a valid authenticated session.
 2. Current wizard uses local member IDs for add-fund applications; these must be resolved to canonical UUIDs before that flow can be enabled.
 3. Pair enrollment currently saves two separate local applications; it needs a separate atomic pair submission design before connecting that path.
-4. Signature and attachment upload require the separate document API, durable upload intent/recovery, and authorization review. This endpoint deliberately rejects binary content and does not claim documents are saved.
+5. Signature and attachment upload require the separate document API, durable upload intent/recovery, and authorization review. This endpoint deliberately rejects binary content and does not claim documents are saved.
 5. Existing client-side fee fields are application declarations only. This endpoint does not create payments or receipts.
 6. A full disposable Supabase Auth/PostgREST/Edge Function integration test is still required; current tests are source-contract plus PostgreSQL runtime tests.
 
