@@ -26,6 +26,10 @@ Status: BLOCKED for browser wiring and every real-data environment. This documen
 ## Current candidate status
 
 - V103.69 API and SQL are repository candidates only.
-- Current implementation is NOT approved for Production because the applicant ID is still in JSON and the legacy hash is unkeyed SHA-256.
+- V103.70 now includes an isolated AES-256-GCM + independent HMAC-SHA-256 utility with unit tests. It is not wired into the submit Edge Function or SQL persistence contract.
+- Current application submission is still NOT approved for Production because the V103.69 RPC persists the full applicant ID in JSON.
+- The legacy member lookup remains unkeyed SHA-256 and must not be replaced globally without a proven dual-read/write migration.
 - No encryption/HMAC secrets have been provisioned or changed.
 - No Production schema/data/Auth/RLS/Storage/Edge Function change, Preview, deployment, or merge was performed.
+
+See `docs/V10370-applicant-pii-crypto.md` for the V103.70 implementation boundary and next integration requirements.
