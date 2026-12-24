@@ -150,8 +150,8 @@ begin
   );
   raise exception 'invalid Thai ID checksum unexpectedly accepted';
 exception
-  when insufficient_privilege then null;
-end $;
+  when invalid_parameter_value then null;
+end $$;
 rollback;
 
 begin;
