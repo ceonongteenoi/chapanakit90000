@@ -26,6 +26,9 @@ on:
       - "supabase/functions/application-submit/index.ts"
       - "tests/v10369-application-submit-api.test.mjs"
       - "tests/v10370-applicant-pii-crypto.test.mjs"
+      - "tests/v10371-applicant-pii-keyring.test.mjs"
+      - "supabase/functions/_shared/applicant-pii-keyring.mjs"
+      - "docs/V10371-applicant-pii-key-rotation.md"
       - "supabase/functions/_shared/applicant-pii.mjs"
       - "docs/V10370-applicant-pii-crypto.md"
       - "tests/v10369-production-intake-guard.test.mjs"
@@ -231,6 +234,9 @@ jobs:
       - name: Verify V103.70 applicant ID cryptographic primitives
         run: node --test tests/v10370-applicant-pii-crypto.test.mjs
 
+
+      - name: Verify V103.71 applicant PII key rotation and keyring
+        run: node --test tests/v10371-applicant-pii-keyring.test.mjs
       - name: Verify Production intake cannot report an unsaved local application as submitted
         run: node --test tests/v10369-production-intake-guard.test.mjs
 
