@@ -44,7 +44,20 @@ Vault catalog ACLs observed:
 
 No secret names, values, decrypted values, key material, or secret rows were queried.
 
-Production currently contains both `public.v67_submit_application_atomic(...)` and `public.v67_submit_application_by_legacy_keys(...)`. Both are owned by `postgres`, marked `SECURITY DEFINER`, and have an empty `search_path`. This confirms the authenticated SQL RPC boundary exists in Production. The repository migration is therefore not merely a candidate for these two routines; however, no conclusion is made here about whether every later V103.69 change or the Edge Function is deployed. The functions were inspected through catalog metadata only; no function was invoked and no data was changed.
+Production currently contains both `public.v67_submit_application_atomic(...)` and `public.v67_submit_application_by_legacy_keys(...)`. Both are owned by `postgres`, marked `SECURITY DEFINER`, and have an empty `search_path`. Their live definitions were inspected through `pg_get_functiondef`; neither function was invoked.
+
+### Critical live-data finding
+
+The live `v67_submit_application_atomic` definition currently:
+- reads the full 13-digit national ID from `p_applicant_data->>'idc'`;
+- copies it back into `v_applicant_data` as `idc`;
+- writes that JSON into `public.v67_applications.applicant_data`;
+- computes an unkeyed SHA-256 digest for member matching; and
+- compares the same-person duplicate against plaintext `applicant_data->>'idc'`.
+
+Therefore, the current Production submission RPC persists full national IDs in the application JSON. V103.71 keyring is not integrated into this RPC. This is a confirmed code-path privacy gap, not a claim about how many records contain IDs. No application rows were read or changed.
+
+The repository migration matches the live function definition for these operations. No conclusion is made here about the deployment state of the separate Edge Function.
 
 ## Vault implications
 
