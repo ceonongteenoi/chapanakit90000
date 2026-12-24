@@ -10,7 +10,7 @@ const encoder = new TextEncoder();
 const KEY_VERSION_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const BASE64_RE = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
-function decodeKey(value: string, label: string): Uint8Array {
+function decodeKey(value, label) {
   if (!value || !BASE64_RE.test(value)) {
     throw new Error(`${label} is missing or is not valid base64`);
   }
@@ -21,7 +21,7 @@ function decodeKey(value: string, label: string): Uint8Array {
   return bytes;
 }
 
-function normalizeThaiNationalId(value: string): string {
+function normalizeThaiNationalId(value) {
   const normalized = value.replace(/[^0-9]/g, "");
   if (!/^\d{13}$/.test(normalized)) {
     throw new Error("Applicant national ID must contain exactly 13 digits");
@@ -34,7 +34,7 @@ function normalizeThaiNationalId(value: string): string {
   return normalized;
 }
 
-function aadFor(version: string, requestId: string): Uint8Array {
+function aadFor(version, requestId) {
   if (!KEY_VERSION_RE.test(version)) throw new Error("Invalid applicant PII key version");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
     throw new Error("Invalid request ID for applicant PII encryption");
@@ -42,17 +42,13 @@ function aadFor(version: string, requestId: string): Uint8Array {
   return encoder.encode(`chapanakit:applicant-id:v1:${version}:${requestId.toLowerCase()}`);
 }
 
-function toBase64(bytes: Uint8Array): string {
+function toBase64(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary);
 }
 
-export async function encryptApplicantNationalId(
-  rawId: string,
-  requestId: string,
-  config: ApplicantPiiKeyConfig,
-): Promise<EncryptedApplicantId> {
+export async function encryptApplicantNationalId(rawId, requestId, config) {
   if (!config || !config.activeVersion) throw new Error("Applicant PII key configuration is incomplete");
   const version = config.activeVersion;
   const aad = aadFor(version, requestId);
