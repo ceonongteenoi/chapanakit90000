@@ -4,7 +4,7 @@ Status: repository-only safety inventory. This is not a migration runner and app
 
 ## Why this gate is necessary
 
-The repository contains 55 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
+The repository contains 56 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
 
 ## Migration classes
 
@@ -39,6 +39,7 @@ The regression test classifies every migration path into exactly one of:
 | `20261223150000_v10367_document_fund_scope.sql` | schema_or_policy | Adds private document/fund links from exact claim, application, or single active member-fund parents; quarantines ambiguous/unmapped documents and requires an exact unique Storage bucket/path metadata match for scoped reads. Candidate only; tested in disposable PostgreSQL 17 and not approved for Production. |
 | `20261224100000_v10368_atomic_application_submit.sql` | schema_or_policy | Adds an authenticated, permission-checked RPC that inserts an application and all selected eligible fund links in one transaction; rejects inactive, central, collection-only, duplicate, and cross-tambon funds. Candidate only; not approved for Production. |
 | `20261224120000_v10369_application_submit_api.sql` | schema_or_policy | Corrects central four-tambon fund eligibility, adds exact legacy-key/tambon mapping for authenticated application submission, and generates server-side Buddhist-year application numbers. Candidate only; not approved for Production. |
+| `20261224130000_v10377_restrict_direct_atomic_submit_rpc.sql` | schema_or_policy | Revokes direct API execution of the low-level atomic submit RPC while retaining the canonical authenticated wrapper. Candidate only; tested in disposable PostgreSQL and not approved for Production. |
 
 ## Runtime harness blockers discovered
 
