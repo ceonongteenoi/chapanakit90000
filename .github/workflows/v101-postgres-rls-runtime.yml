@@ -172,7 +172,9 @@ jobs:
             tests/postgres/v10366-application-fund-links.sql \
             supabase/migrations/20261223150000_v10367_document_fund_scope.sql \
             tests/postgres/v10367-document-fund-scope-fixture.sql \
-            tests/postgres/v10367-document-fund-scope.sql
+            tests/postgres/v10367-document-fund-scope.sql \
+            supabase/migrations/20261224100000_v10368_atomic_application_submit.sql \
+            tests/postgres/v10368-atomic-application-submit.sql
           do
             docker cp "$file" "$pg_container:/tmp/$(basename "$file")"
           done
