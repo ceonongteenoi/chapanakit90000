@@ -1,9 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { webcrypto } from "node:crypto";
 import { encryptApplicantNationalId } from "../supabase/functions/_shared/applicant-pii.mjs";
 
-globalThis.crypto = webcrypto;
+assert.ok(globalThis.crypto?.subtle, "Node runtime must expose Web Crypto");
 
 const ID = "3700501101568";
 const REQUEST_ID = "a3c2d1e0-1234-4234-8234-123456789abc";
