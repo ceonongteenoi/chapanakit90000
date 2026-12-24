@@ -60,6 +60,15 @@ test("generates server-side application numbers and includes them in the respons
   assert.match(migration, /'application_no', v_application_no/);
 });
 
+test("enforces essential application validation and same-fund duplicate rules server-side", () => {
+  assert.match(migration, /Applicant national ID checksum is invalid/);
+  assert.match(migration, /PDPA consent and application read acknowledgement are required/);
+  assert.match(migration, /At least one named beneficiary is required/);
+  assert.match(migration, /pg_advisory_xact_lock/);
+  assert.match(migration, /a\.status not in \('rejected','cancelled'\)/);
+  assert.match(migration, /mf\.status = 'active'/);
+});
+
 test("enforces active Admin/Registrar profile and applications.create inside SQL", () => {
   assert.match(migration, /v_role not in \('admin','registrar'\)/);
   assert.match(migration, /private\.v67_has_permission\('applications\.create'\)/);
