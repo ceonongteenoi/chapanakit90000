@@ -223,9 +223,11 @@ begin
 
   if p_applicant_member_id is not null and not exists (
     select 1 from public.v67_members m
-    where m.id = p_applicant_member_id and m.tambon_id = p_tambon_id
+    where m.id = p_applicant_member_id
+      and m.tambon_id = p_tambon_id
+      and m.id_card_hash = v_idc_hash
   ) then
-    raise exception 'Applicant member does not belong to the selected tambon'
+    raise exception 'Applicant member identity does not match the supplied national ID and selected tambon'
       using errcode = '42501';
   end if;
 
