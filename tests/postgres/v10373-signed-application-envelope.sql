@@ -5,6 +5,7 @@ begin;
 create extension if not exists pgcrypto with schema extensions;
 create schema if not exists private;
 create schema if not exists v10373_fixture;
+grant usage on schema v10373_fixture to authenticated;
 
 create table v10373_fixture.signing_keys (
   key_version text primary key,
