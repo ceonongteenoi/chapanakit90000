@@ -3336,6 +3336,7 @@ function validate(d,draft){
   const r=screen(d,W.editId,!!W.pairGroupId);if(!r.ok&&!can('app.decide'))e.push('คัดกรองไม่ผ่าน: '+r.issues.join(' · ')+' (ให้ประธานเป็นผู้พิจารณา)');
   return e}
 function saveApp(status){
+  if(APP_IS_PRODUCTION){toast('การบันทึกใบสมัครยังไม่เปิดใช้บน Production จนกว่าจะเชื่อม API และเอกสารกับฐานข้อมูลกลางครบถ้วน — ข้อมูลนี้ยังไม่ได้ถูกส่งหรือบันทึก','warn',true);return null}
   const d=collect(),errs0=validate(d,status==='draft');
   /* V99: missing paperwork (PDPA tick, read-ack, attachments, signature, 1st beneficiary) no longer blocks saving; it is recorded on the application as "ขาดรายการ" */
   const SOFT=[/PDPA/,/ติ๊กยืนยัน/,/แนบเอกสาร/,/ลายเซ็น/,/ผู้รับผลประโยชน์ลำดับ 1/];
