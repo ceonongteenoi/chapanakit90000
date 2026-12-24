@@ -4,7 +4,8 @@
 insert into public.v67_funds(id, legacy_id, fund_code, name, tambon_id, is_central, is_active, accepts_applications)
 values
  ('a0369000-0000-4000-8000-000000000001','F1','V10369-CENTRAL','V10369 four-tambon central fund',null,true,true,true),
- ('a0369000-0000-4000-8000-000000000002','F2','V10369-BAN-LAO','V10369 Ban Lao local fund',(select id from public.v67_tambons where code='BAN_LAO'),false,true,true)
+ ('a0369000-0000-4000-8000-000000000002','F2','V10369-BAN-LAO','V10369 Ban Lao local fund',(select id from public.v67_tambons where code='BAN_LAO'),false,true,true),
+ ('a0369000-0000-4000-8000-000000000006','F6','V10369-BAN-LAO-2','V10369 Ban Lao second local fund',(select id from public.v67_tambons where code='BAN_LAO'),false,true,true)
 on conflict (legacy_id) do nothing;
 
 update public.v67_profiles
@@ -26,14 +27,14 @@ begin
   v_first := public.v67_submit_application_by_legacy_keys(
     'a0369000-0000-4000-8000-000000000099'::uuid,
     null,
-    '{"first":"V10369Runtime","last":"Applicant","funds":["client-value-is-ignored"]}'::jsonb,
+    '{"first":"V10369Runtime","last":"Applicant","idc":"3700501101568","dob":"1970-01-01","consent":true,"readAck":true,"beneficiaries":[{"name":"Synthetic Beneficiary"}],"funds":["client-value-is-ignored"]}'::jsonb,
     'บ้านเหล่า',
     array['F1','F2']
   );
   v_replay := public.v67_submit_application_by_legacy_keys(
     'a0369000-0000-4000-8000-000000000099'::uuid,
     null,
-    '{"first":"V10369Runtime","last":"Applicant","funds":["different-client-value"]}'::jsonb,
+    '{"first":"V10369Runtime","last":"Applicant","idc":"3700501101568","dob":"1970-01-01","consent":true,"readAck":true,"beneficiaries":[{"name":"Synthetic Beneficiary"}],"funds":["different-client-value"]}'::jsonb,
     'บ้านเหล่า',
     array['F1','F2']
   );
@@ -62,6 +63,37 @@ begin
 end $$;
 commit;
 
+-- The same person cannot submit again to an already-selected fund, but a different fund remains eligible.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $
+begin
+  perform public.v67_submit_application_by_legacy_keys(
+    'a0369000-0000-4000-8000-000000000095'::uuid,
+    null,
+    '{"first":"V10369Duplicate","last":"Applicant","idc":"3700501101568","dob":"1970-01-01","consent":true,"readAck":true,"beneficiaries":[{"name":"Synthetic Beneficiary"}]}'::jsonb,
+    'บ้านเหล่า',
+    array['F1']
+  );
+  raise exception 'same person same-fund duplicate unexpectedly accepted';
+exception
+  when unique_violation then null;
+end $;
+rollback;
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+select public.v67_submit_application_by_legacy_keys(
+  'a0369000-0000-4000-8000-000000000094'::uuid,
+  null,
+  '{"first":"V10369DifferentFund","last":"Applicant","idc":"3700501101568","dob":"1970-01-01","consent":true,"readAck":true,"beneficiaries":[{"name":"Synthetic Beneficiary"}]}'::jsonb,
+  'บ้านเหล่า',
+  array['F6']
+);
+commit;
+
 -- Registrar may submit the central fund with a local fund in their own tambon.
 begin;
 set local role authenticated;
@@ -69,7 +101,7 @@ select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222'
 select public.v67_submit_application_by_legacy_keys(
   'a0369000-0000-4000-8000-000000000098'::uuid,
   null,
-  '{"first":"V10369Registrar","last":"Applicant"}'::jsonb,
+  '{"first":"V10369Registrar","last":"Applicant","idc":"3700501101576","dob":"1970-01-01","consent":true,"readAck":true,"beneficiaries":[{"name":"Synthetic Beneficiary"}]}'::jsonb,
   'บ้านเหล่า',
   array['F1','F2']
 );
@@ -84,7 +116,7 @@ begin
   perform public.v67_submit_application_by_legacy_keys(
     'a0369000-0000-4000-8000-000000000097'::uuid,
     null,
-    '{"first":"V10369WrongTambon","last":"Applicant"}'::jsonb,
+    '{"first":"V10369WrongTambon","last":"Applicant","idc":"3700501101584","dob":"1970-01-01","consent":true,"readAck":true,"beneficiaries":[{"name":"Synthetic Beneficiary"}]}'::jsonb,
     'หนองบัว',
     array['F2']
   );
@@ -103,7 +135,7 @@ begin
   perform public.v67_submit_application_by_legacy_keys(
     'a0369000-0000-4000-8000-000000000096'::uuid,
     null,
-    '{"first":"V10369Collection","last":"Applicant"}'::jsonb,
+    '{"first":"V10369Collection","last":"Applicant","idc":"3700501101592","dob":"1970-01-01","consent":true,"readAck":true,"beneficiaries":[{"name":"Synthetic Beneficiary"}]}'::jsonb,
     'บ้านเหล่า',
     array['F5']
   );
