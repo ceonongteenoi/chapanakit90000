@@ -75,7 +75,7 @@ test("enforces essential application validation and same-fund duplicate rules se
   assert.match(migration, /mf\.status = 'active'/);
   assert.match(migration, /m\.id_card_hash = v_idc_hash/);
   assert.match(migration, /extensions\.digest\(v_idc, 'sha256'\)/);
-  assert.match(migration, /m\.id = p_applicant_member_id[\\s\\S]*m\.id_card_hash = v_idc_hash/);
+  assert.match(migration, /m\.id = p_applicant_member_id[\s\S]*m\.id_card_hash = v_idc_hash/);
 });
 
 test("enforces active Admin/Registrar profile and applications.create inside SQL", () => {
