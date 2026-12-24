@@ -90,3 +90,25 @@ test("keeps RPC execution authenticated-only and revokes service role", () => {
   assert.match(migration, /revoke all on function public\.v67_submit_application_by_legacy_keys[\s\S]*from public, anon, service_role/);
   assert.match(migration, /grant execute on function public\.v67_submit_application_by_legacy_keys[\s\S]*to authenticated/);
 });
+
+const runtimeFixture = readFileSync(
+  new URL("./postgres/v10369-application-submit-api.sql", import.meta.url),
+  "utf8",
+);
+const piiGate = readFileSync(
+  new URL("../docs/V10369-application-pii-release-gate.md", import.meta.url),
+  "utf8",
+);
+
+test("PostgreSQL runtime fixture has balanced DO blocks and valid dollar terminators", () => {
+  assert.equal((runtimeFixture.match(/do \$\$/g) || []).length, (runtimeFixture.match(/end \$\$;/g) || []).length);
+  assert.doesNotMatch(runtimeFixture, /end \$;/);
+  assert.match(runtimeFixture, /when invalid_parameter_value then null;\s*end \$\$;/);
+});
+
+test("Production remains blocked until applicant ID encryption and keyed lookup are implemented", () => {
+  assert.match(piiGate, /BLOCKED for browser wiring and every real-data environment/);
+  assert.match(piiGate, /must not persist the full national ID in/);
+  assert.match(piiGate, /separate keyed HMAC-SHA-256 lookup key/);
+  assert.match(piiGate, /No encryption\/HMAC secrets have been provisioned or changed/);
+});
