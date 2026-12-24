@@ -27,6 +27,7 @@ The API does not accept a client-generated application number. The database gene
 ## Important remaining work
 
 1. Current wizard `saveApp()` still writes local state; it must be adapted to call this API only after a valid authenticated session. Production now blocks local-only save success until this is wired.
+2. This candidate currently stores the validated 13-digit ID in `v67_applications.applicant_data` JSON. Before Production, move it to the same encrypted/hash/last-four model as member ID cards and expose it only through an audited, authorization-checked reveal path.
 2. Current Production login deliberately allows Admin only; Registrar login must remain gated until its read/RLS role matrix is verified.
 3. Add-fund applications still use local member IDs and need canonical member UUID resolution.
 4. Pair enrollment currently saves two separate local applications and needs an atomic pair submission design before connecting that path.
