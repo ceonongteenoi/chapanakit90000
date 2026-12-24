@@ -100,8 +100,8 @@ begin
     raise exception 'Invalid request' using errcode='22023';
   end if;
   if exists (
-    select 1 from jsonb_array_elements(coalesce(p_applicant_data->'beneficiaries','[]'::jsonb)) b
-    where b ? 'idc'
+    select 1 from jsonb_array_elements(coalesce(p_applicant_data->'beneficiaries','[]'::jsonb)) as x(value)
+    where x.value ? 'idc'
   ) then
     raise exception 'Beneficiary ID requires its own encrypted storage path' using errcode='22023';
   end if;
