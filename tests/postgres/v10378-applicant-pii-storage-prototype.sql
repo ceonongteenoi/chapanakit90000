@@ -1,6 +1,5 @@
 -- V103.78 isolated PostgreSQL prototype: database-side applicant-ID encryption.
--- TEST FIXTURE ONLY. This is not a Supabase migration and creates no Production objects.
--- Uses a synthetic Vault-like view; never reads or provisions real secrets.
+-- TEST FIXTURE ONLY. Not a Supabase migration; no Production objects or secrets are used.
 
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
@@ -16,7 +15,6 @@ insert into v10378_vault_fixture.secrets(name,decrypted_secret) values
  ('applicant_lookup_v1','synthetic-lookup-key-v1-for-tests-only'),
  ('applicant_lookup_v2','synthetic-lookup-key-v2-for-tests-only')
 on conflict (name) do update set decrypted_secret=excluded.decrypted_secret;
-
 create view v10378_vault_fixture.decrypted_secrets as
 select name,decrypted_secret from v10378_vault_fixture.secrets;
 
@@ -25,8 +23,8 @@ create table v10378_fixture.profiles (
   app_role text not null,
   is_active boolean not null default true
 );
-insert into v10378_fixture.profiles(user_id,app_role) values
- ('11111111-1111-4111-8111-111111111111','admin');
+insert into v10378_fixture.profiles(user_id,app_role)
+values ('11111111-1111-4111-8111-111111111111','admin');
 
 create table v10378_fixture.applications (
   id uuid primary key default gen_random_uuid(),
@@ -40,7 +38,6 @@ create table v10378_fixture.applications (
   status text not null default 'submitted',
   unique(created_by,request_id)
 );
-
 create table v10378_fixture.lookup_tokens (
   application_id uuid not null references v10378_fixture.applications(id) on delete cascade,
   key_version text not null,
@@ -49,29 +46,29 @@ create table v10378_fixture.lookup_tokens (
 );
 create index v10378_lookup_token_idx
   on v10378_fixture.lookup_tokens(key_version,token_hex);
-
 create table v10378_fixture.legacy_applications (
-  applicant_data jsonb not null,
-  fund_ids uuid[] not null,
+  applicant_data jsonb not null, fund_ids uuid[] not null,
   status text not null default 'submitted'
 );
 create table v10378_fixture.legacy_members (
-  id_card_hash text not null,
-  fund_ids uuid[] not null,
+  id_card_hash text not null, fund_ids uuid[] not null,
   status text not null default 'active'
 );
 create table v10378_fixture.active_lookup_keys (
-  key_version text primary key,
-  vault_secret_name text not null unique
+  key_version text primary key, vault_secret_name text not null unique
 );
 insert into v10378_fixture.active_lookup_keys values
- ('lookup_v1','applicant_lookup_v1'),
- ('lookup_v2','applicant_lookup_v2');
+ ('lookup_v1','applicant_lookup_v1'),('lookup_v2','applicant_lookup_v2');
+
+-- Legacy fixtures are seeded by the test owner, not by the authenticated caller.
+insert into v10378_fixture.legacy_applications(applicant_data,fund_ids)
+values('{"idc":"3700501101614"}',array['a0378000-0000-4000-8000-000000000103'::uuid]);
+insert into v10378_fixture.legacy_members(id_card_hash,fund_ids)
+values(encode(extensions.digest('3700501101622','sha256'),'hex'),
+       array['a0378000-0000-4000-8000-000000000104'::uuid]);
 
 create or replace function v10378_fixture.submit(
-  p_request_id uuid,
-  p_applicant_data jsonb,
-  p_fund_ids uuid[]
+  p_request_id uuid,p_applicant_data jsonb,p_fund_ids uuid[]
 )
 returns uuid
 language plpgsql
@@ -84,7 +81,6 @@ declare
   v_sum integer := 0;
   v_i integer;
   v_enc_key text;
-  v_enc_version text := 'enc_v1';
   v_cipher bytea;
   v_applicant_data jsonb;
   v_app_id uuid;
@@ -133,24 +129,21 @@ begin
   if exists (
     select 1 from v10378_fixture.legacy_applications a
     where regexp_replace(coalesce(a.applicant_data->>'idc',''),'[^0-9]','','g')=v_id
-      and a.status not in ('rejected','cancelled')
-      and a.fund_ids && p_fund_ids
+      and a.status not in ('rejected','cancelled') and a.fund_ids && p_fund_ids
   ) then
     raise exception 'Same-person same-fund legacy application exists' using errcode='23505';
   end if;
   v_legacy_hash := encode(extensions.digest(convert_to(v_id,'UTF8'),'sha256'),'hex');
   if exists (
     select 1 from v10378_fixture.legacy_members m
-    where m.id_card_hash=v_legacy_hash and m.status='active'
-      and m.fund_ids && p_fund_ids
+    where m.id_card_hash=v_legacy_hash and m.status='active' and m.fund_ids && p_fund_ids
   ) then
     raise exception 'Same-person same-fund legacy membership exists' using errcode='23505';
   end if;
 
   for v_key in
     select k.key_version,k.vault_secret_name
-    from v10378_fixture.active_lookup_keys k
-    order by k.key_version
+    from v10378_fixture.active_lookup_keys k order by k.key_version
   loop
     select s.decrypted_secret into v_lookup_secret
     from v10378_vault_fixture.decrypted_secrets s
@@ -161,34 +154,28 @@ begin
     v_token := encode(extensions.hmac(convert_to(v_id,'UTF8'),
                                       convert_to(v_lookup_secret,'UTF8'),'sha256'),'hex');
     if exists (
-      select 1
-      from v10378_fixture.lookup_tokens t
+      select 1 from v10378_fixture.lookup_tokens t
       join v10378_fixture.applications a on a.id=t.application_id
       where t.key_version=v_key.key_version and t.token_hex=v_token
-        and a.status not in ('rejected','cancelled')
-        and a.fund_ids && p_fund_ids
+        and a.status not in ('rejected','cancelled') and a.fund_ids && p_fund_ids
     ) then
       raise exception 'Same-person same-fund application exists' using errcode='23505';
     end if;
   end loop;
 
-  v_cipher := extensions.pgp_sym_encrypt(
-    v_id,v_enc_key,'cipher-algo=aes256,compress-algo=0'
-  );
+  v_cipher := extensions.pgp_sym_encrypt(v_id,v_enc_key,'cipher-algo=aes256,compress-algo=0');
   v_applicant_data := (p_applicant_data-'idc'-'funds')
     || jsonb_build_object('idCardLast4',right(v_id,4));
-
   insert into v10378_fixture.applications(
     created_by,request_id,applicant_data,applicant_id_ciphertext,
     applicant_id_encryption_key_version,applicant_id_last4,fund_ids
   ) values (
-    v_actor,p_request_id,v_applicant_data,v_cipher,v_enc_version,right(v_id,4),p_fund_ids
+    v_actor,p_request_id,v_applicant_data,v_cipher,'enc_v1',right(v_id,4),p_fund_ids
   ) returning id into v_app_id;
 
   for v_key in
     select k.key_version,k.vault_secret_name
-    from v10378_fixture.active_lookup_keys k
-    order by k.key_version
+    from v10378_fixture.active_lookup_keys k order by k.key_version
   loop
     select s.decrypted_secret into v_lookup_secret
     from v10378_vault_fixture.decrypted_secrets s
@@ -212,35 +199,13 @@ begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 do $$
-declare
-  v_id uuid;
-  v_second uuid;
-  v_count integer;
-  v_cipher bytea;
-  v_last4 text;
-  v_data jsonb;
-  v_secret text;
+declare v_second uuid;
 begin
-  v_id := v10378_fixture.submit(
+  perform v10378_fixture.submit(
     'a0378000-0000-4000-8000-000000000001',
     '{"first":"V10378","last":"Applicant","idc":"3700501101568","dob":"1970-01-01","beneficiaries":[{"name":"Synthetic Beneficiary"}]}',
     array['a0378000-0000-4000-8000-000000000101'::uuid]
   );
-
-  select applicant_data,applicant_id_ciphertext,applicant_id_last4
-    into v_data,v_cipher,v_last4
-  from v10378_fixture.applications where id=v_id;
-  if v_data ? 'idc' or v_data->>'idCardLast4'<>'1568' or v_last4<>'1568' then
-    raise exception 'Plaintext ID must be absent; only last four digits may remain';
-  end if;
-  select decrypted_secret into v_secret from v10378_vault_fixture.decrypted_secrets
-    where name='applicant_enc_v1';
-  if extensions.pgp_sym_decrypt(v_cipher,v_secret)<>'3700501101568' then
-    raise exception 'Encrypted ID could not be decrypted by the trusted test owner';
-  end if;
-  select count(*) into v_count from v10378_fixture.lookup_tokens where application_id=v_id;
-  if v_count<>2 then raise exception 'All retained lookup-key versions must be indexed'; end if;
-
   begin
     perform v10378_fixture.submit(
       'a0378000-0000-4000-8000-000000000002',
@@ -257,8 +222,6 @@ begin
   );
   if v_second is null then raise exception 'Different-fund application should be allowed'; end if;
 
-  insert into v10378_fixture.legacy_applications(applicant_data,fund_ids)
-  values('{"idc":"3700501101614"}',array['a0378000-0000-4000-8000-000000000103'::uuid]);
   begin
     perform v10378_fixture.submit(
       'a0378000-0000-4000-8000-000000000004',
@@ -268,10 +231,6 @@ begin
     raise exception 'Legacy application duplicate unexpectedly accepted';
   exception when unique_violation then null;
   end;
-
-  insert into v10378_fixture.legacy_members(id_card_hash,fund_ids)
-  values(encode(extensions.digest('3700501101622','sha256'),'hex'),
-         array['a0378000-0000-4000-8000-000000000104'::uuid]);
   begin
     perform v10378_fixture.submit(
       'a0378000-0000-4000-8000-000000000005',
@@ -281,7 +240,6 @@ begin
     raise exception 'Legacy member duplicate unexpectedly accepted';
   exception when unique_violation then null;
   end;
-
   begin
     perform v10378_fixture.submit(
       'a0378000-0000-4000-8000-000000000006',
@@ -291,11 +249,53 @@ begin
     raise exception 'Nested beneficiary ID unexpectedly accepted';
   exception when invalid_parameter_value then null;
   end;
-
   begin
     execute 'select count(*) from v10378_fixture.lookup_tokens';
     raise exception 'Authenticated unexpectedly read private lookup tokens';
   exception when insufficient_privilege then null;
   end;
+  begin
+    execute 'select count(*) from v10378_vault_fixture.decrypted_secrets';
+    raise exception 'Authenticated unexpectedly read synthetic Vault secrets';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 commit;
+
+-- Assertions run as the fixture owner, not as the authenticated API role.
+do $$
+declare v_app record; v_secret text; v_count integer;
+begin
+  select * into v_app from v10378_fixture.applications
+  where request_id='a0378000-0000-4000-8000-000000000001';
+  if v_app.id is null then raise exception 'Application fixture was not persisted'; end if;
+  if v_app.applicant_data ? 'idc' or v_app.applicant_data->>'idCardLast4'<>'1568'
+     or v_app.applicant_id_last4<>'1568' then
+    raise exception 'Plaintext ID must be absent; only last four digits may remain';
+  end if;
+  select decrypted_secret into v_secret from v10378_vault_fixture.decrypted_secrets
+  where name='applicant_enc_v1';
+  if extensions.pgp_sym_decrypt(v_app.applicant_id_ciphertext,v_secret)<>'3700501101568' then
+    raise exception 'Encrypted ID could not be decrypted by trusted fixture owner';
+  end if;
+  select count(*) into v_count from v10378_fixture.lookup_tokens
+  where application_id=v_app.id;
+  if v_count<>2 then raise exception 'All retained lookup-key versions must be indexed'; end if;
+end $$;
+
+-- Missing encryption key must fail closed.
+delete from v10378_vault_fixture.secrets where name='applicant_enc_v1';
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $$
+begin
+  perform v10378_fixture.submit(
+    'a0378000-0000-4000-8000-000000000007',
+    '{"first":"MissingKey","last":"Rejected","idc":"3700501101630","dob":"1970-01-01","beneficiaries":[{"name":"Synthetic Beneficiary"}]}',
+    array['a0378000-0000-4000-8000-000000000106'::uuid]
+  );
+  raise exception 'Missing encryption key unexpectedly accepted';
+exception when sqlstate '55000' then null;
+end $$;
+rollback;
