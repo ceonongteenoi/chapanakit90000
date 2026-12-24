@@ -68,3 +68,19 @@ Existing `v67_members.id_card_hash` values are legacy unkeyed SHA-256. They cann
 - No Supabase Production data/schema/Auth/Storage/Edge Function changes.
 - No Preview/Production deployment and no merge.
 - Do not use real personal data through the candidate endpoint until the blockers above are resolved and independently tested.
+
+## Supabase platform constraints reviewed 2026-12-24
+
+The current Supabase documentation was checked before choosing a database-side key-management approach:
+
+- Supabase Vault stores secrets encrypted at rest and exposes decrypted values through `vault.decrypted_secrets`; Supabase explicitly warns that access to this view must be tightly restricted.
+- The current Supabase feature matrix classifies Vault as **Public Alpha**. Treat it as a candidate, not an assumed production dependency.
+- Supabase marks `pgsodium` as pending deprecation and does not recommend building new encryption around it; Vault is the documented direction instead.
+- No project-level inspection or secret provisioning was performed in this work.
+
+Consequently, this PR does not add Vault objects, query `vault.decrypted_secrets`, enable `pgsodium`, or assume that Vault is installed/configured on the Production project. Before selecting Vault for database-side HMAC verification, verify the project's actual extension state and grants through an approved read-only inspection, then test the exact role/function boundary in an isolated database. A SECURITY DEFINER routine must not expose decrypted Vault secrets to API roles.
+
+Official references:
+- https://supabase.com/docs/guides/database/vault
+- https://supabase.com/docs/guides/database/extensions/pgsodium
+- https://supabase.com/docs/guides/getting-started/features
