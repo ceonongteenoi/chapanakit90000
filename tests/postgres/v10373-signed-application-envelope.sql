@@ -41,7 +41,8 @@ create or replace function private.v10373_verify_submission_envelope(
   p_request_id uuid,
   p_tambon_id uuid,
   p_fund_ids uuid[],
-  p_applicant_data jsonb
+  p_applicant_data jsonb,
+  p_test_now_seconds bigint
 )
 returns boolean
 language plpgsql
@@ -54,7 +55,7 @@ declare
   v_supplied bytea;
   v_payload jsonb;
   v_funds uuid[];
-  v_now bigint := extract(epoch from clock_timestamp())::bigint;
+  v_now bigint := p_test_now_seconds;
   v_issued bigint;
   v_expires bigint;
 begin
@@ -63,7 +64,8 @@ begin
      or p_signing_key_version !~ '^[A-Za-z0-9_-]{1,24}$'
      or p_actor_id is null or p_request_id is null or p_tambon_id is null
      or p_fund_ids is null or cardinality(p_fund_ids) < 1 or cardinality(p_fund_ids) > 10
-     or p_applicant_data is null or jsonb_typeof(p_applicant_data) <> 'object' then
+     or p_applicant_data is null or jsonb_typeof(p_applicant_data) <> 'object'
+     or p_test_now_seconds is null then
     return false;
   end if;
 
@@ -138,7 +140,8 @@ create or replace function v10373_fixture.submit_gate(
   p_request_id uuid,
   p_tambon_id uuid,
   p_fund_ids uuid[],
-  p_applicant_data jsonb
+  p_applicant_data jsonb,
+  p_test_now_seconds bigint
 )
 returns boolean
 language plpgsql
@@ -151,7 +154,7 @@ begin
   end if;
   if not private.v10373_verify_submission_envelope(
     p_canonical_payload, p_signature_hex, p_signing_key_version,
-    auth.uid(), p_request_id, p_tambon_id, p_fund_ids, p_applicant_data
+    auth.uid(), p_request_id, p_tambon_id, p_fund_ids, p_applicant_data, p_test_now_seconds
   ) then
     raise exception 'Invalid or expired signed application envelope' using errcode = '42501';
   end if;
@@ -161,9 +164,9 @@ $function$;
 
 revoke all on v10373_fixture.signing_keys from public, anon, authenticated, service_role;
 revoke all on function private.v10373_constant_time_equal(bytea, bytea) from public, anon, authenticated, service_role;
-revoke all on function private.v10373_verify_submission_envelope(text,text,text,uuid,uuid,uuid,uuid[],jsonb)
+revoke all on function private.v10373_verify_submission_envelope(text,text,text,uuid,uuid,uuid,uuid[],jsonb,bigint)
   from public, anon, authenticated, service_role;
-revoke all on function v10373_fixture.submit_gate(text,text,text,uuid,uuid,uuid,uuid[],jsonb)
+revoke all on function v10373_fixture.submit_gate(text,text,text,uuid,uuid,uuid,uuid[],jsonb,bigint)
   from public, anon, authenticated, service_role;
 grant execute on function v10373_fixture.submit_gate(text,text,text,uuid,uuid,uuid,uuid[],jsonb) to authenticated;
 
