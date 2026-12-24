@@ -217,8 +217,8 @@ begin
     'บ้านเหล่า',
     array['F5']
   );
-  raise exception 'unmapped collection-only fund unexpectedly accepted';
+  raise exception 'collection-only fund unexpectedly accepted';
 exception
-  when invalid_parameter_value then null;
+  when insufficient_privilege then null;
 end $$;
 rollback;
