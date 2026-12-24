@@ -19,6 +19,7 @@ The API does not accept a client-generated application number. The database gene
 - Validates the bearer token with Supabase Auth.
 - Uses the caller's anon-key client and forwards the same JWT to Postgres; no service-role key is used by this function.
 - SQL rechecks active profile, Admin/Registrar role, `applications.create`, Registrar's own tambon, exact canonical tambon, exact unique legacy fund keys, and fund eligibility.
+- SQL validates the 13-digit Thai ID checksum, name, date of birth, unexpired ID card (when supplied), PDPA consent, read acknowledgement, and first beneficiary. It serializes same-person submissions and rejects same-fund duplicates while allowing a different fund.
 - Application and all selected `v67_application_funds` links are inserted through the existing atomic RPC.
 - The central four-tambon fund is eligible when active and marked `accepts_applications=true`; noncentral funds must belong to the selected tambon. Collection-only/inactive funds are rejected.
 - Same request UUID and same canonical payload replays the original result. A different payload with the same request UUID is rejected.
