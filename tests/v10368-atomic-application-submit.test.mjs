@@ -14,6 +14,10 @@ test("V103.68 application submission is one database transaction", () => {
   assert.match(migration, /begin;[\s\S]*insert into public\.v67_applications[\s\S]*insert into public\.v67_application_funds[\s\S]*commit;/i);
   assert.match(migration, /security definer[\s\S]*set search_path = ''/i);
   assert.match(migration, /auth\.uid\(\)/);
+  assert.match(migration, /private\.v67_application_submit_requests/);
+  assert.match(migration, /extensions\.digest[\s\S]*sha256/i);
+  assert.match(migration, /for update/);
+  assert.match(migration, /if v_saved_result is not null then\s+return v_saved_result/i);
 });
 
 test("only active Admin or same-tambon Registrar with create permission may submit", () => {
