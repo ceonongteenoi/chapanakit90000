@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const source = readFileSync(
+  new URL("../supabase/functions/application-submit/index.ts", import.meta.url),
+  "utf8",
+);
+const migration = readFileSync(
+  new URL("../supabase/migrations/20261224120000_v10369_application_submit_api.sql", import.meta.url),
+  "utf8",
+);
+
+test("validates the Supabase Auth bearer token and uses the caller JWT without service role", () => {
+  assert.match(source, /Authorization/);
+  assert.match(source, /userDb\.auth\.getUser\(token\)/);
+  assert.match(source, /Authorization: "Bearer " \+ token/);
+  assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY/);
+});
+
+test("calls only the dedicated atomic legacy-key RPC", () => {
+  assert.match(source, /rpc\("v67_submit_application_by_legacy_keys"/);
+  assert.doesNotMatch(source, /\.from\("v67_applications"\)\.insert/);
+  assert.match(migration, /create or replace function public\.v67_submit_application_by_legacy_keys/);
+  assert.match(migration, /return public\.v67_submit_application_atomic/);
+});
+
+test("accepts exact tambon names and legacy fund keys but never trusts client UUID mappings", () => {
+  assert.match(source, /tambon_name/);
+  assert.match(source, /fund_keys/);
+  assert.match(migration, /where t\.name = btrim\(p_tambon_name\)/);
+  assert.match(migration, /join public\.v67_funds f on f\.legacy_id = x\.fund_key/);
+  assert.doesNotMatch(source, /fund_ids/);
+});
+
+test("rejects duplicate or malformed fund keys and strips client funds from applicant JSON", () => {
+  assert.match(source, /new Set\(fundKeys\)/);
+  assert.match(source, /delete data\.funds/);
+  assert.match(migration, /Duplicate fund keys are not allowed/);
+  assert.match(migration, /unmapped or ambiguous/);
+});
+
+test("refuses binary attachments and signature payloads in applicant JSON", () => {
+  assert.match(source, /BLOCKED_BINARY_FIELDS/);
+  assert.match(source, /ไฟล์ รูปบัตร และลายเซ็นต้องส่งผ่านระบบเอกสาร/);
+  assert.match(source, /MAX_BODY_BYTES/);
+});
+
+test("preserves four-tambon central fund eligibility and local fund isolation", () => {
+  assert.match(migration, /f\.is_central is true and f\.tambon_id is null/);
+  assert.match(migration, /f\.is_central is false and f\.tambon_id = p_tambon_id/);
+  assert.match(migration, /accepts_applications is distinct from true/);
+});
+
+test("generates server-side application numbers and includes them in the response", () => {
+  assert.match(migration, /private\.v67_application_no_seq/);
+  assert.match(migration, /'APP-' \|\| \(extract\(year from current_date\)::integer \+ 543\)/);
+  assert.match(migration, /'application_no', v_application_no/);
+});
+
+test("enforces active Admin/Registrar profile and applications.create inside SQL", () => {
+  assert.match(migration, /v_role not in \('admin','registrar'\)/);
+  assert.match(migration, /private\.v67_has_permission\('applications\.create'\)/);
+  assert.match(migration, /p\.is_active = true/);
+  assert.match(migration, /Registrar may submit applications only in own tambon/);
+});
+
+test("keeps RPC execution authenticated-only and revokes service role", () => {
+  assert.match(migration, /revoke all on function public\.v67_submit_application_by_legacy_keys[\s\S]*from public, anon, service_role/);
+  assert.match(migration, /grant execute on function public\.v67_submit_application_by_legacy_keys[\s\S]*to authenticated/);
+});
