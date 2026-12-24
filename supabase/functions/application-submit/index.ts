@@ -23,11 +23,22 @@ function validateApplicantData(value: unknown): Record<string, unknown> {
     throw new Error("applicant_data ต้องเป็น object");
   }
   const data = { ...(value as Record<string, unknown>) };
-  for (const key of Object.keys(data)) {
-    if (BLOCKED_BINARY_FIELDS.has(key)) {
-      throw new Error("ไฟล์ รูปบัตร และลายเซ็นต้องส่งผ่านระบบเอกสาร ไม่ใช่ข้อมูลใบสมัคร JSON");
+  const inspect = (node: unknown, depth = 0): void => {
+    if (depth > 12) throw new Error("โครงสร้างข้อมูลใบสมัครซับซ้อนเกินกำหนด");
+    if (Array.isArray(node)) {
+      for (const item of node) inspect(item, depth + 1);
+      return;
     }
-  }
+    if (node && typeof node === "object") {
+      for (const [key, child] of Object.entries(node as Record<string, unknown>)) {
+        if (BLOCKED_BINARY_FIELDS.has(key)) {
+          throw new Error("ไฟล์ รูปบัตร และลายเซ็นต้องส่งผ่านระบบเอกสาร ไม่ใช่ข้อมูลใบสมัคร JSON");
+        }
+        inspect(child, depth + 1);
+      }
+    }
+  };
+  inspect(data);
   // The canonical fund relationship is stored in v67_application_funds, never in client JSON.
   delete data.funds;
   const encoded = JSON.stringify(data);
