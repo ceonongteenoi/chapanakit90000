@@ -178,9 +178,10 @@ declare
   v_member_id uuid;
 begin
   insert into public.v67_members(
-    member_code, first_name, last_name, id_card_hash, id_card_last4,
+    id, member_code, first_name, last_name, id_card_hash, id_card_last4,
     date_of_birth, tambon_id, member_status
   ) values (
+    'a0369000-0000-4000-8000-000000000061'::uuid,
     'V10369-EXISTING-MEMBER',
     'Synthetic',
     'Existing Member',
@@ -211,6 +212,25 @@ begin
   raise exception 'existing active member same-fund application unexpectedly accepted';
 exception
   when unique_violation then null;
+end $$;
+rollback;
+
+-- A supplied member UUID must belong to the same national-ID hash, not merely the same tambon.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $$
+begin
+  perform public.v67_submit_application_by_legacy_keys(
+    'a0369000-0000-4000-8000-000000000089'::uuid,
+    'a0369000-0000-4000-8000-000000000061'::uuid,
+    '{"first":"V10369WrongMember","last":"Applicant","idc":"3700501101622","dob":"1970-01-01","consent":true,"readAck":true,"beneficiaries":[{"name":"Synthetic Beneficiary"}]}'::jsonb,
+    'บ้านเหล่า',
+    array['F6']
+  );
+  raise exception 'mismatched applicant member UUID unexpectedly accepted';
+exception
+  when insufficient_privilege then null;
 end $$;
 rollback;
 
