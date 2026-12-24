@@ -18,6 +18,10 @@ test("validates the Supabase Auth bearer token and uses the caller JWT without s
   assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY/);
 });
 
+test("CORS preflight uses a valid empty 204 response", () => {
+  assert.match(source, /new Response\(null, \{ status: 204, headers: CORS_HEADERS \}\)/);
+});
+
 test("calls only the dedicated atomic legacy-key RPC", () => {
   assert.match(source, /rpc\("v67_submit_application_by_legacy_keys"/);
   assert.doesNotMatch(source, /\.from\("v67_applications"\)\.insert/);
