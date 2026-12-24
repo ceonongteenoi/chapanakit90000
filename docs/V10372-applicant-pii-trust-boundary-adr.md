@@ -44,7 +44,7 @@ Vault catalog ACLs observed:
 
 No secret names, values, decrypted values, key material, or secret rows were queried.
 
-The current catalog query did not find an application-submit or applicant-PII-named routine in Production. The V103.69 migration is present in the repository but is not thereby proven applied to Production. This ADR does not apply it.
+Production currently contains both `public.v67_submit_application_atomic(...)` and `public.v67_submit_application_by_legacy_keys(...)`. Both are owned by `postgres`, marked `SECURITY DEFINER`, and have an empty `search_path`. This confirms the authenticated SQL RPC boundary exists in Production. The repository migration is therefore not merely a candidate for these two routines; however, no conclusion is made here about whether every later V103.69 change or the Edge Function is deployed. The functions were inspected through catalog metadata only; no function was invoked and no data was changed.
 
 ## Vault implications
 
