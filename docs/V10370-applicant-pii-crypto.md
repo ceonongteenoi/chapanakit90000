@@ -7,7 +7,7 @@ Status: cryptographic utility and isolated tests added; not integrated into appl
 - `supabase/functions/_shared/applicant-pii.mjs` normalizes and checksum-validates a Thai 13-digit ID.
 - Encrypts the normalized value with AES-256-GCM using a fresh 96-bit nonce and a 128-bit authentication tag.
 - Binds ciphertext to a versioned domain and submission request UUID using authenticated additional data.
-- Computes a separate HMAC-SHA-256 lookup token using an independent 256-bit key.
+- Computes a domain-separated HMAC-SHA-256 lookup token using an independent 256-bit key; rejects accidental reuse of the encryption key.
 - Returns only ciphertext, nonce, HMAC token, key version and last four digits.
 - Rejects absent/malformed keys and invalid key versions. No key material is embedded in source.
 
