@@ -82,4 +82,7 @@ test("fails closed when either independent 256-bit key is missing or malformed",
   await assert.rejects(() => encryptApplicantNationalId(ID, REQUEST_ID, {
     ...config, activeVersion: "../v1",
   }), /key version/);
+  await assert.rejects(() => encryptApplicantNationalId(ID, REQUEST_ID, {
+    ...config, hmacKeyBase64: config.encryptionKeyBase64,
+  }), /must be independent/);
 });
