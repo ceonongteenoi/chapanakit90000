@@ -22,11 +22,18 @@ on:
       - "supabase/migrations/20261223140000_v10366_application_fund_links.sql"
       - "supabase/migrations/20261223150000_v10367_document_fund_scope.sql"
       - "supabase/migrations/20261224100000_v10368_atomic_application_submit.sql"
+      - "supabase/migrations/20261224120000_v10369_application_submit_api.sql"
+      - "supabase/functions/application-submit/index.ts"
+      - "tests/v10369-application-submit-api.test.mjs"
+      - "tests/postgres/v10369-application-submit-api.sql"
+      - "docs/V10369-application-submit-api.md"
       - "tests/v10368-atomic-application-submit.test.mjs"
+      - "tests/v10369-application-submit-api.test.mjs"
       - "tests/v10367-document-fund-scope.test.mjs"
       - "tests/postgres/v10367-document-fund-scope-fixture.sql"
       - "tests/postgres/v10367-document-fund-scope.sql"
       - "tests/postgres/v10368-atomic-application-submit.sql"
+      - "tests/postgres/v10369-application-submit-api.sql"
       - "tests/v10366-application-fund-links.test.mjs"
       - "tests/postgres/v10366-application-fund-links-fixture.sql"
       - "tests/postgres/v10366-application-fund-links.sql"
@@ -174,7 +181,9 @@ jobs:
             tests/postgres/v10367-document-fund-scope-fixture.sql \
             tests/postgres/v10367-document-fund-scope.sql \
             supabase/migrations/20261224100000_v10368_atomic_application_submit.sql \
-            tests/postgres/v10368-atomic-application-submit.sql
+            tests/postgres/v10368-atomic-application-submit.sql \
+            supabase/migrations/20261224120000_v10369_application_submit_api.sql \
+            tests/postgres/v10369-application-submit-api.sql
           do
             docker cp "$file" "$pg_container:/tmp/$(basename "$file")"
           done
@@ -208,6 +217,9 @@ jobs:
 
       - name: Verify V103.68 atomic application submit contract
         run: node --test tests/v10368-atomic-application-submit.test.mjs
+
+      - name: Verify V103.69 authenticated application submit API contract
+        run: node --test tests/v10369-application-submit-api.test.mjs
 
       - name: Verify static member-fund policy contract
         run: node --test tests/v101-member-fund-rls-scope-contract.test.mjs
@@ -432,6 +444,13 @@ jobs:
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261224100000_v10368_atomic_application_submit.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10368-atomic-application-submit.sql
+
+      - name: Apply V103.69 and verify canonical application submit API in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/20261224120000_v10369_application_submit_api.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10369-application-submit-api.sql
 
       - name: Verify concurrent V101.63 same-key correction replay
         run: |
