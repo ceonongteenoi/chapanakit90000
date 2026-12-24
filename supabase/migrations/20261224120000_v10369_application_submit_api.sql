@@ -88,7 +88,7 @@ begin
     raise exception 'Applicant national ID must contain 13 digits' using errcode = '22023';
   end if;
   for v_i in 1..12 loop
-    v_idc_sum := v_idc_sum + substring(v_idc, v_i, 1)::integer * (13 - v_i);
+    v_idc_sum := v_idc_sum + substring(v_idc, v_i, 1)::integer * (14 - v_i);
   end loop;
   if ((11 - (v_idc_sum % 11)) % 10) <> substring(v_idc, 13, 1)::integer then
     raise exception 'Applicant national ID checksum is invalid' using errcode = '22023';
