@@ -51,6 +51,7 @@ test("refuses binary attachments and signature payloads in applicant JSON", () =
 test("preserves four-tambon central fund eligibility and local fund isolation", () => {
   assert.match(migration, /f\.is_central is true and f\.tambon_id is null/);
   assert.match(migration, /f\.is_central is false and f\.tambon_id = p_tambon_id/);
+  assert.match(migration, /nullif\(btrim\(f\.legacy_id\), ''\) is null/);
   assert.match(migration, /accepts_applications is distinct from true/);
 });
 
