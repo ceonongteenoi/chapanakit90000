@@ -1,0 +1,107 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  canonicalizeSubmissionJson,
+  signSubmissionEnvelope,
+  validateSubmissionEnvelopePayload,
+  verifySubmissionEnvelopeSignature,
+} from "../supabase/functions/_shared/application-submit-envelope.mjs";
+
+const key = Buffer.alloc(32, 0x5a).toString("base64");
+const now = 1_800_000_000;
+const base = () => ({
+  protocol: "chapanakit.application-submit.v1",
+  signingKeyVersion: "sign-v1",
+  actorId: "11111111-1111-4111-8111-111111111111",
+  requestId: "22222222-2222-4222-8222-222222222222",
+  issuedAt: now - 5,
+  expiresAt: now + 120,
+  tambonId: "33333333-3333-4333-8333-333333333333",
+  fundIds: [
+    "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  ],
+  applicantData: {
+    first: "Synthetic",
+    last: "Applicant",
+    dob: "1970-01-01",
+    beneficiaries: [{ name: "Synthetic Beneficiary" }],
+    consent: true,
+    readAck: true,
+  },
+  applicantPii: {
+    ciphertextBase64: "AAECAwQFBgcICQoLDA0ODw==",
+    nonceBase64: "AAECAwQFBgcICQoL",
+    encryptionKeyVersion: "enc-v1",
+    last4: "1568",
+  },
+  lookupTokens: [{ keyVersion: "lookup-v1", tokenHex: "a".repeat(64) }],
+});
+
+test("canonical JSON sorts object keys recursively and preserves array order", () => {
+  assert.equal(
+    canonicalizeSubmissionJson({ z: 1, a: { y: true, b: "x" }, list: [2, 1] }),
+    '{"a":{"b":"x","y":true},"list":[2,1],"z":1}',
+  );
+});
+
+test("signs a canonical envelope and verifies with the matching server key", async () => {
+  const signed = await signSubmissionEnvelope(base(), key, now);
+  assert.equal(await verifySubmissionEnvelopeSignature(signed.canonicalPayload, signed.signatureHex, key), true);
+  assert.equal(signed.signingKeyVersion, "sign-v1");
+  const parsed = JSON.parse(signed.canonicalPayload);
+  assert.deepEqual(parsed.fundIds, [
+    "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  ]);
+  assert.equal(signed.canonicalPayload.includes("3700501101568"), false);
+});
+
+test("tampering with signature or any signed payload field fails verification", async () => {
+  const signed = await signSubmissionEnvelope(base(), key, now);
+  const altered = signed.canonicalPayload.replace("Synthetic", "Forged___");
+  assert.equal(await verifySubmissionEnvelopeSignature(altered, signed.signatureHex, key), false);
+  const changedSig = (signed.signatureHex[0] === "0" ? "1" : "0") + signed.signatureHex.slice(1);
+  assert.equal(await verifySubmissionEnvelopeSignature(signed.canonicalPayload, changedSig, key), false);
+});
+
+test("rejects actor, request, fund, and tambon substitution after signing", async () => {
+  for (const field of ["actorId", "requestId", "tambonId"]) {
+    const payload = base();
+    payload[field] = "44444444-4444-4444-8444-444444444444";
+    const signed = await signSubmissionEnvelope(payload, key, now);
+    const altered = JSON.parse(signed.canonicalPayload);
+    altered[field] = base()[field];
+    assert.equal(await verifySubmissionEnvelopeSignature(
+      canonicalizeSubmissionJson(altered), signed.signatureHex, key,
+    ), false);
+  }
+  const payload = base();
+  const signed = await signSubmissionEnvelope(payload, key, now);
+  const altered = JSON.parse(signed.canonicalPayload);
+  altered.fundIds.reverse();
+  assert.equal(await verifySubmissionEnvelopeSignature(
+    canonicalizeSubmissionJson(altered), signed.signatureHex, key,
+  ), false);
+});
+
+test("fails closed for expired, overlong, future, duplicate-fund, and plaintext-ID payloads", async () => {
+  const expired = base(); expired.expiresAt = now - 1;
+  assert.throws(() => validateSubmissionEnvelopePayload(expired, now), /timestamps/);
+  const overlong = base(); overlong.expiresAt = now + 301;
+  assert.throws(() => validateSubmissionEnvelopePayload(overlong, now), /timestamps/);
+  const future = base(); future.issuedAt = now + 31; future.expiresAt = now + 100;
+  assert.throws(() => validateSubmissionEnvelopePayload(future, now), /timestamps/);
+  const duplicate = base(); duplicate.fundIds.push(duplicate.fundIds[0]);
+  assert.throws(() => validateSubmissionEnvelopePayload(duplicate, now), /Duplicate canonical fund/);
+  const plaintext = base(); plaintext.applicantData.idc = "3700501101568";
+  assert.throws(() => validateSubmissionEnvelopePayload(plaintext, now), /Plaintext national ID/);
+});
+
+test("rejects malformed keys, signatures, and duplicate lookup versions", async () => {
+  await assert.rejects(() => signSubmissionEnvelope(base(), Buffer.alloc(16, 1).toString("base64"), now), /32 bytes/);
+  assert.equal(await verifySubmissionEnvelopeSignature("{}", "bad", key), false);
+  const duplicate = base();
+  duplicate.lookupTokens.push({ keyVersion: "lookup-v1", tokenHex: "b".repeat(64) });
+  assert.throws(() => validateSubmissionEnvelopePayload(duplicate, now), /malformed or duplicated/);
+});
