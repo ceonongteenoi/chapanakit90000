@@ -98,7 +98,7 @@ commit;
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
-do $
+do $$
 begin
   perform public.v67_submit_application_by_legacy_keys(
     'a0369000-0000-4000-8000-000000000093'::uuid,
@@ -110,13 +110,13 @@ begin
   raise exception 'invalid Thai ID checksum unexpectedly accepted';
 exception
   when invalid_parameter_value then null;
-end $;
+end $$;
 rollback;
 
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
-do $
+do $$
 begin
   perform public.v67_submit_application_by_legacy_keys(
     'a0369000-0000-4000-8000-000000000092'::uuid,
@@ -128,7 +128,7 @@ begin
   raise exception 'missing PDPA consent unexpectedly accepted';
 exception
   when invalid_parameter_value then null;
-end $;
+end $$;
 rollback;
 
 -- Registrar may submit the central fund with a local fund in their own tambon.
