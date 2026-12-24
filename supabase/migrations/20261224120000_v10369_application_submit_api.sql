@@ -204,6 +204,7 @@ begin
   left join public.v67_funds f on f.id = x.fund_id
   where f.id is null
      or f.is_active is distinct from true
+     or nullif(btrim(f.legacy_id), '') is null
      or f.accepts_applications is distinct from true
      or not (
        (f.is_central is true and f.tambon_id is null)
