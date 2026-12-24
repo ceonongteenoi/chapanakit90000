@@ -121,6 +121,54 @@ BEGIN
 END $$;
 COMMIT;
 
+-- Read visibility remains scoped: members see only their own profile; Admins can inspect the roster.
+BEGIN;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000003004',true);
+SET LOCAL ROLE authenticated;
+DO $$
+DECLARE visible_rows integer;
+BEGIN
+  SELECT count(*) INTO visible_rows FROM public.v67_profiles;
+  IF visible_rows <> 1 THEN
+    RAISE EXCEPTION 'member profile visibility is not self-only; visible rows=%', visible_rows;
+  END IF;
+  BEGIN
+    UPDATE public.v67_profiles SET display_name='unauthorized' WHERE user_id='00000000-0000-0000-0000-000000003004';
+    RAISE EXCEPTION 'member direct UPDATE unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+COMMIT;
+
+BEGIN;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000003001',true);
+SET LOCAL ROLE authenticated;
+DO $$
+DECLARE visible_rows integer;
+BEGIN
+  SELECT count(*) INTO visible_rows FROM public.v67_profiles;
+  IF visible_rows < 5 THEN
+    RAISE EXCEPTION 'Admin roster visibility unexpectedly restricted; visible rows=%', visible_rows;
+  END IF;
+END $$;
+COMMIT;
+
+-- An inactive Admin profile must not authorize the command.
+BEGIN;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000003007',true);
+SET LOCAL ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.v10330_transition_profile(
+      '00000000-0000-0000-0000-000000003004','registrar',true,'inactive admin denied','v10330-inactive-01'
+    );
+    RAISE EXCEPTION 'inactive Admin command unexpectedly succeeded';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'actor_not_authorized' THEN RAISE; END IF;
+  END;
+END $$;
+COMMIT;
+
 -- Replaying an identical request returns the original operation; changing its payload conflicts.
 -- Run this assertion as the fixture owner so the test does not grant application roles
 -- read access to the private operation ledger merely to inspect its generated identifier.
