@@ -29,6 +29,9 @@ on:
       - "tests/v10371-applicant-pii-keyring.test.mjs"
       - "supabase/functions/_shared/application-submit-envelope.mjs"
       - "tests/v10373-application-submit-envelope.test.mjs"
+      - "supabase/functions/_shared/signing-keyring.mjs"
+      - "tests/v10374-signing-keyring.test.mjs"
+      - "docs/V10374-signing-keyring-prototype.md"
       - "tests/postgres/v10373-signed-application-envelope.sql"
       - "tests/postgres/v10373-signed-application-envelope-runtime.sql"
       - "supabase/functions/_shared/applicant-pii-keyring.mjs"
@@ -242,6 +245,9 @@ jobs:
 
       - name: Verify V103.71 applicant PII key rotation and keyring
         run: node --test tests/v10371-applicant-pii-keyring.test.mjs
+
+      - name: Verify V103.74 versioned signing-key rotation
+        run: node --test tests/v10374-signing-keyring.test.mjs
 
       - name: Verify V103.73 canonical signed application envelope
         run: |
