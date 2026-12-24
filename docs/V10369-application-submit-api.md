@@ -28,13 +28,13 @@ The API does not accept a client-generated application number. The database gene
 
 1. Current wizard `saveApp()` still writes local state; it must be adapted to call this API only after a valid authenticated session. Production now blocks local-only save success until this is wired.
 2. This candidate currently stores the validated 13-digit ID in `v67_applications.applicant_data` JSON. Before Production, move it to the same encrypted/hash/last-four model as member ID cards and expose it only through an audited, authorization-checked reveal path.
-2. Current Production login deliberately allows Admin only; Registrar login must remain gated until its read/RLS role matrix is verified.
-3. Add-fund applications still use local member IDs and need canonical member UUID resolution.
-4. Pair enrollment currently saves two separate local applications and needs an atomic pair submission design before connecting that path.
-5. Signature and attachment upload require the separate document API, durable upload intent/recovery, and authorization review.
-6. Client-side fee fields are application declarations only. This endpoint does not create payments or receipts.
-7. Age/bylaw eligibility settings are still local application settings and need a canonical server-side configuration before the API can enforce age-window rules.
-8. A full disposable Supabase Auth/PostgREST/Edge Function integration test is still required; current tests are source-contract plus PostgreSQL runtime tests.
+3. Current Production login deliberately allows Admin only; Registrar login must remain gated until its read/RLS role matrix is verified.
+4. Add-fund applications still use local member IDs and need canonical member UUID resolution.
+5. Pair enrollment currently saves two separate local applications and needs an atomic pair submission design before connecting that path.
+6. Signature and attachment upload require the separate document API, durable upload intent/recovery, and authorization review.
+7. Client-side fee fields are application declarations only. This endpoint does not create payments or receipts.
+8. Age/bylaw eligibility settings are still local application settings and need a canonical server-side configuration before the API can enforce age-window rules.
+9. A full disposable Supabase Auth/PostgREST/Edge Function integration test is still required; current tests are source-contract plus PostgreSQL runtime tests.
 
 ## Production behavior safeguard
 
