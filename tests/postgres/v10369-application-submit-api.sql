@@ -51,17 +51,30 @@ begin
   where id=v_app_id and application_no=v_app_no;
   if v_count <> 1 then raise exception 'application row must exist exactly once'; end if;
   select count(*) into v_count
-  from public.v67_application_funds af
-  join public.v67_funds f on f.id=af.fund_id
-  where af.application_id=v_app_id and f.legacy_id in ('F1','F2')
-    and af.source_fund_key=f.legacy_id;
-  if v_count <> 2 then raise exception 'both exact fund links and legacy source keys must be stored'; end if;
-  select count(*) into v_count
   from public.v67_applications
   where created_by=auth.uid() and applicant_data->>'first'='V10369Runtime';
   if v_count <> 1 then raise exception 'idempotent replay must not create a second application'; end if;
 end $$;
 commit;
+
+-- Inspect private junction rows as the fixture owner; authenticated users intentionally have no direct table access.
+do $$
+declare
+  v_app_id uuid;
+  v_count integer;
+begin
+  select id into v_app_id
+  from public.v67_applications
+  where created_by='11111111-1111-4111-8111-111111111111'
+    and applicant_data->>'first'='V10369Runtime';
+  if v_app_id is null then raise exception 'submitted application not found after authenticated transaction'; end if;
+  select count(*) into v_count
+  from public.v67_application_funds af
+  join public.v67_funds f on f.id=af.fund_id
+  where af.application_id=v_app_id and f.legacy_id in ('F1','F2')
+    and af.source_fund_key=f.legacy_id;
+  if v_count <> 2 then raise exception 'both exact fund links and legacy source keys must be stored'; end if;
+end $$;
 
 -- The same person cannot submit again to an already-selected fund, but a different fund remains eligible.
 begin;
