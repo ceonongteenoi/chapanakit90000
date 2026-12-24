@@ -112,3 +112,23 @@ test("Production remains blocked until applicant ID encryption and keyed lookup 
   assert.match(piiGate, /separate keyed HMAC-SHA-256 lookup key/);
   assert.match(piiGate, /No encryption\/HMAC secrets have been provisioned or changed/);
 });
+
+const piiCrypto = readFileSync(
+  new URL("./v10370-applicant-pii-crypto.test.mjs", import.meta.url),
+  "utf8",
+);
+const piiModule = readFileSync(
+  new URL("../supabase/functions/_shared/applicant-pii.mjs", import.meta.url),
+  "utf8",
+);
+
+test("V103.70 cryptographic module uses AES-GCM and independent HMAC-SHA-256 without embedded keys", () => {
+  assert.match(piiModule, /name: "AES-GCM"/);
+  assert.match(piiModule, /name: "HMAC", hash: "SHA-256"/);
+  assert.match(piiModule, /crypto\.getRandomValues\(new Uint8Array\(12\)\)/);
+  assert.match(piiModule, /additionalData: aad/);
+  assert.doesNotMatch(piiModule, /-----BEGIN|[A-Za-z0-9+/]{43}=/);
+  assert.match(piiCrypto, /rejects tampered ciphertext/);
+  assert.match(piiCrypto, /stable HMAC lookup/);
+  assert.match(piiCrypto, /fails closed/);
+});
