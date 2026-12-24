@@ -63,11 +63,14 @@ function validateKeyring(keyring) {
     if (!VERSION_RE.test(version)) throw new Error("Invalid encryption key version");
     all.push({ version: `encryption:${version}`, bytes: decodeKey(encryption.keys[version], "Encryption key") });
   }
+  for (const version of Object.keys(lookup.keys)) {
+    if (!VERSION_RE.test(version)) throw new Error("Invalid lookup key version");
+    all.push({ version: `lookup:${version}`, bytes: decodeKey(lookup.keys[version], "Lookup key") });
+  }
   for (const version of lookupVersions) {
-    if (!VERSION_RE.test(version) || typeof lookup.keys[version] !== "string") {
+    if (!Object.prototype.hasOwnProperty.call(lookup.keys, version)) {
       throw new Error("An active lookup key version is missing or invalid");
     }
-    all.push({ version: `lookup:${version}`, bytes: decodeKey(lookup.keys[version], "Lookup key") });
   }
   for (let i = 0; i < all.length; i++) {
     for (let j = i + 1; j < all.length; j++) {
