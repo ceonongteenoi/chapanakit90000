@@ -144,7 +144,7 @@ begin
     select 1
     from public.v67_applications a
     join public.v67_application_funds af on af.application_id = a.id
-    where a.applicant_data->>'idc' = v_idc
+    where regexp_replace(coalesce(a.applicant_data->>'idc',''), '[^0-9]', '', 'g') = v_idc
       and a.status not in ('rejected','cancelled')
       and af.fund_id = any(p_fund_ids)
   ) then
@@ -343,10 +343,14 @@ commit;
       using errcode = '22023';
   end if;
 
-  if jsonb_typeof(p_applicant_data->'beneficiaries') is distinct from 'array'
-     or jsonb_array_length(p_applicant_data->'beneficiaries') < 1
-     or nullif(btrim(coalesce(p_applicant_data->'beneficiaries'->0->>'name','')), '') is null then
+  if jsonb_typeof(p_applicant_data->'beneficiaries') is distinct from 'array' then
+    raise exception 'Beneficiaries must be an array' using errcode = '22023';
+  end if;
+  if jsonb_array_length(p_applicant_data->'beneficiaries') < 1 then
     raise exception 'At least one named beneficiary is required' using errcode = '22023';
+  end if;
+  if nullif(btrim(coalesce(p_applicant_data->'beneficiaries'->0->>'name','')), '') is null then
+    raise exception 'The first beneficiary must have a name' using errcode = '22023';
   end if;
 
   if nullif(btrim(p_applicant_data->>'idExpiry'),'') is not null then
