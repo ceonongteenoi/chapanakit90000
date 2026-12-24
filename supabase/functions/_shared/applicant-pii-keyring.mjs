@@ -5,11 +5,10 @@
  * application/member record has been backfilled to the new lookup version.
  * Never log plaintext IDs, key material, ciphertext envelopes, or lookup tokens.
  */
-import { encryptApplicantNationalId } from "./applicant-pii.mjs";
-
 const encoder = new TextEncoder();
 const VERSION_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const HEX_64_RE = /^[a-f0-9]{64}$/;
+const BASE64_RE = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
 function decodeKey(value, label) {
   if (typeof value !== "string" || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
@@ -18,6 +17,24 @@ function decodeKey(value, label) {
   const bytes = Uint8Array.from(atob(value), c => c.charCodeAt(0));
   if (bytes.length !== 32) throw new Error(`${label} must be exactly 32 bytes`);
   return bytes;
+}
+
+function normalizeThaiNationalId(value) {
+  if (typeof value !== "string") throw new Error("Applicant national ID must be a string");
+  const normalized = value.replace(/[^0-9]/g, "");
+  if (!/^\\d{13}$/.test(normalized)) throw new Error("Applicant national ID must contain exactly 13 digits");
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += Number(normalized[i]) * (13 - i);
+  if ((11 - (sum % 11)) % 10 !== Number(normalized[12])) {
+    throw new Error("Applicant national ID checksum is invalid");
+  }
+  return normalized;
+}
+
+function toBase64(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
 }
 
 function equalBytes(a, b) {
@@ -75,11 +92,15 @@ async function hmacHex(keyBytes, version, normalizedId) {
 
 function normalizeAndValidateEnvelope(envelope) {
   if (!envelope || typeof envelope !== "object") throw new Error("Applicant ID envelope is required");
-  if (!VERSION_RE.test(envelope.keyVersion || "")) throw new Error("Invalid encryption key version");
+  const version = envelope.encryptionKeyVersion || envelope.keyVersion;
+  if (!VERSION_RE.test(version || "")) throw new Error("Invalid encryption key version");
   if (typeof envelope.ciphertextBase64 !== "string" ||
       typeof envelope.nonceBase64 !== "string" ||
       typeof envelope.last4 !== "string" || !/^\d{4}$/.test(envelope.last4)) {
     throw new Error("Applicant ID encrypted envelope is malformed");
+  }
+  if (!BASE64_RE.test(envelope.nonceBase64) || !BASE64_RE.test(envelope.ciphertextBase64)) {
+    throw new Error("Applicant ID encrypted envelope is not valid base64");
   }
   const nonce = Uint8Array.from(atob(envelope.nonceBase64), c => c.charCodeAt(0));
   const ciphertext = Uint8Array.from(atob(envelope.ciphertextBase64), c => c.charCodeAt(0));
@@ -102,28 +123,33 @@ function aad(version, requestId) {
  */
 export async function encryptApplicantPiiWithKeyring(rawId, requestId, keyring) {
   const { encryption, lookup, lookupVersions } = validateKeyring(keyring);
-  const activeLookupKey = lookup.keys[lookupVersions[0]];
-  const encrypted = await encryptApplicantNationalId(rawId, requestId, {
-    activeVersion: encryption.activeVersion,
-    encryptionKeyBase64: encryption.keys[encryption.activeVersion],
-    hmacKeyBase64: activeLookupKey,
-  });
+  const normalized = normalizeThaiNationalId(rawId);
+  const version = encryption.activeVersion;
+  const encryptionKeyBytes = decodeKey(encryption.keys[version], "Encryption key");
+  const encryptionKey = await crypto.subtle.importKey(
+    "raw", encryptionKeyBytes, { name: "AES-GCM" }, false, ["encrypt"],
+  );
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: nonce, additionalData: aad(version, requestId), tagLength: 128 },
+    encryptionKey,
+    encoder.encode(normalized),
+  );
 
-  const normalized = rawId.replace(/[^0-9]/g, "");
   const lookupTokens = [];
-  for (const version of lookupVersions) {
-    const keyBytes = decodeKey(lookup.keys[version], "Lookup key");
+  for (const lookupVersion of lookupVersions) {
+    const keyBytes = decodeKey(lookup.keys[lookupVersion], "Lookup key");
     lookupTokens.push({
-      keyVersion: version,
-      tokenHex: await hmacHex(keyBytes, version, normalized),
+      keyVersion: lookupVersion,
+      tokenHex: await hmacHex(keyBytes, lookupVersion, normalized),
     });
   }
 
   return {
-    ciphertextBase64: encrypted.ciphertextBase64,
-    nonceBase64: encrypted.nonceBase64,
-    encryptionKeyVersion: encryption.activeVersion,
-    last4: encrypted.last4,
+    ciphertextBase64: toBase64(new Uint8Array(ciphertext)),
+    nonceBase64: toBase64(nonce),
+    encryptionKeyVersion: version,
+    last4: normalized.slice(-4),
     lookupTokens,
   };
 }
@@ -146,13 +172,9 @@ export async function decryptApplicantPiiWithKeyring(envelope, requestId, keyrin
     ciphertext,
   );
   const id = new TextDecoder().decode(plaintext);
-  if (!/^\d{13}$/.test(id)) throw new Error("Decrypted applicant ID has an invalid format");
-  const reencryptedCheck = await encryptApplicantNationalId(id, requestId, {
-    activeVersion: version,
-    encryptionKeyBase64: keyBase64,
-    hmacKeyBase64: keyring.lookup.keys[keyring.lookup.activeVersions[0]],
-  });
-  if (reencryptedCheck.last4 !== envelope.last4) throw new Error("Applicant ID envelope last-four mismatch");
+  const normalized = normalizeThaiNationalId(id);
+  if (normalized !== id) throw new Error("Decrypted applicant ID is not normalized");
+  if (normalized.slice(-4) !== envelope.last4) throw new Error("Applicant ID envelope last-four mismatch");
   return id;
 }
 
