@@ -26,12 +26,14 @@ The API does not accept a client-generated application number. The database gene
 
 ## Important remaining work
 
-1. Current wizard `saveApp()` still writes local state. It must be adapted to call this API only after a valid authenticated session.
-2. Current wizard uses local member IDs for add-fund applications; these must be resolved to canonical UUIDs before that flow can be enabled.
-3. Pair enrollment currently saves two separate local applications; it needs a separate atomic pair submission design before connecting that path.
-5. Signature and attachment upload require the separate document API, durable upload intent/recovery, and authorization review. This endpoint deliberately rejects binary content and does not claim documents are saved.
-5. Existing client-side fee fields are application declarations only. This endpoint does not create payments or receipts.
-6. A full disposable Supabase Auth/PostgREST/Edge Function integration test is still required; current tests are source-contract plus PostgreSQL runtime tests.
+1. Current wizard `saveApp()` still writes local state; it must be adapted to call this API only after a valid authenticated session. Production now blocks local-only save success until this is wired.
+2. Current Production login deliberately allows Admin only; Registrar login must remain gated until its read/RLS role matrix is verified.
+3. Add-fund applications still use local member IDs and need canonical member UUID resolution.
+4. Pair enrollment currently saves two separate local applications and needs an atomic pair submission design before connecting that path.
+5. Signature and attachment upload require the separate document API, durable upload intent/recovery, and authorization review.
+6. Client-side fee fields are application declarations only. This endpoint does not create payments or receipts.
+7. Age/bylaw eligibility settings are still local application settings and need a canonical server-side configuration before the API can enforce age-window rules.
+8. A full disposable Supabase Auth/PostgREST/Edge Function integration test is still required; current tests are source-contract plus PostgreSQL runtime tests.
 
 ## Production behavior safeguard
 
