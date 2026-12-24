@@ -22,7 +22,7 @@ function decodeKey(value, label) {
 function normalizeThaiNationalId(value) {
   if (typeof value !== "string") throw new Error("Applicant national ID must be a string");
   const normalized = value.replace(/[^0-9]/g, "");
-  if (!/^\\d{13}$/.test(normalized)) throw new Error("Applicant national ID must contain exactly 13 digits");
+  if (!/^\d{13}$/.test(normalized)) throw new Error("Applicant national ID must contain exactly 13 digits");
   let sum = 0;
   for (let i = 0; i < 12; i++) sum += Number(normalized[i]) * (13 - i);
   if ((11 - (sum % 11)) % 10 !== Number(normalized[12])) {
