@@ -94,6 +94,43 @@ select public.v67_submit_application_by_legacy_keys(
 );
 commit;
 
+-- Server-side Thai ID checksum and consent checks cannot be bypassed by a custom client.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $
+begin
+  perform public.v67_submit_application_by_legacy_keys(
+    'a0369000-0000-4000-8000-000000000093'::uuid,
+    null,
+    '{"first":"V10369InvalidId","last":"Applicant","idc":"3700501101569","dob":"1970-01-01","consent":true,"readAck":true,"beneficiaries":[{"name":"Synthetic Beneficiary"}]}'::jsonb,
+    'บ้านเหล่า',
+    array['F2']
+  );
+  raise exception 'invalid Thai ID checksum unexpectedly accepted';
+exception
+  when invalid_parameter_value then null;
+end $;
+rollback;
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $
+begin
+  perform public.v67_submit_application_by_legacy_keys(
+    'a0369000-0000-4000-8000-000000000092'::uuid,
+    null,
+    '{"first":"V10369NoConsent","last":"Applicant","idc":"3700501101606","dob":"1970-01-01","consent":false,"readAck":true,"beneficiaries":[{"name":"Synthetic Beneficiary"}]}'::jsonb,
+    'บ้านเหล่า',
+    array['F2']
+  );
+  raise exception 'missing PDPA consent unexpectedly accepted';
+exception
+  when invalid_parameter_value then null;
+end $;
+rollback;
+
 -- Registrar may submit the central fund with a local fund in their own tambon.
 begin;
 set local role authenticated;
