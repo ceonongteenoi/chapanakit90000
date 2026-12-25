@@ -34,6 +34,8 @@ on:
       - "tests/postgres/v10383-audited-encrypted-pii-read.sql"
       - "tests/postgres/v10384-pii-read-replay-revocation-guard.sql"
       - "tests/postgres/v10388-audited-application-review-dto.sql"
+      - "tests/v10388-application-review-dto-contract.test.mjs"
+      - "docs/V10388-audited-application-review-dto.md"
       - "supabase/functions/_shared/audited-applicant-pii-reveal.mjs"
       - "tests/v10385-audited-pii-reveal.test.mjs"
       - "docs/V10385-audited-applicant-pii-reveal.md"
@@ -268,6 +270,9 @@ jobs:
 
       - name: Verify V103.66 application-fund mapping contract
         run: node --test tests/v10366-application-fund-links.test.mjs
+
+      - name: Verify V103.88 application review DTO contract
+        run: node --test --test-reporter=spec tests/v10388-application-review-dto-contract.test.mjs
 
       - name: Verify V103.85 audited applicant PII reveal boundary
         run: node --test --test-reporter=spec tests/v10385-audited-pii-reveal.test.mjs
