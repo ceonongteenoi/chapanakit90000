@@ -1,0 +1,22 @@
+name: V101.95 payment proof data exposure boundary
+on:
+  push:
+    branches:
+      - audit/v10195-proof-data-exposure-boundary
+  pull_request:
+    branches:
+      - main
+    paths:
+      - index.html
+      - docs/V10195-payment-proof-data-exposure-boundary.md
+      - tests/v10195-payment-proof-data-exposure-boundary.test.mjs
+      - .github/workflows/v10195-payment-proof-data-exposure-boundary.yml
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10195-payment-proof-data-exposure-boundary.test.mjs
