@@ -31,7 +31,7 @@ test("prepares a signed envelope without plaintext applicant ID", async () => {
   assert.equal("idc" in payload.applicantData, false);
   assert.equal(result.canonicalPayload.includes(input.applicantData.idc), false);
   assert.equal(payload.applicantPii.last4, "1568");
-  assert.deepEqual(payload.lookupTokens.map(item => item.keyVersion), ["lookup-v1", "lookup-v2"]);
+  assert.deepEqual(payload.lookupTokens.map(item => item.keyVersion), ["lookup-v2", "lookup-v1"]);
   assert.equal(await verifySubmissionEnvelopeSignature(
     result.canonicalPayload, result.signatureHex, input.signingKeyBase64,
   ), true);
