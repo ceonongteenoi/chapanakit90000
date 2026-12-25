@@ -8,6 +8,7 @@ globalThis.crypto ??= webcrypto;
 
 const applicationId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const requestId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const encryptionAadRequestId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const syntheticId = "123456789012" + (() => {
   const digits = "123456789012";
   let sum = 0;
@@ -24,11 +25,12 @@ const keyring = {
 };
 
 async function allowedAuthorization() {
-  const envelope = await encryptApplicantPiiWithKeyring(syntheticId, requestId, keyring);
+  const envelope = await encryptApplicantPiiWithKeyring(syntheticId, encryptionAadRequestId, keyring);
   return {
     status: "allowed",
     application_id: applicationId,
     audit_request_id: requestId,
+    encryption_aad_request_id: encryptionAadRequestId,
     ciphertext_base64: envelope.ciphertextBase64,
     nonce_base64: envelope.nonceBase64,
     encryption_key_version: envelope.encryptionKeyVersion,
@@ -55,6 +57,15 @@ test("denied authorization is rejected before keyring/decryption is consulted", 
     authorizeRead: async () => { calls++; return { status: "denied" }; },
   }), /not authorized/);
   assert.equal(calls, 1);
+});
+
+test("rejects a response without the original encryption AAD request ID", async () => {
+  const response = await allowedAuthorization();
+  delete response.encryption_aad_request_id;
+  await assert.rejects(() => revealApplicantPiiAfterAuthorization({
+    applicationId, requestId, purposeCode: "application_review", keyring,
+    authorizeRead: async () => response,
+  }), /Invalid encryption AAD request ID/);
 });
 
 test("rejects a response for another application or request", async () => {
