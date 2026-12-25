@@ -7,8 +7,9 @@ Status: isolated server-side helper and unit tests only. No Supabase migration, 
 1. The calling Edge Function must invoke the V103.84 current-authorization RPC with the original user's JWT. Do not use the service-role key for this authorization call.
 2. The RPC re-checks the current active profile, allowed role, application existence, and Registrar tambon scope, and records the access decision before returning.
 3. Only a response with `status=allowed`, matching application ID, and matching audit request ID is accepted.
-4. The helper validates the encrypted envelope and decrypts it using the server-only versioned AES-256-GCM keyring. The request-bound AAD and last-four check remain enforced by the existing crypto helper.
-5. The result contains the national ID only for the immediate server response path. It must not be logged, cached, persisted, or sent to analytics.
+4. The audited RPC returns the original submission request ID separately from the new audit request ID. The helper uses the original ID for AES-256-GCM AAD verification, while returning the audit request ID for traceability.
+5. The helper validates the encrypted envelope and decrypts it using the server-only versioned AES-256-GCM keyring. The request-bound AAD and last-four check remain enforced by the existing crypto helper.
+6. The result contains the national ID only for the immediate server response path. It must not be logged, cached, persisted, or sent to analytics.
 
 ## Unit coverage
 
