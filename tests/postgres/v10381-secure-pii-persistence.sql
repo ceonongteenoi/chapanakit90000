@@ -93,12 +93,12 @@ end $$;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 select v10381_fixture.submit_secure($payload${"actorId":"11111111-1111-4111-8111-111111111111","applicantData":{"consent":true,"first":"Synthetic","last":"Applicant","readAck":true},"applicantPii":{"ciphertextBase64":"c3ludGhldGljLWNpcGhlcnRleHQtYW5kLXRhZw==","encryptionKeyVersion":"enc-v1","last4":"0000","nonceBase64":"AAECAwQFBgcICQoL"},"expiresAt":1800000120,"fundIds":["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"],"issuedAt":1800000000,"lookupTokens":[{"keyVersion":"lookup-v1","tokenHex":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],"protocol":"chapanakit.application-submit.v1","requestId":"22222222-2222-4222-8222-222222222222","signingKeyVersion":"sign-v1","tambonId":"33333333-3333-4333-8333-333333333333"}$payload$,
-'fee5448c11b9bc1605d2cfd33f867f6069ca1eef63f6efaf268143256633f90a8','sign-v1',
+'fee5448c11b9bc1605d2cfd33f867f6069ca1eef63f6efaf268143256633f90a','sign-v1',
 '11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222',
 '33333333-3333-4333-8333-333333333333',array['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid],
 '{"consent":true,"first":"Synthetic","last":"Applicant","readAck":true}'::jsonb,1800000000);
 select v10381_fixture.submit_secure($payload${"actorId":"11111111-1111-4111-8111-111111111111","applicantData":{"consent":true,"first":"Synthetic","last":"Applicant","readAck":true},"applicantPii":{"ciphertextBase64":"c3ludGhldGljLWNpcGhlcnRleHQtYW5kLXRhZw==","encryptionKeyVersion":"enc-v1","last4":"0000","nonceBase64":"AAECAwQFBgcICQoL"},"expiresAt":1800000120,"fundIds":["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"],"issuedAt":1800000000,"lookupTokens":[{"keyVersion":"lookup-v1","tokenHex":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],"protocol":"chapanakit.application-submit.v1","requestId":"22222222-2222-4222-8222-222222222222","signingKeyVersion":"sign-v1","tambonId":"33333333-3333-4333-8333-333333333333"}$payload$,
-'fee5448c11b9bc1605d2cfd33f867f6069ca1eef63f6efaf268143256633f90a8','sign-v1',
+'fee5448c11b9bc1605d2cfd33f867f6069ca1eef63f6efaf268143256633f90a','sign-v1',
 '11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222',
 '33333333-3333-4333-8333-333333333333',array['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid],
 '{"consent":true,"first":"Synthetic","last":"Applicant","readAck":true}'::jsonb,1800000000);
@@ -124,7 +124,7 @@ begin
  end;
  begin
   perform v10381_fixture.submit_secure($payload${"actorId":"11111111-1111-4111-8111-111111111111","applicantData":{"consent":true,"first":"Synthetic","last":"Applicant","readAck":true},"applicantPii":{"ciphertextBase64":"c3ludGhldGljLWNpcGhlcnRleHQtYW5kLXRhZw==","encryptionKeyVersion":"enc-v1","last4":"0000","nonceBase64":"AAECAwQFBgcICQoL"},"expiresAt":1800000120,"fundIds":["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"],"issuedAt":1800000000,"lookupTokens":[{"keyVersion":"lookup-v1","tokenHex":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],"protocol":"chapanakit.application-submit.v1","requestId":"22222222-2222-4222-8222-222222222222","signingKeyVersion":"sign-v1","tambonId":"33333333-3333-4333-8333-333333333333"}$payload$,
-  'fee5448c11b9bc1605d2cfd33f867f6069ca1eef63f6efaf268143256633f90a8','sign-v1',
+  'fee5448c11b9bc1605d2cfd33f867f6069ca1eef63f6efaf268143256633f90a','sign-v1',
   '99999999-9999-4999-8999-999999999999','22222222-2222-4222-8222-222222222222',
   '33333333-3333-4333-8333-333333333333',array['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid],
   '{"consent":true,"first":"Synthetic","last":"Applicant","readAck":true}'::jsonb,1800000000);
