@@ -139,3 +139,46 @@ test("does not return plaintext when Supabase reports RPC error", async () => {
   const response = await handler(request(body));
   assert.equal(response.status, 403);
 });
+
+
+test("rejects oversized bodies while streaming before constructing Supabase client", async () => {
+  let constructed = false;
+  const handler = createApplicantPiiReadHandler({
+    createClient: () => { constructed = true; },
+    env: name => envValues[name] || "",
+  });
+  const response = await handler(request({ ...body, padding: "x".repeat(5000) }));
+  assert.equal(response.status, 413);
+  assert.equal(constructed, false);
+});
+
+test("requires JSON content type before constructing Supabase client", async () => {
+  let constructed = false;
+  const handler = createApplicantPiiReadHandler({
+    createClient: () => { constructed = true; },
+    env: name => envValues[name] || "",
+  });
+  const response = await handler(request(body, { "Content-Type": "text/plain" }));
+  assert.equal(response.status, 415);
+  assert.equal(constructed, false);
+});
+
+test("rejects malformed UTF-8 before constructing Supabase client", async () => {
+  let constructed = false;
+  const handler = createApplicantPiiReadHandler({
+    createClient: () => { constructed = true; },
+    env: name => envValues[name] || "",
+  });
+  const malformed = new Request("https://edge.example.test/application-pii-read", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer caller.jwt",
+      "Content-Type": "application/json",
+      Origin: "https://preview.example.test",
+    },
+    body: new Uint8Array([0xc3, 0x28]),
+  });
+  const response = await handler(malformed);
+  assert.equal(response.status, 400);
+  assert.equal(constructed, false);
+});
