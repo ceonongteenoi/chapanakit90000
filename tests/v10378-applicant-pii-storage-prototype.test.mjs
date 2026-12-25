@@ -39,3 +39,10 @@ test("unhandled beneficiary ID and direct lookup-table reads fail closed", () =>
   assert.match(sql, /revoke all on all tables/);
   assert.match(sql, /insufficient_privilege/);
 });
+
+test("encryption key availability is checked before applicant ID parsing", () => {
+  const keyGuard = sql.indexOf("Applicant encryption key is unavailable");
+  const identityParse = sql.indexOf("v_id := regexp_replace");
+  assert.ok(keyGuard >= 0 && identityParse > keyGuard);
+  assert.match(sql, /Missing-key request persisted application or lookup rows/);
+});
