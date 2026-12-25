@@ -106,6 +106,14 @@ begin
     raise exception 'Beneficiary ID requires its own encrypted storage path' using errcode='22023';
   end if;
 
+  -- Fail closed before parsing applicant identity if encryption is unavailable.
+  select s.decrypted_secret into v_enc_key
+  from v10378_vault_fixture.decrypted_secrets s
+  where s.name='applicant_enc_v1';
+  if v_enc_key is null or length(v_enc_key)<32 then
+    raise exception 'Applicant encryption key is unavailable' using errcode='55000';
+  end if;
+
   v_id := regexp_replace(coalesce(p_applicant_data->>'idc',''),'[^0-9]','','g');
   if length(v_id)<>13 then
     raise exception 'Applicant ID must contain 13 digits' using errcode='22023';
@@ -115,13 +123,6 @@ begin
   end loop;
   if ((11-(v_sum%11))%10)<>substring(v_id,13,1)::integer then
     raise exception 'Applicant ID checksum is invalid' using errcode='22023';
-  end if;
-
-  select s.decrypted_secret into v_enc_key
-  from v10378_vault_fixture.decrypted_secrets s
-  where s.name='applicant_enc_v1';
-  if v_enc_key is null or length(v_enc_key)<32 then
-    raise exception 'Applicant encryption key is unavailable' using errcode='55000';
   end if;
 
   perform pg_advisory_xact_lock(hashtextextended(v_id,0));
@@ -299,3 +300,19 @@ begin
 exception when sqlstate '55000' then null;
 end $$;
 rollback;
+
+-- The failed request must leave neither an application nor lookup tokens.
+do $$
+declare v_app_count integer; v_token_count integer;
+begin
+  select count(*) into v_app_count
+  from v10378_fixture.applications
+  where request_id='a0378000-0000-4000-8000-000000000007';
+  select count(*) into v_token_count
+  from v10378_fixture.lookup_tokens t
+  join v10378_fixture.applications a on a.id=t.application_id
+  where a.request_id='a0378000-0000-4000-8000-000000000007';
+  if v_app_count<>0 or v_token_count<>0 then
+    raise exception 'Missing-key request persisted application or lookup rows';
+  end if;
+end $$;
