@@ -226,6 +226,7 @@ jobs:
             tests/postgres/v10381-secure-pii-persistence.sql \
             tests/postgres/v10382-secure-submit-fund-authorization.sql \
             tests/postgres/v10383-audited-encrypted-pii-read.sql \
+            tests/postgres/v10384-pii-read-replay-revocation-guard.sql \
             tests/postgres/v10369-application-submit-api.sql \
             tests/postgres/v10373-signed-application-envelope.sql \
             tests/postgres/v10373-signed-application-envelope-runtime.sql \
