@@ -144,14 +144,19 @@ export function createApplicantPiiReadHandler(deps = {}) {
       if (typeof loadKeyring !== "function") {
         return reply(503, { error: "ระบบกุญแจเข้ารหัสยังไม่พร้อมใช้งาน" }, headers);
       }
-      const keyring = await loadKeyring();
+      let keyring;
+      try {
+        keyring = await loadKeyring();
+      } catch {
+        return reply(503, { error: "ระบบกุญแจเข้ารหัสยังไม่พร้อมใช้งาน" }, headers);
+      }
       const applicantId = await decrypt({
         ciphertextBase64: data.ciphertext_base64,
         nonceBase64: data.nonce_base64,
         encryptionKeyVersion: data.encryption_key_version,
         last4: data.last4,
       }, data.encryption_aad_request_id, keyring);
-      if (typeof applicantId !== "string" || !/^\d{13}$/.test(applicantId)) {
+      if (typeof applicantId !== "string" || !applicantId.length) {
         return reply(503, { error: "ข้อมูลที่ถอดรหัสไม่ผ่านการตรวจสอบ" }, headers);
       }
 
