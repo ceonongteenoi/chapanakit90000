@@ -48,13 +48,13 @@ test("decrypts only after the caller-JWT authorization callback returns an audit
   assert.equal(result.auditRequestId, requestId);
 });
 
-test("denied authorization never reaches decryption", async () => {
+test("denied authorization is rejected before keyring/decryption is consulted", async () => {
   let calls = 0;
   await assert.rejects(() => revealApplicantPiiAfterAuthorization({
-    applicationId, requestId, purposeCode: "application_review", keyring,
-    authorizeRead: async () => ({ status: "denied" }),
+    applicationId, requestId, purposeCode: "application_review", keyring: null,
+    authorizeRead: async () => { calls++; return { status: "denied" }; },
   }), /not authorized/);
-  assert.equal(calls, 0);
+  assert.equal(calls, 1);
 });
 
 test("rejects a response for another application or request", async () => {
