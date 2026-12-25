@@ -55,6 +55,8 @@ export async function revealApplicantPiiAfterAuthorization({
       authorization.audit_request_id !== requestId) {
     throw new Error("Authorized PII response does not match the requested record");
   }
+  const encryptionAadRequestId = authorization.encryption_aad_request_id;
+  assertUuid(encryptionAadRequestId, "encryption AAD request ID");
   if (typeof authorization.encryption_key_version !== "string" ||
       typeof authorization.last4 !== "string" || !/^\d{4}$/.test(authorization.last4)) {
     throw new Error("Authorized PII metadata is incomplete");
@@ -72,7 +74,9 @@ export async function revealApplicantPiiAfterAuthorization({
     throw new Error("Authorized PII envelope has invalid dimensions");
   }
 
-  const nationalId = await decryptApplicantPiiWithKeyring(envelope, requestId, keyring);
+  // Encryption AAD is bound to the original submission request, not this
+  // separately generated audit request used for the reveal attempt.
+  const nationalId = await decryptApplicantPiiWithKeyring(envelope, encryptionAadRequestId, keyring);
   return {
     applicationId,
     nationalId,
