@@ -257,6 +257,25 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10378-applicant-pii-storage-prototype.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10379-fund-authorization-replay.sql
 
+      - name: Verify concurrent V103.79 identical request replay
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          request_sql="begin; set local role authenticated; select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true); select v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000399','{\\\"first\\\":\\\"Concurrent\\\",\\\"last\\\":\\\"Replay\\\"}'::jsonb,array['a0378000-0000-4000-8000-000000000201'::uuid],'a0378000-0000-4000-8000-000000000211'); commit;"
+          docker exec "$pg_container" psql -U postgres -d app_test -Atq -v ON_ERROR_STOP=1 -c "$request_sql" > /tmp/v10379-replay-a.log 2>&1 &
+          pid_a=$!
+          docker exec "$pg_container" psql -U postgres -d app_test -Atq -v ON_ERROR_STOP=1 -c "$request_sql" > /tmp/v10379-replay-b.log 2>&1 &
+          pid_b=$!
+          wait "$pid_a"
+          wait "$pid_b"
+          result_a="$(tail -n 1 /tmp/v10379-replay-a.log)"
+          result_b="$(tail -n 1 /tmp/v10379-replay-b.log)"
+          cat /tmp/v10379-replay-a.log
+          cat /tmp/v10379-replay-b.log
+          test -n "$result_a"
+          test "$result_a" = "$result_b"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "do \\\$\\$ declare n integer; begin select count(*) into n from v10378_fixture.applications where request_id='a0378000-0000-4000-8000-000000000399'; if n<>1 then raise exception 'expected one concurrent application'; end if; select count(*) into n from v10378_fixture.submit_replay where request_id='a0378000-0000-4000-8000-000000000399' and status='completed'; if n<>1 then raise exception 'expected one completed replay row'; end if; end \\\$\\$;"
+
       - name: Verify V103.67 document fund scope contract
         run: node --test tests/v10367-document-fund-scope.test.mjs
 
