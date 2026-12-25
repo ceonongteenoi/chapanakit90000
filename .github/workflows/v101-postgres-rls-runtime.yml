@@ -282,8 +282,8 @@ jobs:
         run: |
           set -euo pipefail
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
-          request_a="begin; set local role authenticated; select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true); select v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000398','{\\\"first\\\":\\\"Concurrent\\\",\\\"last\\\":\\\"PayloadA\\\"}'::jsonb,array['a0378000-0000-4000-8000-000000000201'::uuid],'a0378000-0000-4000-8000-000000000211'); commit;"
-          request_b="begin; set local role authenticated; select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true); select v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000398','{\\\"first\\\":\\\"Concurrent\\\",\\\"last\\\":\\\"PayloadB\\\"}'::jsonb,array['a0378000-0000-4000-8000-000000000201'::uuid],'a0378000-0000-4000-8000-000000000211'); commit;"
+          request_a="begin; set local role authenticated; select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true); select v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000398','{\"first\":\"Concurrent\",\"last\":\"PayloadA\"}'::jsonb,array['a0378000-0000-4000-8000-000000000201'::uuid],'a0378000-0000-4000-8000-000000000211'); commit;"
+          request_b="begin; set local role authenticated; select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true); select v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000398','{\"first\":\"Concurrent\",\"last\":\"PayloadB\"}'::jsonb,array['a0378000-0000-4000-8000-000000000201'::uuid],'a0378000-0000-4000-8000-000000000211'); commit;"
           docker exec "$pg_container" psql -U postgres -d app_test -Atq -v ON_ERROR_STOP=1 -c "$request_a" > /tmp/v10379-conflict-a.log 2>&1 &
           pid_a=$!
           docker exec "$pg_container" psql -U postgres -d app_test -Atq -v ON_ERROR_STOP=1 -c "$request_b" > /tmp/v10379-conflict-b.log 2>&1 &
@@ -304,7 +304,7 @@ jobs:
             echo "Expected the losing request to fail with REPLAY_CONFLICT"
             exit 1
           fi
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c 'DO $ DECLARE n integer; BEGIN SELECT count(*) INTO n FROM v10378_fixture.applications WHERE request_id = $q$a0378000-0000-4000-8000-000000000398$q$::uuid; IF n<>1 THEN RAISE EXCEPTION $q$expected one application for conflicting concurrent replay$q$; END IF; SELECT count(*) INTO n FROM v10378_fixture.submit_replay WHERE request_id = $q$a0378000-0000-4000-8000-000000000398$q$::uuid AND status=$q$completed$q$; IF n<>1 THEN RAISE EXCEPTION $q$expected one completed replay row for conflicting concurrent replay$q$; END IF; END $;'
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c 'DO $$ DECLARE n integer; BEGIN SELECT count(*) INTO n FROM v10378_fixture.applications WHERE request_id = $q$a0378000-0000-4000-8000-000000000398$q$::uuid; IF n<>1 THEN RAISE EXCEPTION $q$expected one application for conflicting concurrent replay$q$; END IF; SELECT count(*) INTO n FROM v10378_fixture.submit_replay WHERE request_id = $q$a0378000-0000-4000-8000-000000000398$q$::uuid AND status=$q$completed$q$; IF n<>1 THEN RAISE EXCEPTION $q$expected one completed replay row for conflicting concurrent replay$q$; END IF; END $$;'
 
       - name: Verify V103.67 document fund scope contract
         run: node --test tests/v10367-document-fund-scope.test.mjs
