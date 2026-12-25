@@ -33,6 +33,9 @@ on:
       - "tests/postgres/v10382-secure-submit-fund-authorization.sql"
       - "tests/postgres/v10383-audited-encrypted-pii-read.sql"
       - "tests/postgres/v10384-pii-read-replay-revocation-guard.sql"
+      - "supabase/functions/_shared/audited-applicant-pii-reveal.mjs"
+      - "tests/v10385-audited-pii-reveal.test.mjs"
+      - "docs/V10385-audited-applicant-pii-reveal.md"
       - "tests/v10381-secure-persistence-contract.test.mjs"
       - "tests/v10378-applicant-pii-storage-prototype.test.mjs"
       - "docs/V10378-applicant-pii-storage-prototype.md"
@@ -259,6 +262,9 @@ jobs:
 
       - name: Verify V103.66 application-fund mapping contract
         run: node --test tests/v10366-application-fund-links.test.mjs
+
+      - name: Verify V103.85 audited applicant PII reveal boundary
+        run: node --test tests/v10385-audited-pii-reveal.test.mjs
 
       - name: Verify V103.78 isolated applicant PII storage prototype
         run: |
