@@ -215,7 +215,7 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 do $test$
 declare v_app_id uuid; v_result jsonb;
 begin
- select id into v_app_id from v10381_fixture.applications limit 1;
+ select application_id into v_app_id from pg_temp.v10383_test_context;
  v_result:=v10383_fixture.read_encrypted_applicant_pii(v_app_id,
   '90000000-0000-4000-8000-000000000002','application_review');
  if v_result->>'status'<>'allowed' then raise exception 'Same-tambon Registrar read should be allowed'; end if;
@@ -229,7 +229,7 @@ select set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666'
 do $test$
 declare v_app_id uuid; v_result jsonb;
 begin
- select id into v_app_id from v10381_fixture.applications limit 1;
+ select application_id into v_app_id from pg_temp.v10383_test_context;
  v_result:=v10383_fixture.read_encrypted_applicant_pii(v_app_id,
   '90000000-0000-4000-8000-000000000003','application_review');
  if v_result->>'status'<>'denied' or v_result->>'reason'<>'outside_tambon_scope' then
@@ -245,7 +245,7 @@ select set_config('request.jwt.claim.sub','77777777-7777-4777-8777-777777777777'
 do $test$
 declare v_app_id uuid; v_result jsonb;
 begin
- select id into v_app_id from v10381_fixture.applications limit 1;
+ select application_id into v_app_id from pg_temp.v10383_test_context;
  v_result:=v10383_fixture.read_encrypted_applicant_pii(v_app_id,
   '90000000-0000-4000-8000-000000000004','application_review');
  if v_result->>'status'<>'denied' or v_result->>'reason'<>'role_not_permitted' then
@@ -261,7 +261,7 @@ select set_config('request.jwt.claim.sub','88888888-8888-4888-8888-888888888888'
 do $test$
 declare v_app_id uuid; v_result jsonb;
 begin
- select id into v_app_id from v10381_fixture.applications limit 1;
+ select application_id into v_app_id from pg_temp.v10383_test_context;
  v_result:=v10383_fixture.read_encrypted_applicant_pii(v_app_id,
   '90000000-0000-4000-8000-000000000005','application_review');
  if v_result->>'status'<>'denied' or v_result->>'reason'<>'inactive_or_missing_profile' then
