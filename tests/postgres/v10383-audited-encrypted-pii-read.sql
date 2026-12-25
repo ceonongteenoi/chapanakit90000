@@ -190,11 +190,6 @@ begin
   or (v_again->>'audit_request_id')::uuid<>v_audit_id then
   raise exception 'Same-request replay did not return original audited result';
  end if;
- select count(*) into v_count from v10383_fixture.pii_access_audit
- where actor_id='55555555-5555-4555-8555-555555555555'
- and request_id='90000000-0000-4000-8000-000000000001';
- if v_count<>1 then raise exception 'Replay created duplicate audit rows'; end if;
-
  v_result:=v10383_fixture.read_encrypted_applicant_pii(v_app_id,
   '90000000-0000-4000-8000-000000000001','member_request');
  if v_result->>'status'<>'request_conflict' then
@@ -203,6 +198,16 @@ begin
 end
 $test$;
 commit;
+
+do $assert$
+declare v_count integer;
+begin
+ select count(*) into v_count from v10383_fixture.pii_access_audit
+ where actor_id='55555555-5555-4555-8555-555555555555'
+ and request_id='90000000-0000-4000-8000-000000000001';
+ if v_count<>1 then raise exception 'Replay created duplicate audit rows'; end if;
+end
+$assert$;
 
 begin;
 set local role authenticated;
