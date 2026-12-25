@@ -1,0 +1,37 @@
+name: V103.80 secure submission envelope tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/_shared/applicant-pii-keyring.mjs"
+      - "supabase/functions/_shared/application-submit-envelope.mjs"
+      - "supabase/functions/_shared/secure-application-submit.mjs"
+      - "tests/v10371-applicant-pii-keyring.test.mjs"
+      - "tests/v10373-application-submit-envelope.test.mjs"
+      - "tests/v10380-secure-application-submit.test.mjs"
+      - ".github/workflows/v10380-secure-submission-envelope.yml"
+  push:
+    branches:
+      - "feat/v10380-secure-submit-envelope-builder"
+
+permissions:
+  contents: read
+
+jobs:
+  secure-envelope-tests:
+    name: Secure envelope unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run PII keyring and envelope tests
+        run: >-
+          node --test
+          tests/v10371-applicant-pii-keyring.test.mjs
+          tests/v10373-application-submit-envelope.test.mjs
+          tests/v10380-secure-application-submit.test.mjs
