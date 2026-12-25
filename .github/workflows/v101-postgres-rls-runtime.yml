@@ -29,6 +29,8 @@ on:
       - "tests/postgres/v10377-restrict-direct-atomic-submit.sql"
       - "tests/postgres/v10378-applicant-pii-storage-prototype.sql"
       - "tests/postgres/v10379-fund-authorization-replay.sql"
+      - "tests/postgres/v10381-secure-pii-persistence.sql"
+      - "tests/v10381-secure-persistence-contract.test.mjs"
       - "tests/v10378-applicant-pii-storage-prototype.test.mjs"
       - "docs/V10378-applicant-pii-storage-prototype.md"
       - "supabase/functions/application-submit/index.ts"
@@ -218,6 +220,7 @@ jobs:
             tests/postgres/v10377-restrict-direct-atomic-submit.sql \
             tests/postgres/v10378-applicant-pii-storage-prototype.sql \
             tests/postgres/v10379-fund-authorization-replay.sql \
+            tests/postgres/v10381-secure-pii-persistence.sql \
             tests/postgres/v10369-application-submit-api.sql \
             tests/postgres/v10373-signed-application-envelope.sql \
             tests/postgres/v10373-signed-application-envelope-runtime.sql \
@@ -357,9 +360,10 @@ jobs:
       - name: Verify V103.73 canonical signed application envelope
         run: |
           set -euo pipefail
-          node --test tests/v10373-application-submit-envelope.test.mjs
+          node --test tests/v10373-application-submit-envelope.test.mjs tests/v10381-secure-persistence-contract.test.mjs
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10373-signed-application-envelope.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10381-secure-pii-persistence.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10373-signed-application-envelope-runtime.sql
 
       - name: Verify Production intake cannot report an unsaved local application as submitted
