@@ -172,6 +172,28 @@ $test$;
 commit;
 
 update v10382_fixture.profiles set app_role='registrar' where user_id='11111111-1111-4111-8111-111111111111';
+update v10382_fixture.profiles set tambon_id='44444444-4444-4444-8444-444444444444' where user_id='11111111-1111-4111-8111-111111111111';
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $test$
+declare v_payload text; v_sig text;
+begin
+ select canonical_payload,signature_hex into v_payload,v_sig from pg_temp.v10382_fixture_signed_input;
+ begin
+  perform v10381_fixture.submit_secure(v_payload,v_sig,'sign-v1',
+   '11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid,
+   '33333333-3333-4333-8333-333333333333'::uuid,
+   array['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid],
+   '{"consent":true,"first":"Synthetic","last":"Applicant","readAck":true}'::jsonb,1800000000);
+  raise exception 'Registrar assigned to another tambon unexpectedly accepted' using errcode='XX000';
+ exception when insufficient_privilege then null;
+ end;
+end
+$test$;
+commit;
+
+update v10382_fixture.profiles set tambon_id='33333333-3333-4333-8333-333333333333' where user_id='11111111-1111-4111-8111-111111111111';
 update v10382_fixture.funds set is_active=false where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
 begin;
@@ -293,6 +315,26 @@ begin
   '{"consent":true,"first":"Synthetic","last":"Applicant","readAck":true}'::jsonb,1800000000);
  if not coalesce((v_result->>'replayed')::boolean,false) then
   raise exception 'Central-fund replay did not return original application';
+ end if;
+end
+$test$;
+commit;
+
+update v10382_fixture.profiles set app_role='admin' where user_id='11111111-1111-4111-8111-111111111111';
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $test$
+declare v_payload text; v_sig text; v_result jsonb;
+begin
+ select canonical_payload,signature_hex into v_payload,v_sig from pg_temp.v10382_fixture_signed_input;
+ v_result:=v10381_fixture.submit_secure(v_payload,v_sig,'sign-v1',
+  '11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid,
+  '33333333-3333-4333-8333-333333333333'::uuid,
+  array['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid],
+  '{"consent":true,"first":"Synthetic","last":"Applicant","readAck":true}'::jsonb,1800000000);
+ if not coalesce((v_result->>'replayed')::boolean,false) then
+  raise exception 'Admin central-fund replay did not return original application';
  end if;
 end
 $test$;
