@@ -264,7 +264,7 @@ jobs:
         run: node --test tests/v10366-application-fund-links.test.mjs
 
       - name: Verify V103.85 audited applicant PII reveal boundary
-        run: node --test tests/v10385-audited-pii-reveal.test.mjs
+        run: node --test --test-reporter=spec tests/v10385-audited-pii-reveal.test.mjs
 
       - name: Verify V103.78 isolated applicant PII storage prototype
         run: |
