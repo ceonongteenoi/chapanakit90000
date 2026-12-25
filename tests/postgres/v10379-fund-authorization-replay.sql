@@ -133,35 +133,35 @@ begin
     perform v10378_fixture.submit_authorized(v_request,jsonb_set(v_payload,'{last}','"Changed"',true),
       array['a0378000-0000-4000-8000-000000000201'::uuid],
       'a0378000-0000-4000-8000-000000000211');
-    raise exception 'Changed payload unexpectedly replayed';
+    raise exception using errcode='XX000', message='Changed payload unexpectedly replayed';
   exception when sqlstate 'P0001' then null;
   end;
   begin
     perform v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000302',v_payload,
       array['a0378000-0000-4000-8000-000000000299'::uuid],
       'a0378000-0000-4000-8000-000000000211');
-    raise exception 'Unknown fund unexpectedly accepted';
+    raise exception using errcode='XX000', message='Unknown fund unexpectedly accepted';
   exception when insufficient_privilege then null;
   end;
   begin
     perform v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000303',v_payload,
       array['a0378000-0000-4000-8000-000000000203'::uuid],
       'a0378000-0000-4000-8000-000000000211');
-    raise exception 'Collection-only fund unexpectedly accepted';
+    raise exception using errcode='XX000', message='Collection-only fund unexpectedly accepted';
   exception when insufficient_privilege then null;
   end;
   begin
     perform v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000304',v_payload,
       array['a0378000-0000-4000-8000-000000000204'::uuid],
       'a0378000-0000-4000-8000-000000000211');
-    raise exception 'Inactive fund unexpectedly accepted';
+    raise exception using errcode='XX000', message='Inactive fund unexpectedly accepted';
   exception when insufficient_privilege then null;
   end;
   begin
     perform v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000305',v_payload,
       array['a0378000-0000-4000-8000-000000000205'::uuid],
       'a0378000-0000-4000-8000-000000000211');
-    raise exception 'Wrong tambon fund unexpectedly accepted';
+    raise exception using errcode='XX000', message='Wrong tambon fund unexpectedly accepted';
   exception when insufficient_privilege then null;
   end;
   perform v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000306',v_payload,
@@ -180,7 +180,7 @@ begin
       '{"first":"Treasurer","last":"Denied"}'::jsonb,
       array['a0378000-0000-4000-8000-000000000201'::uuid],
       'a0378000-0000-4000-8000-000000000211');
-    raise exception 'Treasurer unexpectedly submitted application';
+    raise exception using errcode='XX000', message='Treasurer unexpectedly submitted application';
   exception when insufficient_privilege then null;
   end;
 end $$;
