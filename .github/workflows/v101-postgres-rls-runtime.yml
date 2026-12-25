@@ -27,6 +27,7 @@ on:
       - "tests/v10377-direct-atomic-submit-rpc.test.mjs"
       - "tests/postgres/v10377-restrict-direct-atomic-submit.sql"
       - "tests/postgres/v10378-applicant-pii-storage-prototype.sql"
+      - "tests/postgres/v10379-fund-authorization-replay.sql"
       - "tests/v10378-applicant-pii-storage-prototype.test.mjs"
       - "docs/V10378-applicant-pii-storage-prototype.md"
       - "supabase/functions/application-submit/index.ts"
@@ -274,7 +275,7 @@ jobs:
           cat /tmp/v10379-replay-b.log
           test -n "$result_a"
           test "$result_a" = "$result_b"
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "do \$\\$ declare n integer; begin select count(*) into n from v10378_fixture.applications where request_id='a0378000-0000-4000-8000-000000000399'; if n<>1 then raise exception 'expected one concurrent application'; end if; select count(*) into n from v10378_fixture.submit_replay where request_id='a0378000-0000-4000-8000-000000000399' and status='completed'; if n<>1 then raise exception 'expected one completed replay row'; end if; end \$\\$;"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c 'DO $ DECLARE n integer; BEGIN SELECT count(*) INTO n FROM v10378_fixture.applications WHERE request_id="a0378000-0000-4000-8000-000000000399"; IF n<>1 THEN RAISE EXCEPTION "expected one concurrent application"; END IF; SELECT count(*) INTO n FROM v10378_fixture.submit_replay WHERE request_id="a0378000-0000-4000-8000-000000000399" AND status="completed"; IF n<>1 THEN RAISE EXCEPTION "expected one completed replay row"; END IF; END $;'
 
       - name: Verify V103.67 document fund scope contract
         run: node --test tests/v10367-document-fund-scope.test.mjs
