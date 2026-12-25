@@ -3,6 +3,7 @@ name: V101 PostgreSQL RLS runtime smoke
 on:
   pull_request:
     paths:
+      - ".github/workflows/v101-postgres-rls-runtime.yml"
       - "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"
       - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"
       - "supabase/migrations/20261129155733_v67_legacy_compatibility_fields.sql"
@@ -27,6 +28,7 @@ on:
       - "tests/v10377-direct-atomic-submit-rpc.test.mjs"
       - "tests/postgres/v10377-restrict-direct-atomic-submit.sql"
       - "tests/postgres/v10378-applicant-pii-storage-prototype.sql"
+      - "tests/postgres/v10379-fund-authorization-replay.sql"
       - "tests/v10378-applicant-pii-storage-prototype.test.mjs"
       - "docs/V10378-applicant-pii-storage-prototype.md"
       - "supabase/functions/application-submit/index.ts"
@@ -215,6 +217,7 @@ jobs:
             supabase/migrations/20261224130000_v10377_restrict_direct_atomic_submit_rpc.sql \
             tests/postgres/v10377-restrict-direct-atomic-submit.sql \
             tests/postgres/v10378-applicant-pii-storage-prototype.sql \
+            tests/postgres/v10379-fund-authorization-replay.sql \
             tests/postgres/v10369-application-submit-api.sql \
             tests/postgres/v10373-signed-application-envelope.sql \
             tests/postgres/v10373-signed-application-envelope-runtime.sql \
@@ -254,6 +257,54 @@ jobs:
           node --test tests/v10378-applicant-pii-storage-prototype.test.mjs
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10378-applicant-pii-storage-prototype.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10379-fund-authorization-replay.sql
+
+      - name: Verify concurrent V103.79 identical request replay
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          request_sql="begin; set local role authenticated; select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true); select v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000399','{\"first\":\"Concurrent\",\"last\":\"Replay\"}'::jsonb,array['a0378000-0000-4000-8000-000000000201'::uuid],'a0378000-0000-4000-8000-000000000211'); commit;"
+          docker exec "$pg_container" psql -U postgres -d app_test -Atq -v ON_ERROR_STOP=1 -c "$request_sql" > /tmp/v10379-replay-a.log 2>&1 &
+          pid_a=$!
+          docker exec "$pg_container" psql -U postgres -d app_test -Atq -v ON_ERROR_STOP=1 -c "$request_sql" > /tmp/v10379-replay-b.log 2>&1 &
+          pid_b=$!
+          wait "$pid_a"
+          wait "$pid_b"
+          result_a="$(tail -n 1 /tmp/v10379-replay-a.log)"
+          result_b="$(tail -n 1 /tmp/v10379-replay-b.log)"
+          cat /tmp/v10379-replay-a.log
+          cat /tmp/v10379-replay-b.log
+          test -n "$result_a"
+          test "$result_a" = "$result_b"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c 'DO $$ DECLARE n integer; BEGIN SELECT count(*) INTO n FROM v10378_fixture.applications WHERE request_id = $q$a0378000-0000-4000-8000-000000000399$q$::uuid; IF n<>1 THEN RAISE EXCEPTION $q$expected one concurrent application$q$; END IF; SELECT count(*) INTO n FROM v10378_fixture.submit_replay WHERE request_id = $q$a0378000-0000-4000-8000-000000000399$q$::uuid AND status=$q$completed$q$; IF n<>1 THEN RAISE EXCEPTION $q$expected one completed replay row$q$; END IF; END $$;'
+
+      - name: Verify concurrent V103.79 rejects conflicting payload replay
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          request_a="begin; set local role authenticated; select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true); select v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000398','{\"first\":\"Concurrent\",\"last\":\"PayloadA\"}'::jsonb,array['a0378000-0000-4000-8000-000000000201'::uuid],'a0378000-0000-4000-8000-000000000211'); commit;"
+          request_b="begin; set local role authenticated; select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true); select v10378_fixture.submit_authorized('a0378000-0000-4000-8000-000000000398','{\"first\":\"Concurrent\",\"last\":\"PayloadB\"}'::jsonb,array['a0378000-0000-4000-8000-000000000201'::uuid],'a0378000-0000-4000-8000-000000000211'); commit;"
+          docker exec "$pg_container" psql -U postgres -d app_test -Atq -v ON_ERROR_STOP=1 -c "$request_a" > /tmp/v10379-conflict-a.log 2>&1 &
+          pid_a=$!
+          docker exec "$pg_container" psql -U postgres -d app_test -Atq -v ON_ERROR_STOP=1 -c "$request_b" > /tmp/v10379-conflict-b.log 2>&1 &
+          pid_b=$!
+          set +e
+          wait "$pid_a"
+          status_a=$?
+          wait "$pid_b"
+          status_b=$?
+          set -e
+          cat /tmp/v10379-conflict-a.log
+          cat /tmp/v10379-conflict-b.log
+          if [ "$status_a" -eq "$status_b" ]; then
+            echo "Expected one successful request and one rejected conflicting replay"
+            exit 1
+          fi
+          if ! grep -q "REPLAY_CONFLICT" /tmp/v10379-conflict-a.log /tmp/v10379-conflict-b.log; then
+            echo "Expected the losing request to fail with REPLAY_CONFLICT"
+            exit 1
+          fi
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c 'DO $$ DECLARE n integer; BEGIN SELECT count(*) INTO n FROM v10378_fixture.applications WHERE request_id = $q$a0378000-0000-4000-8000-000000000398$q$::uuid; IF n<>1 THEN RAISE EXCEPTION $q$expected one application for conflicting concurrent replay$q$; END IF; SELECT count(*) INTO n FROM v10378_fixture.submit_replay WHERE request_id = $q$a0378000-0000-4000-8000-000000000398$q$::uuid AND status=$q$completed$q$; IF n<>1 THEN RAISE EXCEPTION $q$expected one completed replay row for conflicting concurrent replay$q$; END IF; END $$;'
 
       - name: Verify V103.67 document fund scope contract
         run: node --test tests/v10367-document-fund-scope.test.mjs
