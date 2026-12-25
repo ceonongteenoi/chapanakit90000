@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { prepareSecureApplicationSubmission } from "../supabase/functions/_shared/secure-application-submit.mjs";
+import { verifySubmissionEnvelopeSignature } from "../supabase/functions/_shared/application-submit-envelope.mjs";
+
+const b64 = byte => Buffer.alloc(32, byte).toString("base64");
+const keyring = () => ({
+  signing: { activeVersion: "sign-v1" },
+  encryption: { activeVersion: "enc-v1", keys: { "enc-v1": b64(0x11), "enc-old": b64(0x12) } },
+  lookup: { activeVersions: ["lookup-v2", "lookup-v1"], keys: { "lookup-v1": b64(0x21), "lookup-v2": b64(0x22) } },
+});
+const args = () => ({
+  applicantData: {
+    first: "Synthetic", last: "Applicant", idc: "3700501101568",
+    dob: "1970-01-01", consent: true, readAck: true,
+    beneficiaries: [{ name: "Synthetic Beneficiary" }],
+  },
+  actorId: "11111111-1111-4111-8111-111111111111",
+  requestId: "22222222-2222-4222-8222-222222222222",
+  tambonId: "33333333-3333-4333-8333-333333333333",
+  fundIds: ["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"],
+  keyring: keyring(),
+  signingKeyBase64: b64(0x31),
+  nowSeconds: 1800000000,
+});
+
+test("prepares a signed envelope without plaintext applicant ID", async () => {
+  const input = args();
+  const result = await prepareSecureApplicationSubmission(input);
+  const payload = JSON.parse(result.canonicalPayload);
+  assert.equal("idc" in payload.applicantData, false);
+  assert.equal(result.canonicalPayload.includes(input.applicantData.idc), false);
+  assert.equal(payload.applicantPii.last4, "1568");
+  assert.deepEqual(payload.lookupTokens.map(item => item.keyVersion), ["lookup-v2", "lookup-v1"]);
+  assert.equal(await verifySubmissionEnvelopeSignature(
+    result.canonicalPayload, result.signatureHex, input.signingKeyBase64,
+  ), true);
+});
+
+test("fresh encryption uses a new nonce for repeated identical requests", async () => {
+  const first = await prepareSecureApplicationSubmission(args());
+  const second = await prepareSecureApplicationSubmission(args());
+  assert.notEqual(first.applicantPii.nonceBase64, second.applicantPii.nonceBase64);
+  assert.notEqual(first.applicantPii.ciphertextBase64, second.applicantPii.ciphertextBase64);
+});
+
+test("rejects beneficiary plaintext ID instead of silently persisting it", async () => {
+  const input = args();
+  input.applicantData.beneficiaries[0].idc = "not-a-real-id";
+  await assert.rejects(() => prepareSecureApplicationSubmission(input), /Plaintext national ID/);
+});
+
+test("rejects signing key reuse with encryption or lookup keys", async () => {
+  const input = args();
+  input.signingKeyBase64 = b64(0x11);
+  await assert.rejects(() => prepareSecureApplicationSubmission(input), /independent/);
+});
+
+test("rejects missing ID, malformed fund scope, and invalid request identity", async () => {
+  const noId = args(); delete noId.applicantData.idc;
+  await assert.rejects(() => prepareSecureApplicationSubmission(noId), /national ID is required/);
+  const duplicateFunds = args(); duplicateFunds.fundIds.push(duplicateFunds.fundIds[0]);
+  await assert.rejects(() => prepareSecureApplicationSubmission(duplicateFunds), /canonical fund IDs/);
+  const badActor = args(); badActor.actorId = "invalid";
+  await assert.rejects(() => prepareSecureApplicationSubmission(badActor), /actorId/);
+});
