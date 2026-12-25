@@ -12,6 +12,7 @@ The V103.81 signed-envelope persistence fixture is extended with canonical profi
 - Registrar must be assigned to the selected tambon.
 - Every fund UUID must exist exactly once.
 - Every fund must be active and accept applications.
+- Profile and fund authorization rows are locked through transaction commit so a concurrent role, tambon, or fund-status change cannot race the authorization decision.
 - Local funds must match the selected tambon.
 - Central funds are accepted only when the canonical fund record explicitly marks them central.
 - Signature, expiry, applicant JSON, fund UUIDs and PII envelope must pass the V103.73 verifier.
