@@ -76,7 +76,8 @@ begin
    end if;
    return jsonb_build_object(
     'status','allowed','replayed',true,'audit_request_id',v_audit.request_id,
-    'application_id',v_app.id,'ciphertext_base64',encode(v_app.applicant_id_ciphertext,'base64'),
+    'application_id',v_app.id,'encryption_aad_request_id',v_app.request_id,
+    'ciphertext_base64',encode(v_app.applicant_id_ciphertext,'base64'),
     'nonce_base64',encode(v_app.applicant_id_nonce,'base64'),
     'encryption_key_version',v_app.encryption_key_version,'last4',v_app.applicant_id_last4
    );
@@ -121,7 +122,8 @@ begin
  if v_decision='allowed' then
   return jsonb_build_object(
    'status','allowed','replayed',false,'audit_request_id',p_request_id,
-   'application_id',v_app.id,'ciphertext_base64',encode(v_app.applicant_id_ciphertext,'base64'),
+   'application_id',v_app.id,'encryption_aad_request_id',v_app.request_id,
+    'ciphertext_base64',encode(v_app.applicant_id_ciphertext,'base64'),
    'nonce_base64',encode(v_app.applicant_id_nonce,'base64'),
    'encryption_key_version',v_app.encryption_key_version,'last4',v_app.applicant_id_last4
   );
@@ -138,6 +140,16 @@ revoke all on function v10383_fixture.read_encrypted_applicant_pii(uuid,uuid,tex
  from public,anon,service_role;
 grant execute on function v10383_fixture.read_encrypted_applicant_pii(uuid,uuid,text)
  to authenticated;
+
+-- Public-schema RPC adapter expected by PostgREST clients. Fixture only.
+create or replace function public.v10383_read_encrypted_applicant_pii(
+ p_application_id uuid,p_request_id uuid,p_purpose_code text
+) returns jsonb language sql security invoker set search_path=''
+as $wrapper$
+ select v10383_fixture.read_encrypted_applicant_pii(p_application_id,p_request_id,p_purpose_code)
+$wrapper$;
+revoke all on function public.v10383_read_encrypted_applicant_pii(uuid,uuid,text) from public,anon,service_role;
+grant execute on function public.v10383_read_encrypted_applicant_pii(uuid,uuid,text) to authenticated;
 commit;
 
 do $assert$
@@ -176,7 +188,8 @@ begin
  v_result:=v10383_fixture.read_encrypted_applicant_pii(v_app_id,
   '90000000-0000-4000-8000-000000000001','application_review');
  if v_result->>'status'<>'allowed' or v_result->>'ciphertext_base64' is null
-  or v_result->>'nonce_base64' is null or v_result->>'encryption_key_version' is null then
+  or v_result->>'nonce_base64' is null or v_result->>'encryption_key_version' is null
+  or v_result->>'encryption_aad_request_id'<>'22222222-2222-4222-8222-222222222222' then
   raise exception 'Admin encrypted PII read failed';
  end if;
  if v_result ?| array['plaintext_id','idc','national_id','applicant_data'] then
