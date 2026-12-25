@@ -15,6 +15,7 @@ Status: isolated server-side helper and unit tests only. No Supabase migration, 
 - Successful reveal after an audited allow.
 - Denied authorization fails before decryption.
 - Cross-application/request response mismatch fails closed.
+- Missing original encryption-AAD request ID fails closed.
 - Unsupported purpose is rejected before the authorization callback.
 - Missing historical encryption key fails closed.
 
