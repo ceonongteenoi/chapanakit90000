@@ -1,0 +1,22 @@
+name: V103.17 role capability adversarial matrix
+
+on:
+  push:
+    branches:
+      - test/v10317-role-capability-adversarial-matrix
+    paths:
+      - "docs/V10317-role-capability-matrix-adversarial-tests.md"
+      - "tests/v10317-role-capability-matrix.test.mjs"
+      - ".github/workflows/v10317-role-capability-matrix.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  matrix-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run V103.17 static authorization matrix tests
+        run: node --test tests/v10317-role-capability-matrix.test.mjs
