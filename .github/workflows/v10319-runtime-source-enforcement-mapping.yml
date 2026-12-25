@@ -1,0 +1,22 @@
+name: V103.19 runtime source enforcement mapping
+
+on:
+  push:
+    branches:
+      - audit/v10319-runtime-source-enforcement-mapping
+    paths:
+      - "docs/V10319-runtime-source-enforcement-mapping.md"
+      - "tests/v10319-runtime-source-enforcement-mapping.test.mjs"
+      - ".github/workflows/v10319-runtime-source-enforcement-mapping.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run V103.19 repository source contract tests
+        run: node --test tests/v10319-runtime-source-enforcement-mapping.test.mjs
