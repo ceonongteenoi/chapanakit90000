@@ -215,6 +215,7 @@ jobs:
             supabase/migrations/20261224130000_v10377_restrict_direct_atomic_submit_rpc.sql \
             tests/postgres/v10377-restrict-direct-atomic-submit.sql \
             tests/postgres/v10378-applicant-pii-storage-prototype.sql \
+            tests/postgres/v10379-fund-authorization-replay.sql \
             tests/postgres/v10369-application-submit-api.sql \
             tests/postgres/v10373-signed-application-envelope.sql \
             tests/postgres/v10373-signed-application-envelope-runtime.sql \
@@ -254,6 +255,7 @@ jobs:
           node --test tests/v10378-applicant-pii-storage-prototype.test.mjs
           pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10378-applicant-pii-storage-prototype.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10379-fund-authorization-replay.sql
 
       - name: Verify V103.67 document fund scope contract
         run: node --test tests/v10367-document-fund-scope.test.mjs
