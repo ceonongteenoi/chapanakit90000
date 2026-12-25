@@ -1,5 +1,6 @@
 -- V103.79 disposable extension to the V103.78 PostgreSQL fixture.
 -- Test-only; never run against Supabase or Production.
+-- CI additionally runs identical and conflicting replay requests in two independent sessions.
 \set ON_ERROR_STOP on
 
 -- V103.78 deliberately removes this key in its fail-closed test; restore the
