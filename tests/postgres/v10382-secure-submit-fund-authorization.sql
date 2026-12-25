@@ -128,11 +128,7 @@ commit;
 
 create temporary table v10382_fixture_signed_input(canonical_payload text,signature_hex text);
 insert into v10382_fixture_signed_input values($payload${"actorId":"11111111-1111-4111-8111-111111111111","applicantData":{"consent":true,"first":"Synthetic","last":"Applicant","readAck":true},"applicantPii":{"ciphertextBase64":"c3ludGhldGljLWNpcGhlcnRleHQtYW5kLXRhZw==","encryptionKeyVersion":"enc-v1","last4":"0000","nonceBase64":"AAECAwQFBgcICQoL"},"expiresAt":1800000120,"fundIds":["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"],"issuedAt":1800000000,"lookupTokens":[{"keyVersion":"lookup-v1","tokenHex":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],"protocol":"chapanakit.application-submit.v1","requestId":"22222222-2222-4222-8222-222222222222","signingKeyVersion":"sign-v1","tambonId":"33333333-3333-4333-8333-333333333333"}$payload$,'fee5448c11b9bc1605d2cfd33f867f6069ca1eef63f6efaf268143256633f90a');
-create schema if not exists pg_temp;
--- Use a session-local table exposed only to this disposable test session.
-create or replace view v10382_fixture.signed_input as
- select canonical_payload,signature_hex from pg_temp.v10382_fixture_signed_input;
-grant select on v10382_fixture.signed_input to authenticated;
+grant select on pg_temp.v10382_fixture_signed_input to authenticated;
 
 update v10382_fixture.profiles set is_active=false where user_id='11111111-1111-4111-8111-111111111111';
 begin;
@@ -141,7 +137,7 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 do $test$
 declare v_payload text; v_sig text;
 begin
- select canonical_payload,signature_hex into v_payload,v_sig from v10382_fixture.signed_input;
+ select canonical_payload,signature_hex into v_payload,v_sig from pg_temp.v10382_fixture_signed_input;
  begin
   perform v10381_fixture.submit_secure(v_payload,v_sig,'sign-v1',
    '11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid,'33333333-3333-4333-8333-333333333333'::uuid,
@@ -162,7 +158,7 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 do $test$
 declare v_payload text; v_sig text;
 begin
- select canonical_payload,signature_hex into v_payload,v_sig from v10382_fixture.signed_input;
+ select canonical_payload,signature_hex into v_payload,v_sig from pg_temp.v10382_fixture_signed_input;
  begin
   perform v10381_fixture.submit_secure(v_payload,v_sig,'sign-v1',
    '11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid,'33333333-3333-4333-8333-333333333333'::uuid,
@@ -184,7 +180,7 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 do $test$
 declare v_payload text; v_sig text;
 begin
- select canonical_payload,signature_hex into v_payload,v_sig from v10382_fixture.signed_input;
+ select canonical_payload,signature_hex into v_payload,v_sig from pg_temp.v10382_fixture_signed_input;
  begin
   perform v10381_fixture.submit_secure(v_payload,v_sig,'sign-v1',
    '11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid,'33333333-3333-4333-8333-333333333333'::uuid,
@@ -205,7 +201,7 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 do $test$
 declare v_payload text; v_sig text;
 begin
- select canonical_payload,signature_hex into v_payload,v_sig from v10382_fixture.signed_input;
+ select canonical_payload,signature_hex into v_payload,v_sig from pg_temp.v10382_fixture_signed_input;
  begin
   perform v10381_fixture.submit_secure(v_payload,v_sig,'sign-v1',
    '11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid,'33333333-3333-4333-8333-333333333333'::uuid,
@@ -226,7 +222,7 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 do $test$
 declare v_payload text; v_sig text;
 begin
- select canonical_payload,signature_hex into v_payload,v_sig from v10382_fixture.signed_input;
+ select canonical_payload,signature_hex into v_payload,v_sig from pg_temp.v10382_fixture_signed_input;
  begin
   perform v10381_fixture.submit_secure(v_payload,v_sig,'sign-v1',
    '11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid,'33333333-3333-4333-8333-333333333333'::uuid,
@@ -248,7 +244,7 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 do $test$
 declare v_payload text; v_sig text;
 begin
- select canonical_payload,signature_hex into v_payload,v_sig from v10382_fixture.signed_input;
+ select canonical_payload,signature_hex into v_payload,v_sig from pg_temp.v10382_fixture_signed_input;
  begin
   perform v10381_fixture.submit_secure(v_payload,v_sig,'sign-v1',
    '11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid,'33333333-3333-4333-8333-333333333333'::uuid,
@@ -270,7 +266,7 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 do $test$
 declare v_payload text; v_sig text; v_result jsonb;
 begin
- select canonical_payload,signature_hex into v_payload,v_sig from v10382_fixture.signed_input;
+ select canonical_payload,signature_hex into v_payload,v_sig from pg_temp.v10382_fixture_signed_input;
  v_result:=v10381_fixture.submit_secure(v_payload,v_sig,'sign-v1',
   '11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid,'33333333-3333-4333-8333-333333333333'::uuid,
   array['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid],
@@ -290,7 +286,7 @@ select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 do $test$
 declare v_payload text; v_sig text; v_result jsonb;
 begin
- select canonical_payload,signature_hex into v_payload,v_sig from v10382_fixture.signed_input;
+ select canonical_payload,signature_hex into v_payload,v_sig from pg_temp.v10382_fixture_signed_input;
  v_result:=v10381_fixture.submit_secure(v_payload,v_sig,'sign-v1',
   '11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid,'33333333-3333-4333-8333-333333333333'::uuid,
   array['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid],
