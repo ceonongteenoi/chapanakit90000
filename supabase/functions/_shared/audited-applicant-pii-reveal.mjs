@@ -56,7 +56,7 @@ export async function revealApplicantPiiAfterAuthorization({
     throw new Error("Authorized PII response does not match the requested record");
   }
   if (typeof authorization.encryption_key_version !== "string" ||
-      typeof authorization.last4 !== "string" || !/^\\d{4}$/.test(authorization.last4)) {
+      typeof authorization.last4 !== "string" || !/^\d{4}$/.test(authorization.last4)) {
     throw new Error("Authorized PII metadata is incomplete");
   }
 
