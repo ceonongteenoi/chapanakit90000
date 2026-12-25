@@ -1,0 +1,48 @@
+name: V103.14 disposable application concurrency
+
+on:
+  push:
+    branches:
+      - test/v10314-application-concurrency-tests
+    paths:
+      - "tests/postgres/v10313-application-atomic-command.sql"
+      - "tests/run-v10314-application-concurrency.sh"
+      - "tests/v10314-application-concurrency.test.mjs"
+      - ".github/workflows/v10314-application-concurrency.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  application-concurrency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: app_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d app_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bootstrap disposable PostgreSQL Auth shim
+        run: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/postgres/v101-bootstrap.sql
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/app_test
+
+      - name: Run V103.14 static contract tests
+        run: node --test tests/v10314-application-concurrency.test.mjs tests/v10313-application-atomic-command.test.mjs
+
+      - name: Run V103.14 two-session concurrency checks
+        run: bash tests/run-v10314-application-concurrency.sh
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/app_test

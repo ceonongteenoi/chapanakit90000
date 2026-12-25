@@ -1,0 +1,22 @@
+name: V103.18 authorization enforcement design contract
+
+on:
+  push:
+    branches:
+      - planning/v10318-authorization-enforcement-design
+    paths:
+      - "docs/V10318-authorization-enforcement-design.md"
+      - "tests/v10318-authorization-enforcement-design.test.mjs"
+      - ".github/workflows/v10318-authorization-enforcement-design.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  enforcement-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run V103.18 static enforcement contract tests
+        run: node --test tests/v10318-authorization-enforcement-design.test.mjs
