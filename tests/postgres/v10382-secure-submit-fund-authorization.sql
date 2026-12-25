@@ -50,7 +50,7 @@ begin
  end if;
 
  select p.app_role,p.tambon_id into v_role,v_profile_tambon
- from v10382_fixture.profiles p where p.user_id=v_actor and p.is_active;
+ from v10382_fixture.profiles p where p.user_id=v_actor and p.is_active for share;
  if v_role is null or v_role not in ('admin','registrar') then
   raise exception 'Admin or Registrar role required' using errcode='42501';
  end if;
@@ -62,7 +62,7 @@ begin
  if v_fund_count<>cardinality(p_fund_ids) then
   raise exception 'Unknown fund identifier' using errcode='42501';
  end if;
- for v_fund in select f.* from v10382_fixture.funds f where f.id=any(p_fund_ids) loop
+ for v_fund in select f.* from v10382_fixture.funds f where f.id=any(p_fund_ids) order by f.id for share loop
   if not v_fund.is_active or not v_fund.accepts_applications then
    raise exception 'Fund inactive or application intake disabled' using errcode='42501';
   end if;
