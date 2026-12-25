@@ -23,6 +23,8 @@ values
  ('77777777-7777-4777-8777-777777777777','treasurer',true,'33333333-3333-4333-8333-333333333333'),
  ('88888888-8888-4888-8888-888888888888','registrar',false,'33333333-3333-4333-8333-333333333333')
 on conflict(user_id) do update set app_role=excluded.app_role,is_active=excluded.is_active,tambon_id=excluded.tambon_id;
+update v10382_fixture.profiles set app_role='registrar',is_active=true,tambon_id='33333333-3333-4333-8333-333333333333'
+where user_id='11111111-1111-4111-8111-111111111111';
 
 create or replace function v10383_fixture.read_encrypted_applicant_pii(
  p_application_id uuid,p_request_id uuid,p_purpose_code text
