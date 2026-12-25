@@ -2,6 +2,12 @@
 -- Test-only; never run against Supabase or Production.
 \set ON_ERROR_STOP on
 
+-- V103.78 deliberately removes this key in its fail-closed test; restore the
+-- disposable fixture key before exercising the authorized submit wrapper.
+insert into v10378_vault_fixture.secrets(name,decrypted_secret)
+values ('applicant_enc_v1','synthetic-encryption-key-v1-for-tests-only')
+on conflict (name) do update set decrypted_secret=excluded.decrypted_secret;
+
 create table v10378_fixture.funds (
   id uuid primary key,
   is_active boolean not null,
