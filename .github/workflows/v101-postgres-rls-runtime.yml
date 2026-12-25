@@ -274,7 +274,7 @@ jobs:
           cat /tmp/v10379-replay-b.log
           test -n "$result_a"
           test "$result_a" = "$result_b"
-          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "do \\\$\\$ declare n integer; begin select count(*) into n from v10378_fixture.applications where request_id='a0378000-0000-4000-8000-000000000399'; if n<>1 then raise exception 'expected one concurrent application'; end if; select count(*) into n from v10378_fixture.submit_replay where request_id='a0378000-0000-4000-8000-000000000399' and status='completed'; if n<>1 then raise exception 'expected one completed replay row'; end if; end \\\$\\$;"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "do \$\\$ declare n integer; begin select count(*) into n from v10378_fixture.applications where request_id='a0378000-0000-4000-8000-000000000399'; if n<>1 then raise exception 'expected one concurrent application'; end if; select count(*) into n from v10378_fixture.submit_replay where request_id='a0378000-0000-4000-8000-000000000399' and status='completed'; if n<>1 then raise exception 'expected one completed replay row'; end if; end \$\\$;"
 
       - name: Verify V103.67 document fund scope contract
         run: node --test tests/v10367-document-fund-scope.test.mjs
