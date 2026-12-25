@@ -2,9 +2,9 @@
 -- Disposable PostgreSQL fixture only. Runs after V103.73 and V103.81 fixtures.
 \set ON_ERROR_STOP on
 begin;
+delete from v10381_fixture.submit_requests;
 delete from v10381_fixture.lookup_tokens;
 delete from v10381_fixture.applications;
-delete from v10381_fixture.submit_requests;
 
 create schema if not exists v10382_fixture;
 create table v10382_fixture.profiles(
