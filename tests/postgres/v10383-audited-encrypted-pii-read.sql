@@ -158,6 +158,9 @@ end
 $assert$;
 
 -- Exercise the API only as authenticated callers. All IDs and PII are synthetic.
+create temporary table v10383_test_context(application_id uuid);
+insert into v10383_test_context select id from v10381_fixture.applications limit 1;
+grant select on pg_temp.v10383_test_context to authenticated;
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
@@ -165,7 +168,7 @@ do $test$
 declare
  v_app_id uuid; v_result jsonb; v_again jsonb; v_audit_id uuid; v_count integer;
 begin
- select id into v_app_id from v10381_fixture.applications limit 1;
+ select application_id into v_app_id from pg_temp.v10383_test_context;
  if v_app_id is null then raise exception 'V103.82 did not create the fixture application'; end if;
 
  v_result:=v10383_fixture.read_encrypted_applicant_pii(v_app_id,
@@ -272,7 +275,7 @@ begin
   '90000000-0000-4000-8000-000000000006','application_review');
  if v_result->>'status'<>'not_found' then raise exception 'Unknown application was not logged as not_found'; end if;
  v_result:=v10383_fixture.read_encrypted_applicant_pii(
-  (select id from v10381_fixture.applications limit 1),
+  (select application_id from pg_temp.v10383_test_context),
   '90000000-0000-4000-8000-000000000007','not_an_allowed_purpose');
  if v_result->>'status'<>'denied' or v_result->>'reason'<>'invalid_purpose' then
   raise exception 'Invalid purpose was not denied';
