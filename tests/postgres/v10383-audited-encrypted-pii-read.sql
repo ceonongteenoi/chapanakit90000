@@ -76,7 +76,7 @@ begin
    end if;
    return jsonb_build_object(
     'status','allowed','replayed',true,'audit_request_id',v_audit.request_id,
-    'application_id',v_app.id,'ciphertext_base64',encode(v_app.applicant_id_ciphertext,'base64'),
+    'application_id',v_app.id,'encryption_aad_request_id',v_app.request_id,'ciphertext_base64',encode(v_app.applicant_id_ciphertext,'base64'),
     'nonce_base64',encode(v_app.applicant_id_nonce,'base64'),
     'encryption_key_version',v_app.encryption_key_version,'last4',v_app.applicant_id_last4
    );
@@ -121,7 +121,7 @@ begin
  if v_decision='allowed' then
   return jsonb_build_object(
    'status','allowed','replayed',false,'audit_request_id',p_request_id,
-   'application_id',v_app.id,'ciphertext_base64',encode(v_app.applicant_id_ciphertext,'base64'),
+   'application_id',v_app.id,'encryption_aad_request_id',v_app.request_id,'ciphertext_base64',encode(v_app.applicant_id_ciphertext,'base64'),
    'nonce_base64',encode(v_app.applicant_id_nonce,'base64'),
    'encryption_key_version',v_app.encryption_key_version,'last4',v_app.applicant_id_last4
   );
@@ -178,6 +178,9 @@ begin
  if v_result->>'status'<>'allowed' or v_result->>'ciphertext_base64' is null
   or v_result->>'nonce_base64' is null or v_result->>'encryption_key_version' is null then
   raise exception 'Admin encrypted PII read failed';
+ end if;
+ if v_result->>'encryption_aad_request_id' is null then
+  raise exception 'Encrypted PII read omitted original submission AAD request ID';
  end if;
  if v_result ?| array['plaintext_id','idc','national_id','applicant_data'] then
   raise exception 'RPC exposed plaintext identity or full applicant JSON';
