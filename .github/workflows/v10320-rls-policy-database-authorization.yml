@@ -1,0 +1,21 @@
+name: V103.20 RLS policy source audit
+on:
+  push:
+    branches:
+      - audit/v10320-rls-policy-database-authorization
+    paths:
+      - "docs/V10320-rls-policy-database-authorization-audit.md"
+      - "tests/v10320-rls-policy-database-authorization.test.mjs"
+      - ".github/workflows/v10320-rls-policy-database-authorization.yml"
+      - "supabase/migrations/**"
+permissions:
+  contents: read
+jobs:
+  static-source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10320-rls-policy-database-authorization.test.mjs
