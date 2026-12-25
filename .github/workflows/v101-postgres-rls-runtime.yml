@@ -36,6 +36,9 @@ on:
       - "tests/v10374-signing-keyring.test.mjs"
       - "supabase/functions/_shared/application-submit-replay.mjs"
       - "tests/v10375-application-submit-replay.test.mjs"
+      - "tests/postgres/v10376-atomic-replay-setup.sql"
+      - "tests/postgres/v10376-atomic-replay-assertions.sql"
+      - "docs/V10376-postgres-atomic-replay-concurrency.md"
       - "docs/V10375-atomic-application-submit-replay.md"
       - "docs/V10374-signing-keyring-prototype.md"
       - "tests/postgres/v10373-signed-application-envelope.sql"
@@ -210,7 +213,9 @@ jobs:
             tests/postgres/v10377-restrict-direct-atomic-submit.sql \
             tests/postgres/v10369-application-submit-api.sql \
             tests/postgres/v10373-signed-application-envelope.sql \
-            tests/postgres/v10373-signed-application-envelope-runtime.sql
+            tests/postgres/v10373-signed-application-envelope-runtime.sql \
+            tests/postgres/v10376-atomic-replay-setup.sql \
+            tests/postgres/v10376-atomic-replay-assertions.sql
           do
             docker cp "$file" "$pg_container:/tmp/$(basename "$file")"
           done
@@ -259,6 +264,33 @@ jobs:
 
       - name: Verify V103.75 atomic application-submit replay protection
         run: node --test tests/v10375-application-submit-replay.test.mjs
+
+      - name: Verify V103.76 atomic replay concurrency in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --filter 'ancestor=postgres:17' --format '{{.ID}}' | head -n 1)"
+          test -n "$pg_container"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10376-atomic-replay-setup.sql
+
+          request_sql="select v10376_replay_fixture.submit('55555555-5555-4555-8555-555555555555','11111111-1111-4111-8111-111111111111',repeat('a',64));"
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -Atc "$request_sql" > /tmp/v10376-replay-a.log 2>&1 &
+          pid_a=$!
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -Atc "$request_sql" > /tmp/v10376-replay-b.log 2>&1 &
+          pid_b=$!
+          wait "$pid_a"
+          wait "$pid_b"
+
+          result_a="$(grep -Eo '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' /tmp/v10376-replay-a.log | tail -n 1)"
+          result_b="$(grep -Eo '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' /tmp/v10376-replay-b.log | tail -n 1)"
+          test -n "$result_a"
+          test "$result_a" = "$result_b"
+
+          if docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -c "select v10376_replay_fixture.submit('77777777-7777-4777-8777-777777777777','11111111-1111-4111-8111-111111111111',repeat('c',64),true);" >/tmp/v10376-replay-rollback.log 2>&1; then
+            echo "Expected forced rollback to fail"
+            exit 1
+          fi
+
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10376-atomic-replay-assertions.sql
 
       - name: Verify V103.73 canonical signed application envelope
         run: |
