@@ -123,7 +123,7 @@ begin
      then right(regexp_replace(coalesce(b->>'idc',''),'[^0-9]','','g'),4)
      else null end,
    'phone',nullif(b->>'phone',''),
-   'pairApplicant',coalesce((b->>'pairApplicant')::boolean,false)
+   'pairApplicant',case when b->>'pairApplicant' in ('true','false') then (b->>'pairApplicant')::boolean else false end
   ) order by ord
  ),'[]'::jsonb)
  into v_beneficiaries
@@ -141,7 +141,7 @@ begin
 
  v_address:=nullif(concat_ws(' ',
   nullif(v_data->>'houseNo',''),
-  case when nullif(v_data->>'moo','') is not null then 'หมู่ '||v_data->>'moo' end,
+  case when nullif(v_data->>'moo','') is not null then 'หมู่ '||(v_data->>'moo') end,
   nullif(v_data->>'soi',''),
   nullif(v_data->>'road',''),
   nullif(v_data->>'addr',''),
