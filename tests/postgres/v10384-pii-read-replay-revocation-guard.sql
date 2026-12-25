@@ -81,6 +81,22 @@ revoke all on function v10383_fixture.read_encrypted_applicant_pii_current(uuid,
 grant usage on schema v10383_fixture to authenticated;
 grant execute on function v10383_fixture.read_encrypted_applicant_pii_current(uuid,uuid,text)
  to authenticated;
+
+-- Keep the public RPC contract used by the Edge Function, but route it through
+-- the current-authorization wrapper rather than the revoked legacy function.
+create or replace function public.v10383_read_encrypted_applicant_pii(
+ p_application_id uuid,p_request_id uuid,p_purpose_code text
+) returns jsonb
+language sql security invoker set search_path=''
+as $wrapper$
+ select v10383_fixture.read_encrypted_applicant_pii_current(
+  p_application_id,p_request_id,p_purpose_code
+ )
+$wrapper$;
+revoke all on function public.v10383_read_encrypted_applicant_pii(uuid,uuid,text)
+ from public,anon,service_role;
+grant execute on function public.v10383_read_encrypted_applicant_pii(uuid,uuid,text)
+ to authenticated;
 commit;
 
 do $assert$
@@ -112,7 +128,7 @@ do $test$
 declare v_app uuid; v_result jsonb;
 begin
  select application_id into v_app from pg_temp.v10384_context;
- v_result:=v10383_fixture.read_encrypted_applicant_pii_current(
+ v_result:=public.v10383_read_encrypted_applicant_pii(
   v_app,'90000000-0000-4000-8000-000000000081','application_review');
  if v_result->>'status'<>'allowed' or v_result->>'ciphertext_base64' is null then
   raise exception 'Initial Admin encrypted read failed';
@@ -134,7 +150,7 @@ do $test$
 declare v_app uuid; v_result jsonb;
 begin
  select application_id into v_app from pg_temp.v10384_context;
- v_result:=v10383_fixture.read_encrypted_applicant_pii_current(
+ v_result:=public.v10383_read_encrypted_applicant_pii(
   v_app,'90000000-0000-4000-8000-000000000081','application_review');
  if v_result->>'status'<>'denied' or v_result->>'reason'<>'inactive_or_missing_profile'
   or v_result ? 'ciphertext_base64' then
@@ -167,7 +183,7 @@ do $test$
 declare v_app uuid; v_result jsonb;
 begin
  select application_id into v_app from pg_temp.v10384_context;
- v_result:=v10383_fixture.read_encrypted_applicant_pii_current(
+ v_result:=public.v10383_read_encrypted_applicant_pii(
   v_app,'90000000-0000-4000-8000-000000000082','application_review');
  if v_result->>'status'<>'allowed' then
   raise exception 'Initial Registrar read should be allowed';
@@ -186,7 +202,7 @@ do $test$
 declare v_app uuid; v_result jsonb;
 begin
  select application_id into v_app from pg_temp.v10384_context;
- v_result:=v10383_fixture.read_encrypted_applicant_pii_current(
+ v_result:=public.v10383_read_encrypted_applicant_pii(
   v_app,'90000000-0000-4000-8000-000000000082','application_review');
  if v_result->>'status'<>'denied' or v_result->>'reason'<>'outside_tambon_scope'
   or v_result ? 'ciphertext_base64' then
