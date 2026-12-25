@@ -9,6 +9,9 @@ on:
       - "tests/v10371-applicant-pii-keyring.test.mjs"
       - "tests/v10373-application-submit-envelope.test.mjs"
       - "tests/v10380-secure-application-submit.test.mjs"
+      - "supabase/functions/applicant-pii-read/**"
+      - "tests/v10384-applicant-pii-read-handler.test.mjs"
+      - "tests/postgres/v10383-audited-encrypted-pii-read.sql"
       - ".github/workflows/v10380-secure-submission-envelope.yml"
   push:
     branches:
@@ -35,3 +38,4 @@ jobs:
           tests/v10371-applicant-pii-keyring.test.mjs
           tests/v10373-application-submit-envelope.test.mjs
           tests/v10380-secure-application-submit.test.mjs
+          tests/v10384-applicant-pii-read-handler.test.mjs
