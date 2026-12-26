@@ -1,0 +1,43 @@
+name: V103.27 Atomic staff role transition prototype
+on:
+  push:
+    branches:
+      - test/v10327-atomic-staff-role-transition-prototype
+    paths:
+      - "tests/postgres/v10327-atomic-role-transition-fixture.sql"
+      - "tests/postgres/v10327-atomic-role-transition-assertions.sql"
+      - "tests/postgres/run-v10327-atomic-role-transition.sh"
+      - "tests/v10327-atomic-role-transition.test.mjs"
+      - ".github/workflows/v10327-atomic-role-transition-prototype.yml"
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10327-atomic-role-transition.test.mjs
+  postgres-prototype:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: v10327_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d v10327_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/v10327_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run disposable PostgreSQL prototype
+        run: bash tests/postgres/run-v10327-atomic-role-transition.sh
