@@ -1,0 +1,14 @@
+name: V103.51 Concurrent outbox claim contract
+on:
+  push:
+    branches:
+      - test/v10351-concurrent-outbox-claims
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10351-concurrent-outbox-claims.test.mjs
