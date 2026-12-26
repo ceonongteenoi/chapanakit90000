@@ -1,0 +1,24 @@
+name: V103.17 Role Authorization Matrix Contract
+
+on:
+  push:
+    branches:
+      - test/v10317-role-authorization-matrix
+    paths:
+      - "docs/V10317-role-authorization-matrix.md"
+      - "tests/v10317-role-authorization-matrix.test.mjs"
+      - ".github/workflows/v10317-role-authorization-matrix.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run V103.17 authorization contract tests
+        run: node --test tests/v10317-role-authorization-matrix.test.mjs
