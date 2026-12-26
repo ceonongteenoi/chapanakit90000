@@ -11,6 +11,11 @@ update v10382_fixture.profiles set applications_read=true
   '11111111-1111-4111-8111-111111111111',
   '66666666-6666-4666-8666-666666666666'
  );
+-- The V103.82 fixture seeds a Registrar only; create an independent Admin actor
+-- here instead of assuming a profile exists for the Admin test UUID.
+insert into v10382_fixture.profiles(user_id,app_role,is_active,tambon_id,applications_read)
+values('55555555-5555-4555-8555-555555555555','admin',true,null,true)
+on conflict(user_id) do update set app_role='admin',is_active=true,tambon_id=null,applications_read=true;
 alter table v10381_fixture.applications
  add column if not exists application_no text,
  add column if not exists applicant_member_id uuid,
