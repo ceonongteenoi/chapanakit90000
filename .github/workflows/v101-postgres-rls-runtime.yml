@@ -33,11 +33,21 @@ on:
       - "tests/postgres/v10382-secure-submit-fund-authorization.sql"
       - "tests/postgres/v10383-audited-encrypted-pii-read.sql"
       - "tests/postgres/v10384-pii-read-replay-revocation-guard.sql"
+      - "tests/postgres/v10388-audited-application-review-dto.sql"
+      - "tests/postgres/v10389-audited-application-list-dto.sql"
+      - "tests/v10389-application-list-dto-contract.test.mjs"
+      - "docs/V10389-audited-application-list-dto.md"
+      - "tests/v10388-application-review-dto-contract.test.mjs"
+      - "docs/V10388-audited-application-review-dto.md"
       - "supabase/functions/_shared/audited-applicant-pii-reveal.mjs"
       - "tests/v10385-audited-pii-reveal.test.mjs"
       - "docs/V10385-audited-applicant-pii-reveal.md"
       - "supabase/functions/_shared/applicant-pii-read-handler.mjs"
       - "supabase/functions/application-pii-read/index.ts"
+      - "supabase/functions/application-list/index.ts"
+      - "supabase/functions/application-list/handler.mjs"
+      - "tests/v10390-application-list-edge-handler.test.mjs"
+      - "docs/V10390-caller-jwt-application-list-edge-candidate.md"
       - "tests/v10386-applicant-pii-read-handler.test.mjs"
       - "docs/V10386-caller-jwt-applicant-pii-read.md"
       - "tests/v10381-secure-persistence-contract.test.mjs"
@@ -234,6 +244,8 @@ jobs:
             tests/postgres/v10382-secure-submit-fund-authorization.sql \
             tests/postgres/v10383-audited-encrypted-pii-read.sql \
             tests/postgres/v10384-pii-read-replay-revocation-guard.sql \
+            tests/postgres/v10388-audited-application-review-dto.sql \
+            tests/postgres/v10389-audited-application-list-dto.sql \
             tests/postgres/v10369-application-submit-api.sql \
             tests/postgres/v10373-signed-application-envelope.sql \
             tests/postgres/v10373-signed-application-envelope-runtime.sql \
@@ -267,8 +279,17 @@ jobs:
       - name: Verify V103.66 application-fund mapping contract
         run: node --test tests/v10366-application-fund-links.test.mjs
 
+      - name: Verify V103.88 application review DTO contract
+        run: node --test --test-reporter=spec tests/v10388-application-review-dto-contract.test.mjs
+
+      - name: Verify V103.89 application list DTO contract
+        run: node --test --test-reporter=spec tests/v10389-application-list-dto-contract.test.mjs
+
       - name: Verify V103.85 audited applicant PII reveal boundary
         run: node --test --test-reporter=spec tests/v10385-audited-pii-reveal.test.mjs
+
+      - name: Verify V103.90 caller-JWT application list Edge Function candidate
+        run: node --test --test-reporter=spec tests/v10390-application-list-edge-handler.test.mjs
 
       - name: Verify V103.86 caller-JWT applicant PII read handler candidate
         run: node --test --test-reporter=spec tests/v10386-applicant-pii-read-handler.test.mjs
@@ -386,6 +407,8 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10382-secure-submit-fund-authorization.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10383-audited-encrypted-pii-read.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10384-pii-read-replay-revocation-guard.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10388-audited-application-review-dto.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10389-audited-application-list-dto.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10373-signed-application-envelope-runtime.sql
 
       - name: Verify Production intake cannot report an unsaved local application as submitted

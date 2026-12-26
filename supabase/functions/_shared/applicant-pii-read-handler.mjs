@@ -12,6 +12,40 @@ function parseOrigins(value) {
   return new Set(String(value || "").split(",").map(x => x.trim()).filter(Boolean));
 }
 
+async function readBodyWithinLimit(req, maxBytes) {
+  const declaredLength = Number(req.headers.get("Content-Length") || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    return { tooLarge: true };
+  }
+  if (!req.body) return { text: "" };
+
+  const reader = req.body.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      try { await reader.cancel(); } catch { /* stream is already aborted */ }
+      return { tooLarge: true };
+    }
+    chunks.push(value);
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+  } catch {
+    return { invalidEncoding: true };
+  }
+}
+
 /**
  * Testable handler factory for a caller-JWT-only applicant PII read endpoint.
  * It deliberately accepts an injected Supabase client factory; production Edge
@@ -59,12 +93,20 @@ export function createApplicantPiiReadHandler({ createClient, env }) {
         return json(503, { error: "Applicant PII service is not configured" }, headers);
       }
 
-      const raw = await req.text();
-      if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
+      const contentType = (req.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+      if (contentType !== "application/json") {
+        return json(415, { error: "Content-Type must be application/json" }, headers);
+      }
+
+      const boundedBody = await readBodyWithinLimit(req, MAX_BODY_BYTES);
+      if (boundedBody.tooLarge) {
         return json(413, { error: "Request is too large" }, headers);
       }
+      if (boundedBody.invalidEncoding) {
+        return json(400, { error: "Invalid request encoding" }, headers);
+      }
       let body;
-      try { body = JSON.parse(raw); } catch {
+      try { body = JSON.parse(boundedBody.text); } catch {
         return json(400, { error: "Invalid JSON" }, headers);
       }
       if (!body || typeof body !== "object" || Array.isArray(body) ||
