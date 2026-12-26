@@ -11,6 +11,11 @@ update v10382_fixture.profiles set applications_read=true
   '11111111-1111-4111-8111-111111111111',
   '66666666-6666-4666-8666-666666666666'
  );
+-- V103.82 later promotes its original test actor to Admin; restore the
+-- independent Registrar fixture before exercising the review permission path.
+update v10382_fixture.profiles
+set app_role='registrar',is_active=true,tambon_id='33333333-3333-4333-8333-333333333333',applications_read=true
+where user_id='11111111-1111-4111-8111-111111111111';
 -- The V103.82 fixture seeds a Registrar only; create an independent Admin actor
 -- here instead of assuming a profile exists for the Admin test UUID.
 insert into v10382_fixture.profiles(user_id,app_role,is_active,tambon_id,applications_read)
