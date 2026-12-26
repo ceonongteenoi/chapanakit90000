@@ -33,6 +33,9 @@ on:
       - "tests/postgres/v10382-secure-submit-fund-authorization.sql"
       - "tests/postgres/v10383-audited-encrypted-pii-read.sql"
       - "tests/postgres/v10384-pii-read-replay-revocation-guard.sql"
+      - "tests/postgres/v10388-audited-application-review-dto.sql"
+      - "tests/v10388-application-review-dto-contract.test.mjs"
+      - "docs/V10388-audited-application-review-dto.md"
       - "supabase/functions/_shared/audited-applicant-pii-reveal.mjs"
       - "tests/v10385-audited-pii-reveal.test.mjs"
       - "docs/V10385-audited-applicant-pii-reveal.md"
@@ -234,6 +237,7 @@ jobs:
             tests/postgres/v10382-secure-submit-fund-authorization.sql \
             tests/postgres/v10383-audited-encrypted-pii-read.sql \
             tests/postgres/v10384-pii-read-replay-revocation-guard.sql \
+            tests/postgres/v10388-audited-application-review-dto.sql \
             tests/postgres/v10369-application-submit-api.sql \
             tests/postgres/v10373-signed-application-envelope.sql \
             tests/postgres/v10373-signed-application-envelope-runtime.sql \
@@ -266,6 +270,9 @@ jobs:
 
       - name: Verify V103.66 application-fund mapping contract
         run: node --test tests/v10366-application-fund-links.test.mjs
+
+      - name: Verify V103.88 application review DTO contract
+        run: node --test --test-reporter=spec tests/v10388-application-review-dto-contract.test.mjs
 
       - name: Verify V103.85 audited applicant PII reveal boundary
         run: node --test --test-reporter=spec tests/v10385-audited-pii-reveal.test.mjs
@@ -386,6 +393,7 @@ jobs:
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10382-secure-submit-fund-authorization.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10383-audited-encrypted-pii-read.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10384-pii-read-replay-revocation-guard.sql
+          docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10388-audited-application-review-dto.sql
           docker exec "$pg_container" psql -U postgres -d app_test -v ON_ERROR_STOP=1 -f /tmp/v10373-signed-application-envelope-runtime.sql
 
       - name: Verify Production intake cannot report an unsaved local application as submitted
