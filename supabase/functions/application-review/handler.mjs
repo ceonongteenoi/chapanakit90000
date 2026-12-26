@@ -110,7 +110,7 @@ export function createApplicationReviewHandler({createClient,env}) {
     if (req.method==="OPTIONS") return new Response(null,{status:204,headers});
     if (req.method!=="POST") return json(405,{error:"Method not allowed"},headers);
     try {
-      const token=(req.headers.get("Authorization")||"").match(/^Bearer\s+(\\S+)$/i)?.[1]||"";
+      const token=(req.headers.get("Authorization")||"").match(/^Bearer\s+(\S+)$/i)?.[1]||"";
       if (!token) return json(401,{error:"Authentication required"},headers);
       if ((req.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase()!=="application/json")
         return json(415,{error:"Content-Type must be application/json"},headers);
