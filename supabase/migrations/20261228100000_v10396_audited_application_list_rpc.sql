@@ -100,31 +100,36 @@ begin
       a.created_at,
       jsonb_build_object(
         'id', a.id,
-        'applicationNo', a.application_no,
+        'applicationNo', left(a.application_no, 80),
         'status', a.status,
         'tambonId', a.tambon_id,
         'submittedAt', a.submitted_at,
         'createdAt', a.created_at,
         'updatedAt', a.updated_at,
-        'applicantName', coalesce(
+        'applicantName', left(coalesce(
           nullif(btrim(concat_ws(' ',
             nullif(btrim(a.applicant_data->>'prefix'), ''),
             nullif(btrim(a.applicant_data->>'first'), ''),
             nullif(btrim(a.applicant_data->>'last'), '')
           )), ''),
           'ไม่ระบุชื่อ'
-        ),
+        ), 160),
         'funds', coalesce(fund_rows.items, '[]'::jsonb)
       ) as item
     from public.v67_applications a
     left join lateral (
       select jsonb_agg(
-        jsonb_build_object('id', f.id, 'name', f.name)
-        order by f.name, f.id
+        jsonb_build_object('id', fund_limit.id, 'name', left(fund_limit.name, 120))
+        order by fund_limit.name, fund_limit.id
       ) as items
-      from public.v67_application_funds af
-      join public.v67_funds f on f.id = af.fund_id
-      where af.application_id = a.id
+      from (
+        select f.id, f.name
+        from public.v67_application_funds af
+        join public.v67_funds f on f.id = af.fund_id
+        where af.application_id = a.id
+        order by f.name, f.id
+        limit 10
+      ) fund_limit
     ) fund_rows on true
     where (v_filter_tambon is null or a.tambon_id = v_filter_tambon)
       and (p_status_filter is null or a.status = p_status_filter)
