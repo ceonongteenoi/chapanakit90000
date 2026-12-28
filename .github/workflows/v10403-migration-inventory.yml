@@ -1,0 +1,32 @@
+name: V104.03 Migration inventory correction
+
+on:
+  push:
+    branches:
+      - "fix/v10403-migration-inventory-58"
+    paths:
+      - ".github/workflows/v10403-migration-inventory.yml"
+      - "tests/v101-migration-replay-safety.test.mjs"
+      - "docs/v101-migration-replay-safety-inventory.md"
+      - "supabase/migrations/**"
+  pull_request:
+    paths:
+      - ".github/workflows/v10403-migration-inventory.yml"
+      - "tests/v101-migration-replay-safety.test.mjs"
+      - "docs/v101-migration-replay-safety-inventory.md"
+      - "supabase/migrations/**"
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify every migration is classified exactly once
+        run: node --test --test-reporter=spec tests/v101-migration-replay-safety.test.mjs
