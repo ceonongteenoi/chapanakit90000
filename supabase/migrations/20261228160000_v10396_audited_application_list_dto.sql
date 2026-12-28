@@ -16,7 +16,7 @@ create table if not exists private.v10396_application_list_audit (
   actor_id uuid references auth.users(id) on delete set null,
   actor_role text,
   request_id uuid,
-  requested_tambon_id uuid references public.v67_tambons(id),
+  requested_tambon_id uuid,
   page_limit integer,
   page_offset integer,
   decision text not null check (decision in ('allow','deny','conflict')),
