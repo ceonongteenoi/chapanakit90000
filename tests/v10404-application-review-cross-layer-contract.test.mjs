@@ -11,7 +11,7 @@ function keysFromSet(source, name) {
   return [...match[1].matchAll(/["']([^"']+)["']/g)].map(item => item[1]).sort();
 }
 function keysFromSqlObject(source) {
-  return [...source.matchAll(/(?:\(|,)\s*'([^']+)'\s*,/g)].map(item => item[1]).sort();
+  return [...source.matchAll(/(?:^|\(|,)\s*'([^']+)'\s*,/g)].map(item => item[1]).sort();
 }
 function sameKeys(actual, expected, label) {
   assert.deepEqual(actual, [...expected].sort(), label);
