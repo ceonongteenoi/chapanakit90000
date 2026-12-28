@@ -61,13 +61,13 @@ declare
   v_text text;
 begin
   v := public.v10400_read_application_review(
-    'a0396000-0000-4000-8000-000000000001',
+    'a0400000-0000-4000-8000-000000000001',
     'a0400000-0000-4000-8000-000000000101',
     'application_review'
   );
   if v->>'ok' <> 'true' then raise exception 'Admin review should be allowed: %', v; end if;
   v_app := v->'application';
-  if v_app->>'applicationNo' <> 'V10396-REDACTION' then
+  if v_app->>'applicationNo' <> 'V10400-SYNTHETIC-REVIEW' then
     raise exception 'Admin should read the cross-tambon application fixture';
   end if;
   if v_app->'applicant'->>'idLast4' <> '1234' then
