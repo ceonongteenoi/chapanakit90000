@@ -10,7 +10,7 @@ Adds `public.v10396_read_application_list` on the canonical V67 schema.
 - Actor identity comes only from `auth.uid()`.
 - Every invocation re-reads current active profile role, current tambon, and `private.v67_has_permission('applications.read')`; no cached response or idempotent replay path can skip authorization.
 - Only Admin and Registrar are accepted. The generic Executive/Auditor permission matrix does not broaden the final application-read policy.
-- Explicit `applications.read=false` overrides are honored.
+- Explicit `applications.read=false` overrides are honored for non-Admin roles. The canonical V67 helper checks Admin first and always grants Admin, even when an override is present; V103.96 preserves that established behavior.
 - Registrar is forcibly scoped to the current profile tambon; a caller-supplied different tambon is denied. Admin may filter by tambon.
 - Optional status filter is allowlisted; page size is 1–100 and offset is bounded to 0–5000.
 - Funds are read through canonical `v67_application_funds` joined to `v67_funds`; no legacy name or JSON fund inference.
