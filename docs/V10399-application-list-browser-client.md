@@ -24,7 +24,7 @@ File: `supabase/functions/_shared/application-list-client.mjs`
 
 Node tests use synthetic identifiers and mocked fetch responses. They cover caller-token freshness, request payload and endpoint, public key forwarding, credential omission, no-store behavior, invalid request short-circuiting, missing session, generic error handling, strict response allowlisting, bounds, URL configuration, and network failures.
 
-Workflow: `.github/workflows/v10399-application-list-browser-client.yml`.
+CI runs through the existing V101 PostgreSQL RLS workflow on the V103.97 feature base. The base-branch workflow was updated to run both the V103.97 Edge handler contract and this V103.99 browser-client contract when these files change.
 
 ## Deliberate non-activation
 
