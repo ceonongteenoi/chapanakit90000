@@ -23,7 +23,7 @@ File: `supabase/functions/_shared/application-list-client.mjs`
 
 ## Test coverage
 
-Node tests use synthetic identifiers and mocked fetch responses. They cover caller-token freshness, request payload and endpoint, public key forwarding, credential omission, no-store behavior, invalid request short-circuiting, missing session, generic error handling, strict response allowlisting, bounds, URL configuration, and network failures.
+Node tests use synthetic identifiers and mocked fetch responses. They cover caller-token freshness, request payload and endpoint, public key forwarding, credential omission, no-store behavior, invalid request short-circuiting, missing session, generic error handling, strict response allowlisting, bounds, URL configuration, secret/service-role key rejection, bounded streamed response parsing, and network failures. CI run [#52316934724](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52316934724) passed both the V103.99 browser client tests and the V103.97 Edge handler tests.
 
 CI runs through the existing V101 PostgreSQL RLS workflow on the V103.97 feature base. The base-branch workflow was updated to run both the V103.97 Edge handler contract and this V103.99 browser-client contract when these files change.
 
