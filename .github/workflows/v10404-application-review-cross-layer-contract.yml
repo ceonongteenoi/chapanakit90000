@@ -1,0 +1,38 @@
+name: V104.04 Application review cross-layer contract
+
+on:
+  push:
+    branches:
+      - "test/v10404-application-review-cross-layer-contract"
+    paths:
+      - ".github/workflows/v10404-application-review-cross-layer-contract.yml"
+      - "supabase/migrations/20261228120000_v10400_audited_application_review_rpc.sql"
+      - "supabase/functions/application-review-v10401/handler.mjs"
+      - "supabase/functions/_shared/application-review-client.mjs"
+      - "tests/v10404-application-review-cross-layer-contract.test.mjs"
+  pull_request:
+    paths:
+      - ".github/workflows/v10404-application-review-cross-layer-contract.yml"
+      - "supabase/migrations/20261228120000_v10400_audited_application_review_rpc.sql"
+      - "supabase/functions/application-review-v10401/handler.mjs"
+      - "supabase/functions/_shared/application-review-client.mjs"
+      - "tests/v10404-application-review-cross-layer-contract.test.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  review-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify V104.00/V104.01/V104.02 cross-layer review contract
+        run: node --test --test-reporter=spec tests/v10404-application-review-cross-layer-contract.test.mjs
+      - name: Verify V104.01 caller-JWT Edge handler
+        run: node --test --test-reporter=spec tests/v10401-application-review-edge-handler.test.mjs
+      - name: Verify V104.02 browser review client
+        run: node --test --test-reporter=spec tests/v10402-application-review-browser-client.test.mjs
