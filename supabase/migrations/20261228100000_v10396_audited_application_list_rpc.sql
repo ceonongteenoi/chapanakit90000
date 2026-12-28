@@ -71,15 +71,19 @@ begin
                or (v_filter_tambon is not null and v_filter_tambon <> v_actor_tambon)) then
       v_reason := 'tambon_scope_denied';
     end if;
-  elsif p_request_id is null then
-    v_reason := 'request_id_required';
-  elsif v_limit < 1 or v_limit > 100 then
-    v_reason := 'limit_out_of_range';
-  elsif v_offset < 0 or v_offset > 5000 then
-    v_reason := 'offset_out_of_range';
-  elsif p_status_filter is not null
-        and p_status_filter not in ('draft','submitted','under_review','approved','rejected','cancelled') then
-    v_reason := 'invalid_status_filter';
+  end if;
+
+  if v_reason is null then
+    if p_request_id is null then
+      v_reason := 'request_id_required';
+    elsif v_limit < 1 or v_limit > 100 then
+      v_reason := 'limit_out_of_range';
+    elsif v_offset < 0 or v_offset > 5000 then
+      v_reason := 'offset_out_of_range';
+    elsif p_status_filter is not null
+          and p_status_filter not in ('draft','submitted','under_review','approved','rejected','cancelled') then
+      v_reason := 'invalid_status_filter';
+    end if;
   end if;
 
   if v_reason is not null then
