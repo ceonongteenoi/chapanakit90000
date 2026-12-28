@@ -19,7 +19,7 @@ Provide a browser-side client for the V104.01 caller-JWT Edge Function, which in
 
 ## Tests
 
-Synthetic Node tests cover caller-token freshness, endpoint and request shape, public key forwarding, no credential persistence, request validation, error normalization, sensitive-field rejection, nested bounds, date/timestamp validation, streamed response size and key/URL configuration.
+Synthetic Node tests cover caller-token freshness, endpoint and request shape, public key forwarding, no credential persistence, request validation, error normalization, sensitive-field rejection, nested bounds, date/timestamp validation, streamed response size and key/URL configuration. CI run [#52318838803](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52318838803) passed.
 
 ## Deliberate non-activation
 
