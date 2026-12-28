@@ -1,0 +1,24 @@
+name: V103.97 Caller-JWT application list Edge handler
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/v10397-application-list-edge.yml"
+      - "supabase/functions/application-list/**"
+      - "tests/v10397-application-list-edge-handler.test.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  handler-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test caller-JWT handler contract
+        run: node --test tests/v10397-application-list-edge-handler.test.mjs
