@@ -1,4 +1,5 @@
 name: V103.99 Application list browser client
+# Isolated contract runner; does not deploy or contact Supabase.
 
 on:
   push:
