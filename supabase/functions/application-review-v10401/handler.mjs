@@ -91,7 +91,7 @@ function normalizeReviewResult(data) {
       !boundedString(p.prefix, 40) || !boundedString(p.firstName, 100) ||
       !boundedString(p.lastName, 100) ||
       !(p.idLast4 === null || (typeof p.idLast4 === "string" && /^\d{4}$/.test(p.idLast4))) ||
-      !boundedString(p.dateOfBirth, 10) || !/^(?:\\d{4}-\\d{2}-\\d{2})?$/.test(p.dateOfBirth) || !boundedString(p.phone, 32) ||
+      !boundedString(p.dateOfBirth, 10) || !/^(?:\d{4}-\d{2}-\d{2})?$/.test(p.dateOfBirth) || !boundedString(p.phone, 32) ||
       !boundedString(p.address, 300) || !boundedString(p.moo, 40) ||
       !boundedString(p.tambon, 120) || typeof p.consent !== "boolean") return null;
 
