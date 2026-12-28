@@ -50,8 +50,8 @@ on:
       - "tests/v10391-application-review-edge-handler.test.mjs"
       - "docs/V10391-caller-jwt-application-review-edge-candidate.md"
       - "supabase/functions/application-list/handler.mjs"
-      - "tests/v10390-application-list-edge-handler.test.mjs"
-      - "docs/V10390-caller-jwt-application-list-edge-candidate.md"
+      - "tests/v10397-application-list-edge-handler.test.mjs"
+      - "docs/V10397-caller-jwt-application-list-edge.md"
       - "tests/v10386-applicant-pii-read-handler.test.mjs"
       - "docs/V10386-caller-jwt-applicant-pii-read.md"
       - "tests/v10381-secure-persistence-contract.test.mjs"
@@ -295,8 +295,8 @@ jobs:
       - name: Verify V103.91 caller-JWT application review Edge Function candidate
         run: node --test --test-reporter=spec tests/v10391-application-review-edge-handler.test.mjs
 
-      - name: Verify V103.90 caller-JWT application list Edge Function candidate
-        run: node --test --test-reporter=spec tests/v10390-application-list-edge-handler.test.mjs
+      - name: Verify V103.97 caller-JWT application list Edge Function candidate
+        run: node --test --test-reporter=spec tests/v10397-application-list-edge-handler.test.mjs
 
       - name: Verify V103.86 caller-JWT applicant PII read handler candidate
         run: node --test --test-reporter=spec tests/v10386-applicant-pii-read-handler.test.mjs
