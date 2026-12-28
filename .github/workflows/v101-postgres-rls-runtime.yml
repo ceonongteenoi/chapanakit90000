@@ -45,6 +45,10 @@ on:
       - "supabase/functions/_shared/applicant-pii-read-handler.mjs"
       - "supabase/functions/application-pii-read/index.ts"
       - "supabase/functions/application-list/index.ts"
+      - "supabase/functions/application-review/index.ts"
+      - "supabase/functions/application-review/handler.mjs"
+      - "tests/v10391-application-review-edge-handler.test.mjs"
+      - "docs/V10391-caller-jwt-application-review-edge-candidate.md"
       - "supabase/functions/application-list/handler.mjs"
       - "tests/v10390-application-list-edge-handler.test.mjs"
       - "docs/V10390-caller-jwt-application-list-edge-candidate.md"
@@ -287,6 +291,9 @@ jobs:
 
       - name: Verify V103.85 audited applicant PII reveal boundary
         run: node --test --test-reporter=spec tests/v10385-audited-pii-reveal.test.mjs
+
+      - name: Verify V103.91 caller-JWT application review Edge Function candidate
+        run: node --test --test-reporter=spec tests/v10391-application-review-edge-handler.test.mjs
 
       - name: Verify V103.90 caller-JWT application list Edge Function candidate
         run: node --test --test-reporter=spec tests/v10390-application-list-edge-handler.test.mjs
