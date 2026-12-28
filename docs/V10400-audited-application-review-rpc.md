@@ -38,7 +38,7 @@ The last-four value is derived from the existing plaintext `applicant_data.idc` 
 
 `tests/postgres/v10400-audited-application-review.sql` uses synthetic Auth identities and synthetic application records. It checks Admin cross-tambon review, Admin behavior with an explicit false permission override, Registrar same-tambon access, out-of-scope denial, Registrar permission override denial, Treasurer/inactive/unknown denial, purpose allowlist, PII minimization, private audit ACLs, and re-authorization after profile deactivation.
 
-The full disposable PostgreSQL replay runner now expects 58 migrations and applies the V104.00 fixture after V103.95/V103.96.
+The full disposable PostgreSQL replay runner now expects 58 migrations and applies the V104.00 fixture after V103.95/V103.96. Full replay and the V104.00 fixture passed in CI run [#52317916883](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52317916883); the log confirms all 58 migrations were applied.
 
 ## Integration limits and release gates
 
