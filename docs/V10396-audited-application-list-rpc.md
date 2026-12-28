@@ -46,6 +46,8 @@ Coverage:
 
 ## CI result — 2026-12-28
 
-- Full 57-migration replay plus V103.95 and V103.96 fixtures: **success**, run [#52260710446](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52260710446).
+- Baseline full 57-migration replay plus V103.95/V103.96 fixtures: **success**, run [#52260710446](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52260710446).
+- After the authorization/locking correction, updated full replay plus V103.95/V103.96 fixtures: **success**, run [#52261998775](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52261998775).
+- Updated curated V101 PostgreSQL RLS smoke: **success**, run [#52261998841](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52261998841).
 - Migration replay safety inventory: **success**, run [#52260710453](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52260710453).
 - Existing curated V101 PostgreSQL RLS smoke run [#52260710405](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52260710405) attempt 1 hit an unrelated V101.63 fixture setup issue (empty synthetic relationship UUID); a failed-job-only rerun is pending. V103.96's full-replay fixture itself passed.
