@@ -7,7 +7,10 @@ on:
       - "scripts/ci/v10394-full-migration-replay.sh"
       - "tests/postgres/v10394-supabase-platform-bootstrap.sql"
       - "tests/postgres/v10395-real-schema-application-read-rls.sql"
+      - "tests/postgres/v10396-audited-real-schema-application-list.sql"
       - "docs/V10395-canonical-application-read-rls.md"
+      - "docs/V10396-audited-real-schema-application-list.md"
+      - "docs/V10394-full-migration-replay-candidate.md"
       - "supabase/migrations/**"
   workflow_dispatch:
 
