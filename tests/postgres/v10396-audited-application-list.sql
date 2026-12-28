@@ -94,7 +94,7 @@ where user_id='a0395000-0000-4000-8000-000000000001';
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a0395000-0000-4000-8000-000000000001',true);
-do $
+do $v10396$
 declare v jsonb;
 begin
   v := public.v10396_read_application_list(
@@ -103,7 +103,7 @@ begin
   if v->>'ok' <> 'false' then
     raise exception 'Explicit applications.read=false must deny Admin list access too';
   end if;
-end $;
+end $v10396$;
 commit;
 
 update public.v67_profiles
