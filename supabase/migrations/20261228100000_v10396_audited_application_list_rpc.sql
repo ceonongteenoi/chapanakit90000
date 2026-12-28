@@ -50,7 +50,7 @@ begin
   -- No cached DTO or request replay can bypass current profile/permission/scope.
   if v_actor is null then
     v_reason := 'authentication_required';
-  elsif v_role not in ('admin','registrar') then
+  elsif v_role is null or v_role not in ('admin','registrar') then
     v_reason := 'role_not_allowed';
   elsif not private.v67_has_permission('applications.read') then
     v_reason := 'permission_denied';
