@@ -45,7 +45,7 @@ for migration in "${migrations[@]}"; do
     -c "insert into public.v10394_replay_ledger(migration_file) values ('$migration')"
 done
 
-docker exec "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 <<'SQL'
+docker exec -i "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 <<'SQL'
 do $$
 begin
   if (select count(*) from public.v10394_replay_ledger) <> 56 then
