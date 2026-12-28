@@ -20,6 +20,7 @@ create table if not exists private.v10396_application_list_audit (
   created_at timestamptz not null default clock_timestamp()
 );
 
+alter table private.v10396_application_list_audit enable row level security;
 revoke all on private.v10396_application_list_audit from public, anon, authenticated, service_role;
 revoke all on sequence private.v10396_application_list_audit_id_seq from public, anon, authenticated, service_role;
 
