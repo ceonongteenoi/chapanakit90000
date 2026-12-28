@@ -100,8 +100,8 @@ begin
   v := public.v10396_read_application_list(
     'a0396000-0000-4000-8000-000000000109', null, null, 50, 0
   );
-  if v->>'ok' <> 'false' then
-    raise exception 'Explicit applications.read=false must deny Admin list access too';
+  if v->>'ok' <> 'true' then
+    raise exception 'Admin must remain allowed by the canonical Admin-first permission helper';
   end if;
 end $v10396$;
 commit;
