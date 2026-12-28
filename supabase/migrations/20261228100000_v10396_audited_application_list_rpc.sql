@@ -38,8 +38,8 @@ set search_path = ''
 as $function$
 declare
   v_actor uuid := auth.uid();
-  v_role text := private.v67_profile_role();
-  v_actor_tambon uuid := private.v67_profile_tambon();
+  v_role text;
+  v_actor_tambon uuid;
   v_limit integer := coalesce(p_limit, 50);
   v_offset integer := coalesce(p_offset, 0);
   v_filter_tambon uuid := p_tambon_filter;
@@ -51,14 +51,26 @@ begin
   -- No cached DTO or request replay can bypass current profile/permission/scope.
   if v_actor is null then
     v_reason := 'authentication_required';
-  elsif v_role is null or v_role not in ('admin','registrar') then
-    v_reason := 'role_not_allowed';
-  elsif not private.v67_has_permission('applications.read') then
-    v_reason := 'permission_denied';
-  elsif v_role = 'registrar'
-        and (v_actor_tambon is null
-             or (v_filter_tambon is not null and v_filter_tambon <> v_actor_tambon)) then
-    v_reason := 'tambon_scope_denied';
+  else
+    -- Lock the current active profile through the read so a concurrent
+    -- deactivation or tambon reassignment cannot race this authorization.
+    select p.app_role, p.tambon_id
+      into v_role, v_actor_tambon
+    from public.v67_profiles p
+    where p.user_id = v_actor and p.is_active is true
+    for share;
+
+    if v_role is null then
+      v_reason := 'active_profile_required';
+    elsif v_role not in ('admin','registrar') then
+      v_reason := 'role_not_allowed';
+    elsif v_role = 'registrar' and not private.v67_has_permission('applications.read') then
+      v_reason := 'permission_denied';
+    elsif v_role = 'registrar'
+          and (v_actor_tambon is null
+               or (v_filter_tambon is not null and v_filter_tambon <> v_actor_tambon)) then
+      v_reason := 'tambon_scope_denied';
+    end if;
   elsif p_request_id is null then
     v_reason := 'request_id_required';
   elsif v_limit < 1 or v_limit > 100 then
