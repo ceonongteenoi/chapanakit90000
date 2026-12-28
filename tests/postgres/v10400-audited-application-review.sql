@@ -39,8 +39,7 @@ select
 from public.v67_funds f
 where f.is_active is true
   and f.accepts_applications is true
-  and f.is_central is false
-  and f.tambon_id=(select id from public.v67_tambons where code='NONG_BUA')
+  and f.is_central is true
 order by f.id
 limit 1
 on conflict (application_id, fund_id) do nothing;
