@@ -45,6 +45,9 @@ for migration in "${migrations[@]}"; do
     -c "insert into public.v10394_replay_ledger(migration_file) values ('$migration')"
 done
 
+docker cp tests/postgres/v10395-real-schema-application-read-rls.sql "$container:/tmp/v10395-application-read-rls.sql"
+docker exec "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 -f /tmp/v10395-application-read-rls.sql
+
 docker exec -i "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 <<'SQL'
 do $$
 begin
