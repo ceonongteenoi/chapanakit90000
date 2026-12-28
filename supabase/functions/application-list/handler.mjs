@@ -119,7 +119,7 @@ export function createApplicationListHandler({ createClient, env }) {
     if (req.method !== "POST") return json(405, { error: "Method not allowed" }, headers);
 
     try {
-      const token = (req.headers.get("Authorization") || "").match(/^Bearer\\s+(\\S+)$/i)?.[1] || "";
+      const token = (req.headers.get("Authorization") || "").match(/^Bearer\s+(\S+)$/i)?.[1] || "";
       if (!token) return json(401, { error: "Authentication required" }, headers);
       const contentType = (req.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
       if (contentType !== "application/json") return json(415, { error: "Content-Type must be application/json" }, headers);
