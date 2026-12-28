@@ -10,12 +10,13 @@ Provide a small browser-side caller-JWT adapter for the V103.97 `application-lis
 
 File: `supabase/functions/_shared/application-list-client.mjs`
 
-- Requires an explicit Supabase URL, public anon/publishable key, fetch implementation, and an access-token callback.
+- Requires an explicit root Supabase HTTPS URL (or localhost HTTP for tests), a public anon/publishable key, fetch implementation, and an access-token callback. It rejects secret-prefixed keys and legacy JWT keys whose role is not `anon`.
 - Reads the current access token through the supplied callback on every request; does not read or write localStorage/sessionStorage and does not cache credentials.
 - Calls only `POST /functions/v1/application-list`.
 - Sends the caller JWT and public key; never accepts or stores a Service Role key.
 - Uses `credentials: omit`, `cache: no-store`, and `redirect: error`.
 - Validates request UUID, optional tambon/status filters, and bounded pagination before reading the access token or making a request.
+- Bounds the streamed response body to 128 KiB before JSON parsing.
 - Accepts only the exact minimized response shape: application ID/number/status/tambon/timestamps/name and up to ten fund IDs/names.
 - Rejects unexpected fields, raw applicant JSON, full ID fields, invalid timestamps, malformed JSON, and non-JSON success responses.
 - Converts network/HTTP errors to stable generic error codes without exposing Edge/PostgREST/database response bodies.
