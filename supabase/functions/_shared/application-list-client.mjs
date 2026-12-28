@@ -67,11 +67,65 @@ function normalizeConfigUrl(value) {
   try {
     const url = new URL(value);
     const localHttp = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-    if ((url.protocol !== "https:" && !localHttp) || url.username || url.password || url.search || url.hash) return null;
+    if ((url.protocol !== "https:" && !localHttp) || url.username || url.password ||
+        url.pathname !== "/" || url.search || url.hash) return null;
     return url.origin;
   } catch {
     return null;
   }
+}
+
+function isPublicSupabaseKey(value) {
+  const key = String(value || "").trim();
+  if (!key || key.startsWith("sb_secret_") || key.toLowerCase().includes("service_role")) return false;
+  // Legacy anon keys are JWTs with role=anon. Explicitly reject a service_role JWT.
+  const parts = key.split(".");
+  if (parts.length === 3) {
+    try {
+      const normalized = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      const payload = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=")));
+      if (payload?.role && payload.role !== "anon") return false;
+    } catch {
+      return false;
+    }
+  }
+  // Supabase publishable keys are non-secret public identifiers.
+  return key.startsWith("sb_publishable_") || parts.length === 3;
+}
+
+async function readJsonWithinLimit(response, maxBytes = 131072) {
+  const declared = Number(response.headers?.get?.("Content-Length") || 0);
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    throw new ApplicationListApiError("INVALID_RESPONSE");
+  }
+  if (!response.body?.getReader) {
+    let text;
+    try { text = await response.text(); } catch { throw new ApplicationListApiError("INVALID_RESPONSE"); }
+    if (new TextEncoder().encode(text).byteLength > maxBytes) throw new ApplicationListApiError("INVALID_RESPONSE");
+    try { return JSON.parse(text); } catch { throw new ApplicationListApiError("INVALID_RESPONSE"); }
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    let part;
+    try { part = await reader.read(); } catch { throw new ApplicationListApiError("INVALID_RESPONSE"); }
+    if (part.done) break;
+    total += part.value.byteLength;
+    if (total > maxBytes) {
+      try { await reader.cancel(); } catch { /* stream already closed */ }
+      throw new ApplicationListApiError("INVALID_RESPONSE");
+    }
+    chunks.push(part.value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  let text;
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { throw new ApplicationListApiError("INVALID_RESPONSE"); }
+  try { return JSON.parse(text); }
+  catch { throw new ApplicationListApiError("INVALID_RESPONSE"); }
 }
 
 /**
@@ -82,7 +136,7 @@ function normalizeConfigUrl(value) {
  */
 export function createApplicationListApi({ supabaseUrl, publicKey, getAccessToken, fetchImpl = globalThis.fetch }) {
   const baseUrl = normalizeConfigUrl(supabaseUrl);
-  if (!baseUrl || typeof publicKey !== "string" || !publicKey.trim() ||
+  if (!baseUrl || !isPublicSupabaseKey(publicKey) ||
       typeof getAccessToken !== "function" || typeof fetchImpl !== "function") {
     throw new ApplicationListApiError("CLIENT_NOT_CONFIGURED");
   }
@@ -140,9 +194,7 @@ export function createApplicationListApi({ supabaseUrl, publicKey, getAccessToke
       if (!/^application\/json(?:\s*;|\s*$)/i.test(contentType)) {
         throw new ApplicationListApiError("INVALID_RESPONSE");
       }
-      let payload;
-      try { payload = await response.json(); }
-      catch { throw new ApplicationListApiError("INVALID_RESPONSE"); }
+      const payload = await readJsonWithinLimit(response);
       return validateResponse(payload);
     },
   };
