@@ -8,7 +8,7 @@ declare
 begin
   select id into v_relationship
   from public.v67_member_funds
-  where member_id=(select id from public.v67_members where first_name='Fixture' and last_name='PaFaek')
+  where member_id=(select id from public.v67_members where first_name='ConflictTarget' and last_name='Fixture')
     and fund_id=(select id from public.v67_funds where fund_code='RLS-CENTRAL');
 
   select id into v_fund from public.v67_funds where fund_code='RLS-CENTRAL';
@@ -16,7 +16,7 @@ begin
   if v_relationship is null or not exists (
     select 1 from public.v67_member_funds
     where id=v_relationship
-      and member_id=(select id from public.v67_members where first_name='Fixture' and last_name='PaFaek')
+      and member_id=(select id from public.v67_members where first_name='ConflictTarget' and last_name='Fixture')
       and fund_id=v_fund
   ) then
     raise exception 'Concurrent conflicting-payload winner did not apply the expected identity';
