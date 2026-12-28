@@ -56,3 +56,11 @@ The test does not seed real users or business rows, so it does not prove functio
 ## Safety
 
 No Production database, Auth, RLS, Storage, Vault, secrets, Edge Functions, Preview, or Production deployment is accessed or changed. No merge is included.
+## CI result — 2026-12-28
+
+- Full replay workflow run **52194192228**: success.
+- The run applied all 56 migrations in timestamp order and executed the post-replay SQL assertions (ledger count 56, required schema relations present, RLS enabled on applications, isolated backup artifacts present, direct authenticated SELECT on the application-fund junction denied, and direct authenticated EXECUTE on the low-level submit RPC denied).
+- Existing curated PostgreSQL RLS regression workflow run **52194192243**: success.
+- An earlier run exposed two harness defects before the successful run: shell quoting in the migration ledger insert and missing interactive stdin on the final assertion command. Both were corrected, and the successful run above used the corrected runner.
+
+This upgrades the status from candidate to **clean PostgreSQL replay verified**. It does not upgrade the result to Supabase integration verified.
