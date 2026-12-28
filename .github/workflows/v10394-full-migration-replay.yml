@@ -18,6 +18,7 @@ on:
       - "tests/postgres/v10396-audited-application-list.sql"
       - "tests/postgres/v10400-audited-application-review.sql"
       - "docs/V10395-canonical-application-read-rls.md"
+      - "docs/V10400-audited-application-review-rpc.md"
       - "supabase/migrations/**"
   workflow_dispatch:
 
