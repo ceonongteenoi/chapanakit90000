@@ -86,6 +86,30 @@ begin
 end $$;
 commit;
 
+-- Admin permission overrides are also honored by the audited DTO.
+update public.v67_profiles
+set permission_overrides='{"applications.read":false}'::jsonb
+where user_id='a0395000-0000-4000-8000-000000000001';
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0395000-0000-4000-8000-000000000001',true);
+do $
+declare v jsonb;
+begin
+  v := public.v10396_read_application_list(
+    'a0396000-0000-4000-8000-000000000109', null, null, 50, 0
+  );
+  if v->>'ok' <> 'false' then
+    raise exception 'Explicit applications.read=false must deny Admin list access too';
+  end if;
+end $;
+commit;
+
+update public.v67_profiles
+set permission_overrides='{}'::jsonb
+where user_id='a0395000-0000-4000-8000-000000000001';
+
 -- Explicit permission override false is honored, including for list RPC.
 begin;
 set local role authenticated;
@@ -184,7 +208,7 @@ begin
      or has_table_privilege('authenticated','private.v10396_application_list_audit','DELETE') then
     raise exception 'Authenticated role unexpectedly has direct audit table access';
   end if;
-  if (select count(*) from private.v10396_application_list_audit where outcome='deny') < 5 then
+  if (select count(*) from private.v10396_application_list_audit where outcome='deny') < 6 then
     raise exception 'Expected denied reads to be audited';
   end if;
   if not exists (
