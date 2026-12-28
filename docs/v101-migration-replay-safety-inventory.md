@@ -40,6 +40,7 @@ The regression test classifies every migration path into exactly one of:
 | `20261224100000_v10368_atomic_application_submit.sql` | schema_or_policy | Adds an authenticated, permission-checked RPC that inserts an application and all selected eligible fund links in one transaction; rejects inactive, central, collection-only, duplicate, and cross-tambon funds. Candidate only; not approved for Production. |
 | `20261224120000_v10369_application_submit_api.sql` | schema_or_policy | Corrects central four-tambon fund eligibility, adds exact legacy-key/tambon mapping for authenticated application submission, and generates server-side Buddhist-year application numbers. Candidate only; not approved for Production. |
 | `20261224130000_v10377_restrict_direct_atomic_submit_rpc.sql` | schema_or_policy | Revokes direct API execution of the low-level atomic submit RPC while retaining the canonical authenticated wrapper. Candidate only; tested in disposable PostgreSQL and not approved for Production. |
+| `20261228100000_v10396_audited_application_list_rpc.sql` | schema_or_policy | Adds a minimized, bounded application list RPC with per-call authorization, current Registrar tambon scope, private allow/deny audit, and canonical fund joins. Candidate only; tested in disposable PostgreSQL and not approved for Production. |
 
 ## Runtime harness blockers discovered
 
