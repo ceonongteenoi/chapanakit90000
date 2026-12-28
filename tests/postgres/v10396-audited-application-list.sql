@@ -218,7 +218,7 @@ begin
   ) or not exists (
     select 1 from private.v10396_application_list_audit
     where request_id='a0396000-0000-4000-8000-000000000108'
-      and outcome='deny' and reason_code='role_not_allowed'
+      and outcome='deny' and reason_code='active_profile_required'
   ) then
     raise exception 'Same request must have a fresh allow then deny audit after revocation';
   end if;
