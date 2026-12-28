@@ -1,6 +1,6 @@
 # V103.96 — Audited application list RPC
 
-**Status:** branch candidate; must pass full migration replay and the V103.96 synthetic regression fixture before considered validated.  
+**Status:** branch candidate; full migration replay and the V103.96 synthetic regression fixture passed in CI. Review/merge and Supabase integration are still pending.  
 **Data boundary:** disposable PostgreSQL only. No Supabase project, Production data, secrets, Auth users, or deployment are accessed.
 
 ## Implementation
@@ -11,6 +11,7 @@ Adds `public.v10396_read_application_list` on the canonical V67 schema.
 - Every invocation re-reads current active profile role, current tambon, and `private.v67_has_permission('applications.read')`; no cached response or idempotent replay path can skip authorization.
 - Only Admin and Registrar are accepted. The generic Executive/Auditor permission matrix does not broaden the final application-read policy.
 - Explicit `applications.read=false` overrides are honored for non-Admin roles. The canonical V67 helper checks Admin first and always grants Admin, even when an override is present; V103.96 preserves that established behavior.
+- Applicant display name is capped at 160 characters, application number at 80 characters, fund name at 120 characters, and each application returns at most 10 funds.
 - Registrar is forcibly scoped to the current profile tambon; a caller-supplied different tambon is denied. Admin may filter by tambon.
 - Optional status filter is allowlisted; page size is 1–100 and offset is bounded to 0–5000.
 - Funds are read through canonical `v67_application_funds` joined to `v67_funds`; no legacy name or JSON fund inference.
@@ -32,6 +33,7 @@ Coverage:
 - Canonical application-fund junction aggregation.
 - Replaying the same request after profile deactivation is denied and produces a second audit event.
 - Direct authenticated access to the private audit table is denied.
+- Admin-first permission semantics are preserved: Admin remains allowed with an explicit false override; non-Admin Registrar is denied by that override.
 
 ## Known limitations / release gates
 
@@ -40,3 +42,10 @@ Coverage:
 - No live migration, Supabase secret, Vault, RLS, Storage, Auth, Preview, or Production change is made.
 - Applicant national ID remains plaintext in legacy `v67_applications.applicant_data` under V103.69. This RPC avoids returning it, but does not fix encryption-at-rest; that remains a release blocker.
 - Full PII reveal, beneficiary PII, document/signature upload, age/bylaw configuration, and application submission integration remain separate release blockers.
+
+
+## CI result — 2026-12-28
+
+- Full 57-migration replay plus V103.95 and V103.96 fixtures: **success**, run [#52260710446](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52260710446).
+- Migration replay safety inventory: **success**, run [#52260710453](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52260710453).
+- Existing curated V101 PostgreSQL RLS smoke run [#52260710405](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52260710405) attempt 1 hit an unrelated V101.63 fixture setup issue (empty synthetic relationship UUID); a failed-job-only rerun is pending. V103.96's full-replay fixture itself passed.
