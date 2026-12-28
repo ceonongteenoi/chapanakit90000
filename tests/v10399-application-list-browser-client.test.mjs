@@ -22,7 +22,7 @@ const row = {
 const payload = { applications: [row], totalCount: 1, limit: 25, offset: 0 };
 const config = {
   supabaseUrl: "https://project.example.test",
-  publicKey: "public-anon-key",
+  publicKey: "e30.eyJyb2xlIjoiYW5vbiJ9.sig",
   getAccessToken: async () => "caller.jwt.token",
 };
 
@@ -53,7 +53,7 @@ test("sends the current caller JWT and public key to the application-list Edge F
   assert.equal(call.url, "https://project.example.test/functions/v1/application-list");
   assert.equal(call.options.method, "POST");
   assert.equal(call.options.headers.Authorization, "Bearer caller.jwt.token");
-  assert.equal(call.options.headers.apikey, "public-anon-key");
+  assert.equal(call.options.headers.apikey, "e30.eyJyb2xlIjoiYW5vbiJ9.sig");
   assert.equal(call.options.credentials, "omit");
   assert.equal(call.options.cache, "no-store");
   assert.deepEqual(JSON.parse(call.options.body), {
@@ -162,9 +162,27 @@ test("rejects non-JSON success responses and network failures", async () => {
     !error.message.includes("private network"));
 });
 
-test("rejects insecure remote Supabase URLs and missing configuration", () => {
-  assert.throws(() => createApplicationListApi({ ...config, supabaseUrl: "http://project.example.test" }),
-    error => error instanceof ApplicationListApiError && error.code === "CLIENT_NOT_CONFIGURED");
-  assert.throws(() => createApplicationListApi({ ...config, publicKey: "" }),
-    error => error instanceof ApplicationListApiError && error.code === "CLIENT_NOT_CONFIGURED");
+test("rejects insecure, path-qualified Supabase URLs and missing or secret configuration", () => {
+  for (const options of [
+    { supabaseUrl: "http://project.example.test" },
+    { supabaseUrl: "https://project.example.test/unexpected-path" },
+    { publicKey: "" },
+    { publicKey: "sb_secret_do_not_use" },
+    { publicKey: "e30.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.sig" },
+  ]) {
+    assert.throws(() => createApplicationListApi({ ...config, ...options }),
+      error => error instanceof ApplicationListApiError && error.code === "CLIENT_NOT_CONFIGURED");
+  }
+  assert.doesNotThrow(() => createApplicationListApi({ ...config, publicKey: "sb_publishable_test_public_key" }));
+});
+
+test("bounds streamed response bodies before JSON parsing", async () => {
+  const oversized = apiWith({
+    response: new Response(JSON.stringify({ ...payload, padding: "x".repeat(140000) }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    }),
+  });
+  await assert.rejects(oversized.list({ requestId: ids.request }), error =>
+    error instanceof ApplicationListApiError && error.code === "INVALID_RESPONSE");
 });
