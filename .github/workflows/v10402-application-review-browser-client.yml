@@ -1,0 +1,31 @@
+name: V104.02 Application review browser client contract
+
+on:
+  push:
+    branches:
+      - "feat/v10402-application-review-browser-client"
+    paths:
+      - ".github/workflows/v10402-application-review-browser-client.yml"
+      - "supabase/functions/_shared/application-review-client.mjs"
+      - "tests/v10402-application-review-browser-client.test.mjs"
+  pull_request:
+    paths:
+      - ".github/workflows/v10402-application-review-browser-client.yml"
+      - "supabase/functions/_shared/application-review-client.mjs"
+      - "tests/v10402-application-review-browser-client.test.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  review-browser-client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify V104.02 application review browser client
+        run: node --test --test-reporter=spec tests/v10402-application-review-browser-client.test.mjs
