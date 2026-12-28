@@ -1,4 +1,5 @@
 name: V104.04 Application review cross-layer contract
+# Runs on branch pushes as well as PRs to validate each incremental fix.
 
 on:
   push:
