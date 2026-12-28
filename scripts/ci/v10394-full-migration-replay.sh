@@ -41,9 +41,8 @@ for migration in "${migrations[@]}"; do
   echo "[$ordinal/${#migrations[@]}] Applying $migration to disposable PostgreSQL"
   docker cp "$migration" "$container:/tmp/current-migration.sql"
   docker exec "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 -f /tmp/current-migration.sql
-  escaped="${migration//'/''}"
   docker exec "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 \
-    -c "insert into public.v10394_replay_ledger(migration_file) values ('$escaped')"
+    -c "insert into public.v10394_replay_ledger(migration_file) values ('$migration')"
 done
 
 docker exec "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 <<'SQL'
