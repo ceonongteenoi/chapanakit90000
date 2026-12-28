@@ -91,7 +91,7 @@ function normalizeReviewResult(data) {
       !boundedString(p.prefix, 40) || !boundedString(p.firstName, 100) ||
       !boundedString(p.lastName, 100) ||
       !(p.idLast4 === null || (typeof p.idLast4 === "string" && /^\d{4}$/.test(p.idLast4))) ||
-      !boundedString(p.dateOfBirth, 10) || !boundedString(p.phone, 32) ||
+      !boundedString(p.dateOfBirth, 10) || !/^(?:\\d{4}-\\d{2}-\\d{2})?$/.test(p.dateOfBirth) || !boundedString(p.phone, 32) ||
       !boundedString(p.address, 300) || !boundedString(p.moo, 40) ||
       !boundedString(p.tambon, 120) || typeof p.consent !== "boolean") return null;
 
@@ -179,7 +179,8 @@ export function createApplicationReviewHandler({ createClient, env }) {
       try { parsedUrl = new URL(url); } catch { return json(503, { error: "Application review service is not configured" }, headers); }
       const localHttp = parsedUrl.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(parsedUrl.hostname);
       if ((parsedUrl.protocol !== "https:" && !localHttp) || parsedUrl.pathname !== "/" ||
-          parsedUrl.search || parsedUrl.hash || !isPublicSupabaseKey(publicKey)) {
+          parsedUrl.username || parsedUrl.password || parsedUrl.search || parsedUrl.hash ||
+          !isPublicSupabaseKey(publicKey)) {
         return json(503, { error: "Application review service is not configured" }, headers);
       }
 
