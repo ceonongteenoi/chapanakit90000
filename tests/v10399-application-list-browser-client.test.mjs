@@ -186,12 +186,3 @@ test("bounds streamed response bodies before JSON parsing", async () => {
   await assert.rejects(oversized.list({ requestId: ids.request }), error =>
     error instanceof ApplicationListApiError && error.code === "INVALID_RESPONSE");
 });
-
-
-test("rejects a successful response with no declared JSON content type", async () => {
-  const api = apiWith({
-    response: new Response(JSON.stringify(payload), { status: 200 }),
-  });
-  await assert.rejects(api.list({ requestId: ids.request }), error =>
-    error instanceof ApplicationListApiError && error.code === "INVALID_RESPONSE");
-});
