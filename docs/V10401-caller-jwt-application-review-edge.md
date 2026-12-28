@@ -16,7 +16,7 @@
 
 ## Test coverage
 
-Synthetic Node tests cover caller JWT/public key forwarding, RPC arguments, request bounds, CORS, content type, authentication, secret/service-role key rejection, exact response allowlists, PII leak rejection, timestamps, funds/beneficiary bounds and generic denial handling.
+Synthetic Node tests cover caller JWT/public key forwarding, RPC arguments, request bounds, CORS, content type, authentication, secret/service-role key rejection, exact response allowlists, PII leak rejection, timestamps, funds/beneficiary bounds and generic denial handling. CI run [#52318547146](https://github.com/ceonongteenoi/chapanakit90000/actions/runs/52318547146) passed all eight handler tests.
 
 ## Limits
 
