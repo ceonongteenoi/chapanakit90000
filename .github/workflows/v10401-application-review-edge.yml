@@ -1,0 +1,31 @@
+name: V104.01 Caller-JWT application review Edge contract
+
+on:
+  push:
+    branches:
+      - "feat/v10401-caller-jwt-application-review-edge"
+    paths:
+      - ".github/workflows/v10401-application-review-edge.yml"
+      - "supabase/functions/application-review-v10401/**"
+      - "tests/v10401-application-review-edge-handler.test.mjs"
+  pull_request:
+    paths:
+      - ".github/workflows/v10401-application-review-edge.yml"
+      - "supabase/functions/application-review-v10401/**"
+      - "tests/v10401-application-review-edge-handler.test.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  application-review-edge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify V104.01 caller-JWT review handler
+        run: node --test --test-reporter=spec tests/v10401-application-review-edge-handler.test.mjs
