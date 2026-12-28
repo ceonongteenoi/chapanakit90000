@@ -4,7 +4,7 @@ Status: repository-only safety inventory. This is not a migration runner and app
 
 ## Why this gate is necessary
 
-The repository contains 57 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
+The repository contains 58 SQL migration files but no `supabase/config.toml`. A blind replay of every migration into a disposable PostgreSQL instance is not safe: some migrations import data from `public.kv`, create default fund/profile records, or explicitly back up and delete operational rows. A test database is still a real database from the perspective of the SQL it executes; "isolated" does not make an unreviewed reset script safe to run against a connected environment.
 
 ## Migration classes
 
@@ -74,3 +74,8 @@ No SQL migration, Supabase write, schema/RLS/Auth change, Edge Function deployme
 ## V101.65 addition
 
 - `20261220150000_v10165_revoke_legacy_admin_correction_service_role.sql` — narrow schema privilege correction; CI reproduces Production's `postgres/public` default function ACL and verifies the legacy RPC is fully revoked while V2 remains authenticated-only.
+
+
+## V104.00 addition
+
+- `20261228120000_v10400_audited_application_review_rpc.sql` — `schema_or_policy`. Adds the canonical V67 application review RPC, private allow/deny audit records, current profile/permission/tambon re-authorization, and a minimized review DTO. Candidate only; validated in disposable PostgreSQL 17 and not approved for Production.
