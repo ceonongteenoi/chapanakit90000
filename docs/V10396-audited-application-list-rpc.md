@@ -8,9 +8,9 @@
 Adds `public.v10396_read_application_list` on the canonical V67 schema.
 
 - Actor identity comes only from `auth.uid()`.
-- Every invocation re-reads current active profile role, current tambon, and `private.v67_has_permission('applications.read')`; no cached response or idempotent replay path can skip authorization.
+- Every invocation locks and re-reads the current active profile role and tambon; Registrar permission is checked with `private.v67_has_permission('applications.read')`. No cached response or idempotent replay path can skip authorization.
 - Only Admin and Registrar are accepted. The generic Executive/Auditor permission matrix does not broaden the final application-read policy.
-- Explicit `applications.read=false` overrides are honored for non-Admin roles. The canonical V67 helper checks Admin first and always grants Admin, even when an override is present; V103.96 preserves that established behavior.
+- Authorization matches the final application SELECT policy: Admin is allowed by the policy's first branch; Registrar must pass `private.v67_has_permission('applications.read')` and current-tambon scope. The helper itself honors explicit overrides before role defaults, so a false Registrar override denies access.
 - Applicant display name is capped at 160 characters, application number at 80 characters, fund name at 120 characters, and each application returns at most 10 funds.
 - Registrar is forcibly scoped to the current profile tambon; a caller-supplied different tambon is denied. Admin may filter by tambon.
 - Optional status filter is allowlisted; page size is 1–100 and offset is bounded to 0–5000.
@@ -18,7 +18,7 @@ Adds `public.v10396_read_application_list` on the canonical V67 schema.
 - DTO is an explicit allowlist: application ID/number, status, tambon, submitted/created/updated timestamps, applicant display name, and canonical fund IDs/names.
 - It never returns raw `applicant_data`, full ID, phone, date of birth, address, beneficiary data, documents, signatures, OCR, or health answers.
 - Each allow/deny invocation is appended to a private server-only audit table. Authenticated users have no direct table or sequence privileges.
-- Same request ID is not a cache key: every replay is freshly authorized and audited, so deactivation or tambon reassignment takes effect immediately.
+- The request ID is audit correlation, not a cache key: every replay is freshly authorized and audited, so deactivation or tambon reassignment takes effect immediately. The active profile row is locked for the duration of the read.
 
 ## Regression fixture
 
@@ -33,7 +33,7 @@ Coverage:
 - Canonical application-fund junction aggregation.
 - Replaying the same request after profile deactivation is denied and produces a second audit event.
 - Direct authenticated access to the private audit table is denied.
-- Admin-first permission semantics are preserved: Admin remains allowed with an explicit false override; non-Admin Registrar is denied by that override.
+- Final-policy semantics are preserved: Admin remains allowed through the Admin branch; Registrar with explicit `applications.read=false` is denied.
 
 ## Known limitations / release gates
 
