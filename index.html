@@ -3488,7 +3488,7 @@ A.appPrint=d=>{const a=IDX.a.get(d.id),x=a.data,src=cardSrc(a),r=a.screen||scree
    '<div><div style="height:50px"></div>ลงชื่อ ........................................ ผู้อนุมัติ<br>('+esc(a.decision?a.decision.by:'')+')</div></div>'+
    '<p style="font-size:10.5px;color:#666;margin-top:14px">ออกโดยระบบ V74 Multi-Fund · อ้างอิง '+a.id+' · พิมพ์เมื่อ '+thT(isoNow())+' · แสดงข้อมูล ณ วันที่ยื่นใบสมัคร</p></div>');
   audit('app.print',a.no,'พิมพ์สำเนาใบสมัคร');save()};
-if(APP_IS_PRODUCTION)A.appPrint=d=>{toast('การพิมพ์ใบสมัครเดิมถูกปิดไว้จนกว่าจะย้ายไปใช้ข้อมูลที่ผ่าน Audited Read API','warn');return false};
+A.appPrint=d=>{toast('การพิมพ์ใบสมัครเดิมถูกปิดไว้จนกว่าจะย้ายไปใช้ข้อมูลที่ผ่าน Audited Read API','warn');return false};
 /* members */
 A.memberNew=()=>{if(need('member.create'))memberForm(null)};
 A.memberEdit=d=>{if(need('member.edit'))memberForm(d.id)};
