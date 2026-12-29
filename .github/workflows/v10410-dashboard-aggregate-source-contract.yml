@@ -1,0 +1,32 @@
+name: V104.10 Dashboard Aggregate Source Contract
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/20261229100000_v10410_audited_dashboard_aggregate_rpc.sql"
+      - "tests/postgres/v10410-audited-dashboard-aggregate.sql"
+      - "tests/v10410-dashboard-aggregate-source-contract.test.mjs"
+      - "docs/V10410-audited-dashboard-aggregate-rpc.md"
+      - ".github/workflows/v10410-dashboard-aggregate-source-contract.yml"
+  push:
+    branches:
+      - "feat/v10410-audited-dashboard-aggregate-rpc"
+    paths:
+      - "supabase/migrations/20261229100000_v10410_audited_dashboard_aggregate_rpc.sql"
+      - "tests/postgres/v10410-audited-dashboard-aggregate.sql"
+      - "tests/v10410-dashboard-aggregate-source-contract.test.mjs"
+      - "docs/V10410-audited-dashboard-aggregate-rpc.md"
+      - ".github/workflows/v10410-dashboard-aggregate-source-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10410-dashboard-aggregate-source-contract.test.mjs
