@@ -45,7 +45,7 @@ test('V104.43 diagnostics do not count applicant records or applicant documents'
 });
 
 test('V104.43 inline scripts parse with line-level diagnostics',()=>{
-  const scripts=[...source.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts=[...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map((m,i)=>({index:i,code:m[1]}))
     .filter(x=>x.code.trim()&&!x.code.trim().startsWith('{'));
   for(const item of scripts){
