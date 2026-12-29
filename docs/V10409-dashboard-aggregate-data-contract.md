@@ -31,7 +31,7 @@ Before implementing an aggregate RPC, pin each dashboard metric to a canonical s
 
 - Add a dedicated aggregate RPC using `auth.uid()`, active `v67_profiles`, and the same effective authorization policy as the final V67 application SELECT boundary: Admin or Registrar only; Registrar must have `applications.read` and is always scoped to current `tambon_id`; honor current overrides for non-Admin roles.
 - Re-authorize on every call, lock the active profile while aggregating, and append allow/deny audit records to a private table.
-- Return only aggregate numbers and canonical tambon IDs/names; no applicant names, IDs, phones, DOB, addresses, raw JSON, funds, beneficiaries, or per-application identifiers.
+- Return only aggregate numbers and canonical tambon IDs/names; no applicant names, IDs, phones, DOB, addresses, raw JSON, funds, beneficiaries, or per-application identifiers. The response must contain no per-application identifiers.
 - Define exact totals: all, submitted/pending, under_review/returned, approved, rejected, cancelled, and draft. Do not merge draft into pending.
 - Define monthly count using an explicit timezone parameter or a server-owned configured timezone. Reject invalid month inputs and cap requested date ranges.
 - Do not return channel buckets until a normalized `source_channel` column has a backfill and every application writer (submit, draft, legacy migration, update) populates it using an allowlist. Preserve unknown legacy values as `unknown`, not `paper`, unless a separately approved data migration proves that fallback is correct.
