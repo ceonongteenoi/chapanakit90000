@@ -8,11 +8,11 @@ const [frontend, edge] = await Promise.all([
   readFile(new URL("supabase/functions/v70-sync/index.ts", root), "utf8"),
 ]);
 
-test("V100.96 records the broad direct application read in V67Adapter", () => {
+test("V100.96 historical direct application read is removed from V67Adapter in V104.31", () => {
   const projection = frontend.match(/v67_applications:'([^']+)'/);
   assert.ok(projection, "V67Adapter application projection must remain explicit");
-  assert.match(projection[1], /applicant_data/);
-  assert.match(frontend, /data:a\.applicant_data\|\|\{\}/);
+  assert.doesNotMatch(projection[1], /applicant_data/);
+  assert.doesNotMatch(frontend, /data:a\.applicant_data\|\|\{\}/);
 });
 
 test("V100.96 distinguishes the narrower v70-sync response projection", () => {
