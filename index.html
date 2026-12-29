@@ -2849,12 +2849,8 @@ function memberForm(id){
 /* applications */
 function searchKey(v){return String(v==null?'':v).normalize('NFKC').replace(/[๐-๙]/g,d=>String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d))).toLocaleLowerCase('th').replace(/[\s\-_.()]/g,'')}
 function dateKey(v){const t=String(v||'');if(/^\d{4}-\d{2}-\d{2}/.test(t))return t.slice(0,10);const d=new Date(t);return isNaN(d)?'':d.toISOString().slice(0,10)}
-function aFilter(){
-  const f=ui.ap;let a=S.apps.slice(),q=searchKey(f.q);
-  if(q)a=a.filter(x=>searchKey([x.no,who(x),x.data&&x.data.idc,x.data&&x.data.phone,x.data&&x.data.tambon,x.officer,x.channel].join(' ')).includes(q));
-  if(f.status)a=a.filter(x=>x.status===f.status);if(f.channel)a=a.filter(x=>x.channel===f.channel);if(f.tambon)a=a.filter(x=>(x.data||{}).tambon===f.tambon);
-  if(f.from)a=a.filter(x=>dateKey(x.createdAt)>=f.from);if(f.to)a=a.filter(x=>dateKey(x.createdAt)<=f.to);
-  a.sort((x,y)=>{let p,q;switch(f.sort){case 'name':p=who(x);q=who(y);break;case 'status':p=x.status;q=y.status;break;case 'channel':p=x.channel;q=y.channel;break;case 'no':p=x.no;q=y.no;break;default:p=dateKey(x.createdAt);q=dateKey(y.createdAt)}const c=String(p??'').localeCompare(String(q??''),'th',{numeric:true,sensitivity:'base'});return c*f.dir||String(x.id).localeCompare(String(y.id))});return a}
+function aFilter(){ return []; }
+
 V.v85center=function(){
   const active=S.members.filter(m=>m.status==='ปกติ').length;
   const pending=S.apps.filter(a=>a.status==='pending').length;
@@ -2898,55 +2894,16 @@ V.applications=function(){
     '<div id="auditedApplicationsRoot" aria-live="polite"><div class="bn info">กำลังเตรียมระบบอ่านใบสมัครแบบตรวจสอบสิทธิ์…</div></div>';
 };
 const apBody=()=>ui.ap.tab==='queue'?queueView():ui.ap.tab==='stats'?statsView():archiveView();
-function queueView(){
-  const pend=S.apps.filter(a=>a.status==='pending'),st=S.settings,pass=pend.filter(a=>screen(a.data,a.id).ok);
-  return '<div class="grid g4" style="margin-bottom:13px">'+kpi('รอพิจารณา',pend.length,'int','ใบสมัครค้างในคิว','var(--c1)')+kpi('ผ่านคัดกรองอัตโนมัติ',pass.length,'int','พร้อมอนุมัติได้ทันที','var(--c3)')+
-   kpi('ไม่ผ่านเกณฑ์',pend.length-pass.length,'int','ต้องปฏิเสธหรือส่งกลับแก้ไข','var(--c8)')+kpi('ฉบับร่าง/ส่งกลับ',S.apps.filter(a=>a.status==='draft'||a.status==='returned').length,'int','กลับมาทำต่อได้','var(--c5)')+'</div>'+
-  '<div class="bn info">'+ic('shield')+'<div><b>กติกาที่ใช้ตรวจ:</b> อายุ '+st.ageMin+'–'+st.ageMax+' ปี · ห้ามมี '+DISEASE.length+' โรคต้องห้าม · เลขบัตรผ่าน checksum และไม่ซ้ำ · ระยะรอคอย '+st.wait+' เดือน · ค่าสมัคร '+money0(st.entry)+'</div></div>'+
-  '<div class="grid g2">'+(pend.length?pend.map(a=>{const r=screen(a.data,a.id),src=cardSrc(a);
-    return '<div class="ac an" style="--acc2:'+(r.ok?'var(--ok)':'var(--bad)')+'"><div class="ch">'+(src?'<img class="th" src="'+src+'" alt="">':'<div class="av">'+esc(a.data.first.slice(0,1)||'?')+'</div>')+
-     '<div class="grow"><h3>'+esc(who(a))+'</h3><div class="xs fa mono">'+a.no+' · '+CH[a.channel]+(a.pairGroupId?' · สมัครคู่ '+(a.pairRole||''):'')+' · '+thD(a.createdAt)+'</div></div>'+(r.ok?'<span class="pill p-ok">แนะนำรับ</span>':'<span class="pill p-bad">ควรปฏิเสธ</span>')+'</div>'+
-     '<dl class="kv sm"><dt>อายุ / ตำบล</dt><dd>'+r.age+' ปี · '+esc(a.data.tambon)+' ม.'+a.data.moo+'</dd><dt>เลขบัตร</dt><dd class="mono fa">'+mask(a.data.idc)+'</dd>'+
-     '<dt>ผู้รับผลประโยชน์</dt><dd>'+esc(a.data.beneficiaries[0]&&a.data.beneficiaries[0].name?((a.data.beneficiaries[0].prefix||'')+' '+a.data.beneficiaries[0].name).trim()+' ('+a.data.beneficiaries[0].rel+')':'— ยังไม่ระบุ —')+'</dd>'+
-     '<dt>เอกสาร / ลายเซ็น</dt><dd>'+a.docs.length+' ไฟล์ · '+(a.sig&&a.sig.applicant?'มีลายเซ็น':'ไม่มีลายเซ็น')+'</dd></dl>'+
-     (r.issues.length?'<div class="bn bad" style="margin:10px 0 0"><div><ul style="margin:0;padding-left:16px">'+r.issues.map(i=>'<li class="sm">'+esc(i)+'</li>').join('')+'</ul></div></div>':'')+
-     (r.warns.length?'<div class="bn warn" style="margin:10px 0 0"><div class="sm">'+esc(r.warns.join(' · '))+'</div></div>':'')+
-     '<div class="row wrap" style="margin-top:11px"><button class="btn s" data-act="appView" data-id="'+a.id+'">'+ic('eye')+' ดูใบสมัคร</button>'+
-     (can('app.decide')?'<button class="btn s ok" data-act="appApprove" data-id="'+a.id+'"'+(r.ok?'':' disabled')+'>'+ic('check')+' อนุมัติ</button><button class="btn s" data-act="appReturn" data-id="'+a.id+'">'+ic('undo')+' ส่งกลับแก้ไข</button><button class="btn s danger" data-act="appReject" data-id="'+a.id+'">'+ic('x')+' ปฏิเสธ</button>':'<span class="pill p-mute">รอประธานพิจารณา</span>')+
-     (can('app.edit')?'<button class="btn s ghost" data-act="appEdit" data-id="'+a.id+'">'+ic('edit')+' แก้ไข</button>':'')+'</div></div>'}).join('')
-   :'<div class="card"><div class="empty">'+ic('inbox')+'<div>ไม่มีใบสมัครค้างคิว</div>'+(can('intake.scan')?'<button class="btn primary s" style="margin-top:10px" data-act="intake">'+ic('scan')+' เริ่มสแกนบัตรรับสมัคร</button>':'')+'</div></div>')+'</div>'}
-function archiveView(){const f=ui.ap;
-  return '<div class="tb"><input class="input search" placeholder="ค้นหา เลขที่ใบสมัคร / ชื่อ / เลขบัตร" value="'+esc(f.q)+'" data-oninput="apSearch">'+sel('apStatus','ทุกสถานะ',Object.entries(AST).map(([k,v])=>[k,v[1]]),f.status)+
-   sel('apChannel','ทุกช่องทาง',Object.entries(CH),f.channel)+sel('apTambon','ทุกตำบล',TAMBON,f.tambon)+
-   '<input class="input" type="date" value="'+f.from+'" data-onchange="apFrom" title="ตั้งแต่วันที่"><input class="input" type="date" value="'+f.to+'" data-onchange="apTo" title="ถึงวันที่">'+
-   '<button class="btn s ghost" data-act="apReset">'+ic('x')+' ล้าง</button></div><div id="apBulk"></div><div id="apTable">'+archiveTable()+'</div>'}
-function archiveTable(){
-  const arr=aFilter(),f=ui.ap,pages=Math.max(1,Math.ceil(arr.length/f.size));if(f.page>pages)f.page=pages;
-  const rows=arr.slice((f.page-1)*f.size,f.page*f.size),all=rows.length&&rows.every(a=>f.sel.has(a.id));
-  const th=(k,l)=>'<th class="so" data-act="apSort" data-k="'+k+'">'+l+(f.sort===k?(f.dir>0?' ▲':' ▼'):'')+'</th>';
-  return '<div class="tw"><table class="t"><thead><tr><th style="width:34px"><input type="checkbox" data-act="apSelAll"'+(all?' checked':'')+'></th>'+th('no','เลขที่ใบสมัคร')+th('name','ผู้สมัคร')+'<th>เลขบัตร</th>'+th('channel','ช่องทาง')+'<th>ตำบล</th>'+th('status','สถานะ')+'<th>เอกสาร</th>'+th('date','ยื่นเมื่อ')+'<th>ผู้รับเรื่อง</th><th></th></tr></thead><tbody>'+
-   (rows.length?rows.map(a=>{const src=cardSrc(a);return '<tr class="'+(f.sel.has(a.id)?'sel':'')+'" data-act="appView" data-id="'+a.id+'"><td><input type="checkbox" data-act="apSel" data-id="'+a.id+'"'+(f.sel.has(a.id)?' checked':'')+'></td>'+
-    '<td class="mono sm">'+a.no+'</td><td><div class="row" style="gap:8px">'+(src?'<img class="th" src="'+src+'" alt="">':'')+'<div><b>'+esc(who(a))+'</b><div class="xs fa">'+esc(a.data.phone||'—')+'</div></div></div></td>'+
-    '<td class="mono sm fa">'+mask(a.data.idc)+'</td><td class="sm"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+CHC[a.channel]+';margin-right:6px"></i>'+CH[a.channel]+'</td><td class="sm">'+esc(a.data.tambon)+'</td>'+
-    '<td>'+aPill(a.status)+'</td><td class="sm">'+a.docs.length+' ไฟล์'+(a.sig&&a.sig.applicant?' · มีลายเซ็น':'')+'</td><td class="sm">'+thD(a.createdAt)+'</td><td class="sm">'+esc(a.officer||'—')+'</td>'+
-    '<td class="nw"><button class="btn t" data-act="appPrint" data-id="'+a.id+'" data-tip="พิมพ์ใบสมัคร">'+ic('print')+'</button> '+((a.status==='draft'||a.status==='returned')&&can('app.edit')?'<button class="btn t" data-act="appEdit" data-id="'+a.id+'" data-tip="ทำต่อ">'+ic('edit')+'</button>':'')+'</td></tr>'}).join('')
-    :'<tr><td colspan="11"><div class="empty">'+ic('archive')+'<div>ไม่พบใบสมัครตามเงื่อนไข</div></div></td></tr>')+'</tbody></table></div>'+
-   '<div class="pg"><span>พบ <b class="mono">'+arr.length+'</b> ใบ · หน้า '+f.page+'/'+pages+'</span><span class="grow"></span>'+sel('apSize','',[['10','10 แถว'],['20','20 แถว'],['50','50 แถว']],String(f.size))+
-   '<button class="btn t" data-act="apPage" data-d="-1"'+(f.page<=1?' disabled':'')+'>ก่อนหน้า</button><button class="btn t" data-act="apPage" data-d="1"'+(f.page>=pages?' disabled':'')+'>ถัดไป</button></div>'}
+function queueView(){ return '<div class="bn warn">หน้าคิวแบบเดิมถูกปิดแล้ว กรุณาใช้กล่องใบสมัครที่ผ่านระบบตรวจสอบสิทธิ์</div>'; }
+
+function archiveView(){ return '<div class="bn warn">คลังใบสมัครแบบเดิมถูกปิดแล้ว กรุณาใช้กล่องใบสมัครที่ผ่านระบบตรวจสอบสิทธิ์</div>'; }
+
+function archiveTable(){ return '<div class="bn warn">ตารางใบสมัครแบบเดิมถูกปิดแล้ว</div>'; }
+
 function apBulk(){const n=ui.ap.sel.size,b=$('#apBulk');if(!b)return;
   b.innerHTML=n?'<div class="bulk"><b>เลือก '+n+' ใบ</b><button class="btn s" data-act="apBulkExport">'+ic('down')+' ส่งออกที่เลือก</button>'+(can('app.decide')?'<button class="btn s ok" data-act="apBulkApprove">'+ic('check')+' อนุมัติที่ผ่านเกณฑ์</button>':'')+'<button class="btn s ghost" data-act="apClear">ยกเลิกการเลือก</button></div>':''}
-function statsView(){
-  const apps=S.apps,chI=Object.keys(CH).map((k,i)=>({k:CH[k],v:apps.filter(a=>a.channel===k).length,c:'var(--c'+((i%8)+1)+')'})).filter(x=>x.v);
-  const stI=Object.keys(AST).map((k,i)=>({k:AST[k][1],v:apps.filter(a=>a.status===k).length,c:'var(--c'+((i%8)+1)+')'})).filter(x=>x.v);
-  const ms=[];for(let i=11;i>=0;i--){const d=new Date(Y,MO-i,1),key=d.getFullYear()+'-'+pad(d.getMonth()+1,2);
-    ms.push({label:THM[d.getMonth()],inc:apps.filter(a=>String(a.createdAt).slice(0,7)===key).length,exp:apps.filter(a=>a.decision&&a.status==='approved'&&String(a.decision.at).slice(0,7)===key).length})}
-  const dec=apps.filter(a=>a.decision&&a.decision.at),avg=dec.length?sum(dec,a=>Math.max(0,days(a.createdAt,a.decision.at)))/dec.length:0;
-  const ap=apps.filter(a=>a.status==='approved').length,rj=apps.filter(a=>a.status==='rejected').length;
-  const digital=apps.filter(a=>['scan','camera','upload','reader','paste','demo'].includes(a.channel)).length;
-  return '<div class="grid g4" style="margin-bottom:13px">'+kpi('ใบสมัครทั้งหมด',apps.length,'int','ทุกช่องทางทุกสถานะ','var(--c1)')+kpi('อัตราอนุมัติ',ap+rj?Math.round(ap/(ap+rj)*100):0,'int','อนุมัติ '+ap+' · ปฏิเสธ '+rj+' (%)','var(--c3)')+
-   kpi('เวลาพิจารณาเฉลี่ย',Math.round(avg),'int','วัน (ยื่น → ตัดสินใจ)','var(--c2)')+kpi('รับสมัครผ่านบัตร',digital,'int','จากใบสมัครทั้งหมด '+apps.length+' ใบ','var(--c5)')+'</div>'+
-  '<div class="grid g2" style="margin-bottom:13px"><div class="card an"><div class="ch">'+ic('scan')+'<h3>สัดส่วนช่องทางรับสมัคร</h3></div>'+donut(chI,'ใบสมัคร')+'</div><div class="card an"><div class="ch">'+ic('chart')+'<h3>สถานะใบสมัคร</h3></div>'+donut(stI,'ใบสมัคร')+'</div></div>'+
-  '<div class="card an"><div class="ch">'+ic('chart')+'<h3>รับเข้า–อนุมัติ รายเดือน (12 เดือน)</h3></div>'+flowChart(ms)+'<div class="lg"><span><i style="background:var(--c1)"></i>รับใบสมัคร</span><span><i style="background:var(--c4)"></i>อนุมัติเป็นสมาชิก</span></div></div>'}
+function statsView(){ return '<div class="bn warn">สถิติใบสมัครแบบเดิมถูกปิดแล้ว กรุณาใช้ Dashboard และ Executive Center ที่ผ่าน Audit</div>'; }
+
 function v100BeneficiaryDisplayName(b){const prefix=String(b&&b.prefix||'').trim(),name=String(b&&b.name||'').trim().replace(/\s+/g,' ');if(!prefix)return name||'—';if(!name)return prefix;let clean=name;while(clean.startsWith(prefix))clean=clean.slice(prefix.length).trimStart();return prefix+(clean?' '+clean:'');}
 function appDrawer(id,tab){
   const a=IDX.a.get(id);if(!a)return;tab=tab||'form';if(tab==='docs'&&!can('documents.read')){need('documents.read');tab='form'}ui.dw={t:'a',id,tab};
@@ -3581,8 +3538,8 @@ A.apReset=()=>{Object.assign(ui.ap,{q:'',status:'',channel:'',tambon:'',from:'',
 A.apSel=(d,el)=>{el.checked?ui.ap.sel.add(d.id):ui.ap.sel.delete(d.id);$('#apTable').innerHTML=archiveTable();apBulk()};
 A.apSelAll=(d,el)=>{aFilter().slice((ui.ap.page-1)*ui.ap.size,ui.ap.page*ui.ap.size).forEach(a=>el.checked?ui.ap.sel.add(a.id):ui.ap.sel.delete(a.id));$('#apTable').innerHTML=archiveTable();apBulk()};
 A.apClear=()=>{ui.ap.sel.clear();$('#apTable').innerHTML=archiveTable();apBulk()};
-A.apBulkExport=()=>{const ids=new Set(ui.ap.sel);exportApps(S.apps.filter(a=>ids.has(a.id)),'ใบสมัครที่เลือก')};
-A.appsExport=()=>exportApps(aFilter(),'คลังใบสมัคร');
+A.apBulkExport=()=>{toast('การส่งออกใบสมัครแบบเดิมถูกปิดไว้จนกว่าจะย้ายไปใช้ Audited Export API','warn');return false};
+A.appsExport=()=>{toast('การส่งออกใบสมัครแบบเดิมถูกปิดไว้จนกว่าจะย้ายไปใช้ Audited Export API','warn');return false};
 function exportApps(rows,label){dl(label+'_'+iso(NOW)+'.csv',csv(['เลขที่','ผู้สมัคร','เลขบัตร(ปิดบัง)','ตำบล','ช่องทาง','สถานะ','ยื่นเมื่อ','ผู้พิจารณา','เหตุผล','รหัสสมาชิก'],
   rows.map(a=>[a.no,who(a),mask(a.data.idc),a.data.tambon,CH[a.channel],AST[a.status][1],a.createdAt,a.decision?a.decision.by:'',a.decision?a.decision.reason:'',a.decision&&a.decision.memberId?(IDX.m.get(a.decision.memberId)||{code:''}).code:''])),'text/csv;charset=utf-8');
   audit('report.export',label,'ส่งออกใบสมัคร '+rows.length+' ใบ');save();toast('ส่งออก '+rows.length+' ใบแล้ว','ok')}
