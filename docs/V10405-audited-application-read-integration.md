@@ -36,3 +36,5 @@ The current Production loader still selects v67_applications.applicant_data, and
 ## Safety
 
 No SQL migration, Supabase connection, production data, secrets, Auth/RLS/Storage/Vault change, Edge deployment, Preview/Production deployment, merge, or real-user data mutation.
+
+Static source checks strip comments before scanning executable code, avoiding false positives from documentation text.
