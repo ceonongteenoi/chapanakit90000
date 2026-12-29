@@ -1,6 +1,9 @@
 import { createApplicationNumberSearchApi } from "./application-number-search-client-v10421.mjs";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const ROOT_KEYS = new Set(["items", "limit"]);
+const ITEM_KEYS = new Set(["id", "applicationNo", "status", "tambonId", "submittedAt", "createdAt"]);
+const STATUSES = new Set(["draft", "submitted", "under_review", "approved", "rejected", "cancelled"]);
 
 export class ApplicationNumberSearchIntegrationError extends Error {
   constructor(code) {
@@ -23,6 +26,7 @@ function validQuery(value) {
 
 function mapResult(result, expectedLimit) {
   if (!result || typeof result !== "object" || Array.isArray(result) ||
+      Object.keys(result).some(key => !ROOT_KEYS.has(key)) ||
       result.limit !== expectedLimit || !Array.isArray(result.items) ||
       result.items.length > expectedLimit || result.items.length > 20) {
     throw new ApplicationNumberSearchIntegrationError("INVALID_SEARCH_RESPONSE");
@@ -30,12 +34,13 @@ function mapResult(result, expectedLimit) {
   const seen = new Set();
   const items = result.items.map(row => {
     if (!row || typeof row !== "object" || Array.isArray(row) ||
+        Object.keys(row).some(key => !ITEM_KEYS.has(key)) ||
         !UUID_RE.test(row.id || "") ||
         typeof row.applicationNo !== "string" || !row.applicationNo.trim() || row.applicationNo.length > 80 ||
-        typeof row.status !== "string" || row.status.length > 32 ||
+        !STATUSES.has(row.status) ||
         !(row.tambonId === null || UUID_RE.test(row.tambonId || "")) ||
-        !(row.submittedAt === null || (typeof row.submittedAt === "string" && row.submittedAt.length <= 40)) ||
-        !(row.createdAt === null || (typeof row.createdAt === "string" && row.createdAt.length <= 40)) ||
+        !(row.submittedAt === null || (typeof row.submittedAt === "string" && row.submittedAt.length <= 40 && Number.isFinite(Date.parse(row.submittedAt)))) ||
+        !(row.createdAt === null || (typeof row.createdAt === "string" && row.createdAt.length <= 40 && Number.isFinite(Date.parse(row.createdAt)))) ||
         seen.has(row.id)) {
       throw new ApplicationNumberSearchIntegrationError("INVALID_SEARCH_RESPONSE");
     }
