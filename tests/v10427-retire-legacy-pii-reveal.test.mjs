@@ -17,6 +17,6 @@ test('legacy officer signature flow is overridden without disabling audited inbo
   const retired = source.lastIndexOf("A.officerSign=()=>toast('การลงลายเซ็นในใบสมัครผ่านหน้าจอเดิมถูกปิดชั่วคราว");
   assert.ok(original >= 0);
   assert.ok(retired > original, 'retirement override must execute after legacy handler');
-  assert.ok(source.includes('auditedApplicationOpenId'));
-  assert.ok(source.includes('auditedApplicationInbox'));
+  assert.ok(source.includes('mountAuditedApplicationsPage'));
+  assert.ok(source.includes('auditedApplicationsRoot'));
 });
