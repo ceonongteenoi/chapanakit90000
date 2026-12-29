@@ -6,7 +6,7 @@ test("audited application page is a read-only UI and uses DOM text nodes", async
   const source = await readFile(new URL("../supabase/functions/_shared/audited-applications-page.mjs", import.meta.url), "utf8");
   assert.match(source, /integration\.list\(/);
   assert.match(source, /integration\.review\(/);
-  assert.match(source, /textContent/);
+  assert.match(source, /textContent/);\n  assert.match(source, /const a = record, p = a\\.applicant;/);
   assert.doesNotMatch(source, /innerHTML|localStorage|sessionStorage|applicant_data|\/rest\/v1\/kv|service_role|sb_secret_/);
   assert.doesNotMatch(source, /async\s+(?:approve|update|delete|submit|write|export|print)\s*\(/i);
   assert.match(source, /ACCESS_DENIED/);
