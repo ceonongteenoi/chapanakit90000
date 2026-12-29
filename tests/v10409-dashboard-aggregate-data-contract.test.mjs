@@ -7,8 +7,11 @@ const listSql = await readFile(new URL("../supabase/migrations/20261228100000_v1
 const doc = await readFile(new URL("../docs/V10409-dashboard-aggregate-data-contract.md", import.meta.url), "utf8");
 
 test("V104.09 pins the canonical application sources and legacy channel mapping", () => {
-  assert.match(source, /v67_applications:'id,legacy_id,application_no,applicant_member_id,applicant_data,tambon_id,status,submitted_at,decided_at,decision_note,created_at,updated_at'/);
-  assert.match(source, /channel:\(a\.applicant_data\|\|\{\}\)\.channel\|\|'paper'/);
+  const projection = source.match(/v67_applications:'([^']+)'/);
+  assert.ok(projection, 'canonical application projection remains explicit');
+  assert.doesNotMatch(projection[1], /applicant_data/);
+  assert.match(source, /channel:'paper'/);
+  assert.match(source, /data:\{prefix:'',first:'',last:'',tambon:'',funds:\[\]\}/);
   assert.match(source, /under_review:'returned',submitted:'pending',cancelled:'withdrawn'/);
   assert.match(listSql, /a\.created_at desc/);
   assert.match(listSql, /a\.tambon_id/);
