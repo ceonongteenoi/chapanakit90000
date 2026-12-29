@@ -1,0 +1,30 @@
+name: V104.25 Retire Legacy Application Archive
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/v10425-retire-legacy-application-archive.test.mjs"
+      - ".github/workflows/v10425-retire-legacy-application-archive.yml"
+  push:
+    branches:
+      - "fix/v10425-retire-legacy-application-archive"
+    paths:
+      - "index.html"
+      - "tests/v10425-retire-legacy-application-archive.test.mjs"
+      - ".github/workflows/v10425-retire-legacy-application-archive.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  legacy-archive-retirement:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10425-retire-legacy-application-archive.test.mjs
+      - run: node --test tests/v10424-audited-inbox-number-search.test.mjs
+      - run: node --test tests/v10423-audited-palette-application-search.test.mjs

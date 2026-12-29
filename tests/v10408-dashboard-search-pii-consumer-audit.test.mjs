@@ -44,8 +44,10 @@ test("V104.17 navigation badge and V104.23 palette use audited aggregate/search 
 });
 
 test("legacy application filter and other readers remain explicitly tracked blockers", () => {
-  assert.match(source, /x\.data&&x\.data\.idc,x\.data&&x\.data\.phone/);
-  assert.match(source, /function aFilter\(/);
+  const legacyFilter = source.slice(source.indexOf("function aFilter(){"), source.indexOf("\nV.v85center=function(){", source.indexOf("function aFilter(){")));
+  assert.match(legacyFilter, /function aFilter\(\)\s*\{\s*return \[\];\s*\}/);
+  assert.ok(!legacyFilter.includes("S.apps") && !legacyFilter.includes(".idc") && !legacyFilter.includes(".phone"));
+  assert.match(source, /A\.appsExport=\(\)=>\{toast\('การส่งออกใบสมัครแบบเดิมถูกปิดไว้/);
   const normalizedDoc = doc.toLowerCase();
   for (const item of [
     "Dashboard KPI", "Dashboard latest applications", "Executive center",
@@ -53,6 +55,7 @@ test("legacy application filter and other readers remain explicitly tracked bloc
     "audited aggregate DTO", "bounded audited application-search endpoint",
     "do not silently fall back to", "canonical application tambon_id",
     "V104.15", "V104.16", "V104.17", "V104.18", "V104.23",
+    "V104.25", "disabled the old queue/archive/table/statistics renderers", "local CSV export actions",
     "not been merged into",
   ]) assert.ok(normalizedDoc.includes(item.toLowerCase()), "missing audit requirement/status: " + item);
 });
