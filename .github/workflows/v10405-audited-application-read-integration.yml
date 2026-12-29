@@ -1,0 +1,35 @@
+name: V104.05 Audited application read integration
+on:
+  push:
+    branches:
+      - "feat/v10405-audited-application-read-integration"
+    paths:
+      - ".github/workflows/v10405-audited-application-read-integration.yml"
+      - "supabase/functions/_shared/application-list-client.mjs"
+      - "supabase/functions/_shared/application-review-client.mjs"
+      - "supabase/functions/_shared/application-read-integration.mjs"
+      - "tests/v10405-application-read-integration.test.mjs"
+  pull_request:
+    paths:
+      - ".github/workflows/v10405-audited-application-read-integration.yml"
+      - "supabase/functions/_shared/application-list-client.mjs"
+      - "supabase/functions/_shared/application-review-client.mjs"
+      - "supabase/functions/_shared/application-read-integration.mjs"
+      - "tests/v10405-application-read-integration.test.mjs"
+permissions:
+  contents: read
+jobs:
+  audited-read-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify V104.05 UI integration adapter
+        run: node --test --test-reporter=spec tests/v10405-application-read-integration.test.mjs
+      - name: Verify V103.99 audited application list client
+        run: node --test --test-reporter=spec tests/v10399-application-list-browser-client.test.mjs
+      - name: Verify V104.02 audited application review client
+        run: node --test --test-reporter=spec tests/v10402-application-review-browser-client.test.mjs
