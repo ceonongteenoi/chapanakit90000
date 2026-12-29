@@ -2796,8 +2796,7 @@ function memberDrawer(id,tab){
   // Historical local application-to-member links are retired; use the audited application inbox when available.
   const tabs=[['info','ข้อมูลส่วนตัว'],['fin','การเงิน'],['cov','ความคุ้มครอง'],['bene','ผู้รับผลประโยชน์'],['log','ประวัติ']];let body='';
   if(ui.dw.tab==='info'){
-    body=(app?'<div class="bn info">'+ic('inbox')+'<div class="grow">มาจากใบสมัคร <b class="mono">'+app.no+'</b> · ช่องทาง '+CH[app.channel]+' · ยื่น '+thD(app.createdAt)+'</div><button class="btn t" data-act="appView" data-id="'+app.id+'">ดูใบสมัครเดิม</button></div>':'')+
-     '<dl class="kv"><dt>รหัสสมาชิก</dt><dd class="mono">'+esc(m.code)+'</dd><dt>เลขบัตร ปชช.</dt><dd class="mono" id="idField">'+mask(m.idc)+' <button class="btn t" data-act="revealId" data-id="'+m.id+'">'+ic('eye')+' เปิดเผย</button></dd>'+
+    body='<dl class="kv"><dt>รหัสสมาชิก</dt><dd class="mono">'+esc(m.code)+'</dd><dt>เลขบัตร ปชช.</dt><dd class="mono" id="idField">'+mask(m.idc)+' <button class="btn t" data-act="revealId" data-id="'+m.id+'">'+ic('eye')+' เปิดเผย</button></dd>'+
      '<dt>ชื่อ-สกุล</dt><dd>'+esc(m.fullname)+'</dd><dt>วันเกิด / อายุ</dt><dd>'+thD(m.dob)+' · '+ageOf(m.dob)+' ปี</dd><dt>เบอร์โทร</dt><dd class="mono">'+esc(m.phone)+'</dd><dt>ภูมิลำเนา</dt><dd>หมู่ '+m.moo+' ตำบล'+esc(m.tambon)+'</dd>'+
      '<dt>ผู้แนะนำ</dt><dd>'+esc(m.agent||'—')+'</dd><dt>วันสมัคร</dt><dd>'+thD(m.appliedAt)+'</dd><dt>เริ่มคุ้มครอง</dt><dd>'+thD(m.coverageStart)+'</dd><dt>สถานะ</dt><dd><span class="pill '+MPILL[m.status]+'">'+m.status+'</span></dd>'+
      '<dt>สมัครคู่สมรส</dt><dd>'+(m.couple?'ใช่':'ไม่ใช่')+'</dd><dt>ยินยอม PDPA</dt><dd>'+(m.consent?'<span class="pill p-ok">ยินยอมแล้ว</span>':'<span class="pill p-bad">ยังไม่ยินยอม</span>')+'</dd><dt>หมายเหตุ</dt><dd>'+esc(m.notes||'—')+'</dd></dl>'+
