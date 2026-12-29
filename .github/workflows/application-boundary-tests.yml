@@ -25,6 +25,7 @@ on:
       - "tests/v10439-exclude-applicants-from-undo-snapshots.test.mjs"
       - "tests/v10440-quarantine-local-applicant-state.test.mjs"
       - "tests/v10441-retire-local-pair-and-relationship-writes.test.mjs"
+      - "tests/v10442-retire-v67-legacy-application-hydration.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -65,3 +66,4 @@ jobs:
           tests/v10439-exclude-applicants-from-undo-snapshots.test.mjs
           tests/v10440-quarantine-local-applicant-state.test.mjs
           tests/v10441-retire-local-pair-and-relationship-writes.test.mjs
+          tests/v10442-retire-v67-legacy-application-hydration.test.mjs
