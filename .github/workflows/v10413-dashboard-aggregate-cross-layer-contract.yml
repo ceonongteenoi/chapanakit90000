@@ -1,0 +1,33 @@
+name: V104.13 Dashboard Aggregate Cross-Layer Contract
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/20261229100000_v10410_audited_dashboard_aggregate_rpc.sql"
+      - "supabase/functions/dashboard-aggregate-v10411/handler.mjs"
+      - "supabase/functions/_shared/dashboard-aggregate-client-v10412.mjs"
+      - "tests/v10413-dashboard-aggregate-cross-layer-contract.test.mjs"
+      - ".github/workflows/v10413-dashboard-aggregate-cross-layer-contract.yml"
+  push:
+    branches:
+      - "test/v10413-dashboard-aggregate-cross-layer-contract"
+    paths:
+      - "supabase/migrations/20261229100000_v10410_audited_dashboard_aggregate_rpc.sql"
+      - "supabase/functions/dashboard-aggregate-v10411/handler.mjs"
+      - "supabase/functions/_shared/dashboard-aggregate-client-v10412.mjs"
+      - "tests/v10413-dashboard-aggregate-cross-layer-contract.test.mjs"
+      - ".github/workflows/v10413-dashboard-aggregate-cross-layer-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10413-dashboard-aggregate-cross-layer-contract.test.mjs
+      - run: node --test tests/v10411-dashboard-aggregate-edge.test.mjs tests/v10412-dashboard-aggregate-browser-client.test.mjs
