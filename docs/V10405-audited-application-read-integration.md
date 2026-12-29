@@ -38,3 +38,5 @@ The current Production loader still selects v67_applications.applicant_data, and
 No SQL migration, Supabase connection, production data, secrets, Auth/RLS/Storage/Vault change, Edge deployment, Preview/Production deployment, merge, or real-user data mutation.
 
 Static source checks strip comments before scanning executable code, avoiding false positives from documentation text.
+
+The request-ID provider is evaluated per operation; invalid IDs fail the request before the API client is invoked.
