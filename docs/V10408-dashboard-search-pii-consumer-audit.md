@@ -60,13 +60,17 @@ Selected consumers have since been migrated in stacked, draft PR candidates:
 | V104.17 (#380) | Applications navigation badge uses submitted + under-review aggregate counts; no local `S.apps` count. | Source-contract checks passed. |
 | V104.18 (#381) | Removed local application number/name/national-ID search from the command palette. | Source-contract checks passed. |
 | V104.19–V104.23 (#382–#386) | Added number-prefix-only audited SQL search, caller-JWT Edge handler, browser client, integration adapter and command-palette integration. Results contain application number/status only and open the audited Applications page. | V104.19 disposable PostgreSQL full migration replay and fixture passed; V104.20–V104.23 synthetic/mock suites passed. No hosted Supabase integration. |
+| V104.24 (#387) | Added application-number prefix search to the audited inbox; result rows show only number/status/date and open details through audited review. | Synthetic DOM tests and V104.21–V104.23 regressions passed. |
 
 All listed PRs remain branch/PR candidates and have not been merged into `main` or deployed. The V104.10/V104.11 aggregate and V104.19/V104.20 search services are not deployed to hosted Supabase; UI widgets therefore fail closed and show unavailable states until separate deployment approval.
 
 ### Remaining blockers
 
-- The legacy `aFilter()` application filter still searches local application JSON, including ID/phone/tambon fields. It requires a bounded, audited server-side list/search migration.
+- V104.25 retired the legacy `aFilter()` local-record path and disabled the old queue/archive/table/statistics renderers and local CSV export actions. The active inbox uses audited list/review APIs and application-number prefix search.
 - `V67Adapter.load()` still selects `v67_applications.applicant_data`; other readers such as legacy drawer, member portal, edit/decision, duplicate checks, undo, print/export and conversion still need individual migration or Production gating.
 - Applicant-name and national-ID search are intentionally unavailable in the new command palette. Do not reintroduce them through local `S.apps`; a future lookup must use encrypted PII and versioned HMAC lookup tokens with explicit purpose/role authorization.
 - The channel chart remains removed until normalized `source_channel` is backfilled and all application writers are updated.
 - No main merge, hosted Supabase migration, Auth/RLS/Vault/secret change, or Preview/Production deployment has occurred.
+
+
+V104.25 (#388) retires the dormant local archive/filter/export code paths. The legacy `aFilter()` returns no records; legacy queue/archive/table/statistics views show a disabled notice; bulk and full application CSV exports fail closed. This does not remove the broad `applicant_data` projection from `V67Adapter.load()` because other consumers still require separate migration or gating.
