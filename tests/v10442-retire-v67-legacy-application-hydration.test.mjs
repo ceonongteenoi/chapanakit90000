@@ -10,7 +10,7 @@ test('V104.42 removes V67 applications from broad adapter reads and counts',()=>
 });
 
 test('V104.42 preserves only an empty legacy compatibility collection',()=>{
-  assert.match(adapter,/apps:\\[\\]/);
+  assert.match(adapter,/apps:\[\]/);
   assert.match(adapter,/app:0/);
 });
 
