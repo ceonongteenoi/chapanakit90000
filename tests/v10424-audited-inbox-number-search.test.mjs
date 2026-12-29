@@ -51,12 +51,11 @@ function setup({ searchResult = { items: [item], limit: 20 } } = {}) {
 test("audited inbox searches application-number prefixes and renders only minimal fields", async () => {
   const ctx = setup();
   try {
-    await mountAuditedApplicationsPage(ctx.root, ctx);
+    const api = await mountAuditedApplicationsPage(ctx.root, ctx);
     const input = ctx.root.find(el => el.attributes["aria-label"] === "ค้นหาเลขที่ใบสมัคร");
     assert.ok(input);
     input.value = "V10419-";
-    const searchButton = ctx.root.find(el => el.textContent === "ค้นหาเลขที่ใบสมัคร");
-    await searchButton.fire("click");
+    await api.search();
     assert.deepEqual(ctx.calls.search, [{ query: "V10419-", limit: 20 }]);
     const text = ctx.root.all(() => true).map(el => el.textContent).join("|");
     assert.ok(text.includes("V10419-TEST-001"));
@@ -109,10 +108,10 @@ test("search failure is fail-closed and never calls the local list fallback", as
 test("search response is shown as number/status/date only and detail opens through audited review", async () => {
   const ctx = setup();
   try {
-    await mountAuditedApplicationsPage(ctx.root, ctx);
+    const api = await mountAuditedApplicationsPage(ctx.root, ctx);
     const input = ctx.root.find(el => el.attributes["aria-label"] === "ค้นหาเลขที่ใบสมัคร");
     input.value = "V10419";
-    await ctx.root.find(el => el.textContent === "ค้นหาเลขที่ใบสมัคร").fire("click");
+    await api.search();
     const detailButton = ctx.root.find(el => el.textContent === "ดูรายละเอียด");
     assert.ok(detailButton);
     await detailButton.fire("click");
