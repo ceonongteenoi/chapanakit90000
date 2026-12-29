@@ -28,7 +28,7 @@ test("login statistics do not reveal an application ID suffix or auto-fill track
   assert.ok(stats.includes("S.members.length"));
   assert.ok(!stats.includes("S.apps"));
   assert.ok(!stats.includes(".idc"));
-  assert.ok(!stats.includes("data-l4"));
+  assert.ok(!stats.includes("a.data.idc") && !stats.includes("slice(-4)"));
   assert.ok(stats.includes("ระบบติดตามใบสมัครกำลังปรับปรุง"));
 });
 
