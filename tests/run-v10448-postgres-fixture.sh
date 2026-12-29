@@ -21,6 +21,7 @@ done
 docker exec "$container" pg_isready -U v10448_test -d v10448_test >/dev/null
 
 docker exec -i "$container" psql -v ON_ERROR_STOP=1 -U v10448_test -d v10448_test < tests/postgres/v10448-atomic-submit-fixture.sql
+docker exec -i "$container" psql -v ON_ERROR_STOP=1 -U v10448_test -d v10448_test < tests/postgres/v10449-signed-envelope-atomic-gate.sql
 
 # Two independent sessions race on the same synthetic identity + fund.
 actor="11111111-1111-4111-8111-111111111111"
