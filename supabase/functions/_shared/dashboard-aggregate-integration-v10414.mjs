@@ -6,6 +6,13 @@ const COUNT_KEYS = [
   "totalCount", "monthlyCount", "submittedCount", "underReviewCount",
   "approvedCount", "rejectedCount", "cancelledCount", "draftCount", "unassignedCount",
 ];
+const ROOT_KEYS = new Set([
+  "monthStart", "timezone", ...COUNT_KEYS, "byTambon",
+]);
+const TAMBON_KEYS = new Set([
+  "tambonId", "tambonName", "totalCount", "submittedCount",
+  "underReviewCount", "approvedCount", "rejectedCount", "cancelledCount", "draftCount",
+]);
 
 export class DashboardAggregateIntegrationError extends Error {
   constructor(code) {
@@ -23,6 +30,7 @@ function defaultRequestId() {
 
 function freezeAggregate(value) {
   if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).some(key => !ROOT_KEYS.has(key)) ||
       typeof value.monthStart !== "string" || !MONTH_RE.test(value.monthStart) ||
       typeof value.timezone !== "string" || !value.timezone.trim() || value.timezone.length > 64 ||
       COUNT_KEYS.some(key => !Number.isSafeInteger(value[key]) || value[key] < 0 || value[key] > 1000000000) ||
@@ -33,6 +41,7 @@ function freezeAggregate(value) {
   const seen = new Set();
   const byTambon = value.byTambon.map(item => {
     if (!item || typeof item !== "object" || Array.isArray(item) ||
+        Object.keys(item).some(key => !TAMBON_KEYS.has(key)) ||
         !UUID_RE.test(item.tambonId || "") ||
         typeof item.tambonName !== "string" || !item.tambonName.trim() || item.tambonName.length > 120 ||
         COUNT_KEYS.filter(key => key !== "monthlyCount" && key !== "unassignedCount")
