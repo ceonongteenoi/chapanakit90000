@@ -1,0 +1,31 @@
+name: V104.22 Application Number Search Integration Adapter
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/_shared/application-number-search-integration-v10422.mjs"
+      - "supabase/functions/_shared/application-number-search-client-v10421.mjs"
+      - "tests/v10422-application-number-search-integration.test.mjs"
+      - ".github/workflows/v10422-application-number-search-integration.yml"
+  push:
+    branches:
+      - "feat/v10422-application-number-search-integration"
+    paths:
+      - "supabase/functions/_shared/application-number-search-integration-v10422.mjs"
+      - "supabase/functions/_shared/application-number-search-client-v10421.mjs"
+      - "tests/v10422-application-number-search-integration.test.mjs"
+      - ".github/workflows/v10422-application-number-search-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  integration-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10422-application-number-search-integration.test.mjs
+      - run: node --test tests/v10421-application-number-search-browser-client.test.mjs
