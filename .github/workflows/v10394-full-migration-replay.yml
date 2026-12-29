@@ -5,12 +5,15 @@ on:
     branches:
       - "feat/v10400-audited-application-review-rpc"
       - "feat/v10410-audited-dashboard-aggregate-rpc"
+      - "feat/v10419-audited-application-number-search-rpc"
     paths:
       - ".github/workflows/v10394-full-migration-replay.yml"
       - "scripts/ci/v10394-full-migration-replay.sh"
       - "tests/postgres/v10400-audited-application-review.sql"
       - "tests/postgres/v10410-audited-dashboard-aggregate.sql"
+      - "tests/postgres/v10419-audited-application-number-search.sql"
       - "tests/postgres/v10410-audited-dashboard-aggregate.sql"
+      - "tests/postgres/v10419-audited-application-number-search.sql"
       - "supabase/migrations/**"
   pull_request:
     paths:
@@ -22,6 +25,7 @@ on:
       - "tests/postgres/v10400-audited-application-review.sql"
       - "docs/V10395-canonical-application-read-rls.md"
       - "docs/V10400-audited-application-review-rpc.md"
+      - "docs/V10419-audited-application-number-search-rpc.md"
       - "supabase/migrations/**"
   workflow_dispatch:
 
