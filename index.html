@@ -4813,10 +4813,10 @@ const V67Adapter = (() => {
 async function v67LoadIntoState(){const next=await V67Adapter.load();S=next;reindex();return S;}
 async function loadLegacyKvReadOnly(profile){
   if(!profile||profile.role!=='admin')throw new Error('การอ่านคลังข้อมูลเดิมอนุญาตเฉพาะ Admin ที่ยืนยันโปรไฟล์แล้ว');
-  const rows=await sbf('/rest/v1/kv?select=key,data&key=not.like.b:*&order=key.asc');
+  const rows=await sbf('/rest/v1/kv?select=key,data&key=not.like.b:*&key=neq.apps&order=key.asc');
   if(!Array.isArray(rows)||!rows.length)throw new Error('ไม่พบข้อมูลในคลังเดิม จึงไม่แสดงข้อมูลว่างแทนข้อมูลจริง');
-  const allowed=new Set(['settings','funds','members','apps','pays','exps','claims','levies','audit','notes','views','counters']);
-  const arrayKeys=new Set(['funds','members','apps','pays','exps','claims','levies','audit','notes','views']);
+  const allowed=new Set(['settings','funds','members','pays','exps','claims','levies','audit','notes','views','counters']);
+  const arrayKeys=new Set(['funds','members','pays','exps','claims','levies','audit','notes','views']);
   const next=emptyProductionState(),seen=new Set();
   for(const row of rows){
     const key=String(row&&row.key||'');
@@ -4828,7 +4828,7 @@ async function loadLegacyKvReadOnly(profile){
     if(Array.isArray(value)&&value.length>20000)throw new Error('ข้อมูล '+key+' เกินขอบเขตที่อนุญาต');
     next[key]=value;
   }
-  for(const key of ['funds','members','apps'])if(!seen.has(key))throw new Error('คลังข้อมูลเดิมขาดหมวด '+key+' จึงไม่แสดงข้อมูลบางส่วน');
+  for(const key of ['funds','members'])if(!seen.has(key))throw new Error('คลังข้อมูลเดิมขาดหมวด '+key+' จึงไม่แสดงข้อมูลบางส่วน');
   defaults(next);
   next._legacyKvReadOnly=true;
   return next;
