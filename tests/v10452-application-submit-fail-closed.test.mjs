@@ -21,6 +21,6 @@ test("V104.52 removes the legacy RPC and Supabase client from the Edge Function"
 
 test("V104.52 preserves safe preflight, method handling, and no-store response", () => {
   assert.match(edge, /status: 204/);
-  assert.match(edge, /reply\\(405,/);
+  assert.match(edge, /reply\(405,/);
   assert.match(edge, /"Cache-Control": "no-store"/);
 });
