@@ -72,6 +72,9 @@ test("rejects malformed or expanded result DTOs", async () => {
     { ...sample, limit: 9 },
     { ...sample, items: [{ ...sample.items[0], applicantName: "Private" }] },
     { ...sample, items: [{ ...sample.items[0], id: "bad" }] },
+    { ...sample, items: [{ ...sample.items[0], status: "unknown" }] },
+    { ...sample, items: [{ ...sample.items[0], createdAt: "not-a-date" }] },
+    { ...sample, extra: "unexpected" },
     { ...sample, items: [sample.items[0], sample.items[0]] },
     { ...sample, items: Array(11).fill(sample.items[0]) },
   ];
