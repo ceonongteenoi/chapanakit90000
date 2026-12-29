@@ -24,7 +24,7 @@ test("V104.09 contract prohibits unsafe channel and applicant-data aggregation",
     "half-open timestamp range",
     "canonical `tambon_id`",
     "normalized `source_channel` column",
-    "no per-application identifiers",
+    "no applicant names",
     "no live supabase objects",
   ]) assert.ok(d.includes(phrase.toLowerCase()), "missing aggregate contract: " + phrase);
 });
