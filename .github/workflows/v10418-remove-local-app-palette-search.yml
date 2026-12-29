@@ -1,0 +1,29 @@
+name: V104.18 Remove Local Application Palette Search
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/v10418-remove-local-app-palette-search.test.mjs"
+      - ".github/workflows/v10418-remove-local-app-palette-search.yml"
+  push:
+    branches:
+      - "fix/v10418-remove-local-app-palette-search"
+    paths:
+      - "index.html"
+      - "tests/v10418-remove-local-app-palette-search.test.mjs"
+      - ".github/workflows/v10418-remove-local-app-palette-search.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  palette-search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10418-remove-local-app-palette-search.test.mjs
+      - run: node --test tests/v10417-audited-application-nav-badge.test.mjs tests/v10416-executive-aggregate-tambon-ui.test.mjs
