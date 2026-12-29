@@ -1939,7 +1939,7 @@ function reindex(){IDX.m=new Map(S.members.map(x=>[x.id,x]));IDX.a=new Map(S.app
 const mName=id=>{const m=IDX.m.get(id);return m?m.fullname:'(ไม่ระบุสมาชิก)'};
 const who=a=>a.data.prefix+a.data.first+' '+a.data.last;
 function audit(action,target,detail){const prev=S.audit.length?S.audit[S.audit.length-1].hash:'GENESIS',at=isoNow(),actor=sess?(sess.username||('สมาชิก:'+(sess.memberId||''))):'system',role=sess?sess.role:'system';S.audit.push({id:uid('a'),at,actor,role,action,target,detail,prev,hash:H(prev+at+actor+action+target+detail)});if(S.audit.length>4000)S.audit=S.audit.slice(-4000)}
-function undoPush(label){undoStack.push({label,d:clone({members:S.members,apps:S.apps,pays:S.pays,exps:S.exps,claims:S.claims,levies:S.levies,funds:S.funds,users:S.users,settings:S.settings,notes:S.notes,views:S.views})});if(undoStack.length>5)undoStack.shift()}
+function undoPush(label){undoStack.push({label,d:clone({members:S.members,pays:S.pays,exps:S.exps,claims:S.claims,levies:S.levies,funds:S.funds,users:S.users,settings:S.settings,notes:S.notes,views:S.views})});if(undoStack.length>5)undoStack.shift()}
 function undo(){const u=undoStack.pop();if(!u){toast('ไม่มีรายการให้เลิกทำ','warn');return}Object.assign(S,u.d);reindex();audit('undo','ระบบ','เลิกทำ: '+u.label);save();render();toast('เลิกทำแล้ว: '+u.label,'ok')}
 function note(to,text,page){S.notes.unshift({id:uid('n'),to,text,at:isoNow(),read:false,page});if(S.notes.length>150)S.notes.pop()}
 const COLLECTION_ONLY_FUND_IDS=new Set(['F5']);
