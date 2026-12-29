@@ -16,6 +16,8 @@ on:
       - "tests/v10431-no-broad-applicant-data-hydration.test.mjs"
       - "tests/v10432-exclude-legacy-kv-applicant-pii.test.mjs"
       - "tests/v10433-exclude-apps-from-legacy-kv-sync.test.mjs"
+      - "docs/V104.34-LEGACY-APPLICANT-CONSUMER-INVENTORY.md"
+      - "tests/v10434-legacy-applicant-consumer-inventory.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -48,3 +50,4 @@ jobs:
           tests/v10431-no-broad-applicant-data-hydration.test.mjs
           tests/v10432-exclude-legacy-kv-applicant-pii.test.mjs
           tests/v10433-exclude-apps-from-legacy-kv-sync.test.mjs
+          tests/v10434-legacy-applicant-consumer-inventory.test.mjs
