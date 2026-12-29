@@ -10,6 +10,7 @@ on:
       - "tests/v10095-browser-pii-persistence-inventory.test.mjs"
       - "tests/v10096-application-read-boundary.test.mjs"
       - "tests/v10427-retire-legacy-pii-reveal.test.mjs"
+      - "tests/v10428-retire-local-application-decisions.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -36,3 +37,4 @@ jobs:
           tests/v10095-browser-pii-persistence-inventory.test.mjs
           tests/v10096-application-read-boundary.test.mjs
           tests/v10427-retire-legacy-pii-reveal.test.mjs
+          tests/v10428-retire-local-application-decisions.test.mjs
