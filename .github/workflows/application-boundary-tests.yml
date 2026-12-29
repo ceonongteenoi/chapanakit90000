@@ -12,6 +12,7 @@ on:
       - "tests/v10427-retire-legacy-pii-reveal.test.mjs"
       - "tests/v10428-retire-local-application-decisions.test.mjs"
       - "tests/v10429-retire-legacy-local-application-lifecycle.test.mjs"
+      - "tests/v10430-retire-local-application-document-viewers.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -40,3 +41,4 @@ jobs:
           tests/v10427-retire-legacy-pii-reveal.test.mjs
           tests/v10428-retire-local-application-decisions.test.mjs
           tests/v10429-retire-legacy-local-application-lifecycle.test.mjs
+          tests/v10430-retire-local-application-document-viewers.test.mjs
