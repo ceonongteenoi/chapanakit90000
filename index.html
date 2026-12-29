@@ -6994,6 +6994,15 @@ if(!NAV.some(n=>n.p==='finControl')){
 // The audited application inbox remains the supported read-only entry point.
 A.appReveal=()=>toast('การเปิดเผยข้อมูลส่วนบุคคลแบบเดิมถูกปิดแล้ว กรุณาใช้ช่องทางอ่านข้อมูลที่ผ่านการตรวจสอบสิทธิ์และ Audit','warn');
 A.officerSign=()=>toast('การลงลายเซ็นในใบสมัครผ่านหน้าจอเดิมถูกปิดชั่วคราว รอเชื่อมต่อบริการจัดเก็บเอกสารและลายเซ็นที่ตรวจสอบสิทธิ์แล้ว','warn');
+
+// V104.28 — legacy local application decisions and edits are retired.
+// These handlers mutate browser-local application state and are not an authorized decision API.
+const legacyDecisionDisabled=()=>toast('การอนุมัติ ปฏิเสธ ส่งกลับ หรือแก้ไขผ่านระบบใบสมัครเดิมถูกปิดไว้ เพื่อป้องกันการบันทึกผลเฉพาะในเครื่อง กรุณารอช่องทางดำเนินการที่ตรวจสอบสิทธิ์และบันทึก Audit บนเซิร์ฟเวอร์','warn');
+A.appApprove=legacyDecisionDisabled;
+A.appReject=legacyDecisionDisabled;
+A.appReturn=legacyDecisionDisabled;
+A.appEdit=legacyDecisionDisabled;
+A.apBulkApprove=legacyDecisionDisabled;
 </script>
 
 </body>
