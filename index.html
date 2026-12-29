@@ -2793,7 +2793,7 @@ function mBulk(){const n=ui.m.sel.size,b=$('#mBulk');if(!b)return;
 function memberDrawer(id,tab){
   const m=IDX.m.get(id);if(!m)return;ui.dw={t:'m',id,tab:tab||'info'};
   const fi=fin(m),mo=months(m.coverageStart,iso(NOW)),left=Math.max(0,S.settings.wait-mo);
-  const app=m.appId?IDX.a.get(m.appId):S.apps.find(a=>a.decision&&a.decision.memberId===m.id);
+  // Historical local application-to-member links are retired; use the audited application inbox when available.
   const tabs=[['info','ข้อมูลส่วนตัว'],['fin','การเงิน'],['cov','ความคุ้มครอง'],['bene','ผู้รับผลประโยชน์'],['log','ประวัติ']];let body='';
   if(ui.dw.tab==='info'){
     body=(app?'<div class="bn info">'+ic('inbox')+'<div class="grow">มาจากใบสมัคร <b class="mono">'+app.no+'</b> · ช่องทาง '+CH[app.channel]+' · ยื่น '+thD(app.createdAt)+'</div><button class="btn t" data-act="appView" data-id="'+app.id+'">ดูใบสมัครเดิม</button></div>':'')+
@@ -3129,7 +3129,7 @@ V.gap=function(){
 V.portal=function(){
   const m=sess&&sess.memberId?IDX.m.get(sess.memberId):null;if(!m)return '<div class="empty">ไม่พบข้อมูลสมาชิก</div>';
   const fi=fin(m),mo=months(m.coverageStart,iso(NOW)),left=Math.max(0,S.settings.wait-mo),ev=evaluate(m,iso(NOW),'general');
-  const cl=IDX.cm.get(m.id)||[],app=m.appId?IDX.a.get(m.appId):S.apps.find(a=>a.decision&&a.decision.memberId===m.id);
+  const cl=IDX.cm.get(m.id)||[];
   const nt=S.notes.filter(n=>n.to==='m:'+m.id||n.to==='all');
   const tabs=[['overview','บัตรและสิทธิ'],['pay','ประวัติการชำระ'],['bene','ผู้รับผลประโยชน์'],['app','ใบสมัครของฉัน'],['notice','ประกาศ']];let body='';
   if(ui.pt==='overview'){const we=new Date(m.coverageStart);we.setMonth(we.getMonth()+S.settings.wait);
@@ -3152,10 +3152,7 @@ V.portal=function(){
   } else if(ui.pt==='bene'){
     body=m.beneficiaries.map((b,i)=>'<div class="sect"><h4>ลำดับ '+(i+1)+'</h4><dl class="kv"><dt>ชื่อ</dt><dd>'+esc(((b.prefix||'')+' '+(b.name||'')).trim())+'</dd><dt>ความสัมพันธ์</dt><dd>'+esc(b.rel)+'</dd><dt>เลขบัตร</dt><dd class="mono fa">'+mask(b.idc)+'</dd><dt>เบอร์โทร</dt><dd class="mono">'+esc(b.phone||'—')+'</dd></dl></div>').join('')+'<p class="sm fa">หากต้องการเปลี่ยนผู้รับผลประโยชน์ โปรดติดต่อเจ้าหน้าที่ทะเบียนพร้อมเอกสารยืนยันตัวตน</p>';
   } else if(ui.pt==='app'){
-    if(!app)body='<div class="empty">'+ic('inbox')+'<div>ไม่พบใบสมัครที่เชื่อมโยงกับท่าน (อาจสมัครก่อนมีระบบ)</div></div>';
-    else{const src=cardSrc(app);body='<div class="grid g2"><div class="card an"><div class="ch">'+ic('inbox')+'<h3 class="mono">'+app.no+'</h3><div class="acts">'+aPill(app.status)+'</div></div>'+
-      '<dl class="kv sm"><dt>ยื่นเมื่อ</dt><dd>'+thT(app.createdAt)+'</dd><dt>ช่องทาง</dt><dd>'+CH[app.channel]+'</dd><dt>ผู้รับเรื่อง</dt><dd>'+esc(app.officer||'—')+'</dd><dt>ผลพิจารณา</dt><dd>'+esc(app.decision?app.decision.reason:'—')+'</dd></dl>'+
-      '<button class="btn s" style="margin-top:10px" data-act="appPrint" data-id="'+app.id+'">'+ic('print')+' พิมพ์สำเนาใบสมัคร</button></div>'+(src?'<div class="card an"><div class="ch">'+ic('card')+'<h3>รูปบัตรที่ใช้สมัคร</h3></div><img class="idimg" src="'+src+'" alt=""></div>':'')+'</div>'}
+    body='<div class="bn warn"><div><b>ประวัติใบสมัครยังไม่พร้อมให้แสดง</b><br>ระบบยกเลิกการอ่านใบสมัครจากข้อมูลในเบราว์เซอร์เพื่อป้องกันการเปิดเผยข้อมูลส่วนบุคคล การดูสถานะและเอกสารใบสมัครต้องผ่านบริการ Supabase ที่ตรวจสิทธิ์และบันทึก Audit ซึ่งยังไม่ได้เปิดใช้งาน</div></div>';
   } else body=nt.length?nt.map(n=>'<div class="sect"><div class="row"><span class="pill p-info">แจ้ง</span><span class="grow">'+esc(n.text)+'</span><span class="xs fa">'+thT(n.at)+'</span></div></div>').join(''):'<div class="empty">'+ic('bell')+'<div>ยังไม่มีประกาศถึงท่าน</div></div>';
   return head('พอร์ทัลสมาชิก · '+m.fullname,'ข้อมูลของท่านถูกปิดบังตาม PDPA','<button class="btn s" data-act="memberCard" data-id="'+m.id+'">'+ic('card')+' พิมพ์บัตรสมาชิก</button>')+
    '<div class="tabs" style="max-width:720px;margin-bottom:13px">'+tabs.map(t=>'<button class="'+(ui.pt===t[0]?'on':'')+'" data-act="pTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+body};
