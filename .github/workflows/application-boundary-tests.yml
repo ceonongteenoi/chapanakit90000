@@ -29,6 +29,7 @@ on:
       - "tests/v10443-retire-local-applicant-summary-search.test.mjs"
       - "tests/v10444-retire-local-application-intake-writes.test.mjs"
       - "tests/v10445-application-write-readiness.test.mjs"
+      - "tests/v10446-secure-application-submit-contract.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -73,3 +74,4 @@ jobs:
           tests/v10443-retire-local-applicant-summary-search.test.mjs
           tests/v10444-retire-local-application-intake-writes.test.mjs
           tests/v10445-application-write-readiness.test.mjs
+          tests/v10446-secure-application-submit-contract.test.mjs
