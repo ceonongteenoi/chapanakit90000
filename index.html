@@ -1830,34 +1830,9 @@ function seed(){
       addPay(m,'due',100,date,'F1',String(y));
     }});
   for(let i=0;i<5;i++){const d=new Date(Y,ri(0,MO),ri(1,28));addPay(null,'donation',ri(1,5)*1000,iso(d>NOW?NOW:d),pk(['F1','F2','F3']))}
-  const mkApp=(data,ch,st,created,extra)=>{
-    s.counters.app++;
-    const a=Object.assign({id:uid('ap'),no:'APP-'+(new Date(created).getFullYear()+543)+'-'+pad(s.counters.app,4),createdAt:created+'T09:30:00',updatedAt:created+'T09:30:00',channel:ch,status:st,data,
-      card:['scan','camera','upload','demo'].includes(ch)?{source:ch,dataUrl:null,generated:true,at:created+'T09:28:00',keep:false}:null,docs:[],sig:{applicant:null,officer:null,at:null},screen:null,versions:[],prevId:null,officer:pk(['อนุชา บุญช่วย','สมชาย ใจซื่อ']),
-      timeline:[{at:created+'T09:30:00',by:'อนุชา บุญช่วย',act:'รับใบสมัคร',note:'ช่องทาง: '+CH[ch]}],decision:null},extra||{});
-    if(a.card)a.docs.push({id:uid('d'),kind:'card',name:'id-card-'+a.no+'.jpg',type:'image/jpeg',size:78000,dataUrl:null,generated:true,at:created+'T09:28:00'});
-    if(st!=='draft')a.docs.push({id:uid('d'),kind:'house',name:'house-'+a.no+'.jpg',type:'image/jpeg',size:64000,dataUrl:null,generated:true,at:created+'T09:29:00'});
-    s.apps.push(a);return a};
-  [0,1,2,4,5,6,7,8,11,13].forEach((mi,k)=>{
-    const m=s.members[mi],ch=['scan','reader','paper','online','upload','camera','reader','paper','scan','online'][k];
-    const a=mkApp(dataOf(m),ch,'approved',m.appliedAt);
-    a.decision={by:'สมชาย ใจซื่อ',at:m.coverageStart+'T10:00:00',reason:'ผ่านเกณฑ์ตามข้อบังคับ หมวด 3',memberId:m.id};
-    a.sig.at=m.appliedAt+'T09:35:00';a.timeline.push({at:m.coverageStart+'T10:00:00',by:'สมชาย ใจซื่อ',act:'อนุมัติเป็นสมาชิก',note:'รหัสสมาชิก '+m.code});m.appId=a.id});
-  const pend=[['นาย','สมหวัง','บุญส่ง',34],['นางสาว','ลำพึง','แสงดาว',27],['นาย','คำพอง','ใจซื่อ',52],['นาง','ทองอิน','ดอนไพร',61],['นาย','วิรัตน์','บุญมา',45],['นางสาว','บัวผัน','รักไทย',23],['นาย','เจริญ','มั่นหมาย',68],['นาง','สายทอง','โคตรศรี',39],['นาย','ประเสริฐ','ดวงดี',30]];
-  pend.forEach((p,k)=>{
-    const age=p[3],data={idc:newId(),prefix:p[0],first:p[1],last:p[2],dob:(Y-age)+'-'+pad(ri(1,12),2)+'-'+pad(ri(1,28),2),phone:'08'+pad(ri(0,99999999),8),tambon:TAMBON[k%4],moo:ri(1,12),addr:'',agent:'สมัครหน้างาน',funds:['F1'],health:k===3?{'โรคหัวใจ':true}:(k===6?{'ติดเตียง':true}:{}),couple:k%3===0,consent:true,notes:'',beneficiaries:[{name:pk(FF)+' '+p[2],rel:'บุตร',phone:'09'+pad(ri(0,99999999),8),idc:newId(),age:ri(20,45)}],fee:{amount:500,paid:k%4!==0,date:dAgo(ri(0,20)),method:'เงินสด'}};
-    mkApp(data,['camera','upload','reader','paste','scan','online','demo','scan','paper'][k],'pending',dAgo(ri(0,22)))});
-  const rej=mkApp({idc:newId(),prefix:'นาง',first:'พิสมัย',last:'สุวรรณ',dob:(Y-58)+'-04-12',phone:'0812345678',tambon:'ป่าแฝก',moo:5,addr:'',agent:'อสม.',funds:['F1'],health:{'โรคมะเร็ง':true},couple:false,consent:true,notes:'',beneficiaries:[{name:'วิไล สุวรรณ',rel:'บุตร',phone:'',idc:'',age:30}],fee:{amount:500,paid:false,date:'',method:'เงินสด'}},'scan','rejected',dAgo(48));
-  rej.decision={by:'สมชาย ใจซื่อ',at:dAgo(45)+'T14:00:00',reason:'ตรวจพบโรคต้องห้ามตามข้อบังคับ หมวด 3 ข้อ 7 (โรคมะเร็ง)',memberId:null};
-  rej.timeline.push({at:dAgo(45)+'T14:00:00',by:'สมชาย ใจซื่อ',act:'ปฏิเสธใบสมัคร',note:rej.decision.reason});
-  const ret=mkApp({idc:newId(),prefix:'นาย',first:'ไสว',last:'พุ่มทอง',dob:(Y-47)+'-08-03',phone:'0898765432',tambon:'ดอนตาล',moo:2,addr:'',agent:'ผู้ใหญ่บ้าน',funds:['F1'],health:{},couple:false,consent:true,notes:'รอเอกสารเพิ่ม',beneficiaries:[{name:'',rel:'บุตร',phone:'',idc:'',age:''}],fee:{amount:500,paid:false,date:'',method:'เงินสด'}},'upload','returned',dAgo(12));
-  ret.decision={by:'อนุชา บุญช่วย',at:dAgo(10)+'T11:00:00',reason:'ขาดสำเนาทะเบียนบ้านและยังไม่ระบุผู้รับผลประโยชน์',memberId:null};
-  ret.timeline.push({at:dAgo(10)+'T11:00:00',by:'อนุชา บุญช่วย',act:'ส่งกลับให้แก้ไข',note:ret.decision.reason});
-  mkApp({idc:newId(),prefix:'นางสาว',first:'นงคราญ',last:'นามวงศ์',dob:(Y-29)+'-02-19',phone:'0877778888',tambon:'หนองบัว',moo:9,addr:'',agent:'สมัครออนไลน์',funds:['F1'],health:{},couple:false,consent:false,notes:'กรอกค้างไว้',beneficiaries:[{name:'',rel:'บุตร',phone:'',idc:'',age:''}],fee:{amount:500,paid:false,date:'',method:'พร้อมเพย์'}},'online','draft',dAgo(3));
-  mkApp({idc:newId(),prefix:'นาย',first:'ทองใบ',last:'อินทร์แก้ว',dob:(Y-55)+'-11-05',phone:'0866665555',tambon:'บ้านเหล่า',moo:1,addr:'',agent:'กรรมการตำบล',funds:['F1'],health:{},couple:true,consent:true,notes:'',beneficiaries:[{name:'สมศรี อินทร์แก้ว',rel:'คู่สมรส',phone:'',idc:'',age:52}],fee:{amount:500,paid:false,date:'',method:'เงินสด'}},'paper','draft',dAgo(6));
-  const wd=mkApp({idc:newId(),prefix:'นาง',first:'สำอาง',last:'จันทร์เพ็ง',dob:(Y-63)+'-06-21',phone:'0855554444',tambon:'ป่าแฝก',moo:7,addr:'',agent:'อสม.',funds:['F1'],health:{},couple:false,consent:true,notes:'',beneficiaries:[{name:'บุญมี จันทร์เพ็ง',rel:'บุตร',phone:'',idc:'',age:35}],fee:{amount:500,paid:false,date:'',method:'เงินสด'}},'scan','withdrawn',dAgo(30));
-  wd.timeline.push({at:dAgo(28)+'T10:00:00',by:'อนุชา บุญช่วย',act:'ถอนใบสมัคร',note:'ผู้สมัครแจ้งขอถอน (ย้ายภูมิลำเนา)'});
-  const dIdx=[3,21,44,67,88,102,133,160,190,215,240,270],dSt=['paid','paid','paid','approved','verified','verified','submitted','submitted','submitted','submitted','rejected','rejected'];
+  // V104.40: local applicant demo fixtures are retired; the audited server inbox is the only supported application source.
+  s.apps=[];s.counters.app=0;
+   const dIdx=[3,21,44,67,88,102,133,160,190,215,240,270],dSt=['paid','paid','paid','approved','verified','verified','submitted','submitted','submitted','submitted','rejected','rejected'];
   dIdx.forEach((mi,k)=>{
     const m=s.members[mi],dn=[12,60,140,20,9,26,4,7,15,31,90,180][k],dd=dAgo(dn);m.status='เสียชีวิต';m.deathDate=dd;
     const cause=['general','critical','accident','general','general','critical','general','infect','general','critical','suicide','critical'][k];
@@ -1877,9 +1852,9 @@ function seed(){
     if(c.status==='rejected'){c.rejectReason=k===10?'ฆ่าตัวตายภายในระยะยกเว้นตามข้อบังคับ':'เสียชีวิตก่อนพ้นระยะรอคอย 24 เดือน — คืนเงินสมทบ';c.timeline.push({at:dAgo(Math.max(1,dn-8))+'T15:00:00',by:'สมชาย ใจซื่อ',act:'ปฏิเสธการจ่าย',note:c.rejectReason})}
     s.claims.push(c)});
   for(let i=0;i<8;i++){const d=new Date(Y,ri(0,MO),ri(1,28));s.counters.expense++;s.exps.push({id:uid('e'),no:'EX'+(Y+543)+'-'+pad(s.counters.expense,5),fundId:pk(['F1','F2','F3']),type:'admin',amount:ri(3,25)*100,date:iso(d>NOW?NOW:d),payee:pk(['ร้านถ่ายเอกสาร','การไฟฟ้า','ค่าเดินทางกรรมการ']),claimId:null,note:'',voided:false,by:'money01',at:isoNow()})}
-  s.notes=[{id:uid('n'),to:'admin',text:'มีใบสมัครรอพิจารณา 9 รายการ และเคลมรออนุมัติ 1 รายการ',at:isoNow(),read:false,page:'applications'},
+  s.notes=[{id:uid('n'),to:'admin',text:'มีรายการเคลมรออนุมัติ 1 รายการ',at:isoNow(),read:false,page:'applications'},
    {id:uid('n'),to:'treasurer',text:'สมาชิกค้างค่าบำรุงปีปัจจุบันจำนวนมาก — ควรส่งหนังสือทวงถาม',at:isoNow(),read:false,page:'finance'},
-   {id:uid('n'),to:'registrar',text:'ใบสมัครส่งกลับแก้ไข 1 รายการ และฉบับร่างค้าง 2 รายการ',at:isoNow(),read:false,page:'applications'}];
+   {id:uid('n'),to:'registrar',text:'โปรดตรวจสอบรายการค้างและข้อมูลสมาชิกในระบบ',at:isoNow(),read:false,page:'applications'}];
   let prev='GENESIS';const push=(at,actor,role,action,target,detail)=>{const h=H(prev+at+actor+action+target+detail);s.audit.push({id:uid('a'),at,actor,role,action,target,detail,prev,hash:h});prev=h};
   push(dAgo(20)+'T08:00:00','system','admin','system.seed','ฐานข้อมูล','เริ่มต้นข้อมูลสาธิต '+s.members.length+' สมาชิก · '+s.apps.length+' ใบสมัคร');
   s.apps.slice(10,16).forEach(a=>push(a.createdAt,'usa123','registrar','app.create',a.no,'รับใบสมัครช่องทาง '+CH[a.channel]));
@@ -1917,17 +1892,18 @@ function load(){
           return{S:emptyProductionState(),migrated:false,productionBlocked:true,reason:knownDemo?'demo-seed':'unverified-browser-state'};
         }
         const old=s.version;
-        if(s.applications&&!s.apps){s.apps=s.applications;delete s.applications}
         if(s.payments&&!s.pays){s.pays=s.payments;delete s.payments}
         if(s.expenses&&!s.exps){s.exps=s.expenses;delete s.expenses}
         if(s.notifications&&!s.notes){s.notes=s.notifications;delete s.notifications}
         if(s.savedViews&&!s.views){s.views=s.savedViews;delete s.savedViews}
         if(s.settings){const o=s.settings;s.settings.payout=o.payout??o.payoutBase;s.settings.entry=o.entry??o.entryFee;s.settings.due=o.due??o.annualDue;s.settings.levy=o.levy??o.levyPerDeath;s.settings.wait=o.wait??o.waitingMonths;s.settings.idle=o.idle??o.sessionMinutes;s.settings.closed=o.closed??o.closedThrough;s.settings.sub=o.sub??o.orgSub}
-        if(s.apps)s.apps.forEach(a=>{if(a.signature&&!a.sig){a.sig=a.signature;delete a.signature}if(a.screening&&!a.screen){a.screen=a.screening;delete a.screening}});
+        // V104.40: quarantine all browser-local applicant payloads; do not hydrate historical app records.
+        s.apps=[];delete s.applications;
+        if(Array.isArray(s.members))s.members.forEach(m=>{if(m&&Object.prototype.hasOwnProperty.call(m,'appId'))m.appId=null});
         if(s.claims)s.claims.forEach(c=>{if(c.approvedAmount!=null&&c.approved==null)c.approved=c.approvedAmount});
         if(s.levies)s.levies.forEach(l=>{if(l.perMember!=null&&l.per==null)l.per=l.perMember});
         s.version=52;defaults(s);
-        if(!s.apps.length){s.members.filter(m=>m.status==='รออนุมัติ'||m.status==='ไม่ผ่านเกณฑ์').forEach(m=>{s.counters.app++;s.apps.push({id:uid('ap'),no:'APP-'+(Y+543)+'-'+pad(s.counters.app,4),createdAt:m.createdAt||isoNow(),updatedAt:isoNow(),channel:'paper',status:m.status==='รออนุมัติ'?'pending':'rejected',data:dataOf(m),card:null,docs:[],sig:{applicant:null,officer:null,at:null},screen:null,versions:[],prevId:null,officer:'ย้ายข้อมูล',timeline:[{at:isoNow(),by:'system',act:'ย้ายข้อมูลเข้าคลังใบสมัคร',note:''}],decision:null})});s.members=s.members.filter(m=>m.status!=='รออนุมัติ'&&m.status!=='ไม่ผ่านเกณฑ์')}
+        s.counters.app=0;
         return{S:s,migrated:old!==52};
       }}}catch(e){console.warn(e)}
   if(APP_IS_PRODUCTION)return{S:emptyProductionState(),migrated:false,productionBlocked:true,reason:'no-approved-production-state'};
