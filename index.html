@@ -3543,11 +3543,17 @@ A.v84MembersCsv=()=>{
   dl('ทะเบียนสมาชิก_'+iso(NOW)+'.csv',csv(['รหัสสมาชิก','คำนำหน้า','ชื่อ','นามสกุล','เลขบัตร 4 หลักท้าย','โทรศัพท์','ตำบล','สถานะ','วันที่บันทึก'],rows),'text/csv;charset=utf-8');
   audit('report.export','members','ส่งออกทะเบียนสมาชิกแบบปิดบังเลขบัตร '+rows.length+' ราย');save();toast('ส่งออกทะเบียนสมาชิก '+rows.length+' รายแล้ว','ok');
 };
+function safeLocalBackupSnapshot(){
+  const data=clone(S);
+  // V104.38: applicant records and their documents are excluded from browser-generated backups.
+  data.apps=[];
+  return data;
+}
 A.v84Backup=()=>{
-  if(!confirm('ไฟล์สำรองนี้อาจมีข้อมูลส่วนบุคคลและข้อมูลการเงิน จะดาวน์โหลดลงอุปกรณ์นี้และต้องเก็บรักษาอย่างปลอดภัย ดำเนินการต่อหรือไม่?'))return;
-  const payload={format:'chapanakit-local-backup',version:'V86',created_at:new Date().toISOString(),scope:'local-loaded-dataset-only',data:S};
-  dl('สำรองข้อมูล_ฌาปนกิจ4ตำบล_V86_'+iso(NOW)+'.json',JSON.stringify(payload,null,2),'application/json;charset=utf-8');
-  audit('backup.export','local','ส่งออกข้อมูลที่โหลดอยู่ในอุปกรณ์');save();toast('สร้างไฟล์สำรองในอุปกรณ์แล้ว (ไม่ใช่ Supabase backup)','warn');
+  if(!confirm('ไฟล์สำรองจะมีข้อมูลสมาชิกและการเงินที่โหลดอยู่ในอุปกรณ์ แต่ไม่รวมใบสมัครหรือเอกสารผู้สมัคร เพื่อป้องกันการส่งออกข้อมูลส่วนบุคคลของผู้สมัคร ดำเนินการต่อหรือไม่?'))return;
+  const payload={format:'chapanakit-local-backup',version:'V104.38',created_at:new Date().toISOString(),scope:'local-loaded-dataset-only; applicant records excluded',data:safeLocalBackupSnapshot()};
+  dl('สำรองข้อมูล_ฌาปนกิจ4ตำบล_V104.38_'+iso(NOW)+'.json',JSON.stringify(payload,null,2),'application/json;charset=utf-8');
+  audit('backup.export','local','ส่งออกข้อมูลที่โหลดอยู่ในอุปกรณ์ โดยไม่รวมใบสมัคร');save();toast('สร้างไฟล์สำรองแล้ว (ไม่รวมใบสมัคร และไม่ใช่ Supabase backup)','warn');
 };
 A.v84AuditCheck=()=>{if(typeof verifyChain==='function'){verifyChain(false);toast('เรียกตรวจสอบ Audit Chain แล้ว กรุณาดูผลในหน้าบันทึกตรวจสอบ','info')}else toast('ไม่พบโมดูลตรวจสอบ Audit Chain','bad')};
 A.apBulkApprove=()=>{if(!need('app.decide'))return;const ids=[...ui.ap.sel].filter(id=>{const a=IDX.a.get(id);return a&&a.status==='pending'&&screen(a.data,a.id).ok});
@@ -3774,8 +3780,8 @@ A.userReset=d=>{if(!need('users.manage'))return;const u=S.users.find(x=>x.id===d
 A.userToggle=d=>{if(!need('users.manage'))return;const u=S.users.find(x=>x.id===d.id);
   if(u.username===sess.username){toast('ระงับบัญชีตนเองไม่ได้','bad');return}
   undoPush('สถานะผู้ใช้');u.active=!u.active;audit('users.toggle',u.username,u.active?'เปิดใช้งาน':'ระงับ');save();render();toast('อัปเดตแล้ว','ok',true)};
-A.backupExport=()=>{if(!need('backup.manage'))return;S.lastBackup=isoNow();dl('chapanakit_v71_backup_'+iso(NOW)+'.json',JSON.stringify(S,null,1),'application/json');
-  audit('backup.export','ไฟล์สำรอง','ส่งออกทั้งระบบ');save();renderNav();toast('ดาวน์โหลดไฟล์สำรองแล้ว','ok')};
+A.backupExport=()=>{if(!need('backup.manage'))return;S.lastBackup=isoNow();const snapshot=safeLocalBackupSnapshot();dl('chapanakit_v10438_backup_'+iso(NOW)+'.json',JSON.stringify(snapshot,null,1),'application/json');
+  audit('backup.export','ไฟล์สำรอง','ส่งออกข้อมูลในอุปกรณ์โดยไม่รวมใบสมัคร');save();renderNav();toast('ดาวน์โหลดไฟล์สำรองแล้ว (ไม่รวมใบสมัคร)','ok')};
 A.resetDemo=()=>{if(!need('backup.manage'))return;
   confirmBox({title:'รีเซ็ตข้อมูลทั้งหมด',text:'แทนที่ด้วยชุดสาธิตใหม่ (เลิกทำได้ 1 ครั้ง)',danger:true,ok:'รีเซ็ต',reason:true,ok2:r=>{
     undoPush('รีเซ็ตข้อมูล');S=seed();CARDC.clear();reindex();audit('system.reset','ฐานข้อมูล','รีเซ็ต: '+r);save();render();toast('รีเซ็ตแล้ว','warn',true)}})};
@@ -4008,9 +4014,13 @@ CHG.wizDocFile=async el=>{const file=el.files[0];if(!file)return;
     W.docs.push({id:uid('d'),kind,name:file.name,type:file.type,size:file.size,dataUrl:u,at:isoNow()});const b=$('#wizDocs');if(b)b.innerHTML=docsHTML();toast('แนบ '+file.name+' แล้ว','ok')}catch(e){toast('แนบไฟล์ไม่สำเร็จ','bad')}el.value=''};
 CHG.importFile=el=>{if(!need('backup.manage')){el.value='';return}const file=el.files[0];if(!file)return;const rd=new FileReader();
   rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!s||!Array.isArray(s.members))throw new Error('schema ไม่ตรง');
-    confirmBox({title:'นำเข้าไฟล์สำรอง',text:'พบสมาชิก '+s.members.length+' ราย · ใบสมัคร '+((s.apps||s.applications||[]).length)+' ใบ — แทนที่ข้อมูลปัจจุบัน (เลิกทำได้)',danger:true,ok:'นำเข้า',ok2:()=>{
+    const excludedApps=(s.apps||s.applications||[]).length;
+    // V104.38: never restore legacy applicant payloads into browser state.
+    delete s.apps;delete s.applications;
+    s.apps=[];
+    confirmBox({title:'นำเข้าไฟล์สำรอง',text:'พบสมาชิก '+s.members.length+' ราย · ระบบจะไม่นำเข้าใบสมัครและเอกสารผู้สมัคร'+(excludedApps?' (ตัดรายการใบสมัครเดิม '+excludedApps+' ใบออก)':'')+' — แทนที่ข้อมูลปัจจุบัน (เลิกทำได้)',danger:true,ok:'นำเข้า',ok2:()=>{
       undoPush('นำเข้าไฟล์');const old=s.version;
-      if(s.applications&&!s.apps){s.apps=s.applications;delete s.applications}if(s.payments&&!s.pays){s.pays=s.payments;delete s.payments}
+      if(s.payments&&!s.pays){s.pays=s.payments;delete s.payments}
       if(s.expenses&&!s.exps){s.exps=s.expenses;delete s.expenses}if(s.notifications&&!s.notes){s.notes=s.notifications;delete s.notifications}
       if(s.savedViews&&!s.views){s.views=s.savedViews;delete s.savedViews}
       if(s.settings){const o=s.settings;s.settings.payout=o.payout??o.payoutBase;s.settings.entry=o.entry??o.entryFee;s.settings.due=o.due??o.annualDue;s.settings.levy=o.levy??o.levyPerDeath;s.settings.wait=o.wait??o.waitingMonths;s.settings.idle=o.idle??o.sessionMinutes;s.settings.closed=o.closed??o.closedThrough;s.settings.sub=o.sub??o.orgSub}
