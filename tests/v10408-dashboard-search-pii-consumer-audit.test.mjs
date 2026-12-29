@@ -53,7 +53,7 @@ test("legacy application filter and other readers remain explicitly tracked bloc
     "audited aggregate DTO", "bounded audited application-search endpoint",
     "do not silently fall back to", "canonical application tambon_id",
     "V104.15", "V104.16", "V104.17", "V104.18", "V104.23",
-    "not merged into main",
+    "not been merged into",
   ]) assert.ok(normalizedDoc.includes(item.toLowerCase()), "missing audit requirement/status: " + item);
 });
 
