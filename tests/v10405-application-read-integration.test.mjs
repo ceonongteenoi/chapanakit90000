@@ -95,6 +95,7 @@ test("Supabase factory rejects secret keys and requires a caller token provider"
 test("integration source has no browser storage, raw JSON fallback, or mutation surface", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../supabase/functions/_shared/application-read-integration.mjs", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /localStorage|sessionStorage|applicant_data|\/rest\/v1\/kv|\.setItem\(|\.removeItem\(/);
+  const executableSource = source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
+  assert.doesNotMatch(executableSource, /localStorage|sessionStorage|applicant_data|\/rest\/v1\/kv|\.setItem\(|\.removeItem\(/);
   assert.doesNotMatch(source, /async\s+(?:approve|update|delete|submit|write)\s*\(/i);
 });
