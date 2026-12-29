@@ -20,6 +20,8 @@ on:
       - "tests/v10434-legacy-applicant-consumer-inventory.test.mjs"
       - "tests/v10435-retire-local-applicant-duplicate-matching.test.mjs"
       - "tests/v10436-retire-local-applicant-reports.test.mjs"
+      - "tests/v10437-retire-local-member-application-linkage.test.mjs"
+      - "tests/v10438-exclude-applicants-from-backups.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -55,3 +57,5 @@ jobs:
           tests/v10434-legacy-applicant-consumer-inventory.test.mjs
           tests/v10435-retire-local-applicant-duplicate-matching.test.mjs
           tests/v10436-retire-local-applicant-reports.test.mjs
+          tests/v10437-retire-local-member-application-linkage.test.mjs
+          tests/v10438-exclude-applicants-from-backups.test.mjs
