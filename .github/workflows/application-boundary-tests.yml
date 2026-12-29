@@ -13,6 +13,7 @@ on:
       - "tests/v10428-retire-local-application-decisions.test.mjs"
       - "tests/v10429-retire-legacy-local-application-lifecycle.test.mjs"
       - "tests/v10430-retire-local-application-document-viewers.test.mjs"
+      - "tests/v10431-no-broad-applicant-data-hydration.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -42,3 +43,4 @@ jobs:
           tests/v10428-retire-local-application-decisions.test.mjs
           tests/v10429-retire-legacy-local-application-lifecycle.test.mjs
           tests/v10430-retire-local-application-document-viewers.test.mjs
+          tests/v10431-no-broad-applicant-data-hydration.test.mjs
