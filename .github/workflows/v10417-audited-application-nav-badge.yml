@@ -1,0 +1,29 @@
+name: V104.17 Audited Application Navigation Badge
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/v10417-audited-application-nav-badge.test.mjs"
+      - ".github/workflows/v10417-audited-application-nav-badge.yml"
+  push:
+    branches:
+      - "feat/v10417-audited-application-nav-badge"
+    paths:
+      - "index.html"
+      - "tests/v10417-audited-application-nav-badge.test.mjs"
+      - ".github/workflows/v10417-audited-application-nav-badge.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  application-nav-badge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10417-audited-application-nav-badge.test.mjs
+      - run: node --test tests/v10416-executive-aggregate-tambon-ui.test.mjs tests/v10415-dashboard-aggregate-kpi-ui.test.mjs
