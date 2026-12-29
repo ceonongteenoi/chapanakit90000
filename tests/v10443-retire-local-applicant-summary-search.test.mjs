@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 
 test('V104.43 V85 center no longer reads local applicant counts',()=>{
@@ -41,4 +42,14 @@ test('V104.43 diagnostics do not count applicant records or applicant documents'
   const block=source.slice(start,end);
   assert.ok(start>=0&&end>start);
   assert.doesNotMatch(block,/S\.apps|ใบสมัคร \+S\.apps/);
+});
+
+test('V104.43 inline scripts parse with line-level diagnostics',()=>{
+  const scripts=[...source.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    .map((m,i)=>({index:i,code:m[1]}))
+    .filter(x=>x.code.trim()&&!x.code.trim().startsWith('{'));
+  for(const item of scripts){
+    try{new vm.Script(item.code);}
+    catch(error){assert.fail('Inline script '+item.index+' syntax error: '+error.message);}
+  }
 });
