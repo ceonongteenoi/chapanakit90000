@@ -1,0 +1,31 @@
+name: V104.06 Audited application inbox UI
+on:
+  push:
+    branches:
+      - "feat/v10406-audited-application-inbox-ui"
+    paths:
+      - "index.html"
+      - "supabase/functions/_shared/audited-applications-page.mjs"
+      - "tests/v10406-audited-application-inbox-ui.test.mjs"
+      - ".github/workflows/v10406-audited-application-inbox-ui.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "supabase/functions/_shared/audited-applications-page.mjs"
+      - "tests/v10406-audited-application-inbox-ui.test.mjs"
+      - ".github/workflows/v10406-audited-application-inbox-ui.yml"
+permissions:
+  contents: read
+jobs:
+  audited-inbox-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify audited application inbox UI
+        run: node --test --test-reporter=spec tests/v10406-audited-application-inbox-ui.test.mjs
+      - name: Verify audited read integration adapter
+        run: node --test --test-reporter=spec tests/v10405-application-read-integration.test.mjs
