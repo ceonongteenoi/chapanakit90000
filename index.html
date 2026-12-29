@@ -2873,11 +2873,27 @@ V.v85center=function(){
     '<button class="btn" data-act="nav" data-page="applications">ติดตามใบสมัคร</button><button class="btn" data-act="nav" data-page="members">ทะเบียนสมาชิก</button><button class="btn" data-act="nav" data-page="finance">การเงินและใบเสร็จ</button><button class="btn" data-act="nav" data-page="reports">รายงานกองทุน</button><button class="btn" data-act="nav" data-page="audit">ประวัติการตรวจสอบ</button><button class="btn" data-act="nav" data-page="settings">สิทธิ์และตั้งค่าระบบ</button></div></section></div>'+
     '<section class="panel" style="margin-top:14px"><div class="ph"><h3>ผลตรวจฐานข้อมูลกลาง · สถานะล่าสุด</h3><span class="pill p-warn">ยังไม่เปิดเขียนข้อมูลอัตโนมัติ</span></div><div class="pb"><div class="bn ok"><b>1) รองรับชนิด application แล้ว</b><br>ตรวจสอบฐานข้อมูลจริงพบว่า migration 20261214074022 เพิ่ม application ใน CHECK constraint ของ v70_sync_operations แล้ว และ Edge Function v70-sync v7 มี mapping สำหรับ v67_applications ด้วย ข้อความเตือนเดิมที่ระบุว่ายังขาด application จึงไม่เป็นปัจจุบัน</div><div class="bn warn" style="margin-top:8px"><b>2) หน้าเว็บยังบล็อกการส่ง application โดยตั้งใจ</b><br>ข้อมูล applicant_data อาจมีข้อมูลส่วนบุคคลและเอกสาร จึงยังไม่เปิดส่งผ่านตัวเรียก Sync จนกว่าจะมีการคัดกรองข้อมูลและมาตรการจัดเก็บที่ผ่านการทดสอบ</div><div class="bn warn" style="margin-top:8px"><b>3) การบันทึก Sync ยังไม่เป็นธุรกรรมเดียว</b><br>Edge Function ปัจจุบันบันทึก operation ledger และข้อมูลธุรกิจคนละคำสั่ง จึงอาจเกิดสถานะค้างหากบันทึกข้อมูลสำเร็จแต่ปิด ledger ไม่สำเร็จ ต้องปรับเป็นเส้นทางที่ยืนยันผลแบบ atomic ก่อนเปิดใช้กับธุรกรรมการเงินจริง</div><div class="bn warn" style="margin-top:8px"><b>4) เลขใบเสร็จยังไม่ตรงข้อกำหนด</b><br>v67_payments ยังมี UNIQUE(receipt_no) ทั้งระบบ และ Edge Function ยังรับเลขใบเสร็จจาก payload ไม่ได้จัดสรรเลขแยกตามกองทุน จึงยังไม่เปิดรับชำระเงินจริงผ่าน Sync</div><div class="bn info" style="margin-top:8px"><b>5) หน้าระบบยังไม่เรียกเส้นทางเขียนข้อมูล</b><br>ตรวจโค้ดหน้าเว็บพบว่ามีเพียงการประกาศ v70SyncRequest แต่ยังไม่มีจุดเรียกใช้งาน และ V67Adapter ยังคงเป็น read-only จึงยังไม่มีการส่งรายการการเงินจริงจากหน้าฟอร์มไปฐานกลาง</div><div class="grid g2" style="margin-top:10px"><div class="bn info"><b>LINE OA</b><br>ส่งข้อความผ่านฝั่งเซิร์ฟเวอร์เท่านั้น ห้ามใส่ Channel Access Token ใน HTML หรือ config ฝั่งผู้ใช้</div><div class="bn info"><b>สำรองและกู้คืน</b><br>ปุ่มสำรองในหน้าเว็บเป็นไฟล์ JSON จากอุปกรณ์นี้ ไม่ใช่การสำรองฐานข้อมูลฝั่งเซิร์ฟเวอร์</div></div><p class="xs fa" style="margin-top:8px">อ้างอิง migration ledger, catalog constraints, RLS policies และ Edge Function v70-sync v7 ที่ตรวจแบบอ่านอย่างเดียว · ไม่มีการแก้ schema หรือข้อมูลจริง</p></div></section>'
 };
+async function mountAuditedApplicationsPage(){
+  const root=$('#auditedApplicationsRoot');if(!root||root.dataset.mounted==='1')return;
+  root.dataset.mounted='1';
+  const fail=(message)=>{root.replaceChildren();const box=document.createElement('div');box.className='bn warn';box.textContent=message;root.append(box)};
+  try{
+    if(!SB.cfg.sess||!SB.cfg.url||!SB.cfg.key)throw new Error('ยังไม่มี Supabase session สำหรับอ่านใบสมัคร');
+    const uiModule=await import('/supabase/functions/_shared/audited-applications-page.mjs');
+    const apiModule=await import('/supabase/functions/_shared/application-read-integration.mjs');
+    const integration=apiModule.createSupabaseApplicationReadIntegration({
+      supabaseUrl:SB.cfg.url,publicKey:SB.cfg.key,
+      getAccessToken:async()=>{await sbAuth();return SB.cfg.sess.at;}
+    });
+    const initialApplicationId=window.__auditedApplicationOpenId||null;window.__auditedApplicationOpenId=null;
+    await uiModule.mountAuditedApplicationsPage(root,{integration,initialApplicationId});
+  }catch(error){fail(error&&error.code==='CLIENT_NOT_CONFIGURED'?'บริการอ่านใบสมัครยังตั้งค่าไม่ครบ':(error&&error.message==='Failed to fetch'?'โหลดส่วนแสดงใบสมัครไม่สำเร็จ':String(error&&error.message||'บริการอ่านใบสมัครไม่พร้อมใช้งาน').slice(0,180)));}
+}
 V.applications=function(){
-  const tabs=[['queue','คิวคัดกรอง'],['archive','คลังใบสมัคร (ดูใบเดิม)'],['stats','สถิติการรับสมัคร']];
-  return head('รับสมัครสมาชิก / ใบสมัคร','สแกนบัตรประชาชน · คัดกรองอัตโนมัติ · เปิดดูใบสมัครเดิมทุกใบย้อนหลังได้',
-   (can('intake.scan')?'<button class="btn primary s" data-act="intake">'+ic('scan')+' สแกนบัตรรับสมัคร</button>':'')+'<button class="btn s ghost" data-act="appsExport">'+ic('down')+' CSV</button>')+
-   '<div class="tabs" style="max-width:640px;margin-bottom:13px">'+tabs.map(t=>'<button class="'+(ui.ap.tab===t[0]?'on':'')+'" data-act="apTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="apBody">'+apBody()+'</div>'};
+  ui.dw=null;
+  return head('รับสมัครสมาชิก / ใบสมัคร','รายการและรายละเอียดอ่านผ่าน API ที่ตรวจสอบสิทธิ์และบันทึก Audit · โหมดอ่านอย่างเดียว','')+
+    '<div id="auditedApplicationsRoot" aria-live="polite"><div class="bn info">กำลังเตรียมระบบอ่านใบสมัครแบบตรวจสอบสิทธิ์…</div></div>';
+};
 const apBody=()=>ui.ap.tab==='queue'?queueView():ui.ap.tab==='stats'?statsView():archiveView();
 function queueView(){
   const pend=S.apps.filter(a=>a.status==='pending'),st=S.settings,pass=pend.filter(a=>screen(a.data,a.id).ok);
@@ -3212,8 +3228,8 @@ function render(){
   if(sess.mode==='member')ui.page='portal';
   renderTop();renderNav();const pageHtml=(V[ui.page]||V.dashboard)();const previewNotice=sess.mode==='staff'?(APP_IS_PRODUCTION?'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>Production Recovery — โหมดอ่านอย่างเดียว</b><br>'+(S._legacyKvReadOnly?'กำลังแสดงข้อมูลเดิมจากคลัง KV โดยให้สิทธิ์เฉพาะ Admin และอ่านอย่างเดียว':'กำลังแสดงข้อมูลจากตาราง Supabase v67')+' การเพิ่ม แก้ไข ลบ อนุมัติ และบันทึกธุรกรรมยังถูกปิดไว้ ไม่มีการเขียนข้อมูลกลับฐานข้อมูล</div></div>':'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>V100 Preview / Development Only — ยังไม่ใช่ระบบ Production</b><br>ข้อมูลสมาชิกและธุรกรรมที่แสดงในหน้าจออาจมาจากข้อมูลในอุปกรณ์/ชุดข้อมูลเดิม ส่วนตาราง Supabase ที่เชื่อมอยู่เป็นการอ่านและตรวจสอบเท่านั้น การเพิ่ม แก้ไข ลบ และอัปโหลดขึ้นฐานข้อมูลกลางถูกปิดไว้ในรุ่นนี้ การแก้ไขที่ทดลองในหน้าจออาจบันทึกเฉพาะ Local Storage ของเบราว์เซอร์นี้ โปรดสำรองข้อมูลก่อนทดสอบ</div></div>'):' ';const mismatchNotice=sess.mode==='staff'&&sess.metadataRoleMismatch?'<div class="bn bad" role="alert" style="margin-bottom:12px"><b>พบข้อมูลบทบาทไม่ตรงกัน</b><br>Auth app_metadata: '+esc(sess.authRoleMetadata||'ไม่ระบุ')+' · v67_profiles: '+esc(sess.role)+' — ระบบใช้บทบาทจาก v67_profiles เป็นหลัก และบันทึกเหตุการณ์ไว้ใน Audit Log</div>':'';$('#view').innerHTML=previewNotice+mismatchNotice+pageHtml;post();
   if(ui.dw){if(ui.dw.t==='m')memberDrawer(ui.dw.id,ui.dw.tab);else if(ui.dw.t==='c')claimDrawer(ui.dw.id);else if(ui.dw.t==='a')appDrawer(ui.dw.id,ui.dw.tab)}}
-function post(){$$('.an').forEach((e,i)=>e.style.setProperty('--i',i%14));
-  if(ui.page==='members')mTable();if(ui.page==='applications'&&ui.ap.tab==='archive')apBulk();if(ui.page==='audit')verifyChain(true);counts($('#view'))}
+function post(){$('.an').forEach((e,i)=>e.style.setProperty('--i',i%14));
+  if(ui.page==='members')mTable();if(ui.page==='applications')mountAuditedApplicationsPage();if(ui.page==='audit')verifyChain(true);counts($('#view'))}
 function loginStats(){const el=$('#lstats');if(!el)return;
   el.innerHTML='<div><b>'+S.members.length+'</b><span class="xs fa">สมาชิก</span></div><div><b>'+S.apps.length+'</b><span class="xs fa">ใบสมัครในคลัง</span></div><div><b>'+money0(balance())+'</b><span class="xs fa">เงินกองทุนรวม</span></div><div><b>4</b><span class="xs fa">ตำบล</span></div>';
   const t=$('#trackDemo'),a=S.apps.find(x=>x.status==='pending');if(t&&a){t.textContent=a.no+' / '+a.data.idc.slice(-4);t.dataset.no=a.no;t.dataset.l4=a.data.idc.slice(-4)}}
@@ -3410,8 +3426,8 @@ A.appWithdraw=d=>{if(!need('app.edit'))return;const a=IDX.a.get(d.id);
     audit('app.withdraw',a.no,'ถอนใบสมัคร: '+r);save();render();toast('ถอนใบสมัครแล้ว (เก็บประวัติครบ)','warn',true)}})};
 A.appEdit=d=>{if(need('app.edit'))openIntake(d.id)};
 A.appClone=d=>{if(need('app.edit'))openIntake(null,d.id)};
-A.appView=d=>appDrawer(d.id,'form');
-A.appTab=d=>{if(ui.dw&&ui.dw.t==='a')appDrawer(ui.dw.id,d.t)};
+A.appView=d=>{const a=IDX.a.get(d.id);window.__auditedApplicationOpenId=a&&a.remoteId?String(a.remoteId):null;ui.dw=null;A.nav({page:'applications'})};
+A.appTab=d=>{if(APP_IS_PRODUCTION)return;if(ui.dw&&ui.dw.t==='a')appDrawer(ui.dw.id,d.t)};
 A.appReveal=d=>{const a=IDX.a.get(d.id);audit('pdpa.reveal',a.no,'เปิดเผยเลขบัตรในใบสมัคร (PDPA) โดย '+sess.name);save();
   $('#appIdField').innerHTML='<span class="mono">'+fmtId(a.data.idc)+'</span> <span class="pill p-warn">บันทึกการเปิดเผยแล้ว</span>';toast('เปิดเผยและบันทึกลง Audit แล้ว','warn')};
 A.officerSign=d=>{if(!need('app.edit'))return;window.__osig=null;
@@ -3472,6 +3488,7 @@ A.appPrint=d=>{const a=IDX.a.get(d.id),x=a.data,src=cardSrc(a),r=a.screen||scree
    '<div><div style="height:50px"></div>ลงชื่อ ........................................ ผู้อนุมัติ<br>('+esc(a.decision?a.decision.by:'')+')</div></div>'+
    '<p style="font-size:10.5px;color:#666;margin-top:14px">ออกโดยระบบ V74 Multi-Fund · อ้างอิง '+a.id+' · พิมพ์เมื่อ '+thT(isoNow())+' · แสดงข้อมูล ณ วันที่ยื่นใบสมัคร</p></div>');
   audit('app.print',a.no,'พิมพ์สำเนาใบสมัคร');save()};
+if(APP_IS_PRODUCTION)A.appPrint=d=>{toast('การพิมพ์ใบสมัครเดิมถูกปิดไว้จนกว่าจะย้ายไปใช้ข้อมูลที่ผ่าน Audited Read API','warn');return false};
 /* members */
 A.memberNew=()=>{if(need('member.create'))memberForm(null)};
 A.memberEdit=d=>{if(need('member.edit'))memberForm(d.id)};
