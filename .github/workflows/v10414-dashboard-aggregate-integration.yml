@@ -1,0 +1,31 @@
+name: V104.14 Dashboard Aggregate Integration Adapter
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/_shared/dashboard-aggregate-integration-v10414.mjs"
+      - "supabase/functions/_shared/dashboard-aggregate-client-v10412.mjs"
+      - "tests/v10414-dashboard-aggregate-integration.test.mjs"
+      - ".github/workflows/v10414-dashboard-aggregate-integration.yml"
+  push:
+    branches:
+      - "feat/v10414-dashboard-aggregate-integration-adapter"
+    paths:
+      - "supabase/functions/_shared/dashboard-aggregate-integration-v10414.mjs"
+      - "supabase/functions/_shared/dashboard-aggregate-client-v10412.mjs"
+      - "tests/v10414-dashboard-aggregate-integration.test.mjs"
+      - ".github/workflows/v10414-dashboard-aggregate-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  integration-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10414-dashboard-aggregate-integration.test.mjs
+      - run: node --test tests/v10412-dashboard-aggregate-browser-client.test.mjs
