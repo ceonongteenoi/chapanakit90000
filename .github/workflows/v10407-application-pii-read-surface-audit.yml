@@ -1,0 +1,25 @@
+name: V104.07 Application PII Read-Surface Audit
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "docs/V10407-application-pii-read-surface-audit.md"
+      - "tests/v10407-application-pii-read-surface-audit.test.mjs"
+      - ".github/workflows/v10407-application-pii-read-surface-audit.yml"
+  push:
+    branches:
+      - "audit/v10407-application-pii-read-surfaces"
+    paths:
+      - "index.html"
+      - "docs/V10407-application-pii-read-surface-audit.md"
+      - "tests/v10407-application-pii-read-surface-audit.test.mjs"
+      - ".github/workflows/v10407-application-pii-read-surface-audit.yml"
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10407-application-pii-read-surface-audit.test.mjs
