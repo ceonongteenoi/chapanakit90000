@@ -8,7 +8,7 @@ const doc = readFileSync(new URL("../docs/V104.48-DISPOSABLE-POSTGRES-ATOMIC-SUB
 const workflow = readFileSync(new URL("../.github/workflows/application-boundary-tests.yml", import.meta.url), "utf8");
 
 test("V104.48 fixture is isolated and uses a test-only auth.uid shim", () => {
-  assert.match(sql, /schema if not exists v10448_fixture/);
+  assert.match(sql, /schema v10448_fixture/);
   assert.match(sql, /create or replace function auth\.uid\(\)/);
   assert.match(sql, /request\.jwt\.claim\.sub/);
   assert.match(doc, /not a production migration/i);
@@ -24,10 +24,10 @@ test("V104.48 persists all six record classes inside one submit function", () =>
 });
 
 test("V104.48 tests idempotency replay/conflict and duplicate policy", () => {
-  assert.match(sql, /same-payload retry did not replay the exact result/);
+  assert.match(sql, /idempotent replay mismatch/);
   assert.match(sql, /idempotency conflict/);
   assert.match(sql, /same-fund duplicate/);
-  assert.match(sql, /different-fund application did not return warning/);
+  assert.match(sql, /cross-fund warning missing/);
 });
 
 test("V104.48 forces audit failure and asserts transactional rollback", () => {
