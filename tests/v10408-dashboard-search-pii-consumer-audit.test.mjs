@@ -44,8 +44,8 @@ test("V104.17 navigation badge and V104.23 palette use audited aggregate/search 
 });
 
 test("legacy application filter and other readers remain explicitly tracked blockers", () => {
-  const legacyFilter = source.slice(source.indexOf("function aFilter(){"), source.indexOf("\\nV.v85center=function(){", source.indexOf("function aFilter(){")));
-  assert.match(legacyFilter, /function aFilter\(\)\\s*\\{\\s*return \\[\\];\\s*\\}/);
+  const legacyFilter = source.slice(source.indexOf("function aFilter(){"), source.indexOf("\nV.v85center=function(){", source.indexOf("function aFilter(){")));
+  assert.match(legacyFilter, /function aFilter\(\)\s*\{\s*return \[\];\s*\}/);
   assert.ok(!legacyFilter.includes("S.apps") && !legacyFilter.includes(".idc") && !legacyFilter.includes(".phone"));
   assert.match(source, /A\.appsExport=\(\)=>\{toast\('การส่งออกใบสมัครแบบเดิมถูกปิดไว้/);
   const normalizedDoc = doc.toLowerCase();
