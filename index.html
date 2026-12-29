@@ -3201,7 +3201,7 @@ V.portal=function(){
    '<div class="tabs" style="max-width:720px;margin-bottom:13px">'+tabs.map(t=>'<button class="'+(ui.pt===t[0]?'on':'')+'" data-act="pTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+body};
 /* ===== shell ===== */
 const NAV=[{g:'งานประจำวัน'},{p:'dashboard',i:'dash',t:'ภาพรวม'},{p:'executive',i:'chart',t:'Executive Center',perm:'report.export'},
- {p:'applications',i:'inbox',t:'รับสมัคร/ใบสมัคร',perm:'app.view',badge:()=>S.apps.filter(a=>a.status==='pending').length,hot:true},
+ {p:'applications',i:'inbox',t:'รับสมัคร/ใบสมัคร',perm:'app.view',hot:true},
  {p:'members',i:'users',t:'ทะเบียนสมาชิก',perm:'member.view'},
  {p:'finance',i:'wallet',t:'การเงินกองทุน',perm:'fin.view',badge:()=>S.members.filter(m=>m.status==='ปกติ'&&fin(m).owedAmt>0).length},
  {p:'claims',i:'claim',t:'เคลมฌาปนกิจ',perm:'claim.view',badge:()=>S.claims.filter(c=>['submitted','verified','approved'].includes(c.status)).length,hot:true},
@@ -3314,8 +3314,48 @@ async function mountExecutiveAggregate(){
   }
 }
 
+
+let applicationNavAggregatePromise=null;
+async function mountApplicationNavAggregateBadge(){
+  const item=$('#side .ni[data-page="applications"]');
+  if(!item||!sess||sess.mode!=='staff'||applicationNavAggregatePromise)return;
+  applicationNavAggregatePromise=(async()=>{
+    try{
+      if(!SB.cfg.sess||!SB.cfg.url||!SB.cfg.key)return;
+      const apiModule=await import('/supabase/functions/_shared/dashboard-aggregate-integration-v10414.mjs');
+      const integration=apiModule.createSupabaseDashboardAggregateIntegration({
+        supabaseUrl:SB.cfg.url,publicKey:SB.cfg.key,
+        getAccessToken:async()=>{await sbAuth();return SB.cfg.sess.at;}
+      });
+      const month=Y+'-'+pad(MO+1,2)+'-01';
+      const result=await integration.read({month,timezone:'Asia/Bangkok'});
+      if(!item.isConnected||!item.closest('#side'))return;
+      const count=result.submittedCount+result.underReviewCount;
+      const oldBadge=item.querySelector('.cnt');
+      if(oldBadge)oldBadge.remove();
+      if(count>0){
+        const badge=document.createElement('span');
+        badge.className='cnt hot';
+        badge.textContent=count.toLocaleString('th-TH');
+        badge.setAttribute('aria-label','ใบสมัครยื่นแล้วหรือกำลังตรวจสอบ '+count+' รายการ');
+        item.append(badge);
+      }
+    }catch(error){
+      // Fail closed: no badge is preferable to a count derived from local applicant records.
+      const badge=item.querySelector('.cnt');
+      if(badge)badge.remove();
+    }
+  })();
+  try{await applicationNavAggregatePromise;}
+  finally{
+    applicationNavAggregatePromise=null;
+    const current=$('#side .ni[data-page="applications"]');
+    if(current&&current!==item)mountApplicationNavAggregateBadge();
+  }
+}
+
 function post(){$('.an').forEach((e,i)=>e.style.setProperty('--i',i%14));
-  if(ui.page==='members')mTable();if(ui.page==='applications')mountAuditedApplicationsPage();if(ui.page==='dashboard')mountDashboardAggregate();if(ui.page==='executive')mountExecutiveAggregate();if(ui.page==='audit')verifyChain(true);counts($('#view'))}
+  if(ui.page==='members')mTable();if(ui.page==='applications')mountAuditedApplicationsPage();if(ui.page==='dashboard')mountDashboardAggregate();if(ui.page==='executive')mountExecutiveAggregate();mountApplicationNavAggregateBadge();if(ui.page==='audit')verifyChain(true);counts($('#view'))}
 function loginStats(){const el=$('#lstats');if(!el)return;
   el.innerHTML='<div><b>'+S.members.length+'</b><span class="xs fa">สมาชิก</span></div><div><b>'+S.apps.length+'</b><span class="xs fa">ใบสมัครในคลัง</span></div><div><b>'+money0(balance())+'</b><span class="xs fa">เงินกองทุนรวม</span></div><div><b>4</b><span class="xs fa">ตำบล</span></div>';
   const t=$('#trackDemo'),a=S.apps.find(x=>x.status==='pending');if(t&&a){t.textContent=a.no+' / '+a.data.idc.slice(-4);t.dataset.no=a.no;t.dataset.l4=a.data.idc.slice(-4)}}
