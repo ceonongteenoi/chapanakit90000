@@ -124,7 +124,11 @@ grant select on v10449_fixture.signing_keys to v10449_executor;
 grant select,insert on all tables in schema v10448_fixture to v10449_executor;
 grant usage,select on all sequences in schema v10448_fixture to v10449_executor;
 grant execute on function v10448_fixture.submit(uuid,jsonb,text,uuid[],text,text,text,text,text,text,boolean) to v10449_executor;
+grant execute on function public.digest(bytea,text) to v10449_executor;
+grant execute on function public.hmac(bytea,bytea,text) to v10449_executor;
+grant create on schema v10449_fixture to v10449_executor;
 alter function v10449_fixture.submit_signed(text,text,text,bigint) owner to v10449_executor;
+revoke create on schema v10449_fixture from v10449_executor;
 
 revoke all on v10449_fixture.signing_keys from public,authenticated;
 revoke all on function v10449_private.constant_time_equal(bytea,bytea) from public,authenticated;
