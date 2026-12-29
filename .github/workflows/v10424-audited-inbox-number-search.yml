@@ -1,0 +1,35 @@
+name: V104.24 Audited Inbox Application Number Search
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "supabase/functions/_shared/audited-applications-page.mjs"
+      - "supabase/functions/_shared/application-number-search-integration-v10422.mjs"
+      - "tests/v10424-audited-inbox-number-search.test.mjs"
+      - ".github/workflows/v10424-audited-inbox-number-search.yml"
+  push:
+    branches:
+      - "feat/v10424-audited-inbox-number-search"
+    paths:
+      - "index.html"
+      - "supabase/functions/_shared/audited-applications-page.mjs"
+      - "supabase/functions/_shared/application-number-search-integration-v10422.mjs"
+      - "tests/v10424-audited-inbox-number-search.test.mjs"
+      - ".github/workflows/v10424-audited-inbox-number-search.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audited-inbox-search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10424-audited-inbox-number-search.test.mjs
+      - run: node --test tests/v10423-audited-palette-application-search.test.mjs
+      - run: node --test tests/v10422-application-number-search-integration.test.mjs
+      - run: node --test tests/v10421-application-number-search-browser-client.test.mjs
