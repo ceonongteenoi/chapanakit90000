@@ -1,0 +1,27 @@
+name: V104.09 Dashboard Aggregate Data Contract Audit
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "supabase/migrations/20261228100000_v10396_audited_application_list_rpc.sql"
+      - "docs/V10409-dashboard-aggregate-data-contract.md"
+      - "tests/v10409-dashboard-aggregate-data-contract.test.mjs"
+      - ".github/workflows/v10409-dashboard-aggregate-data-contract.yml"
+  push:
+    branches:
+      - "audit/v10409-aggregate-data-contract"
+    paths:
+      - "index.html"
+      - "supabase/migrations/20261228100000_v10396_audited_application_list_rpc.sql"
+      - "docs/V10409-dashboard-aggregate-data-contract.md"
+      - "tests/v10409-dashboard-aggregate-data-contract.test.mjs"
+      - ".github/workflows/v10409-dashboard-aggregate-data-contract.yml"
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10409-dashboard-aggregate-data-contract.test.mjs
