@@ -11,9 +11,9 @@ test("V100.95 inventory: whole application state is persisted locally", () => {
   assert.match(source, /S\.apps\.push\(a\)/);
 });
 
-test("V100.95 inventory: full applicant_data is selected and mapped into browser state", () => {
-  assert.match(source, /v67_applications:'[^']*applicant_data/);
-  assert.match(source, /data:a\.applicant_data\|\|\{\}/);
+test("V100.95 inventory: historical broad applicant_data access is tracked as remediated in V104.31", () => {
+  assert.doesNotMatch(source, /v67_applications:'[^']*applicant_data/);
+  assert.doesNotMatch(source, /data:a\.applicant_data\|\|\{\}/);
 });
 
 test("V100.95 inventory: legacy KV sync traverses all state categories", () => {
