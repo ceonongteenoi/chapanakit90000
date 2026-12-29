@@ -79,9 +79,13 @@ test("rejects invalid application ids before invoking the review client", async 
   assert.equal(calls, 0);
 });
 
-test("requires both audited clients and a valid request-id provider", () => {
+test("requires both audited clients and rejects invalid request IDs at call time", async () => {
   assert.throws(() => createApplicationReadIntegration({ listApi: {}, reviewApi: {} }), e => e.code === "CLIENT_NOT_CONFIGURED");
-  assert.throws(() => createApplicationReadIntegration({ listApi: { list() {} }, reviewApi: { review() {} }, requestIdFactory: () => "bad" }), e => e.code === "INVALID_REQUEST_ID");
+  const integration = createApplicationReadIntegration({
+    listApi: { list: async () => listResult }, reviewApi: { review: async () => reviewResult },
+    requestIdFactory: () => "bad",
+  });
+  await assert.rejects(integration.list(), e => e instanceof ApplicationReadIntegrationError && e.code === "INVALID_REQUEST_ID");
 });
 
 test("Supabase factory rejects secret keys and requires a caller token provider", () => {
