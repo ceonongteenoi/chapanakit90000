@@ -38,7 +38,7 @@ export async function mountAuditedApplicationsPage(root, { integration, initialA
   let offset = 0, limit = 25, totalCount = 0, statusFilter = null, loading = false;
   const shell = node("div", "", "grid");
   const intro = node("div", "", "bn info");
-  intro.append(node("div", "รายการนี้อ่านผ่าน API ที่ตรวจสอบสิทธิ์และบันทึก Audit ทุกคำขอ · ไม่มีการใช้ข้อมูลสำรองจาก KV หรือข้อมูล applicant_data ดิบ"));
+  intro.append(node("div", "รายการนี้อ่านผ่าน API ที่ตรวจสอบสิทธิ์และบันทึก Audit ทุกคำขอ · ไม่มีการใช้ข้อมูลสำรองจากคลังเดิมหรือข้อมูลใบสมัครดิบ"));
   const controls = node("div", "", "row wrap");
   const status = node("select", "", "input"); status.setAttribute("aria-label", "กรองสถานะใบสมัคร");
   [["", "ทุกสถานะ"], ...Object.entries(STATUS_LABELS)].forEach(([value, label]) => { const opt = node("option", label); opt.value = value; status.append(opt); });
