@@ -11,7 +11,10 @@ test("V104.07 inventory remains anchored to the actual legacy PII surfaces", asy
   assert.doesNotMatch(source, /v67_applications:'[^']*applicant_data/);
   assert.doesNotMatch(source, /data:a\.applicant_data\|\|\{\}/);
   assert.match(source, /localStorage\.setItem\(KEY,JSON\.stringify\(S\)\)/);
-  assert.match(source, /function undoPush\(label\)\{undoStack\.push\(\{label,d:clone\(\{members:S\.members,apps:S\.apps/);
+  const undoSection = source.slice(source.indexOf("function undoPush(label){"), source.indexOf("function undo(){"));
+  assert.ok(undoSection.length > 0, "undo history function must remain explicit");
+  assert.doesNotMatch(undoSection, /apps\\s*:/);
+  assert.doesNotMatch(undoSection, /S\\.apps/);
   assert.match(source, /function saveApp\(status\)/);
   assert.match(source, /if\(SB\.cfg\.legacyKvDisabled\)/);
 
