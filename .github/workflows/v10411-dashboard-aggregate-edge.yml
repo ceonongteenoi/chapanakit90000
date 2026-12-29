@@ -1,0 +1,30 @@
+name: V104.11 Dashboard Aggregate Edge Handler
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/dashboard-aggregate-v10411/**"
+      - "tests/v10411-dashboard-aggregate-edge.test.mjs"
+      - "docs/V10411-caller-jwt-dashboard-aggregate-edge.md"
+      - ".github/workflows/v10411-dashboard-aggregate-edge.yml"
+  push:
+    branches:
+      - "feat/v10411-caller-jwt-dashboard-aggregate-edge"
+    paths:
+      - "supabase/functions/dashboard-aggregate-v10411/**"
+      - "tests/v10411-dashboard-aggregate-edge.test.mjs"
+      - "docs/V10411-caller-jwt-dashboard-aggregate-edge.md"
+      - ".github/workflows/v10411-dashboard-aggregate-edge.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  edge-handler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10411-dashboard-aggregate-edge.test.mjs
