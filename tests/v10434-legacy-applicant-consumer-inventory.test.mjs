@@ -14,9 +14,10 @@ test('inventory explicitly records legacy applicant consumers and migration boun
 });
 
 test('browser hydration remains detached from raw applicant payloads',()=>{
-  const start=source.indexOf('async function loadV67');
-  assert.ok(start>=0,'V67 loader exists');
-  const adapter=source.slice(start,source.indexOf('\n}',start)+2);
+  const start=source.indexOf('const V67Adapter');
+  const end=source.indexOf('async function v67LoadIntoState',start);
+  assert.ok(start>=0&&end>start,'V67 adapter exists');
+  const adapter=source.slice(start,end);
   assert.doesNotMatch(adapter,/applicant_data/);
 });
 
