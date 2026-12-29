@@ -1,0 +1,29 @@
+name: V104.16 Executive Aggregate Tambon UI
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/v10416-executive-aggregate-tambon-ui.test.mjs"
+      - ".github/workflows/v10416-executive-aggregate-tambon-ui.yml"
+  push:
+    branches:
+      - "feat/v10416-executive-aggregate-tambon-ui"
+    paths:
+      - "index.html"
+      - "tests/v10416-executive-aggregate-tambon-ui.test.mjs"
+      - ".github/workflows/v10416-executive-aggregate-tambon-ui.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  executive-aggregate-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10416-executive-aggregate-tambon-ui.test.mjs
+      - run: node --test tests/v10415-dashboard-aggregate-kpi-ui.test.mjs tests/v10414-dashboard-aggregate-integration.test.mjs
