@@ -50,6 +50,6 @@ test('V104.43 inline scripts parse with line-level diagnostics',()=>{
     .filter(x=>x.code.trim()&&!x.code.trim().startsWith('{'));
   for(const item of scripts){
     try{new vm.Script(item.code);}
-    catch(error){assert.fail('Inline script '+item.index+' syntax error: '+error.message);}
+    catch(error){assert.fail('Inline script '+item.index+' syntax error: '+error.stack);}
   }
 });
