@@ -58,7 +58,7 @@ test("audited inbox searches application-number prefixes and renders only minima
     await api.search();
     assert.deepEqual(ctx.calls.search, [{ query: "V10419-", limit: 20 }]);
     const text = ctx.root.all(() => true).map(el => el.textContent).join("|");
-    assert.ok(text.includes("V10419-TEST-001"));
+    assert.ok(text.includes("V10419-TEST-001"), JSON.stringify({ calls: ctx.calls.search, nodes: ctx.root.all(() => true).map(el => ({ tag: el.tagName, text: el.textContent, children: el.children.length, attrs: el.attributes })) }));
     assert.ok(text.includes("ยื่นแล้ว"));
     assert.ok(!text.includes("เลขบัตรประชาชน"));
     assert.ok(!text.includes("ชื่อ-สกุล"));
