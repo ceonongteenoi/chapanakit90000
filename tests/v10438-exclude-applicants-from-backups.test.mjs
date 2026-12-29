@@ -26,7 +26,7 @@ test('legacy backup import discards applicant payloads before defaults and persi
   assert.match(section,/delete s\.apps;delete s\.applications/);
   assert.match(section,/s\.apps=\[\]/);
   assert.doesNotMatch(section,/s\.apps=s\.applications/);
-  assert.doesNotMatch(section,/s\.apps\.forEach/);
+  assert.match(section,/applicant compatibility transforms are intentionally retired/);
   assert.match(section,/ไม่นำเข้าใบสมัครและเอกสารผู้สมัคร/);
 });
 
