@@ -1,0 +1,28 @@
+name: V104.20 Caller JWT Application Number Search Edge
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/application-number-search-v10420/**"
+      - "tests/v10420-application-number-search-edge.test.mjs"
+      - ".github/workflows/v10420-application-number-search-edge.yml"
+  push:
+    branches:
+      - "feat/v10420-caller-jwt-application-number-search-edge"
+    paths:
+      - "supabase/functions/application-number-search-v10420/**"
+      - "tests/v10420-application-number-search-edge.test.mjs"
+      - ".github/workflows/v10420-application-number-search-edge.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  edge-handler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10420-application-number-search-edge.test.mjs
