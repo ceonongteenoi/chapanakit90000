@@ -9,7 +9,7 @@ const gate=source.slice(start,end);
 test('V104.44 blocks local intake entry points until an audited submit API exists',()=>{
   assert.ok(start>=0&&end>start,'V104.44 gate is installed in the application script');
   for(const action of ['intake','intakeGeneral','wizSubmit','wizDraft','wizNext']){
-    assert.match(gate,new RegExp('A\\.'+action+'=localApplicantIntakeUnavailable'));
+    assert.match(gate,new RegExp('A\\\\.'+action+'=localApplicantIntakeUnavailable'));
   }
   assert.match(gate,/ตรวจสอบสิทธิ์และบันทึก Audit บนเซิร์ฟเวอร์/);
 });
