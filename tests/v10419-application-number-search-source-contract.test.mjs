@@ -17,7 +17,7 @@ test("search migration only queries application_number and returns a minimal DTO
   assert.ok(migration.includes("'tambonId', a.tambon_id"));
   assert.ok(migration.includes("'submittedAt', a.submitted_at"));
   assert.ok(migration.includes("'createdAt', a.created_at"));
-  const executableSql = migration.replace(/^\\s*--.*$/gm, "").replace(/\\/\\*[\\s\\S]*?\\*\\//g, "");
+  const executableSql = migration.split("\n").filter(line => !line.trimStart().startsWith("--")).join("\n");
   for (const forbidden of ["applicant_data", "idc", "phone", "beneficiary", "applicantName", "firstName", "lastName"]) {
     assert.ok(!executableSql.toLowerCase().includes(forbidden.toLowerCase()), "search SQL must not read/return " + forbidden);
   }
