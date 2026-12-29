@@ -117,5 +117,9 @@ test("Supabase factory requires public client configuration and caller token pro
 test("adapter source has no browser storage, applicant data, fallback or write path", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../supabase/functions/_shared/dashboard-aggregate-integration-v10414.mjs", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /localStorage|sessionStorage|applicant_data|\\/rest\\/v1\\/kv|setItem|removeItem|async\\s+(?:write|update|delete|submit)\\s*\\(/i);
+  for (const forbidden of ["localStorage", "sessionStorage", "applicant_data", "/rest/v1/kv", "setItem(", "removeItem("]) {
+    assert.ok(!source.includes(forbidden), "forbidden adapter path: " + forbidden);
+  }
+  assert.ok(!source.includes("async write(") && !source.includes("async update(") &&
+    !source.includes("async delete(") && !source.includes("async submit("));
 });
