@@ -66,7 +66,7 @@ export async function mountAuditedApplicationsPage(root, { integration, initialA
     try {
       const record = await integration.review(applicationId);
       if (!root.isConnected) return;
-      const a = record.application, p = a.applicant;
+      const a = record, p = a.applicant;
       const header = node("div", "", "ph");
       header.append(node("h3", "ใบสมัคร " + (a.applicationNo || "ไม่ระบุเลขที่")), node("span", STATUS_LABELS[a.status] || a.status, "pill p-info"));
       const body = node("div", "", "pb");
