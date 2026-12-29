@@ -3050,8 +3050,7 @@ function report(t){
   if(t==='claims')return{title:REP.claims,cols:['เลขที่','ผู้เสียชีวิต','วันเสียชีวิต','สาเหตุ','สถานะ','อนุมัติ','วันจ่าย'],rows:S.claims.map(c=>[c.no,mName(c.memberId),thD(c.deathDate),S.settings.causes[c.cause].name,c.status,c.approved!=null?c.approved:evaluate(IDX.m.get(c.memberId),c.deathDate,c.cause,c.fundId).amt,c.payout?thD(c.payout.date):'—']),totals:['','','','','รวมจ่าย',sum(S.exps.filter(x=>x.type==='claim'&&isSettledExpense(x)),x=>x.amount),'']};
   if(t==='levy'){const r=S.levies.map(l=>{const p=S.pays.filter(x=>x.type==='levy'&&x.period===l.id&&isSettledPayment(x));return[l.no,l.claimId?(IDX.c.get(l.claimId)||{}).no:'',thD(l.date),l.members,l.per,p.length,sum(p,x=>x.amount),l.status]});
     return{title:REP.levy,cols:['เลขที่เรียกเก็บ','จากเคลม','วันที่','สมาชิก','ต่อราย','เก็บได้(คน)','เก็บได้(บาท)','สถานะ'],rows:r,totals:['','','','','','รวม',sum(r,x=>x[6]),'']}}
-  if(t==='apps'){const r=S.apps.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
-    return{title:REP.apps,cols:['เลขที่ใบสมัคร','ผู้สมัคร','ตำบล','ช่องทาง','สถานะ','ยื่นเมื่อ','ผู้พิจารณา','รหัสสมาชิก'],rows:r.map(a=>[a.no,who(a),a.data.tambon,CH[a.channel],AST[a.status][1],thD(a.createdAt),a.decision?a.decision.by:'—',a.decision&&a.decision.memberId?(IDX.m.get(a.decision.memberId)||{code:'—'}).code:'—']),totals:['รวม '+r.length+' ใบ','','','','อนุมัติ '+r.filter(a=>a.status==='approved').length,'','','']}}
+  if(t==='apps')return{title:REP.apps+' · ปิดใช้งานชั่วคราว',cols:['สถานะ'],rows:[['ปิดรายงานใบสมัครจากข้อมูลในเบราว์เซอร์ เพื่อป้องกันการเปิดเผยข้อมูลผู้สมัคร ต้องใช้รายงานผ่าน audited server-side API ที่กำหนดสิทธิ์และบันทึก Audit']],totals:['']}
   const r=S.funds.map(f=>{const s=fstat(f);return[f.name,f.tambon,f.active?'เปิด':'ปิด',f.opening,s.inc,s.out,s.bal]});
   const unmappedIn=sum(S.pays.filter(p=>p.fundId==null&&isSettledPayment(p)),p=>p.amount),unmappedOut=sum(S.exps.filter(x=>x.fundId==null&&isSettledExpense(x)),x=>x.amount);
   const md=S._fundMappingDiagnostics||{},mdCount=Object.values(md).reduce((n,x)=>n+(x.missing||0)+(x.unknown||0)+(x.invalid||0),0);
@@ -4445,7 +4444,8 @@ V.rules=function(){const E=s=>esc(String(s));return head('ระเบียบ�
 function alertList(){const L=[],t=iso(NOW);S.members.filter(m=>m.status==='ปกติ').forEach(m=>{const f=fin(m),mo=months(m.coverageStart,t);
   if(f.owed.length)L.push({c:'warn',id:m.id,x:m.fullname+' ค้างเงินบำรุงรายปี '+f.owed.join(', ')+' (ไม่ชำระ = ไม่คุ้มครอง ข้อ 3)'});
   [6,12,30,60].forEach(k=>{if(mo===k-1)L.push({c:'ok',id:m.id,x:m.fullname+' อีก 1 เดือนครบสิทธิ์ '+k+' เดือน'})});if(ageOf(m.dob)>=60)L.push({c:'info',id:m.id,x:m.fullname+' อายุ '+ageOf(m.dob)+' ปี — ตรวจว่ามีผู้สมัครคู่ ≤45 ปี'})});
-  S.apps.filter(a=>a.status==='pending').forEach(a=>L.push({c:'info',x:'ใบสมัคร '+a.no+' รอพิจารณา · '+who(a)}));return L}
+  // Pending applications are intentionally omitted; this local alert list is member-only until audited server reads are deployed.
+  return L}
 V.alerts=function(){const L=alertList();return head('แจ้งเตือนอัจฉริยะ',L.length+' รายการที่ควรดำเนินการ')+'<div class="card an">'+(L.slice(0,150).map(a=>'<div class="row wrap" style="padding:8px 0;border-bottom:1px solid var(--ln);gap:10px"><span class="pill p-'+a.c+'">'+({warn:'ค้างชำระ',ok:'ใกล้ครบสิทธิ์',info:'ตรวจสอบ'})[a.c]+'</span><span class="grow">'+esc(a.x)+'</span>'+(a.id?'<button class="btn t" onclick="memberDrawer(\''+a.id+'\')">เปิด</button>':'')+'</div>').join('')||'<p class="fa">ไม่มีรายการค้าง ✨</p>')+'</div>'};
 const AI={m:[{b:1,t:'สวัสดีครับ ถามเรื่องสมาชิก ยอดค้าง กองทุน ใบสมัคร เคลม หรือตารางจ่ายได้เลย พิมพ์ชื่อสมาชิกเพื่อค้นหา'}]};
 function aiAnswer(q){const am=S.members.filter(m=>m.status==='ปกติ');
@@ -5997,28 +5997,11 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
       '<button class="btn ghost" data-act="modalClose">ปิด</button>','wide');
   }
 
-  // V74 round 05: local duplicate review center. This intentionally scans only
-  // records already loaded in this browser; it is not a cross-device/API check.
+  // V104.36: local applicant duplicate review is retired. Use only the audited server-side review boundary.
   function duplicateReviewCenter(){
     if(!can('member.view')){need('member.view');return}
-    const rows=[];
-    const records=[];
-    S.members.forEach(m=>records.push({kind:'สมาชิก',id:m.id,name:m.fullname||full(m),idc:m.idc||'',dob:m.dob||'',tambon:m.tambon||'',code:m.code||''}));
-    S.apps.forEach(a=>{if(a&&a.data&&!['approved','rejected','withdrawn'].includes(a.status))records.push({kind:'ใบสมัคร ('+(a.status||'ไม่ระบุสถานะ')+')',id:a.id,name:full(a.data),idc:a.data.idc||'',dob:a.data.dob||'',tambon:a.data.tambon||'',code:a.no||''})});
-    const byId=new Map(),byName=new Map();
-    records.forEach(r=>{
-      const id=String(r.idc||'').replace(/\D/g,'');
-      if(id){if(!byId.has(id))byId.set(id,[]);byId.get(id).push(r)}
-      const nm=normName(r.name||'');
-      if(nm){if(!byName.has(nm))byName.set(nm,[]);byName.get(nm).push(r)}
-    });
-    byId.forEach((arr,id)=>{if(arr.length>1)rows.push({level:'high',label:'เลขบัตรประชาชนซ้ำ',detail:'พบข้อมูล '+arr.length+' รายการ',records:arr,masked:mask(id)})});
-    byName.forEach(arr=>{if(arr.length>1){const dobGroups=new Map();arr.forEach(x=>{const k=x.dob||'ไม่ระบุวันเกิด';if(!dobGroups.has(k))dobGroups.set(k,[]);dobGroups.get(k).push(x)});dobGroups.forEach(group=>{if(group.length>1){const idSet=new Set(group.map(x=>String(x.idc||'').replace(/\D/g,'' )).filter(Boolean));if(idSet.size>1||idSet.size===0)rows.push({level:'warn',label:'ชื่อ-สกุลซ้ำ (ต้องตรวจสอบ)',detail:'ชื่อเหมือนกัน '+group.length+' รายการ · วันเกิด '+(group[0].dob||'ไม่ระบุ'),records:group,masked:''})}})}});
-    const exact=rows.filter(x=>x.level==='high').length,possible=rows.filter(x=>x.level==='warn').length;
-    const html=rows.length?rows.map((r,i)=>'<div class="sect" style="margin-bottom:10px"><div class="row wrap" style="justify-content:space-between"><div><span class="pill '+(r.level==='high'?'p-bad':'p-warn')+'">'+(r.level==='high'?'ตรวจสอบเร่งด่วน':'ตรวจสอบเพิ่มเติม')+'</span> <b>'+esc(r.label)+'</b></div><span class="xs fa">กรณีที่ '+(i+1)+'</span></div><div class="sm fa" style="margin:6px 0">'+esc(r.detail)+(r.masked?' · เลขบัตร '+esc(r.masked):'')+'</div>'+r.records.map(x=>'<div class="row sm" style="padding:5px 0;border-top:1px dashed var(--ln)"><div class="grow"><b>'+esc(x.name||'ไม่ระบุชื่อ')+'</b><div class="xs fa">'+esc(x.kind)+' · '+esc(x.code||'ไม่มีเลขอ้างอิง')+' · '+esc(x.tambon||'ไม่ระบุตำบล')+'</div></div><span class="xs fa">'+esc(x.dob||'ไม่ระบุวันเกิด')+'</span></div>').join('')+'</div>').join(''):'<div class="empty">ไม่พบข้อมูลซ้ำในข้อมูลที่โหลดอยู่ในอุปกรณ์นี้</div>';
     openModal('ศูนย์ตรวจสอบข้อมูลซ้ำ',
-      '<div class="grid g3" style="margin-bottom:12px"><div class="card"><div class="xs fa">รายการที่ต้องตรวจสอบ</div><h2>'+rows.length.toLocaleString('th-TH')+'</h2></div><div class="card"><div class="xs fa">เลขบัตรซ้ำ</div><h2>'+exact.toLocaleString('th-TH')+'</h2></div><div class="card"><div class="xs fa">ชื่อซ้ำ / น่าสงสัย</div><h2>'+possible.toLocaleString('th-TH')+'</h2></div></div>'+ 
-      '<div class="bn warn"><div><b>ข้อจำกัดสำคัญ</b><br>รายงานนี้ตรวจเฉพาะสมาชิกและใบสมัครที่โหลดอยู่ในอุปกรณ์นี้เท่านั้น ยังไม่ใช่การตรวจข้ามทั้ง 4 ตำบลหรือทุกบัญชี และไม่ควรใช้ผลนี้ตัดสินปฏิเสธใบสมัครโดยอัตโนมัติ เลขบัตรแสดงแบบปกปิด</div></div>'+html,
+      '<div class="bn warn"><div><b>ปิดใช้งานการตรวจใบสมัครในเบราว์เซอร์</b><br>ระบบไม่อ่านข้อมูลผู้สมัครหรือเลขบัตรจากคลังใบสมัครในเครื่องอีกต่อไป การตรวจซ้ำข้ามใบสมัครต้องทำผ่านบริการฝั่งเซิร์ฟเวอร์ที่ตรวจสิทธิ์และบันทึก Audit เท่านั้น ขณะนี้ยังไม่มีการเปิดใช้งานบริการดังกล่าวบน Supabase</div></div><p class="sm mu">สามารถตรวจสอบข้อมูลสมาชิกจากหน้าทะเบียนสมาชิกได้ โดยไม่ใช้ผลตรวจนี้เป็นการยืนยันการสมัครซ้ำข้ามใบสมัคร</p>',
       '<button class="btn primary" data-act="modalClose">ปิด</button>','wide');
   }
 
