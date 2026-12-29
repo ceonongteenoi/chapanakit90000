@@ -33,8 +33,9 @@ test("V104.48 tests idempotency replay/conflict and duplicate policy", () => {
 test("V104.48 forces audit failure and asserts transactional rollback", () => {
   assert.match(sql, /synthetic audit failure/);
   assert.match(sql, /application not rolled back/);
-  assert.match(sql, /application not rolled back/);
-  assert.match(sql, /application not rolled back/);
+  assert.match(sql, /fund links not rolled back/);
+  assert.match(sql, /PII rows not rolled back/);
+  assert.match(sql, /lookup token not rolled back/);
   assert.match(sql, /idempotency result not rolled back/);
 });
 
