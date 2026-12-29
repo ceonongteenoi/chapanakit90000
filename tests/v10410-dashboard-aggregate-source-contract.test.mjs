@@ -19,7 +19,7 @@ test("V104.10 aggregate RPC uses canonical auth, scope, status, and month semant
 });
 
 test("V104.10 never reads applicant_data or returns per-application fields", () => {
-  const executableMigration = migration.replace(/^\\s*--.*$/gm, "");
+  const executableMigration = migration.replace(/--[^\\r\\n]*/g, "");
   assert.doesNotMatch(executableMigration, /applicant_data|application_no|applicant_member_id/);
   assert.match(migration, /'byTambon'/);
   assert.match(migration, /'tambonId'/);
