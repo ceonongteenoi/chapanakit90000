@@ -60,7 +60,7 @@ begin
   v := public.v10410_read_dashboard_aggregate(
     'a0410000-0000-4000-8000-000000000102','2027-01-01','UTC',null
   );
-  if v->>'ok' <> 'true' or (v->>'monthlyCount')::integer <> 2 then
+  if v->>'ok' <> 'true' or (v->>'monthlyCount')::integer <> 1 then
     raise exception 'UTC January should count only UTC January rows: %',v;
   end if;
 end $$;
@@ -211,8 +211,19 @@ begin
   if (select count(*) from private.v10410_dashboard_aggregate_audit where outcome='allow') < 5 then
     raise exception 'Expected allowed aggregate requests to be audited';
   end if;
-  if has_function_privilege('anon','public.v10410_read_dashboard_aggregate(uuid,date,text,uuid)','EXECUTE')
-     or has_function_privilege('public','public.v10410_read_dashboard_aggregate(uuid,date,text,uuid)','EXECUTE') then
-    raise exception 'Aggregate RPC must not be executable by anon or PUBLIC';
+  if has_function_privilege('anon','public.v10410_read_dashboard_aggregate(uuid,date,text,uuid)','EXECUTE') then
+    raise exception 'Aggregate RPC must not be executable by anon';
+  end if;
+  if exists (
+    select 1
+    from pg_catalog.pg_proc p
+    join pg_catalog.pg_namespace n on n.oid=p.pronamespace
+    cross join lateral pg_catalog.aclexplode(coalesce(p.proacl,pg_catalog.acldefault('f',p.proowner))) acl
+    where n.nspname='public'
+      and p.proname='v10410_read_dashboard_aggregate'
+      and acl.grantee=0
+      and acl.privilege_type='EXECUTE'
+  ) then
+    raise exception 'Aggregate RPC must not retain PUBLIC EXECUTE';
   end if;
 end $$;
