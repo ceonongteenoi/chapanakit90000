@@ -5,7 +5,9 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 
 test('V104.43 V85 center no longer reads local applicant counts',()=>{
-  const block=source.slice(source.indexOf('V.v85center=function(){'),source.indexOf('V.gap=function(){'));
+  const start=source.indexOf('V.v85center=function(){');
+  const end=source.indexOf('\n};',start);
+  const block=source.slice(start,end<0?start:end+3);
   assert.doesNotMatch(block,/S\.apps|const pending=|const draft=/);
   assert.doesNotMatch(block,/S\.apps|pending|draft/);
   assert.match(block,/เปิดกล่องใบสมัครแบบตรวจสอบสิทธิ์/);
