@@ -3,11 +3,14 @@ name: V103.94 Full migration replay (disposable PostgreSQL)
 on:
   push:
     branches:
-      - "feat/v10400-audited-application-review-rpc"\n      - "feat/v10410-audited-dashboard-aggregate-rpc"
+      - "feat/v10400-audited-application-review-rpc"
+      - "feat/v10410-audited-dashboard-aggregate-rpc"
     paths:
       - ".github/workflows/v10394-full-migration-replay.yml"
       - "scripts/ci/v10394-full-migration-replay.sh"
-      - "tests/postgres/v10400-audited-application-review.sql"\n      - "tests/postgres/v10410-audited-dashboard-aggregate.sql"
+      - "tests/postgres/v10400-audited-application-review.sql"
+      - "tests/postgres/v10410-audited-dashboard-aggregate.sql"
+      - "tests/postgres/v10410-audited-dashboard-aggregate.sql"
       - "supabase/migrations/**"
   pull_request:
     paths:
