@@ -27,8 +27,8 @@ test("V104.50 blocks blind migration replay when Supabase bootstrap is absent", 
 
 test("V104.50 records that the current Edge Function fails closed pending secure integration", () => {
   assert.match(api, /secure_submission_unavailable/);
-  assert.match(api, /return reply\\(503,/);
-  assert.doesNotMatch(api, /createClient|auth\\.getUser|\\.rpc\\(/);
+  assert.match(api, /return reply\(503,/);
+  assert.doesNotMatch(api, /createClient|auth\.getUser|\.rpc\(/);
   assert.match(secure, /encryptApplicantPiiWithKeyring/);
   assert.match(secure, /signSubmissionEnvelope/);
   assert.match(secure, /does not call Supabase or persist data/);
