@@ -22,15 +22,18 @@ test("V100.95 inventory: legacy KV sync traverses all state categories", () => {
   assert.match(source, /legacyKvDisabled:true/);
 });
 
-test("V100.95 inventory: local JSON backup contains the complete loaded state", () => {
-  assert.match(source, /const payload=\{format:'chapanakit-local-backup'[^}]*data:S\}/);
-  assert.match(source, /JSON\.stringify\(payload,null,2\)/);
+test("V104.38: local JSON backup excludes applicant records from its snapshot", () => {
+  assert.match(source, /function safeLocalBackupSnapshot\(\)/);
+  assert.match(source, /data\.apps=\[\]/);
+  assert.match(source, /data:safeLocalBackupSnapshot\(\)/);
+  assert.doesNotMatch(source, /data:S\}/);
 });
 
-test("V100.95 inventory: exports mask ID fields but do not replace storage controls", () => {
-  assert.match(source, /mask\(a\.data\.idc\)/);
-  assert.match(source, /slice\(-4\)/);
-  assert.match(source, /data:S/);
+test("V104.38: browser backup exports serialize only the sanitized snapshot", () => {
+  assert.match(source, /JSON\.stringify\(payload,null,2\)/);
+  assert.match(source, /JSON\.stringify\(snapshot,null,1\)/);
+  assert.match(source, /safeLocalBackupSnapshot\(\)/);
+  assert.doesNotMatch(source, /JSON\.stringify\(S,null,1\)/);
 });
 
 test("V100.95 inventory: intake and payment evidence can contain data URLs", () => {
