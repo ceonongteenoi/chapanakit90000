@@ -3872,7 +3872,7 @@ function palResults(q){
     if(can('claim.create'))res.push({i:'claim',t:'ยื่นเรื่องเคลมฌาปนกิจ',s:'คำสั่ง',k:'ทำ',run:()=>A.claimNew({})});
     res.push({i:'shield',t:'ตรวจความสมบูรณ์ระบบ (20 ข้อ)',s:'คำสั่ง',k:'ทำ',run:()=>A.selfTest()});
     if(q){
-      if(can('app.view'))S.apps.filter(a=>(a.no+who(a)+a.data.idc).toLowerCase().includes(q)).slice(0,5).forEach(a=>res.push({i:'inbox',t:a.no+' · '+who(a),s:AST[a.status][1]+' · '+CH[a.channel],k:'ใบสมัคร',run:()=>{ui.ap.tab='archive';A.nav({page:'applications'});setTimeout(()=>appDrawer(a.id,'form'),160)}}));
+      // Applicant-number/name/ID search is intentionally disabled here until an audited server-side search API exists.
       if(can('member.view'))S.members.filter(m=>(m.fullname+m.code+m.idc).toLowerCase().includes(q)).slice(0,5).forEach(m=>res.push({i:'users',t:m.fullname,s:m.code+' · '+m.tambon,k:'สมาชิก',run:()=>{A.nav({page:'members'});setTimeout(()=>memberDrawer(m.id,'info'),160)}}));
       if(can('claim.view'))S.claims.filter(c=>(c.no+mName(c.memberId)).toLowerCase().includes(q)).slice(0,3).forEach(c=>res.push({i:'claim',t:c.no+' · '+mName(c.memberId),s:'เคลม',k:'เคลม',run:()=>{A.nav({page:'claims'});setTimeout(()=>claimDrawer(c.id),160)}}));
     }}
