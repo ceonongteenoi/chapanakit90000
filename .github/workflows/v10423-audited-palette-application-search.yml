@@ -1,0 +1,29 @@
+name: V104.23 Audited Palette Application Search
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/v10423-audited-palette-application-search.test.mjs"
+      - ".github/workflows/v10423-audited-palette-application-search.yml"
+  push:
+    branches:
+      - "feat/v10423-audited-palette-application-search"
+    paths:
+      - "index.html"
+      - "tests/v10423-audited-palette-application-search.test.mjs"
+      - ".github/workflows/v10423-audited-palette-application-search.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  palette-search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10423-audited-palette-application-search.test.mjs
+      - run: node --test tests/v10422-application-number-search-integration.test.mjs tests/v10421-application-number-search-browser-client.test.mjs tests/v10420-application-number-search-edge.test.mjs
