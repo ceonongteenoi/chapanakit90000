@@ -23,12 +23,14 @@ docker run -d --name "$container" \
   postgres:16-alpine >/dev/null
 
 for attempt in $(seq 1 40); do
-  if docker exec "$container" pg_isready -U v10448_test -d v10448_test >/dev/null 2>&1; then
+  # pg_isready can return success during the image's temporary init server,
+  # before POSTGRES_DB has been created. Require a real query against the target DB.
+  if docker exec "$container" psql -v ON_ERROR_STOP=1 -Atq -U v10448_test -d v10448_test -c "select 1" >/dev/null 2>&1; then
     break
   fi
   sleep 1
 done
-docker exec "$container" pg_isready -U v10448_test -d v10448_test >/dev/null
+docker exec "$container" psql -v ON_ERROR_STOP=1 -Atq -U v10448_test -d v10448_test -c "select 1" >/dev/null
 
 docker exec -i "$container" psql -v ON_ERROR_STOP=1 -U v10448_test -d v10448_test < tests/postgres/v10448-atomic-submit-fixture.sql
 docker exec -i "$container" psql -v ON_ERROR_STOP=1 -U v10448_test -d v10448_test < tests/postgres/v10449-signed-envelope-atomic-gate.sql
