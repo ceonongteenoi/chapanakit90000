@@ -7003,6 +7003,11 @@ A.appReject=legacyDecisionDisabled;
 A.appReturn=legacyDecisionDisabled;
 A.appEdit=legacyDecisionDisabled;
 A.apBulkApprove=legacyDecisionDisabled;
+
+// V104.29 — retire remaining legacy local application lifecycle actions.
+const legacyApplicationLifecycleDisabled=()=>toast('การถอนหรือทำสำเนาใบสมัครผ่านระบบเดิมถูกปิดไว้ เพื่อป้องกันการเปลี่ยนแปลงข้อมูลเฉพาะในเครื่อง กรุณาใช้ช่องทางที่มีการตรวจสอบสิทธิ์และบันทึก Audit บนเซิร์ฟเวอร์','warn');
+A.appWithdraw=legacyApplicationLifecycleDisabled;
+A.appClone=legacyApplicationLifecycleDisabled;
 </script>
 
 </body>
