@@ -41,7 +41,7 @@ test("V104.49 exercises valid submit, replay, tampering, actor spoofing, expiry,
 
 test("V104.49 is included in the disposable PostgreSQL run and remains non-production", () => {
   assert.ok(runner.includes("tests/postgres/v10449-signed-envelope-atomic-gate.sql"));
-  assert.ok(doc.includes("not a Supabase migration"));
+  assert.ok(doc.includes("Not a Supabase migration"));
   assert.ok(doc.includes("Do not copy its grants"));
   assert.ok(doc.includes("Keep V104.44 intake disabled"));
 });
