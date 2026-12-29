@@ -128,6 +128,7 @@ export async function mountAuditedApplicationsPage(root, {
       tr.append(node("td", item.applicationNo, "mono sm"), node("td", STATUS_LABELS[item.status] || item.status),
         node("td", dateLabel(item.submittedAt || item.createdAt), "sm"));
       const action = node("td"); action.append(button("ดูรายละเอียด", "btn t", () => openDetail(item.id))); tr.append(action);
+      tbody.append(tr);
     });
     table.append(thead, tbody); tableWrap.append(table); listHost.replaceChildren(tableWrap);
   }
