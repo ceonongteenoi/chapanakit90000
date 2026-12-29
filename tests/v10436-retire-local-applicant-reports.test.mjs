@@ -20,7 +20,7 @@ test('application report no longer reads or exports browser applicant records',(
 test('local duplicate review is fail-closed and does not inspect application records',()=>{
   const section=between('function duplicateReviewCenter(){','function pairSetup(){');
   assert.doesNotMatch(section,/S\.apps|applicant_data|a\.data|who\(a\)/);
-  assert.match(section,/audited server-side review boundary/);
+  assert.match(section,/บริการฝั่งเซิร์ฟเวอร์ที่ตรวจสิทธิ์และบันทึก Audit/);
   assert.match(section,/ยังไม่มีการเปิดใช้งานบริการดังกล่าวบน Supabase/);
 });
 
