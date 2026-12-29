@@ -3318,8 +3318,8 @@ async function mountApplicationNavAggregateBadge(){
 function post(){$('.an').forEach((e,i)=>e.style.setProperty('--i',i%14));
   if(ui.page==='members')mTable();if(ui.page==='applications')mountAuditedApplicationsPage();if(ui.page==='dashboard')mountDashboardAggregate();if(ui.page==='executive')mountExecutiveAggregate();mountApplicationNavAggregateBadge();if(ui.page==='audit')verifyChain(true);counts($('#view'))}
 function loginStats(){const el=$('#lstats');if(!el)return;
-  el.innerHTML='<div><b>'+S.members.length+'</b><span class="xs fa">สมาชิก</span></div><div><b>'+S.apps.length+'</b><span class="xs fa">ใบสมัครในคลัง</span></div><div><b>'+money0(balance())+'</b><span class="xs fa">เงินกองทุนรวม</span></div><div><b>4</b><span class="xs fa">ตำบล</span></div>';
-  const t=$('#trackDemo'),a=S.apps.find(x=>x.status==='pending');if(t&&a){t.textContent=a.no+' / '+a.data.idc.slice(-4);t.dataset.no=a.no;t.dataset.l4=a.data.idc.slice(-4)}}
+  el.innerHTML='<div><b>'+S.members.length+'</b><span class="xs fa">สมาชิก</span></div><div><b>'+money0(balance())+'</b><span class="xs fa">เงินกองทุนรวม</span></div><div><b>4</b><span class="xs fa">ตำบล</span></div>';
+  const t=$('#trackDemo');if(t){t.textContent='ระบบติดตามใบสมัครกำลังปรับปรุง';t.removeAttribute('data-no');t.removeAttribute('data-l4')}}
 /* ===== actions ===== */
 const A={};
 A.memberPortalTab=mpMemberPortalTab;A.memberPortalPage=mpMemberPortalPage;A.memberPortalLogout=mpMemberPortalLogout;
@@ -3338,7 +3338,7 @@ A.sound=()=>{sound=!sound;S.settings.sound=sound;save();renderTop();if(sound)bee
 A.loginTab=d=>{$('#ltabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===d.t));$('#staffForm').hidden=d.t!=='staff';$('#memberForm').hidden=d.t!=='member';$('#memberActivateForm').hidden=true;$('#trackForm').hidden=true};
 A.fill=d=>{A.loginTab({t:'staff'});$('#staffForm').u.value=d.u;$('#staffForm').p.value=d.p;toast('กรอกบัญชีทดสอบแล้ว กดเข้าสู่ระบบ','info')};
 A.fillMember=()=>{};
-A.fillTrack=(d,el)=>{A.loginTab({t:'track'});$('#trackForm').appNo.value=el.dataset.no||'';$('#trackForm').last4.value=el.dataset.l4||''};
+A.fillTrack=()=>toast('ระบบติดตามใบสมัครแบบเดิมถูกปิดไว้จนกว่าจะเชื่อมต่อ Audited Tracking API','warn');
 A.logout=()=>{closePop();logout()};A.undo=()=>undo();
 A.toastClose=(d,el)=>{const t=el.closest('.toast');t.classList.add('out');setTimeout(()=>t.remove(),220)};
 A.modalClose=()=>closeModal();A.drawerClose=()=>closeDrawer();
@@ -3874,14 +3874,8 @@ F.memberChangeUsername=memberChangeUsername;
 F.memberActivate=memberActivate;
 F.staffLogin=f=>login(f.u.value,f.p.value);
 F.memberLogin=f=>memberLogin(f.username.value.trim(),f.password.value);
-F.trackApp=f=>{const no=f.appNo.value.trim().toUpperCase(),l4=f.last4.value.trim(),a=S.apps.find(x=>x.no.toUpperCase()===no&&x.data.idc.slice(-4)===l4),msg=$('#lmsg3');
-  if(!a){msg.innerHTML='<div class="bn bad" style="margin-top:12px">ไม่พบใบสมัครที่ตรงกับเลขที่และเลขบัตร 4 ตัวท้าย</div>';beep('err');return}
-  msg.innerHTML='';audit('app.track',a.no,'ผู้สมัครติดตามสถานะใบสมัครสาธารณะ');save();
-  openModal('สถานะใบสมัคร '+a.no,'<div class="bn '+(a.status==='approved'?'ok':a.status==='rejected'?'bad':'info')+'">'+ic('shield')+'<div><b>'+AST[a.status][1]+'</b><div class="xs">ยื่นเมื่อ '+thT(a.createdAt)+' · ช่องทาง '+CH[a.channel]+'</div></div></div>'+
-   '<dl class="kv sm"><dt>ผู้สมัคร</dt><dd>'+esc(a.data.prefix+a.data.first+' '+a.data.last.slice(0,1)+'•••')+'</dd><dt>เลขบัตร</dt><dd class="mono">'+mask(a.data.idc)+'</dd><dt>ผู้รับเรื่อง</dt><dd>'+esc(a.officer||'—')+'</dd>'+
-   (a.decision?'<dt>ผลพิจารณา</dt><dd>'+esc(a.decision.reason)+'</dd>':'')+(a.decision&&a.decision.memberId?'<dt>รหัสสมาชิก</dt><dd class="mono">'+(IDX.m.get(a.decision.memberId)||{code:'—'}).code+'</dd>':'')+'</dl>'+
-   '<div class="sect" style="margin-top:12px"><h4>'+ic('clock')+' ขั้นตอน</h4><ul class="tl">'+a.timeline.map(t=>'<li class="'+(t.act.includes('ปฏิเสธ')?'bad':t.act.includes('อนุมัติ')?'ok':'')+'"><div class="sm"><b>'+esc(t.act)+'</b></div><div class="xs fa">'+thT(t.at)+'</div></li>').join('')+'</ul></div>'+
-   (a.status==='returned'?'<div class="bn warn">'+ic('alert')+'<div>โปรดติดต่อเจ้าหน้าที่ทะเบียนเพื่อแก้ไขหรือเพิ่มเติมเอกสาร</div></div>':''),'<button class="btn primary" data-act="modalClose">ปิด</button>')};
+// V104.26: local public application tracking is retired; never match a national-ID suffix in browser data.
+
 F.member=f=>{
   const g=n=>{const e=f.querySelector('[name="'+n+'"]');return e?e.value.trim():''},health={};$$('[name=health]:checked',f).forEach(e=>health[e.value]=true);
   const d={id:f.dataset.id,code:g('code'),idc:g('idc'),prefix:g('prefix'),first:g('first'),last:g('last'),dob:g('dob'),phone:g('phone'),tambon:g('tambon'),moo:Number(g('moo'))||1,agent:g('agent'),appliedAt:g('appliedAt'),coverageStart:g('coverageStart'),status:g('status'),notes:g('notes'),
@@ -6995,6 +6989,11 @@ if(!NAV.some(n=>n.p==='finControl')){
   const idx=NAV.findIndex(n=>n.p==='integrity');
   NAV.splice(idx<0?NAV.length:idx+1,0,{p:'finControl',i:'wallet',t:'Financial Control Center',perm:'fin.view'});
 }
+
+// V104.27 — retire legacy local applicant PII reveal and local officer-signature flow.
+// The audited application inbox remains the supported read-only entry point.
+A.appReveal=()=>toast('การเปิดเผยข้อมูลส่วนบุคคลแบบเดิมถูกปิดแล้ว กรุณาใช้ช่องทางอ่านข้อมูลที่ผ่านการตรวจสอบสิทธิ์และ Audit','warn');
+A.officerSign=()=>toast('การลงลายเซ็นในใบสมัครผ่านหน้าจอเดิมถูกปิดชั่วคราว รอเชื่อมต่อบริการจัดเก็บเอกสารและลายเซ็นที่ตรวจสอบสิทธิ์แล้ว','warn');
 </script>
 
 </body>

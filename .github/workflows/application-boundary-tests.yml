@@ -9,6 +9,7 @@ on:
       - "docs/V100.96-APPLICATION-READ-BOUNDARY.md"
       - "tests/v10095-browser-pii-persistence-inventory.test.mjs"
       - "tests/v10096-application-read-boundary.test.mjs"
+      - "tests/v10427-retire-legacy-pii-reveal.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -34,3 +35,4 @@ jobs:
           node --test
           tests/v10095-browser-pii-persistence-inventory.test.mjs
           tests/v10096-application-read-boundary.test.mjs
+          tests/v10427-retire-legacy-pii-reveal.test.mjs
