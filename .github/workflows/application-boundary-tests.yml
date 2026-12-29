@@ -27,6 +27,11 @@ on:
       - "tests/v10441-retire-local-pair-and-relationship-writes.test.mjs"
       - "tests/v10442-retire-v67-legacy-application-hydration.test.mjs"
       - "tests/v10443-retire-local-applicant-summary-search.test.mjs"
+      - "tests/v10444-retire-local-application-intake-writes.test.mjs"
+      - "tests/v10445-application-write-readiness.test.mjs"
+      - "tests/v10446-secure-application-submit-contract.test.mjs"
+      - "docs/V104.47-APPLICATION-SUBMIT-TRANSACTION-BOUNDARY-AUDIT.md"
+      - "tests/v10447-application-submit-transaction-boundary.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -69,3 +74,7 @@ jobs:
           tests/v10441-retire-local-pair-and-relationship-writes.test.mjs
           tests/v10442-retire-v67-legacy-application-hydration.test.mjs
           tests/v10443-retire-local-applicant-summary-search.test.mjs
+          tests/v10444-retire-local-application-intake-writes.test.mjs
+          tests/v10445-application-write-readiness.test.mjs
+          tests/v10446-secure-application-submit-contract.test.mjs
+          tests/v10447-application-submit-transaction-boundary.test.mjs

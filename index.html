@@ -7001,6 +7001,18 @@ A.paper=d=>{
   return previousPaperHandler?previousPaperHandler(d):false;
 };
 
+// V104.44 — local applicant intake is retired until an audited server-side submit/draft API exists.
+// The audited application inbox remains read-only; do not create applicant records in browser state.
+const localApplicantIntakeUnavailable=()=>{
+  toast('การรับสมัครผ่านแบบฟอร์มเดิมถูกปิดชั่วคราว เพื่อป้องกันการเก็บข้อมูลผู้สมัครไว้เฉพาะในอุปกรณ์ กรุณารอช่องทางรับสมัครที่ตรวจสอบสิทธิ์และบันทึก Audit บนเซิร์ฟเวอร์','warn');
+  return false;
+};
+A.intake=localApplicantIntakeUnavailable;
+A.intakeGeneral=localApplicantIntakeUnavailable;
+A.wizSubmit=localApplicantIntakeUnavailable;
+A.wizDraft=localApplicantIntakeUnavailable;
+A.wizNext=localApplicantIntakeUnavailable;
+
 // V104.31 — normalized application hydration must not fetch or map applicant_data.
 </script>
 
