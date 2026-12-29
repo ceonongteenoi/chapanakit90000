@@ -55,7 +55,7 @@ test("legacy application filter and other readers remain explicitly tracked bloc
     "audited aggregate DTO", "bounded audited application-search endpoint",
     "do not silently fall back to", "canonical application tambon_id",
     "V104.15", "V104.16", "V104.17", "V104.18", "V104.23",
-    "V104.25", "disabled the old queue/archive/table/statistics renderers", "legacy bulk and full application exports fail closed",
+    "V104.25", "disabled the old queue/archive/table/statistics renderers", "local CSV export actions",
     "not been merged into",
   ]) assert.ok(normalizedDoc.includes(item.toLowerCase()), "missing audit requirement/status: " + item);
 });
