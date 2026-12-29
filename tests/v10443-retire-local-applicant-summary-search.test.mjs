@@ -24,7 +24,7 @@ test('V104.43 dashboard application navigation carries no local pending badge',(
   const end=source.indexOf('};',start);
   const block=source.slice(start,end);
   assert.doesNotMatch(block,/S\.apps|badge:pending/);
-  assert.match(block,/อ่านผ่านบริการตรวจสอบสิทธิ์และ Audit/);
+  assert.match(block,/สรุปใบสมัครจากฐานข้อมูลที่ตรวจสอบสิทธิ์/);
 });
 
 test('V104.43 tambon rename only checks and moves member/fund records',()=>{
