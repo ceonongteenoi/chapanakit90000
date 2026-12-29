@@ -3858,8 +3858,10 @@ A.selfTest=()=>{
   window.__st=R};
 A.selfTestExport=()=>{const R=window.__st||[];dl('selftest_v52.csv',csv(['ข้อทดสอบ','ผล','รายละเอียด'],R.map(x=>[x.name,x.ok?'ผ่าน':'ไม่ผ่าน',x.info])),'text/csv;charset=utf-8');toast('ส่งออกผลตรวจแล้ว','ok')};
 /* palette */
-A.palette=()=>{$('#pw').classList.add('on');$('#palIn').value='';palResults('');setTimeout(()=>$('#palIn').focus(),40)};
-function palResults(q){
+let palSearchSequence=0,palSearchTimer=null;
+A.palette=()=>{clearTimeout(palSearchTimer);palSearchSequence++;$('#pw').classList.add('on');$('#palIn').value='';palResults('');setTimeout(()=>$('#palIn').focus(),40)};
+async function palResults(q){
+  const sequence=++palSearchSequence;
   q=q.trim().toLowerCase();const res=[];
   if(sess.mode==='member'){
     [['overview','บัตรและสิทธิ'],['pay','ประวัติการชำระ'],['bene','ผู้รับผลประโยชน์'],['app','ใบสมัครของฉัน'],['notice','ประกาศ']].forEach(t=>{if(!q||t[1].toLowerCase().includes(q))res.push({i:'card',t:t[1],s:'พอร์ทัลสมาชิก',k:'หน้า',run:()=>A.pTab({t:t[0]})})});
@@ -3876,9 +3878,34 @@ function palResults(q){
       if(can('member.view'))S.members.filter(m=>(m.fullname+m.code+m.idc).toLowerCase().includes(q)).slice(0,5).forEach(m=>res.push({i:'users',t:m.fullname,s:m.code+' · '+m.tambon,k:'สมาชิก',run:()=>{A.nav({page:'members'});setTimeout(()=>memberDrawer(m.id,'info'),160)}}));
       if(can('claim.view'))S.claims.filter(c=>(c.no+mName(c.memberId)).toLowerCase().includes(q)).slice(0,3).forEach(c=>res.push({i:'claim',t:c.no+' · '+mName(c.memberId),s:'เคลม',k:'เคลม',run:()=>{A.nav({page:'claims'});setTimeout(()=>claimDrawer(c.id),160)}}));
     }}
+  if(q.length>=3&&q.length<=40&&can('app.view')&&sess.mode==='staff'&&!/[%_\\\s]/.test(q)){
+    try{
+      if(!SB.cfg.sess||!SB.cfg.url||!SB.cfg.key)throw new Error('search_not_configured');
+      const searchModule=await import('/supabase/functions/_shared/application-number-search-integration-v10422.mjs');
+      const integration=searchModule.createSupabaseApplicationNumberSearchIntegration({
+        supabaseUrl:SB.cfg.url,publicKey:SB.cfg.key,
+        getAccessToken:async()=>{await sbAuth();return SB.cfg.sess.at;}
+      });
+      const result=await integration.search({query:q,limit:5});
+      if(sequence!==palSearchSequence)return;
+      const labels={draft:'ฉบับร่าง',submitted:'ยื่นแล้ว',under_review:'กำลังตรวจสอบ',approved:'อนุมัติ',rejected:'ไม่อนุมัติ',cancelled:'ยกเลิก'};
+      const hits=result.items.map(item=>({i:'inbox',t:item.applicationNo,s:labels[item.status]||item.status,k:'ใบสมัคร',run:()=>{
+        window.__auditedApplicationOpenId=String(item.id);ui.ap.tab='archive';A.nav({page:'applications'});
+      }}));
+      res.unshift(...hits);
+    }catch(error){
+      if(sequence!==palSearchSequence)return;
+      if(error&&error.code!=='INVALID_REQUEST')res.unshift({
+        i:'alert-circle',t:'ค้นหาเลขที่ใบสมัครไม่ได้',
+        s:'ระบบค้นหาแบบตรวจสอบสิทธิ์ไม่พร้อมใช้งาน',k:'สถานะ',
+        run:()=>A.nav({page:'applications'})
+      });
+    }
+  }
+  if(sequence!==palSearchSequence)return;
   const list=res.slice(0,12);window.__pal=list;
   $('#palRes').innerHTML=list.length?list.map((r,i)=>'<div class="r'+(i===0?' on':'')+'" data-act="palRun" data-i="'+i+'">'+ic(r.i)+'<div><div>'+esc(r.t)+'</div><div class="xs fa">'+esc(r.s)+'</div></div><span class="k">'+r.k+'</span></div>').join(''):'<div class="empty sm">ไม่พบผลลัพธ์</div>'}
-A.palRun=d=>{const r=(window.__pal||[])[Number(d.i)];$('#pw').classList.remove('on');if(r)r.run()};
+A.palRun=d=>{palSearchSequence++;clearTimeout(palSearchTimer);const r=(window.__pal||[])[Number(d.i)];$('#pw').classList.remove('on');if(r)r.run()};
 /* ===== forms ===== */
 const F={};
 F.memberChangePassword=memberChangePassword;
@@ -3991,7 +4018,7 @@ IN.apSearch=el=>{ui.ap.q=el.value;ui.ap.page=1;$('#apTable').innerHTML=archiveTa
 IN.lSearch=el=>{ui.f.q=el.value;ui.f.page=1;$('#lTable').innerHTML=ledgerTable()};
 IN.cSearch=el=>{ui.c.q=el.value;$('#cBoard').innerHTML=claimBoard()};
 IN.aSearch=el=>{ui.a.q=el.value;$('#aTable').innerHTML=auditTable()};
-IN.claimCalc=()=>claimCalc();IN.payCalc=()=>payCalc();IN.palSearch=el=>palResults(el.value);
+IN.claimCalc=()=>claimCalc();IN.payCalc=()=>payCalc();IN.palSearch=el=>{clearTimeout(palSearchTimer);palSearchSequence++;const value=el.value;palSearchTimer=setTimeout(()=>palResults(value),220)};
 IN.idLive=el=>{const v=el.value.replace(/\D/g,'').slice(0,13);el.value=v;
   $('#idLive').innerHTML=v.length===13?(idOK(v)?'<span style="color:var(--ok)">✓ เลขบัตรถูกต้อง</span>':'<span style="color:var(--bad)">✗ เลขบัตรไม่ถูกต้อง</span>'):'<span class="fa">กรอก '+v.length+'/13 หลัก</span>'};
 IN.wizField=el=>{if(!W)return;const k=el.dataset.w;W.data[k]=k==='moo'?(Number(el.value)||1):el.value;
