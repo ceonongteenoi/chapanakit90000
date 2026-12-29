@@ -22,6 +22,7 @@ on:
       - "tests/v10436-retire-local-applicant-reports.test.mjs"
       - "tests/v10437-retire-local-member-application-linkage.test.mjs"
       - "tests/v10438-exclude-applicants-from-backups.test.mjs"
+      - "tests/v10439-exclude-applicants-from-undo-snapshots.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -59,3 +60,4 @@ jobs:
           tests/v10436-retire-local-applicant-reports.test.mjs
           tests/v10437-retire-local-member-application-linkage.test.mjs
           tests/v10438-exclude-applicants-from-backups.test.mjs
+          tests/v10439-exclude-applicants-from-undo-snapshots.test.mjs
