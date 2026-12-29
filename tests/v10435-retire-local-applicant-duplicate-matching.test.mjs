@@ -10,7 +10,7 @@ const between=(start,end)=>{
 };
 
 test('application screening no longer reads pending applicant PII from local S.apps',()=>{
-  const section=between('function screen(d,exId,pairMode){','function '+ 'validate(');
+  const section=between('function screen(d,exId,pairMode){','/* ===== auth ===== */');
   assert.doesNotMatch(section,/S\.apps|appDup|who\(a\)/);
   assert.match(section,/memberDup/);
   assert.match(section,/cross-application duplicate checks belong to the audited server boundary/);
