@@ -79,4 +79,8 @@ No SQL migration, Supabase write, schema/RLS/Auth change, Edge Function deployme
 ## V104.00 addition
 
 - `20261228120000_v10400_audited_application_review_rpc.sql` — `schema_or_policy`. Adds the canonical V67 application review RPC, private allow/deny audit records, current profile/permission/tambon re-authorization, and a minimized review DTO. Candidate only; validated in disposable PostgreSQL 17 and not approved for Production.
-\n\n## V104.10 addition\n\n- `20261229100000_v10410_audited_dashboard_aggregate_rpc.sql` — `schema_or_policy`. Adds an audited aggregate-only RPC; returns counts and canonical tambon groups without applicant data or per-application identifiers. Candidate only; not approved for Production.\n
+
+
+## V104.10 addition
+
+- `20261229100000_v10410_audited_dashboard_aggregate_rpc.sql` — `schema_or_policy`. Adds an audited aggregate-only RPC; returns counts and canonical tambon groups without applicant data or per-application identifiers. Candidate only; not approved for Production.
