@@ -18,7 +18,7 @@ test("V104.08 pins local application search exposure and requires server-side mi
   for (const item of [
     "Dashboard KPI", "Dashboard latest applications", "Executive center",
     "Application filter/search", "Global command palette",
-    "audited aggregate DTO", "bounded audited application-search endpoint",
+    /audited aggregate DTO/i, "bounded audited application-search endpoint",
     "do not silently fall back to", "canonical application tambon_id",
   ]) assert.ok(doc.includes(item), "missing audit requirement: " + item);
 });
