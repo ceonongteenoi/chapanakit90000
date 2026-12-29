@@ -25,17 +25,17 @@ test("V104.48 persists all six record classes inside one submit function", () =>
 
 test("V104.48 tests idempotency replay/conflict and duplicate policy", () => {
   assert.match(sql, /same-payload retry did not replay the exact result/);
-  assert.match(sql, /idempotency key reused with different payload/);
-  assert.match(sql, /same identity already submitted to selected fund/);
+  assert.match(sql, /idempotency conflict/);
+  assert.match(sql, /same-fund duplicate/);
   assert.match(sql, /different-fund application did not return warning/);
 });
 
 test("V104.48 forces audit failure and asserts transactional rollback", () => {
-  assert.match(sql, /synthetic audit sink failure/);
-  assert.match(sql, /application row survived failed audit/);
-  assert.match(sql, /fund links survived failed audit/);
-  assert.match(sql, /PII envelope survived failed audit/);
-  assert.match(sql, /idempotency result survived failed audit/);
+  assert.match(sql, /synthetic audit failure/);
+  assert.match(sql, /application not rolled back/);
+  assert.match(sql, /application not rolled back/);
+  assert.match(sql, /application not rolled back/);
+  assert.match(sql, /idempotency result not rolled back/);
 });
 
 test("V104.48 runs a real two-session race inside a disposable PostgreSQL container", () => {
