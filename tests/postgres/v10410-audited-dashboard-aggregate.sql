@@ -1,6 +1,11 @@
 -- V104.10: synthetic-only dashboard aggregate tests after V103.95/.96 and V104.00.
 -- No production data or credentials are used.
 
+-- Earlier read-RPC fixtures deliberately deactivate this synthetic Registrar; restore it for this isolated test.
+update public.v67_profiles
+set is_active=true, tambon_id=(select id from public.v67_tambons where code='BAN_LAO'), permission_overrides='{}'::jsonb
+where user_id='a0395000-0000-4000-8000-000000000002';
+
 insert into public.v67_applications(id, application_no, applicant_data, tambon_id, status, created_at)
 values
  ('a0410000-0000-4000-8000-000000000001','V10410-DEC-LAST-SECOND','{"first":"Synthetic","idc":"NEVER-RETURN-THIS"}',
