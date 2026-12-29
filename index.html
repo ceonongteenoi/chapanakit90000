@@ -2676,33 +2676,32 @@ const V={};
 V.dashboard=function(){
   const act=S.members.filter(m=>m.status==='ปกติ'),se=series(12),cur=se[11],prev=se[10],bal=balance(),run=bal/S.settings.payout;
   const owed=S.members.filter(m=>m.status==='ปกติ'&&fin(m).owedAmt>0),pc=S.claims.filter(c=>['submitted','verified','approved'].includes(c.status));
-  const pa=S.apps.filter(a=>a.status==='pending'),ma=S.apps.filter(a=>String(a.createdAt).slice(0,7)===Y+'-'+pad(MO+1,2));
+
   const delta=prev.inc?((cur.inc-prev.inc)/prev.inc*100):0,burn=se.slice(-6).reduce((t,s)=>t+s.exp,0)/6,paidN=S.claims.filter(c=>c.status==='paid').length;
   const byT=TAMBON.map((t,i)=>({k:t,v:S.members.filter(m=>m.tambon===t&&m.status!=='เก็บถาวร').length,c:'var(--c'+(i+1)+')'}));
-  const byC=Object.keys(CH).map((k,i)=>({k:CH[k],v:S.apps.filter(a=>a.channel===k).length,c:'var(--c'+((i%8)+1)+')'})).filter(x=>x.v);
-  const al=[];if(pa.length)al.push({t:'ใบสมัครรอพิจารณา '+pa.length+' รายการ',p:'applications',s:'warn'});
+
+  const al=[];
   S.claims.filter(c=>c.status==='submitted').forEach(c=>{const d=days(c.createdAt,isoNow());if(d>5)al.push({t:'เคลม '+c.no+' รอตรวจเอกสาร '+d+' วัน',p:'claims',s:'warn'})});
   if(owed.length)al.push({t:'สมาชิกค้างชำระ '+owed.length+' ราย รวม '+money0(sum(owed,m=>fin(m).owedAmt)),p:'finance',s:'warn'});
   if(run<15)al.push({t:'เงินสำรองจ่ายได้เพียง '+run.toFixed(1)+' ราย (แนะนำ ≥ 15)',p:'reports',s:'bad'});
-  const dr=S.apps.filter(a=>a.status==='draft'||a.status==='returned');if(dr.length)al.push({t:'ฉบับร่าง/ส่งกลับแก้ไขค้าง '+dr.length+' รายการ',p:'applications',s:'info'});
-  return head('ภาพรวมกองทุน','ณ '+thD(iso(NOW))+' · สมาชิก '+S.members.length+' ราย · ใบสมัครในคลัง '+S.apps.length+' ใบ',
+
+  return head('ภาพรวมกองทุน','ณ '+thD(iso(NOW))+' · สมาชิก '+S.members.length+' ราย · สรุปใบสมัครจากฐานข้อมูลที่ตรวจสอบสิทธิ์',
     (can('intake.scan')?'<button class="btn primary s" data-act="intake">'+ic('scan')+' สแกนบัตรรับสมัคร</button>':'')+
     (can('fin.receive')?'<button class="btn s" data-act="payNew">'+ic('wallet')+' รับชำระ</button>':'')+
     (can('claim.create')?'<button class="btn s" data-act="claimNew">'+ic('claim')+' ยื่นเคลม</button>':''))+
   '<div class="grid g6" style="margin-bottom:13px">'+kpi('สมาชิกที่คุ้มครอง',act.length,'int','จากทั้งหมด '+S.members.length+' ราย','var(--c3)',se.map(s=>s.inc/1000))+
    kpi('เงินกองทุนคงเหลือ',bal,'money0','ทุกกองทุนที่เปิดใช้งาน','var(--c1)',se.map(s=>s.inc-s.exp))+
    kpi('รายรับเดือนนี้',cur.inc,'money0',(delta>=0?'▲ ':'▼ ')+Math.abs(delta).toFixed(0)+'% จากเดือนก่อน','var(--c2)',se.map(s=>s.inc))+
-   kpi('ใบสมัครเดือนนี้',ma.length,'int','รอพิจารณา '+pa.length+' · อนุมัติสะสม '+S.apps.filter(a=>a.status==='approved').length,'var(--c5)',se.map(s=>s.inc/900))+
+   '<div id="dashboardApplicationKpi"><div class="kpi an" style="--acc:var(--c5)"><div class="lb">'+ic('chart')+'ใบสมัครเดือนนี้</div><div class="vl">—</div><div class="dt">กำลังโหลดข้อมูลสรุปที่ตรวจสอบสิทธิ์…</div></div></div>'+ 
    kpi('เคลมรอดำเนินการ',pc.length,'int','ยื่น '+S.claims.filter(c=>c.status==='submitted').length+' · อนุมัติ '+S.claims.filter(c=>c.status==='approved').length,'var(--c4)')+
    kpi('ค้างชำระ',owed.length,'int','มูลค่า '+money0(sum(owed,m=>fin(m).owedAmt)),'var(--c8)')+'</div>'+
   '<div class="grid g23" style="margin-bottom:13px"><div class="card an"><div class="ch">'+ic('chart')+'<h3>รายรับ–รายจ่าย 12 เดือน</h3><div class="acts"><button class="btn t" data-act="nav" data-page="reports">รายงาน</button></div></div>'+flowChart(se)+'<div class="lg"><span><i style="background:var(--c1)"></i>รายรับ</span><span><i style="background:var(--c4)"></i>รายจ่าย</span></div></div>'+
    '<div class="card an"><div class="ch">'+ic('shield')+'<h3>ความยั่งยืนกองทุน</h3></div>'+gauge(Math.min(run,30),30,'จ่ายได้ (ราย) จากเงินคงเหลือ')+
    '<div class="kv sm" style="margin-top:8px"><dt>สำรองแนะนำ</dt><dd class="mono">≥ 15 ราย ('+money0(15*S.settings.payout)+')</dd><dt>อัตราเผาเงิน</dt><dd class="mono">'+money0(burn)+' / เดือน</dd><dt>สมาชิก : การจ่าย</dt><dd class="mono">'+(paidN?(act.length/paidN).toFixed(0):'—')+' : 1</dd><dt>สถานะ</dt><dd>'+(run>=15?'<span class="pill p-ok">ปลอดภัย</span>':run>=8?'<span class="pill p-warn">เฝ้าระวัง</span>':'<span class="pill p-bad">เสี่ยงสูง</span>')+'</dd></div></div></div>'+
   '<div class="grid g3" style="margin-bottom:13px"><div class="card an"><div class="ch">'+ic('users')+'<h3>สมาชิกตามตำบล</h3></div>'+donut(byT,'สมาชิกทั้งหมด')+'</div>'+
-   '<div class="card an"><div class="ch">'+ic('scan')+'<h3>ช่องทางรับสมัคร</h3><div class="acts"><button class="btn t" data-act="apGo" data-t="stats">สถิติ</button></div></div>'+donut(byC,'ใบสมัคร')+'</div>'+
+   '<div class="card an"><div class="ch">'+ic('scan')+'<h3>ใบสมัครแยกตามตำบล</h3></div><div id="dashboardApplicationByTambon"><div class="empty">กำลังโหลดข้อมูลสรุปที่ตรวจสอบสิทธิ์…</div></div></div>'+ 
    '<div class="card an"><div class="ch">'+ic('alert')+'<h3>งานค้าง / การแจ้งเตือน</h3></div>'+(al.length?al.map(a=>'<div class="row" style="padding:8px 0;border-bottom:1px dashed var(--ln);cursor:pointer" data-act="nav" data-page="'+a.p+'"><span class="pill p-'+(a.s==='bad'?'bad':a.s)+'">'+(a.s==='bad'?'ด่วน':'แจ้ง')+'</span><span class="grow sm">'+esc(a.t)+'</span>'+ic('out')+'</div>').join(''):'<div class="empty">ไม่มีงานค้าง 🎉</div>')+'</div></div>'+
-  '<div class="grid g2"><div class="card an"><div class="ch">'+ic('inbox')+'<h3>ใบสมัครล่าสุด</h3><div class="acts"><button class="btn t" data-act="apGo" data-t="archive">คลังใบสมัคร</button></div></div><div class="tw" style="max-height:300px"><table class="t"><thead><tr><th>เลขที่</th><th>ผู้สมัคร</th><th>ช่องทาง</th><th>สถานะ</th><th>ยื่นเมื่อ</th></tr></thead><tbody>'+
-   S.apps.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,8).map(a=>'<tr data-act="appView" data-id="'+a.id+'"><td class="mono sm">'+a.no+'</td><td>'+esc(who(a))+'</td><td class="sm">'+CH[a.channel]+'</td><td>'+aPill(a.status)+'</td><td class="sm">'+thD(a.createdAt)+'</td></tr>').join('')+'</tbody></table></div></div>'+
+  '<div class="grid g2"><div class="card an"><div class="ch">'+ic('inbox')+'<h3>การจัดการใบสมัคร</h3></div><p class="sm fa">ข้อมูลรายบุคคลจะแสดงผ่านหน้ารับสมัครที่ตรวจสอบสิทธิ์และบันทึก Audit เท่านั้น</p><button class="btn s" data-act="nav" data-page="applications">เปิดระบบใบสมัคร</button></div>'+
    '<div class="card an"><div class="ch">'+ic('shield')+'<h3>กิจกรรมล่าสุด (Audit)</h3><div class="acts">'+(can('audit.view')?'<button class="btn t" data-act="nav" data-page="audit">ทั้งหมด</button>':'')+'</div></div>'+
    S.audit.slice(-8).reverse().map(a=>'<div class="row sm" style="padding:7px 0;border-bottom:1px dashed var(--ln)"><span class="pill p-mute mono">'+esc(a.action)+'</span><span class="grow">'+esc(a.detail)+'</span><span class="fa xs nw">'+thT(a.at)+'</span></div>').join('')+'</div></div>'};
 /* ===== V74 Multi-Fund: Executive Command Center (read-only operational analytics) ===== */
@@ -3228,8 +3227,50 @@ function render(){
   if(sess.mode==='member')ui.page='portal';
   renderTop();renderNav();const pageHtml=(V[ui.page]||V.dashboard)();const previewNotice=sess.mode==='staff'?(APP_IS_PRODUCTION?'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>Production Recovery — โหมดอ่านอย่างเดียว</b><br>'+(S._legacyKvReadOnly?'กำลังแสดงข้อมูลเดิมจากคลัง KV โดยให้สิทธิ์เฉพาะ Admin และอ่านอย่างเดียว':'กำลังแสดงข้อมูลจากตาราง Supabase v67')+' การเพิ่ม แก้ไข ลบ อนุมัติ และบันทึกธุรกรรมยังถูกปิดไว้ ไม่มีการเขียนข้อมูลกลับฐานข้อมูล</div></div>':'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>V100 Preview / Development Only — ยังไม่ใช่ระบบ Production</b><br>ข้อมูลสมาชิกและธุรกรรมที่แสดงในหน้าจออาจมาจากข้อมูลในอุปกรณ์/ชุดข้อมูลเดิม ส่วนตาราง Supabase ที่เชื่อมอยู่เป็นการอ่านและตรวจสอบเท่านั้น การเพิ่ม แก้ไข ลบ และอัปโหลดขึ้นฐานข้อมูลกลางถูกปิดไว้ในรุ่นนี้ การแก้ไขที่ทดลองในหน้าจออาจบันทึกเฉพาะ Local Storage ของเบราว์เซอร์นี้ โปรดสำรองข้อมูลก่อนทดสอบ</div></div>'):' ';const mismatchNotice=sess.mode==='staff'&&sess.metadataRoleMismatch?'<div class="bn bad" role="alert" style="margin-bottom:12px"><b>พบข้อมูลบทบาทไม่ตรงกัน</b><br>Auth app_metadata: '+esc(sess.authRoleMetadata||'ไม่ระบุ')+' · v67_profiles: '+esc(sess.role)+' — ระบบใช้บทบาทจาก v67_profiles เป็นหลัก และบันทึกเหตุการณ์ไว้ใน Audit Log</div>':'';$('#view').innerHTML=previewNotice+mismatchNotice+pageHtml;post();
   if(ui.dw){if(ui.dw.t==='m')memberDrawer(ui.dw.id,ui.dw.tab);else if(ui.dw.t==='c')claimDrawer(ui.dw.id);else if(ui.dw.t==='a')appDrawer(ui.dw.id,ui.dw.tab)}}
+
+let dashboardAggregateLoadPromise=null;
+async function mountDashboardAggregate(){
+  const root=$('#dashboardApplicationKpi'),tambonRoot=$('#dashboardApplicationByTambon');
+  if(!root||!tambonRoot)return;
+  if(dashboardAggregateLoadPromise)return dashboardAggregateLoadPromise;
+  const unavailable=(message)=>{
+    if(!root.isConnected||ui.page!=='dashboard')return;
+    root.innerHTML='<div class="kpi an" style="--acc:var(--c5)"><div class="lb">'+ic('chart')+'ใบสมัครเดือนนี้</div><div class="vl">—</div><div class="dt">'+esc(message)+'</div></div>';
+    tambonRoot.innerHTML='<div class="empty">'+esc(message)+'</div>';
+  };
+  dashboardAggregateLoadPromise=(async()=>{
+    try{
+      if(!SB.cfg.sess||!SB.cfg.url||!SB.cfg.key)throw new Error('ยังไม่มี Supabase session');
+      const apiModule=await import('/supabase/functions/_shared/dashboard-aggregate-integration-v10414.mjs');
+      const integration=apiModule.createSupabaseDashboardAggregateIntegration({
+        supabaseUrl:SB.cfg.url,publicKey:SB.cfg.key,
+        getAccessToken:async()=>{await sbAuth();return SB.cfg.sess.at;}
+      });
+      const month=Y+'-'+pad(MO+1,2)+'-01';
+      const result=await integration.read({month,timezone:'Asia/Bangkok'});
+      if(!root.isConnected||ui.page!=='dashboard')return;
+      root.innerHTML=kpi('ใบสมัครเดือนนี้',result.monthlyCount,'int',
+        'ส่งรอพิจารณา '+result.submittedCount+' · อนุมัติสะสม '+result.approvedCount,'var(--c5)');
+      tambonRoot.innerHTML=result.byTambon.length?'<div class="tw"><table class="t"><thead><tr><th>ตำบล</th><th class="num">ทั้งหมด</th><th class="num">ยื่นแล้ว</th><th class="num">อนุมัติ</th></tr></thead><tbody>'+
+        result.byTambon.map(row=>'<tr><td>'+esc(row.tambonName)+'</td><td class="num mono">'+row.totalCount.toLocaleString('th-TH')+'</td><td class="num mono">'+row.submittedCount.toLocaleString('th-TH')+'</td><td class="num mono">'+row.approvedCount.toLocaleString('th-TH')+'</td></tr>').join('')+
+        '</tbody></table></div><p class="xs fa">รายการไม่ระบุตำบล: '+result.unassignedCount.toLocaleString('th-TH')+'</p>':'<div class="empty">ยังไม่มีข้อมูลใบสมัครแยกตามตำบล</div>';
+    }catch(error){
+      const message=error&&error.code==='ACCESS_DENIED'?'บัญชีนี้ไม่มีสิทธิ์อ่านสรุปใบสมัคร':
+        error&&error.code==='AUTHENTICATION_REQUIRED'?'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่':
+        'ไม่สามารถโหลดข้อมูลสรุปจากฐานข้อมูลได้ · ไม่มีการใช้ข้อมูลในเครื่องแทน';
+      unavailable(message);
+    }
+  })();
+  try{await dashboardAggregateLoadPromise;}
+  finally{
+    dashboardAggregateLoadPromise=null;
+    const current=$('#dashboardApplicationKpi');
+    if(ui.page==='dashboard'&&current&&current!==root)mountDashboardAggregate();
+  }
+}
+
 function post(){$('.an').forEach((e,i)=>e.style.setProperty('--i',i%14));
-  if(ui.page==='members')mTable();if(ui.page==='applications')mountAuditedApplicationsPage();if(ui.page==='audit')verifyChain(true);counts($('#view'))}
+  if(ui.page==='members')mTable();if(ui.page==='applications')mountAuditedApplicationsPage();if(ui.page==='dashboard')mountDashboardAggregate();if(ui.page==='audit')verifyChain(true);counts($('#view'))}
 function loginStats(){const el=$('#lstats');if(!el)return;
   el.innerHTML='<div><b>'+S.members.length+'</b><span class="xs fa">สมาชิก</span></div><div><b>'+S.apps.length+'</b><span class="xs fa">ใบสมัครในคลัง</span></div><div><b>'+money0(balance())+'</b><span class="xs fa">เงินกองทุนรวม</span></div><div><b>4</b><span class="xs fa">ตำบล</span></div>';
   const t=$('#trackDemo'),a=S.apps.find(x=>x.status==='pending');if(t&&a){t.textContent=a.no+' / '+a.data.idc.slice(-4);t.dataset.no=a.no;t.dataset.l4=a.data.idc.slice(-4)}}
