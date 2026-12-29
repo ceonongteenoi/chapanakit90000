@@ -1,6 +1,6 @@
 # V104.08 — Dashboard and Search PII Consumer Audit
 
-**Status:** source inventory and migration contract only; no dashboard/search runtime behavior changed.
+**Status:** historical source inventory and migration contract. V104.08 itself did not change runtime behavior; subsequent increments have migrated selected consumers. See follow-up status below.
 
 ## Confirmed browser-side consumers
 
@@ -27,8 +27,8 @@ The audited inbox route is isolated, but that does not make the dashboard, execu
 2. Add a browser aggregate client that accepts a current access-token callback, uses only the public anon/publishable key, bounds request/response bodies and has no browser storage dependency.
 3. Migrate Dashboard KPI and channel chart to aggregate DTO. If API unavailable, show an explicit unavailable state; do not silently fall back to `S.apps`.
 4. Migrate Executive Center per-tambon counts using canonical `v67_applications.tambon_id`, never applicant JSON.
-5. Add a bounded audited application-search endpoint. Return only application ID, number, status, submitted date and approved display name/masked ID if purpose and role permit.
-6. Route global command-palette application results to the audited inbox; remove local ID/phone search.
+5. Add a bounded audited application-search endpoint. The current V104.19–V104.23 candidate supports application-number prefix search only; applicant name/ID search remains deferred until an encrypted, purpose-limited lookup path is approved.
+6. Route global command-palette application-number results to the audited inbox; local ID/phone/name search must remain disabled.
 7. Migrate counters and badges to aggregate counts; ensure no count endpoint leaks individual records.
 8. Keep legacy edit/decision/print/export/duplicate-check routes disabled in Production until each has its own audited contract.
 9. Remove `applicant_data` from the generic adapter only after all consumers are migrated and parity/security tests prove no remaining dependency.
@@ -47,3 +47,26 @@ The audited inbox route is isolated, but that does not make the dashboard, execu
 ## Result
 
 V104.08 maps the dashboard/search dependencies that block safe removal of raw applicant JSON. It deliberately does not patch these consumers yet: a safe migration requires a server-side aggregate/search contract first, rather than replacing the data source with a partial client list.
+
+
+## Follow-up implementation status (2026-12-29)
+
+Selected consumers have since been migrated in stacked, draft PR candidates:
+
+| Increment | Change | Validation / boundary |
+|---|---|---|
+| V104.15 (#378) | Dashboard monthly KPI and by-tambon application counts use the audited aggregate adapter. Removed local latest-applicant rows and the channel chart pending canonical `source_channel`. | Source-contract and inline-script checks passed. |
+| V104.16 (#379) | Executive Center application KPI/workload and tambon grouping use aggregate DTOs and canonical tambon IDs. | Source-contract and inline-script checks passed. |
+| V104.17 (#380) | Applications navigation badge uses submitted + under-review aggregate counts; no local `S.apps` count. | Source-contract checks passed. |
+| V104.18 (#381) | Removed local application number/name/national-ID search from the command palette. | Source-contract checks passed. |
+| V104.19–V104.23 (#382–#386) | Added number-prefix-only audited SQL search, caller-JWT Edge handler, browser client, integration adapter and command-palette integration. Results contain application number/status only and open the audited Applications page. | V104.19 disposable PostgreSQL full migration replay and fixture passed; V104.20–V104.23 synthetic/mock suites passed. No hosted Supabase integration. |
+
+All listed PRs remain branch/PR candidates and have not been merged into `main` or deployed. The V104.10/V104.11 aggregate and V104.19/V104.20 search services are not deployed to hosted Supabase; UI widgets therefore fail closed and show unavailable states until separate deployment approval.
+
+### Remaining blockers
+
+- The legacy `aFilter()` application filter still searches local application JSON, including ID/phone/tambon fields. It requires a bounded, audited server-side list/search migration.
+- `V67Adapter.load()` still selects `v67_applications.applicant_data`; other readers such as legacy drawer, member portal, edit/decision, duplicate checks, undo, print/export and conversion still need individual migration or Production gating.
+- Applicant-name and national-ID search are intentionally unavailable in the new command palette. Do not reintroduce them through local `S.apps`; a future lookup must use encrypted PII and versioned HMAC lookup tokens with explicit purpose/role authorization.
+- The channel chart remains removed until normalized `source_channel` is backfilled and all application writers are updated.
+- No main merge, hosted Supabase migration, Auth/RLS/Vault/secret change, or Preview/Production deployment has occurred.
