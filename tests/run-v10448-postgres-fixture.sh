@@ -26,8 +26,8 @@ docker exec -i "$container" psql -v ON_ERROR_STOP=1 -U v10448_test -d v10448_tes
 actor="11111111-1111-4111-8111-111111111111"
 fund="cccccccc-cccc-4ccc-8ccc-cccccccccccc"
 token="$(printf '9%.0s' {1..64})"
-query_a="select set_config('request.jwt.claim.sub','$actor',false); select v10448_fixture.submit('66666666-6666-4666-8666-666666666666','{\\"first\\":\\"ConcurrentA\\"}'::jsonb,'$token',array['$fund'::uuid],'AAECAwQFBgcICQoLDA0ODw==','AAECAwQFBgcICQoL','enc-test-v1','1568','lookup-test-v1','$(printf '1%.0s' {1..64})',false);"
-query_b="select set_config('request.jwt.claim.sub','$actor',false); select v10448_fixture.submit('77777777-7777-4777-8777-777777777777','{\\"first\\":\\"ConcurrentB\\"}'::jsonb,'$token',array['$fund'::uuid],'AAECAwQFBgcICQoLDA0ODw==','AAECAwQFBgcICQoL','enc-test-v1','1568','lookup-test-v1','$(printf '2%.0s' {1..64})',false);"
+query_a="select set_config('request.jwt.claim.sub','$actor',false); select v10448_fixture.submit('66666666-6666-4666-8666-666666666666',jsonb_build_object('first','ConcurrentA'),'$token',array['$fund'::uuid],'AAECAwQFBgcICQoLDA0ODw==','AAECAwQFBgcICQoL','enc-test-v1','1568','lookup-test-v1','$(printf '1%.0s' {1..64})',false);"
+query_b="select set_config('request.jwt.claim.sub','$actor',false); select v10448_fixture.submit('77777777-7777-4777-8777-777777777777',jsonb_build_object('first','ConcurrentB'),'$token',array['$fund'::uuid],'AAECAwQFBgcICQoLDA0ODw==','AAECAwQFBgcICQoL','enc-test-v1','1568','lookup-test-v1','$(printf '2%.0s' {1..64})',false);"
 
 set +e
 docker exec "$container" psql -v ON_ERROR_STOP=1 -U v10448_test -d v10448_test -c "$query_a" >/tmp/v10448-a.log 2>&1 &
