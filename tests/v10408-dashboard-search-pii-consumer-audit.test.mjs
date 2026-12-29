@@ -15,12 +15,13 @@ test("V104.08 pins dashboard consumers that still depend on the legacy applicati
 test("V104.08 pins local application search exposure and requires server-side migration", () => {
   assert.match(source, /x\.data&&x\.data\.idc,x\.data&&x\.data\.phone/);
   assert.match(source, /S\.apps\.filter\(a=>\(a\.no\+who\(a\)\+a\.data\.idc\)/);
+  const normalizedDoc = doc.toLowerCase();
   for (const item of [
     "Dashboard KPI", "Dashboard latest applications", "Executive center",
     "Application filter/search", "Global command palette",
-    /audited aggregate DTO/i, "bounded audited application-search endpoint",
+    "audited aggregate DTO", "bounded audited application-search endpoint",
     "do not silently fall back to", "canonical application tambon_id",
-  ]) assert.ok(doc.includes(item), "missing audit requirement: " + item);
+  ]) assert.ok(normalizedDoc.includes(item.toLowerCase()), "missing audit requirement: " + item);
 });
 
 test("V104.08 does not claim legacy PII consumers have already been removed", () => {
