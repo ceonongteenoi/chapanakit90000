@@ -16,7 +16,7 @@ test("V104.52 removes the legacy RPC and Supabase client from the Edge Function"
   assert.doesNotMatch(edge, /createClient|auth\.getUser|\.rpc\(/);
   assert.doesNotMatch(edge, /SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY/);
   assert.match(legacyMigration, /create or replace function public\.v67_submit_application_by_legacy_keys/);
-  assert.match(edge, /does not accept or process submissions/);
+  assert.match(edge, /must not accept or process submissions/);
 });
 
 test("V104.52 preserves safe preflight, method handling, and no-store response", () => {
