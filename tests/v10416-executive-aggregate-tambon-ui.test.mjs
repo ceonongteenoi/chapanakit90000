@@ -26,7 +26,7 @@ test("Executive Center uses the audited aggregate adapter and canonical tambon g
   assert.ok(loader.includes("createSupabaseDashboardAggregateIntegration"));
   assert.ok(loader.includes("integration.read({month,timezone:'Asia/Bangkok'})"));
   assert.ok(loader.includes("result.byTambon.map(row=>"));
-  assert.ok(loader.includes("row.tambonId") === false, "rendering uses canonical grouped DTO rows; no applicant JSON lookup");
+  assert.ok(loader.includes("data-tambon-id=\"'+row.tambonId+'\""), "aggregate rows retain canonical tambon IDs");
   assert.ok(loader.includes("result.submittedCount+result.underReviewCount"));
   assert.ok(loader.includes("ไม่มีการใช้ข้อมูลในเครื่องแทน"));
   assert.ok(!loader.includes("S.apps") && !loader.includes("applicant_data"));
