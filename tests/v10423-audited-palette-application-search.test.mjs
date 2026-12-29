@@ -33,6 +33,8 @@ test("palette bounds query, debounces input and ignores stale responses", () => 
   assert.ok(palette.includes("q.length>=3&&q.length<=40"));
   assert.ok(palette.includes("!/[%_\\\\\\s]/.test(q)"));
   assert.ok(palette.includes("sequence!==palSearchSequence"));
+  assert.ok(palette.includes("window.__pal=[]"));
+  assert.ok(input.includes("window.__pal=[]"));
   assert.ok(input.includes("palSearchTimer=setTimeout(()=>palResults(value),220)"));
   assert.ok(input.includes("palSearchSequence++"));
 });
