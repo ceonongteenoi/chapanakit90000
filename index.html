@@ -2828,12 +2828,10 @@ function aFilter(){ return []; }
 
 V.v85center=function(){
   const active=S.members.filter(m=>m.status==='ปกติ').length;
-  const pending=S.apps.filter(a=>a.status==='pending').length;
-  const draft=S.apps.filter(a=>['draft','returned'].includes(a.status)).length;
   const paid=S.pays.filter(p=>p.status!=='ยกเลิก').length;
   const ids=S.members.map(m=>String(m.idc||'').replace(/\D/g,'')).filter(x=>x.length===13);
   const dup=ids.length-new Set(ids).size;
-  const cards=[['สมาชิกปกติ',active,'members'],['ใบสมัครรอตรวจ',pending,'applications'],['ฉบับร่าง/ส่งกลับ',draft,'applications'],['รายการชำระเงิน',paid,'finance']];
+  const cards=[['สมาชิกปกติ',active,'members'],['รายการชำระเงิน',paid,'finance']];
   return head('ศูนย์ควบคุม V86','ตรวจสอบคุณภาพข้อมูลและความพร้อมของฐานข้อมูลกลาง',
     '<button class="btn s" data-act="v84MembersCsv">ส่งออกทะเบียนสมาชิก CSV</button><button class="btn s primary" data-act="v84Backup">สำรองข้อมูลในเครื่อง</button>')+
     '<div class="grid g4" style="margin-bottom:14px">'+cards.map(c=>kpi(c[0],c[1],'int','ข้อมูลในชุดที่เปิดอยู่','var(--c2)')).join('')+'</div>'+
@@ -3081,11 +3079,11 @@ V.settings=function(){
   } else if(t==='users'){
     body=v65Users();
   } else {
-    const kb=(JSON.stringify(S).length/1024).toFixed(0),imgs=S.apps.filter(a=>a.card&&a.card.dataUrl).length+sum(S.apps,a=>a.docs.filter(d=>d.dataUrl).length);
+    const kb=(JSON.stringify(S).length/1024).toFixed(0);
     body='<div class="sect" style="border-color:var(--gold)"><h4>'+ic('shield')+' ตรวจความสมบูรณ์ของระบบ</h4><p class="sm mu">รันชุดทดสอบจริง 20 ข้อ: โครงสร้างข้อมูล · เลขบัตร · สายบันทึก Audit · ทุกหน้าเรนเดอร์ได้ · ทุกปุ่มมีตัวจัดการ · ไม่มี id ซ้ำ · การบันทึก/อ่านข้อมูล</p><button class="btn primary" data-act="selfTest">'+ic('check')+' รันตรวจระบบตอนนี้</button></div>'+
-     '<div class="grid g2"><div class="sect"><h4>'+ic('down')+' สำรองข้อมูล</h4><p class="sm mu">ส่งออกทั้งระบบเป็น JSON (สมาชิก ใบสมัคร รูปบัตร การเงิน เคลม audit)</p><button class="btn primary" data-act="backupExport">'+ic('down')+' ดาวน์โหลดไฟล์สำรอง</button></div>'+
+     '<div class="grid g2"><div class="sect"><h4>'+ic('down')+' สำรองข้อมูล</h4><p class="sm mu">ส่งออกข้อมูลที่อนุญาตจากอุปกรณ์นี้ (ไม่รวมใบสมัครและเอกสารผู้สมัคร)</p><button class="btn primary" data-act="backupExport">'+ic('down')+' ดาวน์โหลดไฟล์สำรอง</button></div>'+
      '<div class="sect"><h4>'+ic('up')+' กู้คืนจากไฟล์</h4><p class="sm mu">ตรวจ schema/เวอร์ชันก่อนนำเข้า และเลิกทำได้</p><input class="input" type="file" accept="application/json" data-onchange="importFile"></div>'+
-     '<div class="sect"><h4>'+ic('cloud')+' พื้นที่จัดเก็บ</h4><div class="pr"><i id="v65bar" style="width:0%"></i></div><p class="sm mu" id="v65st" style="margin-top:8px">กำลังตรวจพื้นที่จริง…</p><p class="sm mu">สมาชิก '+S.members.length+' · ใบสมัคร '+S.apps.length+' · รูปที่เก็บ '+imgs+' ไฟล์ · audit '+S.audit.length+'</p></div>'+
+     '<div class="sect"><h4>'+ic('cloud')+' พื้นที่จัดเก็บ</h4><div class="pr"><i id="v65bar" style="width:0%"></i></div><p class="sm mu" id="v65st" style="margin-top:8px">กำลังตรวจพื้นที่จริง…</p><p class="sm mu">สมาชิก '+S.members.length+' · audit '+S.audit.length+' · ไม่รวมข้อมูลใบสมัครและเอกสารผู้สมัคร+'</p></div>'+
      '<div class="sect" style="border-color:var(--bad)"><h4 style="color:var(--bad)">'+ic('alert')+' เขตอันตราย</h4><p class="sm mu">ล้างข้อมูลทั้งหมดแล้วสร้างชุดสาธิตใหม่ (เลิกทำได้ 1 ครั้ง)</p><button class="btn danger" data-act="resetDemo">'+ic('trash')+' รีเซ็ตเป็นข้อมูลสาธิต</button></div></div>'+
      '<div class="sect"><h4>'+ic('gap')+' เวอร์ชันและ schema</h4><dl class="kv sm"><dt>เวอร์ชันระบบ</dt><dd class="mono">V74 Multi-Fund (schema '+S.version+')</dd><dt>สร้างเมื่อ</dt><dd>'+thT(S.createdAt)+'</dd><dt>การย้ายข้อมูล</dt><dd>พบข้อมูล v50/v51 จะแปลงโครงและย้ายใบสมัครเข้าคลังอัตโนมัติ</dd></dl></div>';
   }
@@ -3769,11 +3767,11 @@ A.selfTest=()=>{
   const R=[],t=(name,fn)=>{try{const v=fn();R.push({name,ok:v===true,info:typeof v==='string'?v:(v===true?'ผ่าน':String(v))})}catch(e){R.push({name,ok:false,info:e.message})}};
   t('โครงสร้างข้อมูลครบทุกชุด',()=>['users','members','apps','pays','exps','claims','levies','audit','notes','views','funds'].every(k=>Array.isArray(S[k]))||'มีชุดข้อมูลหายไป');
   t('เวอร์ชัน schema = 52',()=>S.version===52||'พบเวอร์ชัน '+S.version);
-  t('มีข้อมูลสมาชิกและใบสมัคร',()=>S.members.length>0&&S.apps.length>0||'ข้อมูลว่าง');
+  t('ข้อมูลผู้สมัครถูกกักกันจาก state ในเบราว์เซอร์',()=>Array.isArray(S.apps)&&S.apps.length===0||'พบข้อมูลผู้สมัครใน state ของเบราว์เซอร์');
   t('เลขบัตรสมาชิกผ่าน checksum (สุ่ม 60 ราย)',()=>{const s=S.members.slice(0,60);return s.every(m=>idOK(m.idc))||'มีเลขบัตรไม่ถูกต้อง'});
   t('ไม่มีเลขบัตรซ้ำในทะเบียน',()=>new Set(S.members.map(m=>m.idc)).size===S.members.length||'พบเลขบัตรซ้ำ');
   t('ไม่มีรหัสสมาชิกซ้ำ',()=>new Set(S.members.map(m=>m.id)).size===S.members.length||'พบรหัสซ้ำ');
-  t('เลขที่ใบสมัครไม่ซ้ำ',()=>new Set(S.apps.map(a=>a.no)).size===S.apps.length||'พบเลขที่ซ้ำ');
+  
   t('ยอดกองทุนคำนวณได้เป็นตัวเลข',()=>Number.isFinite(balance())||'คำนวณยอดไม่ได้');
   t('สายบันทึก Audit สมบูรณ์',()=>{let p='GENESIS';for(const a of S.audit){if(H(p+a.at+a.actor+a.action+a.target+a.detail)!==a.hash)return 'hash ขาดตอน';p=a.hash}return true});
   t('ตรวจ checksum ด้วยเวกเตอร์อ้างอิง',()=>idOK('3700501101568')&&!idOK('3700501101569')||'ฟังก์ชันตรวจเลขบัตรผิด');
@@ -4433,7 +4431,7 @@ const AI={m:[{b:1,t:'สวัสดีครับ ถามเรื่อง�
 function aiAnswer(q){const am=S.members.filter(m=>m.status==='ปกติ');
   if(/ค้าง|หนี้/.test(q)){const o=am.filter(m=>fin(m).owedAmt>0);return 'สมาชิกค้างชำระ '+o.length+' ราย รวม '+money0(o.reduce((s,m)=>s+fin(m).owedAmt,0))}
   if(/กองทุน|ยอดเงิน|คงเหลือ/.test(q))return 'เงินกองทุนรวมคงเหลือ '+money0(balance())+' (จ่ายได้ประมาณ '+Math.floor(balance()/S.settings.payout)+' ราย)';
-  if(/ใบสมัคร/.test(q))return 'ใบสมัครรอพิจารณา '+S.apps.filter(a=>a.status==='pending').length+' ใบ จากทั้งหมด '+S.apps.length+' ใบ';
+  if(/ใบสมัคร/.test(q))return 'ไม่สรุปจำนวนใบสมัครจากข้อมูลในอุปกรณ์ กรุณาเปิดกล่องใบสมัครที่อ่านผ่านบริการตรวจสอบสิทธิ์และ Audit';
   if(/เคลม/.test(q)){const c={};S.claims.forEach(x=>c[x.status]=(c[x.status]||0)+1);return 'เรื่องเคลม '+S.claims.length+' เรื่อง · '+(Object.entries(c).map(e=>e[0]+' '+e[1]).join(' · ')||'ยังไม่มี')}
   if(/ตาราง|จ่าย|ระเบียบ|เงื่อนไข/.test(q))return 'ตารางจ่าย:\n'+AF.TIERS.map(t=>'• '+(t.m>=60?'5 ปี':t.m+' เดือน')+' · '+t.cause+' · '+money0(t.amt)).join('\n');
   if(/คุณสมบัติ|เกณฑ์|อายุ|สมัคร/.test(q))return 'สมัครอายุ 15–60 ปี (60 ปีต้องสมัครคู่ ≤45 ปี) ค่าสมัคร '+AF.FEE+' บาท บำรุงรายปี '+AF.ANNUAL+' บาท ไม่เป็นโรคร้ายแรง 6 โรค และบัตรประชาชนไม่หมดอายุ';
@@ -5434,15 +5432,15 @@ const V87_BOOT_HAS_LOCAL = !!(localStorage.getItem(KEY)||localStorage.getItem('c
   const names=rows.map(r=>r.nw);
   if(!names.length||names.length>8||new Set(names).size!==names.length||names.some(n=>n.length>30))return toast('รายชื่อไม่ถูกต้อง: ต้องมี 1–8 ตำบล ไม่ซ้ำกัน และชื่อไม่เกิน 30 ตัวอักษร','bad');
   const ren=new Map(rows.filter(r=>r.old&&r.old!==r.nw).map(r=>[r.old,r.nw])),kept=new Set(rows.map(r=>r.old||r.nw));
-  const use=t=>S.members.filter(m=>m.tambon===t).length+S.apps.filter(a=>a.data&&a.data.tambon===t).length;
+  const use=t=>S.members.filter(m=>m.tambon===t).length;
   const lost=TAMBON.filter(t=>!kept.has(t)&&!ren.has(t)&&use(t)>0);
-  if(lost.length)return toast('ลบไม่ได้: '+lost.join(', ')+' ยังมีสมาชิก/ใบสมัครอยู่ (ใช้รูปแบบ ชื่อเดิม>ชื่อใหม่ เพื่อย้าย)','bad');
+  if(lost.length)return toast('ลบไม่ได้: '+lost.join(', ')+' ยังมีสมาชิกอยู่ (ใช้รูปแบบ ชื่อเดิม>ชื่อใหม่ เพื่อย้าย)','bad');
   if(!confirm('บันทึกรายชื่อตำบลใหม่: '+names.join(', ')+(ren.size?'\nจะย้ายข้อมูลที่ใช้ชื่อเดิมไปชื่อใหม่ด้วย':'')))return;
   undoPush('ตำบล');const mv=o=>{if(o&&ren.has(o.tambon))o.tambon=ren.get(o.tambon)};
-  S.members.forEach(mv);S.apps.forEach(a=>mv(a.data));(S.funds||[]).forEach(mv);(S.users||[]).forEach(mv);
+  S.members.forEach(mv);(S.funds||[]).forEach(mv);(S.users||[]).forEach(mv);
   S.settings.tambons=names.slice();applyTb();audit('settings.tambon','ตำบล','กำหนดตำบล: '+names.join(', '));save();render();toast('บันทึกรายชื่อตำบลแล้ว','ok')};
  const inject=()=>{if(ui.page!=='settings'||!sess||!can('settings.manage')||$('#v64tb'))return;const h=$('#setForm');if(!h)return;
-  h.insertAdjacentHTML('beforebegin','<div class="sect" id="v64tb"><h4>จัดการตำบล (ผู้ดูแลระบบ)</h4><p class="sm fa">1 บรรทัดต่อ 1 ตำบล สูงสุด 8 ตำบล · เปลี่ยนชื่อให้เขียนว่า <b>ชื่อเดิม&gt;ชื่อใหม่</b> ระบบจะย้ายสมาชิกและใบสมัครให้</p><textarea class="input" id="v64tbt" rows="'+(TAMBON.length+1)+'">'+TAMBON.map(esc).join('\n')+'</textarea><button type="button" class="btn primary" style="margin-top:8px" data-act="v64SaveTambon">บันทึกรายชื่อตำบล</button></div>')};
+  h.insertAdjacentHTML('beforebegin','<div class="sect" id="v64tb"><h4>จัดการตำบล (ผู้ดูแลระบบ)</h4><p class="sm fa">1 บรรทัดต่อ 1 ตำบล สูงสุด 8 ตำบล · เปลี่ยนชื่อให้เขียนว่า <b>ชื่อเดิม&gt;ชื่อใหม่</b> ระบบจะย้ายสมาชิกและกองทุนให้</p><textarea class="input" id="v64tbt" rows="'+(TAMBON.length+1)+'">'+TAMBON.map(esc).join('\n')+'</textarea><button type="button" class="btn primary" style="margin-top:8px" data-act="v64SaveTambon">บันทึกรายชื่อตำบล</button></div>')};
  const r0=render;render=function(){const r=r0.apply(this,arguments);try{inject()}catch(e){}return r};
  /* --- remember e-mail / credential store / offline unlock --- */
  const f0=$('#staffForm');
