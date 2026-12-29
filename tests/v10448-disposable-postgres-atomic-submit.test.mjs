@@ -11,7 +11,7 @@ test("V104.48 is isolated and uses a test-only auth.uid shim", () => {
   assert.ok(sql.includes("create schema v10448_fixture"));
   assert.ok(sql.includes("create function auth.uid()"));
   assert.ok(sql.includes("request.jwt.claim.sub"));
-  assert.ok(doc.includes("not a production migration"));
+  assert.ok(doc.includes("isolated test fixture only"));
   assert.ok(doc.includes("No Supabase project"));
 });
 
