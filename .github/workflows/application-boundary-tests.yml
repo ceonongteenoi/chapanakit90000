@@ -15,6 +15,10 @@ on:
       - "tests/v10430-retire-local-application-document-viewers.test.mjs"
       - "tests/v10431-no-broad-applicant-data-hydration.test.mjs"
       - "tests/v10432-exclude-legacy-kv-applicant-pii.test.mjs"
+      - "tests/v10433-exclude-apps-from-legacy-kv-sync.test.mjs"
+      - "docs/V104.34-LEGACY-APPLICANT-CONSUMER-INVENTORY.md"
+      - "tests/v10434-legacy-applicant-consumer-inventory.test.mjs"
+      - "tests/v10435-retire-local-applicant-duplicate-matching.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -46,3 +50,6 @@ jobs:
           tests/v10430-retire-local-application-document-viewers.test.mjs
           tests/v10431-no-broad-applicant-data-hydration.test.mjs
           tests/v10432-exclude-legacy-kv-applicant-pii.test.mjs
+          tests/v10433-exclude-apps-from-legacy-kv-sync.test.mjs
+          tests/v10434-legacy-applicant-consumer-inventory.test.mjs
+          tests/v10435-retire-local-applicant-duplicate-matching.test.mjs

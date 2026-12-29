@@ -2009,12 +2009,12 @@ function screen(d,exId,pairMode){
   const idc=String(d.idc||'').replace(/\D/g,'');
   if(idc){
     const memberDup=S.members.filter(m=>String(m.idc||'').replace(/\D/g,'')===idc&&!['เก็บถาวร','ไม่ผ่านเกณฑ์'].includes(m.status));
-    const appDup=S.apps.filter(a=>a.id!==exId&&String(a.data&&a.data.idc||'').replace(/\D/g,'')===idc&&a.status!=='withdrawn');
+    // Applicant PII is not hydrated in the browser; cross-application duplicate checks belong to the audited server boundary.
     const sameFund=[];
     memberDup.forEach(m=>(m.funds||[]).forEach(fid=>{if((d.funds||[]).includes(fid))sameFund.push({fund:fid,ref:m.code||m.fullname,type:'member'})}));
-    appDup.forEach(a=>(a.data&&a.data.funds||[]).forEach(fid=>{if((d.funds||[]).includes(fid))sameFund.push({fund:fid,ref:a.no,type:'app'})}));
+
     [...new Set(sameFund.map(x=>x.fund))].forEach(fid=>{const f=fundEntry(fid);issues.push('สมัครกองทุน '+(f?f.name:fid)+' ซ้ำไม่ได้ — พบข้อมูลเดิม '+sameFund.filter(x=>x.fund===fid).map(x=>x.ref).join(', '))});
-    const other=[...new Set([...memberDup.flatMap(m=>m.funds||[]),...appDup.flatMap(a=>a.data&&a.data.funds||[])].filter(fid=>!(d.funds||[]).includes(fid)))];
+    const other=[...new Set(memberDup.flatMap(m=>m.funds||[]).filter(fid=>!(d.funds||[]).includes(fid)))];
     if(other.length)warns.push('พบประวัติสมัคร/เป็นสมาชิกกองทุนอื่น: '+other.map(fid=>(fundEntry(fid)||{name:fid}).name).join(', ')+' — อนุญาตให้สมัครต่อได้ แต่โปรดตรวจสอบระเบียบเรื่องการสมัครซ้ำซ้อน');
   }
   if(age===null)warns.push('ยังไม่ได้ระบุวันเกิด');else {const minAge=lb?15:(pairMode?(st.pairAgeMin??st.ageMin):st.ageMin),maxAge=lb?60:(pairMode?(st.pairAgeMax??st.ageMax):st.ageMax);if(age<minAge||age>maxAge)issues.push('อายุ '+age+' ปี อยู่นอกเกณฑ์รับสมาชิก ('+minAge+'–'+maxAge+' ปี)');}
@@ -3428,8 +3428,8 @@ function validate(d,draft){
   if(d.funds.some(isCollectionOnlyFund))e.push('กองทุนสวัสดิการลาดบัวขาวเป็นกองทุนเก็บเงินเท่านั้น ไม่สามารถยื่นใบสมัครสมาชิกหรือสมัครเพิ่มกองทุนได้');
   d.funds.forEach(fid=>{
     const memberHit=S.members.find(m=>String(m.idc||'').replace(/\D/g,'')===String(d.idc||'').replace(/\D/g,'')&&m.id!==(W.existingMemberId||null)&&Array.isArray(m.funds)&&m.funds.includes(fid));
-    const appHit=S.apps.find(a=>a.id!==W.editId&&a.status==='pending'&&String(a.data&&a.data.idc||'').replace(/\D/g,'')===String(d.idc||'').replace(/\D/g,'')&&(a.data.funds||[]).includes(fid));
-    if(memberHit||appHit)e.push('เลขบัตรนี้สมัครกองทุน '+(fundEntry(fid)?.name||fid)+' อยู่แล้ว ไม่สามารถสมัครซ้ำกองทุนเดิมได้');
+
+    if(memberHit)e.push('เลขบัตรนี้เป็นสมาชิกกองทุน '+(fundEntry(fid)?.name||fid)+' อยู่แล้ว ไม่สามารถสมัครซ้ำกองทุนเดิมได้');
   });
   if(W.applicationType==='add-fund'&&d.funds.some(fid=>(W.existingFunds||[]).includes(fid)))e.push('ไม่สามารถเลือกกองทุนที่สมาชิกเดิมสมัครไว้แล้ว');
   d.funds.forEach(id=>{const f=S.funds.find(x=>x.id===id);{const w=fundWin(f);if(f&&w){const today=iso(NOW);if(today<w[0]||today>w[1])e.push('กองทุน '+f.name+' อยู่นอกช่วงรับสมัคร ('+thD(w[0])+' – '+thD(w[1])+')')}}});
@@ -4730,12 +4730,8 @@ const V67Adapter = (() => {
     const attempt=Object.fromEntries(names.map(n=>[n,{status:'loading'}]));
     latestLoadStatus=attempt;
     // Explicit column allowlists only; never use select=* on normalized tables.
-    // IMPORTANT: v67_applications currently includes raw applicant_data for the legacy review UI.
-    // This is a known broad browser PII read, NOT an approved PII access boundary or safe DTO.
-    // Do not treat this projection as privacy-minimized; PII review remains blocked until the
-    // narrowly scoped server-side read + append-only audit transaction is implemented and tested.
-    // Other excluded fields include encrypted ID-card/bank values, document blobs, broad
-    // legacy_meta JSON, auth/profile secrets, and notification bodies. Read-only is not PII-safe.
+    // Applicant payloads are deliberately excluded from browser hydration.
+    // Application PII is available only through the separately audited read boundary.
     const selectByTable={
       v67_tambons:'id,code,name,active',
       v67_funds:'id,legacy_id,fund_code,name,tambon_id,opening_balance,is_active,notes,monthly_contribution',
@@ -4860,7 +4856,7 @@ async function sbPush(k,rev,exists,body,mh){const toks=[...BLN].filter(t=>!SB.m.
 const hasLocalDatabase=()=>!!(localStorage.getItem(KEY)||localStorage.getItem('chapanikit4t_v51')||localStorage.getItem('chapanikit4t_v50'));
 async function sbSync(mode){if(SB.cfg.legacyKvDisabled){SB.msg='ยังไม่ได้เปิดซิงค์ KV';sbChip('err','ยังไม่เปิดซิงค์');return}if(!sess||sess.mode!=='staff'||sess.role!=='admin'||sess.authSource!=='v67_profiles'||!sess.authUid){SB.msg='ซิงค์ KV รุ่นเดิมอนุญาตเฉพาะผู้ดูแลระบบที่ยืนยันบทบาทจาก v67_profiles';sbChip('err','จำกัดเฉพาะผู้ดูแล');return}if(SB.busy){SB.again=true;return}if(!SB.cfg.sess||!SB.cfg.ready||typeof S==='undefined')return;SB.busy=true;SB.again=false;SB.stats.lastAttemptAt=new Date().toISOString();SB.stats.error='';sbMetaSave();sbChip('sync');let ch=0,checked=0,sent=0;
  try{const fresh=await v67FetchProfile(sess.authUid);if(fresh.role!=='admin')throw new Error('บัญชีนี้ไม่ได้รับสิทธิ์ Admin จากโปรไฟล์ล่าสุด');const rows=await sbf('/rest/v1/kv?select=key,rev&key=not.like.b:*'),rr={};(rows||[]).forEach(r=>rr[r.key]=r.rev);
-  for(const k of Object.keys(S)){if(k==='users')continue;const v=S[k];if(!v||typeof v!=='object')continue;checked++;BLN=new Set();const lh=h53(cn(v)),exists=k in rr,remoteNew=exists&&rr[k]!==SB.m.rev[k],dirty=SB.m.h[k]!==lh;if(!hasLocalDatabase()&&mode==='cloud'&&!exists)continue;
+  for(const k of Object.keys(S)){if(k==='users'||k==='apps')continue;const v=S[k];if(!v||typeof v!=='object')continue;checked++;BLN=new Set();const lh=h53(cn(v)),exists=k in rr,remoteNew=exists&&rr[k]!==SB.m.rev[k],dirty=SB.m.h[k]!==lh;if(!hasLocalDatabase()&&mode==='cloud'&&!exists)continue;
    if(exists&&!remoteNew&&!dirty)continue;let rev=rr[k]||0,rh=null;
    if(remoteNew){const row=((await sbf('/rest/v1/kv?key=eq.'+encodeURIComponent(k)+'&select=data,rev'))||[])[0];if(!row)continue;rev=row.rev;const rd=await blobIn(row.data);rh=h53(cn(rd));
     if(mode==='cloud')S[k]=rd;else if(mode!=='local')S[k]=merge3(k,S[k],rd);ch++}
@@ -5961,9 +5957,9 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
     const n=normName([d.prefix,d.first,d.last].filter(Boolean).join(' '));
     if(n.length>=4){
       const hits=S.members.filter(m=>m.id!==exId&&normName(m.fullname||((m.prefix||'')+(m.first||'')+' '+(m.last||'')))===n);
-      const appHits=S.apps.filter(a=>a.id!==exId&&a.status==='pending'&&normName(who(a))===n);
+
       if(hits.length) r.warns.push('พบชื่อ-นามสกุลตรงกับสมาชิก '+hits.slice(0,3).map(m=>m.code+' ('+m.fullname+')').join(', ')+' — โปรดยืนยันว่าเป็นคนละคนหรือไม่');
-      if(appHits.length) r.warns.push('พบชื่อเดียวกันในใบสมัครที่รอพิจารณา '+appHits.slice(0,3).map(a=>a.no).join(', '));
+
     }
     return r;
   };
@@ -6043,7 +6039,8 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   }
 
   function readPairPerson(k){return {prefix:$('#'+k+'Prefix').value,first:$('#'+k+'First').value.trim(),last:$('#'+k+'Last').value.trim(),idc:$('#'+k+'Id').value.replace(/\D/g,''),dob:$('#'+k+'Dob').value,phone:$('#'+k+'Phone').value.trim()}}
-  function localIdDuplicate(id){return S.members.some(m=>m.idc&&m.idc===id)||S.apps.some(a=>a.status==='pending'&&a.data&&a.data.idc===id)}
+  // Pending-application duplicate checks are server-owned; this local helper checks member records only.
+  function localIdDuplicate(id){return S.members.some(m=>m.idc&&m.idc===id)}
   function fillPerson(p,benef){
     W.data=Object.assign(blank(),{idc:p.idc,prefix:p.prefix,first:p.first,last:p.last,dob:p.dob,phone:p.phone||'',tambon:TAMBON[0],funds:S.funds.filter(f=>f.active&&isMembershipFund(f.id)).slice(0,1).map(f=>f.id),consent:false,readAck:false,
       beneficiaries:[{name:full(benef),rel:'ผู้รับผลประโยชน์ / สมัครคู่',phone:benef.phone||'',idc:benef.idc,age:benef.dob?ageOf(benef.dob):''}]});
@@ -6260,10 +6257,8 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   function collectCases(){
     const records=[];
     (S.members||[]).forEach(m=>records.push({kind:'สมาชิก',id:m.id,name:m.fullname||full(m),idc:m.idc||'',dob:m.dob||'',tambon:m.tambon||'',code:m.code||''}));
-    (S.apps||[]).forEach(a=>{
-      if(a&&a.data&&!['approved','rejected','withdrawn'].includes(a.status))
-        records.push({kind:'ใบสมัคร ('+(a.status||'ไม่ระบุสถานะ')+')',id:a.id,name:full(a.data),idc:a.data.idc||'',dob:a.data.dob||'',tambon:a.data.tambon||'',code:a.no||''});
-    });
+    // Application records and applicant PII are intentionally excluded from browser duplicate review.
+
     const byId=new Map(),byName=new Map();
     records.forEach(r=>{
       const id=safeText(r.idc).replace(/\D/g,'');

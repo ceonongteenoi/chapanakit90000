@@ -41,8 +41,9 @@ test("V100.96 audit documentation does not claim remediation is complete", async
   assert.match(doc, /Supabase Staging/);
 });
 
-test("V101.60 labels the direct applicant_data browser read as a known PII boundary gap", () => {
-  assert.match(frontend, /known broad browser PII read/);
-  assert.match(frontend, /NOT an approved PII access boundary/);
-  assert.match(frontend, /server-side read \+ append-only audit transaction/);
+test("V101.60 historical broad applicant read warning is retired by V104.31", () => {
+  assert.doesNotMatch(frontend, /known broad browser PII read/);
+  assert.doesNotMatch(frontend, /NOT an approved PII access boundary/);
+  assert.match(frontend, /Applicant payloads are deliberately excluded from browser hydration/);
+  assert.match(frontend, /separately audited read boundary/);
 });
