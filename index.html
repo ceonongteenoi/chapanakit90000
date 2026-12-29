@@ -4024,7 +4024,7 @@ CHG.importFile=el=>{if(!need('backup.manage')){el.value='';return}const file=el.
       if(s.expenses&&!s.exps){s.exps=s.expenses;delete s.expenses}if(s.notifications&&!s.notes){s.notes=s.notifications;delete s.notifications}
       if(s.savedViews&&!s.views){s.views=s.savedViews;delete s.savedViews}
       if(s.settings){const o=s.settings;s.settings.payout=o.payout??o.payoutBase;s.settings.entry=o.entry??o.entryFee;s.settings.due=o.due??o.annualDue;s.settings.levy=o.levy??o.levyPerDeath;s.settings.wait=o.wait??o.waitingMonths;s.settings.idle=o.idle??o.sessionMinutes;s.settings.closed=o.closed??o.closedThrough;s.settings.sub=o.sub??o.orgSub}
-      if(s.apps)s.apps.forEach(a=>{if(a.signature&&!a.sig){a.sig=a.signature;delete a.signature}});
+      // V104.38: applicant compatibility transforms are intentionally retired.
       if(s.claims)s.claims.forEach(c=>{if(c.approvedAmount!=null&&c.approved==null)c.approved=c.approvedAmount});
       if(s.levies)s.levies.forEach(l=>{if(l.perMember!=null&&l.per==null)l.per=l.perMember});
       s.version=52;S=defaults(s);CARDC.clear();reindex();audit('backup.import',file.name,'นำเข้าไฟล์สำรอง (เดิม v'+old+')');save();document.documentElement.dataset.theme=S.settings.theme||'night';render();toast('นำเข้าข้อมูลสำเร็จ','ok',true)}});
