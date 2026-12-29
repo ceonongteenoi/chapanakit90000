@@ -1,0 +1,29 @@
+name: V104.15 Dashboard Aggregate KPI UI
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/v10415-dashboard-aggregate-kpi-ui.test.mjs"
+      - ".github/workflows/v10415-dashboard-aggregate-kpi-ui.yml"
+  push:
+    branches:
+      - "feat/v10415-dashboard-aggregate-kpi-ui"
+    paths:
+      - "index.html"
+      - "tests/v10415-dashboard-aggregate-kpi-ui.test.mjs"
+      - ".github/workflows/v10415-dashboard-aggregate-kpi-ui.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard-aggregate-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10415-dashboard-aggregate-kpi-ui.test.mjs
+      - run: node --test tests/v10414-dashboard-aggregate-integration.test.mjs tests/v10412-dashboard-aggregate-browser-client.test.mjs
