@@ -3,7 +3,17 @@ set -euo pipefail
 
 # Disposable local Docker container only. No Supabase URL or project credentials are used.
 container="v10448-postgres-$RANDOM-$$"
-cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
+cleanup() {
+  status=$?
+  if [[ $status -ne 0 ]]; then
+    echo "V104.48 disposable PostgreSQL fixture failed; container diagnostics follow." >&2
+    docker logs "$container" >&2 || true
+    docker inspect --format='container_status={{.State.Status}} exit_code={{.State.ExitCode}} error={{.State.Error}}' "$container" >&2 || true
+  fi
+  docker rm -f "$container" >/dev/null 2>&1 || true
+  trap - EXIT
+  exit "$status"
+}
 trap cleanup EXIT
 
 docker run -d --name "$container" \
