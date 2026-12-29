@@ -39,6 +39,8 @@ on:
       - "docs/V104.49-SIGNED-ENVELOPE-ATOMIC-SUBMIT-GATE.md"
       - "tests/postgres/v10449-signed-envelope-atomic-gate.sql"
       - "tests/v10449-signed-envelope-atomic-gate.test.mjs"
+      - "docs/V104.50-DISPOSABLE-SUPABASE-E2E-READINESS.md"
+      - "tests/v10450-disposable-supabase-e2e-readiness.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -87,5 +89,6 @@ jobs:
           tests/v10447-application-submit-transaction-boundary.test.mjs
           tests/v10448-disposable-postgres-atomic-submit.test.mjs
           tests/v10449-signed-envelope-atomic-gate.test.mjs
+          tests/v10450-disposable-supabase-e2e-readiness.test.mjs
       - name: Run disposable PostgreSQL atomicity fixture
         run: bash tests/run-v10448-postgres-fixture.sh
