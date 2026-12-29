@@ -37,7 +37,7 @@ test('V104.46 guards against the current plaintext ID persistence path being mis
 
 test('V104.46 records that current duplicate logic blocks draft and requires status approval', () => {
   assert.match(sql, /a\.status not in \('rejected','cancelled'\)/);
-  assert.match(doc, /Consequently it also blocks `draft`/);
+  assert.match(doc, /consequently it also blocks `draft`/i);
   assert.match(doc, /status proposal must be approved/i);
 });
 
