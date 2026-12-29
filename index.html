@@ -7008,6 +7008,19 @@ A.apBulkApprove=legacyDecisionDisabled;
 const legacyApplicationLifecycleDisabled=()=>toast('การถอนหรือทำสำเนาใบสมัครผ่านระบบเดิมถูกปิดไว้ เพื่อป้องกันการเปลี่ยนแปลงข้อมูลเฉพาะในเครื่อง กรุณาใช้ช่องทางที่มีการตรวจสอบสิทธิ์และบันทึก Audit บนเซิร์ฟเวอร์','warn');
 A.appWithdraw=legacyApplicationLifecycleDisabled;
 A.appClone=legacyApplicationLifecycleDisabled;
+
+// V104.30 — retire legacy browser-local applicant document viewers.
+const legacyApplicantDocumentDisabled=()=>toast('การเปิดดูเอกสารใบสมัครจากข้อมูลในเครื่องถูกปิดไว้ จนกว่าจะเชื่อมต่อบริการเอกสารที่ตรวจสอบสิทธิ์และบันทึก Audit บนเซิร์ฟเวอร์','warn');
+A.docZoom=legacyApplicantDocumentDisabled;
+const legacyApplicationPaperDisabled=d=>{
+  if(d&&d.t==='a')return legacyApplicantDocumentDisabled();
+  return undefined;
+};
+const previousPaperHandler=A.paper;
+A.paper=d=>{
+  if(d&&d.t==='a')return legacyApplicantDocumentDisabled();
+  return previousPaperHandler?previousPaperHandler(d):false;
+};
 </script>
 
 </body>
