@@ -68,7 +68,7 @@ const classes = {
     // V103.96 adds a minimized, audited application list RPC; all data reads are re-authorized per call.
     "20261228100000_v10396_audited_application_list_rpc.sql",
     // V104.00 adds an audited, minimized application review RPC on the canonical V67 schema.
-    "20261228120000_v10400_audited_application_review_rpc.sql",
+    "20261228120000_v10400_audited_application_review_rpc.sql",\n    // V104.10 adds an audited PII-free dashboard aggregate RPC.\n    "20261229100000_v10410_audited_dashboard_aggregate_rpc.sql",
   ],
   reference_seed: ["20261129150434_v67_core_schema_and_rls.sql"],
   seed_data: ["20261129150514_v67_seed_funds_profiles_and_indexes.sql"],
@@ -91,7 +91,7 @@ const blocked = [
 ];
 
 test("all repository SQL migrations are explicitly classified exactly once", () => {
-  assert.equal(files.length, 58, "migration count changed; review and update this inventory");
+  assert.equal(files.length, 59, "migration count changed; review and update this inventory");
   assert.equal(unique.size, flattened.length, "a migration appears in multiple classes");
   assert.deepEqual([...files].sort(), [...flattened].sort(), "unclassified or stale migration inventory");
 });
@@ -130,7 +130,7 @@ test("dangerous data migrations are blocked from blind replay", async () => {
 
 test("migration inventory documents replay and bootstrap blockers", async () => {
   const doc = await readFile(new URL("docs/v101-migration-replay-safety-inventory.md", root), "utf8");
-  assert.match(doc, /58 SQL migration files/);
+  assert.match(doc, /59 SQL migration files/);
   assert.match(doc, /Never run as part of an automated migration replay or CI setup/);
   assert.match(doc, /Never pass Production credentials, Supabase service-role keys, or any real user data into CI/);
   assert.match(doc, /public\.rls_auto_enable\(\)/);
