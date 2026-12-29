@@ -6207,6 +6207,29 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
 
 </script>
 
+<script id="v10441-retire-local-pair-and-relationship-writes">
+/* V104.41: local pair enrollment and member-relationship writes are retired.
+   These workflows require an audited server transaction and authoritative member scope. */
+(function(){
+  if(typeof A==='undefined')return;
+  const notice=(title,message)=>{
+    if(typeof openModal==='function'){
+      openModal(title,'<div class="bn warn"><div><b>ปิดการทำงานชั่วคราว</b><br>'+message+'</div></div>',
+        '<button class="btn primary" data-act="modalClose">ปิด</button>','sm');
+    }else if(typeof toast==='function')toast('บริการนี้ยังไม่พร้อมใช้งานบนฐานข้อมูลกลาง','warn');
+  };
+  const unavailable='การสมัครคู่และการเชื่อมความสัมพันธ์ต้องใช้บริการ Supabase ที่ตรวจสิทธิ์ตามสมาชิกและตำบล บันทึก Audit และทำรายการแบบ atomic ขณะนี้ยังไม่มีบริการดังกล่าวที่ผ่านการเปิดใช้งาน จึงไม่บันทึกหรือยืนยันความสัมพันธ์จากข้อมูลในเบราว์เซอร์';
+  A.intakePair=()=>notice('สมัครสมาชิกแบบคู่',unavailable);
+  A.pairStart=()=>notice('สมัครสมาชิกแบบคู่',unavailable);
+  A.memberRelCenter=()=>notice('แผนผังความสัมพันธ์สมาชิก','ไม่แสดงความสัมพันธ์จากข้อมูลในอุปกรณ์ เพราะยังไม่ได้ยืนยันจากฐานข้อมูลกลาง การแสดงผลเดิมอาจทำให้เข้าใจผิดว่าเป็นความสัมพันธ์ที่ได้รับการรับรอง');
+  A.memberRelAdd=()=>notice('เพิ่มความสัมพันธ์',unavailable);
+  A.memberRelSave=()=>notice('บันทึกความสัมพันธ์',unavailable);
+  A.intakeBeneficiary=()=>notice('จัดการผู้รับผลประโยชน์',unavailable);
+  A.beneLinkExisting=()=>notice('เชื่อมผู้รับผลประโยชน์',unavailable);
+  A.beneNewPerson=()=>notice('สมัครผู้รับผลประโยชน์ใหม่',unavailable);
+})();
+</script>
+
 <script id="v71-round06-duplicate-workflow">
 /* V74 round 06: local duplicate-case workflow.
    This is intentionally device-local until a server-side API and RLS are validated. */
