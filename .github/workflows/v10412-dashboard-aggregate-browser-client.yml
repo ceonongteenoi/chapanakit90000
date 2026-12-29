@@ -1,0 +1,30 @@
+name: V104.12 Dashboard Aggregate Browser Client
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/_shared/dashboard-aggregate-client-v10412.mjs"
+      - "tests/v10412-dashboard-aggregate-browser-client.test.mjs"
+      - "docs/V10412-dashboard-aggregate-browser-client.md"
+      - ".github/workflows/v10412-dashboard-aggregate-browser-client.yml"
+  push:
+    branches:
+      - "feat/v10412-dashboard-aggregate-browser-client"
+    paths:
+      - "supabase/functions/_shared/dashboard-aggregate-client-v10412.mjs"
+      - "tests/v10412-dashboard-aggregate-browser-client.test.mjs"
+      - "docs/V10412-dashboard-aggregate-browser-client.md"
+      - ".github/workflows/v10412-dashboard-aggregate-browser-client.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  browser-client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10412-dashboard-aggregate-browser-client.test.mjs
