@@ -39,7 +39,7 @@ export async function mountAuditedApplicationsPage(root, {
   if (!root || !integration || typeof integration.list !== "function" || typeof integration.review !== "function")
     throw new TypeError("AUDITED_APPLICATIONS_NOT_CONFIGURED");
   let offset = 0, limit = 25, totalCount = 0, statusFilter = null, loading = false;
-  let searchSequence = 0, searchLoading = false, searchMode = false;
+  let listSequence = 0, searchSequence = 0, searchLoading = false, searchMode = false;
   const shell = node("div", "", "grid");
   const intro = node("div", "", "bn info");
   intro.append(node("div", "รายการนี้อ่านผ่าน API ที่ตรวจสอบสิทธิ์และบันทึก Audit ทุกคำขอ · ไม่มีการใช้ข้อมูลสำรองจากคลังเดิมหรือข้อมูลใบสมัครดิบ"));
@@ -47,14 +47,15 @@ export async function mountAuditedApplicationsPage(root, {
   const searchInput = node("input", "", "input");
   searchInput.type = "search"; searchInput.maxLength = 40; searchInput.placeholder = "ค้นหาเลขที่ใบสมัคร (อย่างน้อย 3 ตัวอักษร)";
   searchInput.setAttribute("aria-label", "ค้นหาเลขที่ใบสมัคร");
+  searchInput.addEventListener("keydown", event => { if (event.key === "Enter") runNumberSearch(); });
   const searchButton = button("ค้นหาเลขที่ใบสมัคร", "btn s primary", () => runNumberSearch());
   const clearSearch = button("กลับไปรายการทั้งหมด", "btn s ghost", () => {
-    searchSequence++; searchMode = false; searchInput.value = ""; offset = 0; loadList();
+    searchSequence++; searchLoading = false; listSequence++; searchMode = false; searchInput.value = ""; offset = 0; loadList();
   });
   const status = node("select", "", "input"); status.setAttribute("aria-label", "กรองสถานะใบสมัคร");
   [["", "ทุกสถานะ"], ...Object.entries(STATUS_LABELS)].forEach(([value, label]) => { const opt = node("option", label); opt.value = value; status.append(opt); });
-  status.addEventListener("change", () => { statusFilter = status.value || null; offset = 0; searchSequence++; searchMode = false; loadList(); });
-  const refresh = button("โหลดใหม่", "btn s", () => { searchSequence++; searchMode = false; loadList(); });
+  status.addEventListener("change", () => { statusFilter = status.value || null; offset = 0; searchSequence++; searchLoading = false; listSequence++; searchMode = false; loadList(); });
+  const refresh = button("โหลดใหม่", "btn s", () => { searchSequence++; searchLoading = false; listSequence++; searchMode = false; loadList(); });
   controls.append(searchInput, searchButton, clearSearch, status, refresh);
   const message = node("div", "", "sm fa"); message.setAttribute("role", "status"); message.setAttribute("aria-live", "polite");
   const listHost = node("div", "", "panel");
@@ -138,7 +139,7 @@ export async function mountAuditedApplicationsPage(root, {
     if (query !== query.trim() || query.length < 3 || query.length > 40 || /[%_\\\s]/.test(query)) {
       setMessage("กรุณากรอกเลขที่ใบสมัครอย่างน้อย 3 ตัวอักษร โดยไม่เว้นวรรคหรือใช้อักขระพิเศษ", true); return;
     }
-    const sequence = ++searchSequence; searchLoading = true; searchMode = true;
+    const sequence = ++searchSequence; listSequence++; loading = false; searchLoading = true; searchMode = true;
     searchButton.disabled = true; refresh.disabled = true; prev.disabled = true; next.disabled = true;
     detailHost.hidden = true; detailHost.replaceChildren(); footer.hidden = true;
     setMessage("กำลังค้นหาเลขที่ใบสมัครผ่านระบบ Audit…");
@@ -160,21 +161,22 @@ export async function mountAuditedApplicationsPage(root, {
   }
   async function loadList() {
     if (loading || searchLoading) return; loading = true; searchMode = false;
+    const requestSequence = ++listSequence;
     footer.hidden = false; refresh.disabled = true; prev.disabled = true; next.disabled = true;
     setMessage("กำลังโหลดรายการใบสมัคร…"); listHost.replaceChildren(node("div", "กำลังโหลด…", "pb sm fa"));
     try {
       const result = await integration.list({ statusFilter, limit, offset });
-      if (!root.isConnected) return;
+      if (!root.isConnected || requestSequence !== listSequence || searchMode) return;
       totalCount = result.totalCount; renderList(result.applications);
       pageInfo.textContent = "แสดง " + (result.applications.length ? offset + 1 : 0) + "–" + (offset + result.applications.length) + " จาก " + totalCount + " รายการ";
       prev.disabled = offset === 0; next.disabled = offset + limit >= totalCount;
       setMessage("ข้อมูลจาก Audited Application List · หน้า " + (Math.floor(offset / limit) + 1));
       if (initialApplicationId) { const id = initialApplicationId; initialApplicationId = null; await openDetail(id); }
     } catch (error) {
-      if (!root.isConnected) return;
+      if (!root.isConnected || requestSequence !== listSequence || searchMode) return;
       listHost.replaceChildren(node("div", ERROR_LABELS[error?.code] || "ไม่สามารถโหลดรายการใบสมัครได้", "bn warn"));
       pageInfo.textContent = "ไม่สามารถยืนยันจำนวนรายการได้"; setMessage("ระบบไม่ใช้ข้อมูลเก่าหรือข้อมูลสำรองแทนเมื่อ API อ่านไม่สำเร็จ", true);
-    } finally { loading = false; refresh.disabled = false; }
+    } finally { if (requestSequence === listSequence) { loading = false; refresh.disabled = false; } }
   }
   await loadList();
   return Object.freeze({ refresh: loadList, search: runNumberSearch });
