@@ -7,7 +7,7 @@ test('legacy V67 adapter does not request or map application rows',()=>{
   const adapter=source.slice(source.indexOf('const names=['),source.indexOf('return {load,counts,getLoadStatus}'));
   assert.doesNotMatch(adapter,/v67_applications/);
   assert.doesNotMatch(adapter,/d\\.v67_applications/);
-  assert.match(adapter,/apps:\\[\\]/);
+  assert.match(adapter,/apps:\[\]/);
   assert.match(adapter,/app:0/);
 });
 
