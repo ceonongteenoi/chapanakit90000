@@ -32,6 +32,10 @@ on:
       - "tests/v10446-secure-application-submit-contract.test.mjs"
       - "docs/V104.47-APPLICATION-SUBMIT-TRANSACTION-BOUNDARY-AUDIT.md"
       - "tests/v10447-application-submit-transaction-boundary.test.mjs"
+      - "docs/V104.48-DISPOSABLE-POSTGRES-ATOMIC-SUBMIT-FIXTURE.md"
+      - "tests/postgres/v10448-atomic-submit-fixture.sql"
+      - "tests/run-v10448-postgres-fixture.sh"
+      - "tests/v10448-disposable-postgres-atomic-submit.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -44,7 +48,7 @@ jobs:
   source-boundary-tests:
     name: Source boundary regression tests
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -78,3 +82,6 @@ jobs:
           tests/v10445-application-write-readiness.test.mjs
           tests/v10446-secure-application-submit-contract.test.mjs
           tests/v10447-application-submit-transaction-boundary.test.mjs
+          tests/v10448-disposable-postgres-atomic-submit.test.mjs
+      - name: Run disposable PostgreSQL atomicity fixture
+        run: bash tests/run-v10448-postgres-fixture.sh
