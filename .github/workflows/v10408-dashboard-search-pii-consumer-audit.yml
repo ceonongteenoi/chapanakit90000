@@ -1,0 +1,25 @@
+name: V104.08 Dashboard and Search PII Consumer Audit
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "docs/V10408-dashboard-search-pii-consumer-audit.md"
+      - "tests/v10408-dashboard-search-pii-consumer-audit.test.mjs"
+      - ".github/workflows/v10408-dashboard-search-pii-consumer-audit.yml"
+  push:
+    branches:
+      - "audit/v10408-dashboard-search-pii-consumers"
+    paths:
+      - "index.html"
+      - "docs/V10408-dashboard-search-pii-consumer-audit.md"
+      - "tests/v10408-dashboard-search-pii-consumer-audit.test.mjs"
+      - ".github/workflows/v10408-dashboard-search-pii-consumer-audit.yml"
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10408-dashboard-search-pii-consumer-audit.test.mjs
