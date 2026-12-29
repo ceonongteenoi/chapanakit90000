@@ -1,0 +1,37 @@
+name: V104.19 Audited Application Number Search Source Contract
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/20261229110000_v10419_audited_application_number_search_rpc.sql"
+      - "tests/postgres/v10419-audited-application-number-search.sql"
+      - "tests/v10419-application-number-search-source-contract.test.mjs"
+      - "tests/v101-migration-replay-safety.test.mjs"
+      - "scripts/ci/v10394-full-migration-replay.sh"
+      - "docs/V10419-audited-application-number-search-rpc.md"
+      - ".github/workflows/v10419-application-number-search-source-contract.yml"
+  push:
+    branches:
+      - "feat/v10419-audited-application-number-search-rpc"
+    paths:
+      - "supabase/migrations/20261229110000_v10419_audited_application_number_search_rpc.sql"
+      - "tests/postgres/v10419-audited-application-number-search.sql"
+      - "tests/v10419-application-number-search-source-contract.test.mjs"
+      - "tests/v101-migration-replay-safety.test.mjs"
+      - "scripts/ci/v10394-full-migration-replay.sh"
+      - "docs/V10419-audited-application-number-search-rpc.md"
+      - ".github/workflows/v10419-application-number-search-source-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/v10419-application-number-search-source-contract.test.mjs
+      - run: node --test tests/v101-migration-replay-safety.test.mjs

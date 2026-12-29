@@ -30,8 +30,8 @@ docker cp tests/postgres/v10394-supabase-platform-bootstrap.sql "$container:/tmp
 docker exec "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 -f /tmp/bootstrap.sql
 
 mapfile -t migrations < <(find supabase/migrations -maxdepth 1 -type f -name '*.sql' -print | sort)
-if [[ "${#migrations[@]}" -ne 59 ]]; then
-  echo "Expected 59 reviewed migrations; found ${#migrations[@]}. Update the inventory before replay."
+if [[ "${#migrations[@]}" -ne 60 ]]; then
+  echo "Expected 60 reviewed migrations; found ${#migrations[@]}. Update the inventory before replay."
   exit 1
 fi
 
@@ -57,10 +57,13 @@ docker exec "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 -f /tmp/v10
 docker cp tests/postgres/v10410-audited-dashboard-aggregate.sql "$container:/tmp/v10410-audited-dashboard-aggregate.sql"
 docker exec "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 -f /tmp/v10410-audited-dashboard-aggregate.sql
 
+docker cp tests/postgres/v10419-audited-application-number-search.sql "$container:/tmp/v10419-audited-application-number-search.sql"
+docker exec "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 -f /tmp/v10419-audited-application-number-search.sql
+
 docker exec -i "$container" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 <<'SQL'
 do $$
 begin
-  if (select count(*) from public.v10394_replay_ledger) <> 59 then
+  if (select count(*) from public.v10394_replay_ledger) <> 60 then
     raise exception 'migration replay ledger count mismatch';
   end if;
 
