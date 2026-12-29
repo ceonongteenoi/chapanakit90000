@@ -2880,12 +2880,16 @@ async function mountAuditedApplicationsPage(){
     if(!SB.cfg.sess||!SB.cfg.url||!SB.cfg.key)throw new Error('ยังไม่มี Supabase session สำหรับอ่านใบสมัคร');
     const uiModule=await import('/supabase/functions/_shared/audited-applications-page.mjs');
     const apiModule=await import('/supabase/functions/_shared/application-read-integration.mjs');
+    const searchModule=await import('/supabase/functions/_shared/application-number-search-integration-v10422.mjs');
+    const getAccessToken=async()=>{await sbAuth();return SB.cfg.sess.at;};
     const integration=apiModule.createSupabaseApplicationReadIntegration({
-      supabaseUrl:SB.cfg.url,publicKey:SB.cfg.key,
-      getAccessToken:async()=>{await sbAuth();return SB.cfg.sess.at;}
+      supabaseUrl:SB.cfg.url,publicKey:SB.cfg.key,getAccessToken
+    });
+    const searchIntegration=searchModule.createSupabaseApplicationNumberSearchIntegration({
+      supabaseUrl:SB.cfg.url,publicKey:SB.cfg.key,getAccessToken
     });
     const initialApplicationId=window.__auditedApplicationOpenId||null;window.__auditedApplicationOpenId=null;
-    await uiModule.mountAuditedApplicationsPage(root,{integration,initialApplicationId});
+    await uiModule.mountAuditedApplicationsPage(root,{integration,searchIntegration,initialApplicationId});
   }catch(error){fail(error&&error.code==='CLIENT_NOT_CONFIGURED'?'บริการอ่านใบสมัครยังตั้งค่าไม่ครบ':(error&&error.message==='Failed to fetch'?'โหลดส่วนแสดงใบสมัครไม่สำเร็จ':String(error&&error.message||'บริการอ่านใบสมัครไม่พร้อมใช้งาน').slice(0,180)));}
 }
 V.applications=function(){
