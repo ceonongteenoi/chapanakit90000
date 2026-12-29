@@ -26,6 +26,7 @@ on:
       - "tests/v10440-quarantine-local-applicant-state.test.mjs"
       - "tests/v10441-retire-local-pair-and-relationship-writes.test.mjs"
       - "tests/v10442-retire-v67-legacy-application-hydration.test.mjs"
+      - "tests/v10443-retire-local-applicant-summary-search.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -67,3 +68,4 @@ jobs:
           tests/v10440-quarantine-local-applicant-state.test.mjs
           tests/v10441-retire-local-pair-and-relationship-writes.test.mjs
           tests/v10442-retire-v67-legacy-application-hydration.test.mjs
+          tests/v10443-retire-local-applicant-summary-search.test.mjs
