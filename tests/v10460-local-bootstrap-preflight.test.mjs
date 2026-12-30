@@ -59,6 +59,30 @@ test("V104.60 rejects hosted credentials and environment secret files", () => {
   assert.ok(result.failures.includes("environment_secret_file_detected"));
 });
 
+test("V104.61 detects credential aliases and case-insensitive secret env files", () => {
+  const input = validInput();
+  input.environment.SUPABASE_DB_URL = "postgres://synthetic.invalid/db";
+  input.environment.DATABASE_URL = "postgres://synthetic.invalid/db";
+  input.environment.POSTGRES_PASSWORD = "placeholder";
+  input.environmentFiles = [".ENV.EXAMPLE", ".env.production"];
+  const result = evaluateLocalBootstrapPreflight(input);
+  assert.equal(result.passed, false);
+  assert.ok(result.failures.includes("forbidden_credential_present:SUPABASE_DB_URL"));
+  assert.ok(result.failures.includes("forbidden_credential_present:DATABASE_URL"));
+  assert.ok(result.failures.includes("forbidden_credential_present:POSTGRES_PASSWORD"));
+  assert.ok(result.failures.includes("environment_secret_file_detected"));
+});
+
+test("V104.61 ignores empty credential aliases but rejects populated Supabase secret variants", () => {
+  const input = validInput();
+  input.environment.SUPABASE_SECRET = "";
+  input.environment.supabase_service_role_key = "placeholder";
+  const result = evaluateLocalBootstrapPreflight(input);
+  assert.equal(result.passed, false);
+  assert.ok(result.failures.includes("forbidden_credential_present:supabase_service_role_key"));
+  assert.equal(result.failures.some((failure) => failure.includes("SUPABASE_SECRET")), false);
+});
+
 test("V104.60 rejects wrong CLI pins, old Node, and non-synthetic runners", () => {
   const input = validInput();
   input.cliVersion = "3.9.0-beta.6";
