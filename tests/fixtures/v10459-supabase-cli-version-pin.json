@@ -1,0 +1,20 @@
+{
+  "version": "V104.59",
+  "supabase_cli_package": "supabase",
+  "supabase_cli_version": "3.8.0",
+  "release_channel": "stable_latest",
+  "runtime": "Node.js",
+  "minimum_node_version": "20",
+  "project_lockfile_required": true,
+  "local_stack_bootstrap_authorized": false,
+  "migration_replay_authorized": false,
+  "hosted_project_access": false,
+  "production_access": false,
+  "evidence": {
+    "npm_package": "https://www.npmjs.com/package/supabase",
+    "npm_versions": "https://www.npmjs.com/package/supabase?activeTab=versions",
+    "supabase_cli_install_docs": "https://supabase.com/docs/guides/local-development/cli/getting-started",
+    "supabase_config_formats": "https://supabase.com/docs/guides/local-development/cli/config-formats"
+  },
+  "decision_note": "Pin exact stable package version; do not follow latest, beta, or next tags automatically."
+}
