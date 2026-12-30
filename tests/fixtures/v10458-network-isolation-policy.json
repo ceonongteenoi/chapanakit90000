@@ -1,0 +1,25 @@
+{
+  "version": "V104.58",
+  "status": "blocked_specification_only",
+  "runner_enabled": false,
+  "local_supabase_bootstrap_authorized": false,
+  "hosted_project_access": false,
+  "production_access": false,
+  "migration_replay_authorized": false,
+  "outbound_network": "deny",
+  "loopback_service_access": "allow_only_after_isolated_network_is_proven",
+  "endpoint_guard": "V104.57",
+  "credential_policy": "ephemeral_local_only_no_hosted_credentials",
+  "secret_storage": "runtime_generated_never_committed_or_logged",
+  "data_policy": "synthetic_only",
+  "cleanup_required": true,
+  "platform_version_pin": null,
+  "required_evidence": [
+    "machine_enforced_outbound_network_denial",
+    "loopback_endpoint_resolution_and_connection_verification",
+    "hosted_credential_environment_and_file_isolation",
+    "disposable_resource_cleanup_proof",
+    "pinned_supabase_cli_and_platform_compatibility",
+    "synthetic_fixture_postcondition_report"
+  ]
+}
