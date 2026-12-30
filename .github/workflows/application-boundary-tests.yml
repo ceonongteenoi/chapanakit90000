@@ -49,6 +49,8 @@ on:
       - "tests/v10452-application-submit-fail-closed.test.mjs"
       - "docs/V104.53-SECURE-SUBMISSION-ADAPTER-CONTRACT.md"
       - "tests/v10453-secure-submission-adapter-contract.test.mjs"
+      - "docs/V104.54-LOCAL-SUPABASE-E2E-RELEASE-GATE.md"
+      - "tests/v10454-local-supabase-e2e-release-gate.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
   push:
     branches:
@@ -101,5 +103,6 @@ jobs:
           tests/v10451-reviewed-migration-allowlist.test.mjs
           tests/v10452-application-submit-fail-closed.test.mjs
           tests/v10453-secure-submission-adapter-contract.test.mjs
+          tests/v10454-local-supabase-e2e-release-gate.test.mjs
       - name: Run disposable PostgreSQL atomicity fixture
         run: bash tests/run-v10448-postgres-fixture.sh
