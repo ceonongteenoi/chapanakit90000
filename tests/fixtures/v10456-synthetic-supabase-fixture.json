@@ -1,0 +1,198 @@
+{
+  "version": "V104.56",
+  "purpose": "synthetic_local_supabase_fixture_specification_only",
+  "no_real_personal_data": true,
+  "no_national_id_values": true,
+  "actors": [
+    {
+      "key": "admin",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "app_role": "admin",
+      "tambon_code": null,
+      "created_via": "local_auth_only"
+    },
+    {
+      "key": "registrar_ban_lao",
+      "id": "00000000-0000-4000-8000-000000000002",
+      "app_role": "registrar",
+      "tambon_code": "BAN_LAO",
+      "created_via": "local_auth_only"
+    },
+    {
+      "key": "treasurer_ban_lao",
+      "id": "00000000-0000-4000-8000-000000000003",
+      "app_role": "treasurer",
+      "tambon_code": "BAN_LAO",
+      "created_via": "local_auth_only"
+    },
+    {
+      "key": "member_ban_lao",
+      "id": "00000000-0000-4000-8000-000000000004",
+      "app_role": "member",
+      "tambon_code": "BAN_LAO",
+      "created_via": "local_auth_only"
+    }
+  ],
+  "tambons": [
+    {
+      "code": "BAN_LAO"
+    },
+    {
+      "code": "NONG_BUA"
+    },
+    {
+      "code": "PA_FAEK"
+    },
+    {
+      "code": "DON_TAN"
+    }
+  ],
+  "funds": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "legacy_id": "F1",
+      "fund_code": "F1",
+      "tambon_code": "BAN_LAO",
+      "is_central": false,
+      "is_active": true,
+      "accepts_applications": true
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "legacy_id": "F2",
+      "fund_code": "F2",
+      "tambon_code": "BAN_LAO",
+      "is_central": false,
+      "is_active": true,
+      "accepts_applications": true
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "legacy_id": "F5",
+      "fund_code": "F5",
+      "tambon_code": "BAN_LAO",
+      "is_central": false,
+      "is_active": true,
+      "accepts_applications": false
+    }
+  ],
+  "member": {
+    "id": "20000000-0000-4000-8000-000000000001",
+    "tambon_code": "BAN_LAO",
+    "member_status": "active"
+  },
+  "member_funds": [
+    {
+      "member_id": "20000000-0000-4000-8000-000000000001",
+      "fund_id": "10000000-0000-4000-8000-000000000001",
+      "status": "active"
+    },
+    {
+      "member_id": "20000000-0000-4000-8000-000000000001",
+      "fund_id": "10000000-0000-4000-8000-000000000002",
+      "status": "active"
+    }
+  ],
+  "application_fund_key_cases": [
+    {
+      "application_key": "exact-match",
+      "fund_keys": [
+        "F1",
+        "F2"
+      ],
+      "expected_links": [
+        "F1",
+        "F2"
+      ],
+      "expected_issues": []
+    },
+    {
+      "application_key": "unmapped",
+      "fund_keys": [
+        "UNKNOWN"
+      ],
+      "expected_links": [],
+      "expected_issues": [
+        "unmapped_fund_key"
+      ]
+    },
+    {
+      "application_key": "collection-only",
+      "fund_keys": [
+        "F5"
+      ],
+      "expected_links": [],
+      "expected_issues": [
+        "fund_not_application_eligible"
+      ]
+    },
+    {
+      "application_key": "malformed-item",
+      "fund_keys": [
+        "F1",
+        17
+      ],
+      "expected_links": [
+        "F1"
+      ],
+      "expected_issues": [
+        "malformed_fund_key"
+      ]
+    }
+  ],
+  "document_cases": [
+    {
+      "document_key": "claim-doc",
+      "parent_type": "claim",
+      "parent_fund_keys": [
+        "F1"
+      ],
+      "expected_scope": [
+        "F1"
+      ],
+      "expected_issues": []
+    },
+    {
+      "document_key": "application-doc",
+      "parent_type": "application",
+      "parent_fund_keys": [
+        "F1",
+        "F2"
+      ],
+      "expected_scope": [
+        "F1",
+        "F2"
+      ],
+      "expected_issues": []
+    },
+    {
+      "document_key": "member-doc-ambiguous",
+      "parent_type": "member",
+      "member_active_fund_keys": [
+        "F1",
+        "F2"
+      ],
+      "expected_scope": [],
+      "expected_issues": [
+        "ambiguous_member_funds"
+      ]
+    }
+  ],
+  "treasurer_assignment": {
+    "actor": "admin",
+    "target": "treasurer_ban_lao",
+    "fund_key": "F1",
+    "expected_allowed": true
+  },
+  "excluded_migrations": [
+    "supabase/migrations/20261129150514_v67_seed_funds_profiles_and_indexes.sql",
+    "supabase/migrations/20261129152135_v67_import_synthetic_members_and_payments.sql",
+    "supabase/migrations/20261129152303_v67_import_synthetic_applications_and_claims.sql",
+    "supabase/migrations/20261129152333_v67_import_synthetic_expenses_and_levy_rounds.sql",
+    "supabase/migrations/20261208030018_backup_and_reset_test_records_20261208.sql",
+    "supabase/migrations/20261217074016_backup_legacy_kv_before_migration_20261217.sql",
+    "supabase/migrations/20261224100000_v10368_atomic_application_submit.sql",
+    "supabase/migrations/20261224120000_v10369_application_submit_api.sql",
+    "supabase/migrations/20261224130000_v10377_restrict_direct_atomic_submit_rpc.sql"
+  ]
+}

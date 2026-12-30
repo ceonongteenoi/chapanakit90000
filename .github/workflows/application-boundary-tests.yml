@@ -52,6 +52,9 @@ on:
       - "docs/V104.54-LOCAL-SUPABASE-E2E-RELEASE-GATE.md"
       - "tests/v10454-local-supabase-e2e-release-gate.test.mjs"
       - ".github/workflows/application-boundary-tests.yml"
+      - "docs/V104.56-SYNTHETIC-SUPABASE-FIXTURE-SPEC.md"
+      - "tests/fixtures/v10456-synthetic-supabase-fixture.json"
+      - "tests/v10456-synthetic-supabase-fixture.test.mjs"
       - "docs/V104.55-MIGRATION-DEPENDENCY-INVENTORY.md"
       - "tests/fixtures/v10455-migration-dependency-inventory.json"
       - "tests/v10455-migration-dependency-review.test.mjs"
@@ -121,5 +124,6 @@ jobs:
           tests/v10453-secure-submission-adapter-contract.test.mjs
           tests/v10454-local-supabase-e2e-release-gate.test.mjs
           tests/v10455-migration-dependency-review.test.mjs
+          tests/v10456-synthetic-supabase-fixture.test.mjs
       - name: Run disposable PostgreSQL atomicity fixture
         run: bash tests/run-v10448-postgres-fixture.sh
