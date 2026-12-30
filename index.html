@@ -438,7 +438,7 @@ select.input{background-color:#fff}
   const isolatedHost =
     host === 'localhost' ||
     host === '127.0.0.1' ||
-    host === '::1' ||
+    host === '[::1]' ||
     host.includes('-git-audit-v10452-retire-') ||
     host.includes('-git-ops-v10463-isolated-preview-local-runbook-');
   const nativeFetch = window.fetch.bind(window);
@@ -454,15 +454,15 @@ select.input{background-color:#fff}
     const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     const path = url.pathname;
     const writes = ['POST','PUT','PATCH','DELETE'];
-    if(writes.includes(method) && /\\/rest\\/v1\\//i.test(path))
+    if(writes.includes(method) && path.includes('/rest/v1/'))
       return blocked('ปิด PostgREST INSERT / UPDATE / DELETE ในรุ่นทดสอบ');
-    if(writes.includes(method) && /\\/storage\\/v1\\/object\\//i.test(path) && !/\\/storage\\/v1\\/object\\/sign\\//i.test(path))
+    if(writes.includes(method) && path.includes('/storage/v1/object/') && !path.includes('/storage/v1/object/sign/'))
       return blocked('ปิดการอัปโหลดหรือเปลี่ยนแปลงไฟล์ Storage ในรุ่นทดสอบ');
-    if(writes.includes(method) && /\\/auth\\/v1\\/user(?:\\/|$)/i.test(path))
+    if(writes.includes(method) && path.includes('/auth/v1/user'))
       return blocked('ปิดการแก้ไข Auth User / Metadata ในรุ่นทดสอบ');
-    if(writes.includes(method) && /\\/functions\\/v1\\/(v70-sync|v67-user-admin)(\\/|$)/i.test(path))
+    if(writes.includes(method) && (path.includes('/functions/v1/v70-sync') || path.includes('/functions/v1/v67-user-admin')))
       return blocked('ปิด Edge Function สำหรับซิงก์ธุรกรรมและจัดการบัญชี');
-    if(/\\/api\\/v71-duplicate-review(?:\\/|$)/i.test(path))
+    if(path.includes('/api/v71-duplicate-review'))
       return blocked('ศูนย์ตรวจข้อมูลซ้ำใช้ข้อมูลเฉพาะในอุปกรณ์นี้');
     return nativeFetch(input, init);
   };
