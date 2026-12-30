@@ -440,7 +440,7 @@ select.input{background-color:#fff}
     host === '127.0.0.1' ||
     host === '[::1]' ||
     host.includes('-git-audit-v10452-retire-') ||
-    host.includes('-git-ops-v10463-isolated-preview-local-runbook-');
+    host.includes('-git-ops-v10463-isolated-');
   const nativeFetch = window.fetch.bind(window);
   const blocked = (message)=>Promise.reject(new Error('Isolated Preview: '+message));
   window.__V100_ISOLATED_PREVIEW__ = isolatedHost;
