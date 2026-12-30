@@ -1,3 +1,5 @@
+import { assertLocalSupabaseUrl } from "./local-supabase-url-guard.mjs";
+
 const FORBIDDEN_ENV_KEYS = [
   "SUPABASE_ACCESS_TOKEN",
   "SUPABASE_SERVICE_ROLE_KEY",
@@ -46,6 +48,15 @@ export function evaluateLocalBootstrapPreflight(input = {}) {
   if (!env || typeof env !== "object" || Array.isArray(env)) {
     failures.push("explicit_environment_snapshot_required");
   } else {
+    if (typeof env.SUPABASE_URL !== "string") {
+      failures.push("local_supabase_url_required");
+    } else {
+      try {
+        assertLocalSupabaseUrl(env.SUPABASE_URL);
+      } catch {
+        failures.push("hosted_or_invalid_supabase_url_rejected");
+      }
+    }
     for (const key of FORBIDDEN_ENV_KEYS) {
       if (Object.hasOwn(env, key) && env[key] !== undefined && env[key] !== "") {
         failures.push(`forbidden_credential_present:${key}`);
