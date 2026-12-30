@@ -1,28 +1,30 @@
-name: Cloudflare Preview (manual, isolated)
+name: Cloudflare Preview (non-production only)
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - audit/v10452-retire-insecure-submit-endpoint
 
 permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-preview-${{ github.ref }}
+  group: cloudflare-preview-audit
   cancel-in-progress: true
 
 jobs:
   preview:
     name: Deploy non-production Preview
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/ops/v10462-github-actions-preview' || github.ref == 'refs/heads/audit/v10452-retire-insecure-submit-endpoint'
+    if: github.ref == 'refs/heads/audit/v10452-retire-insecure-submit-endpoint'
     steps:
       - name: Enforce non-production branch
         shell: bash
         run: |
-          case "${GITHUB_REF}" in
-            refs/heads/ops/v10462-github-actions-preview|refs/heads/audit/v10452-retire-insecure-submit-endpoint) ;;
-            *) echo "Refused: this workflow only supports the approved non-production branches."; exit 1 ;;
-          esac
+          if [ "${GITHUB_REF}" != "refs/heads/audit/v10452-retire-insecure-submit-endpoint" ]; then
+            echo "Refused: this workflow only supports the approved non-production audit branch."
+            exit 1
+          fi
 
       - name: Check out source
         uses: actions/checkout@v4
