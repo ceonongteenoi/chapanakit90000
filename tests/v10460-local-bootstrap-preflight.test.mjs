@@ -41,6 +41,14 @@ test("V104.60 fails closed when external network isolation is absent", () => {
   assert.ok(result.failures.includes("external_network_isolation_attestation_required"));
 });
 
+test("V104.60 rejects hosted Supabase URLs", () => {
+  const input = validInput();
+  input.environment.SUPABASE_URL = "https://example.supabase.co";
+  const result = evaluateLocalBootstrapPreflight(input);
+  assert.equal(result.passed, false);
+  assert.ok(result.failures.includes("hosted_or_invalid_supabase_url_rejected"));
+});
+
 test("V104.60 rejects hosted credentials and environment secret files", () => {
   const input = validInput();
   input.environment.SUPABASE_ACCESS_TOKEN = "synthetic-placeholder";
