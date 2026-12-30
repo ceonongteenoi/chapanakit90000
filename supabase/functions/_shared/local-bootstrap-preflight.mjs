@@ -1,13 +1,8 @@
 import { assertLocalSupabaseUrl } from "./local-supabase-url-guard.mjs";
 
-const FORBIDDEN_ENV_KEYS = [
-  "SUPABASE_ACCESS_TOKEN",
-  "SUPABASE_SERVICE_ROLE_KEY",
-  "SUPABASE_DB_PASSWORD",
-  "SUPABASE_PROJECT_REF",
-  "SUPABASE_PROJECT_ID",
-  "SUPABASE_ANON_KEY",
-  "SUPABASE_SECRET_KEY",
+const FORBIDDEN_ENV_KEY_PATTERNS = [
+  /^SUPABASE_.*(?:ACCESS_TOKEN|SERVICE_ROLE|SECRET|DB_PASSWORD|DB_URL|PROJECT_REF|PROJECT_ID|ANON_KEY)$/i,
+  /^(?:DATABASE_URL|DB_PASSWORD|POSTGRES_PASSWORD|PGPASSWORD)$/i,
 ];
 
 const REMOTE_COMMAND_TOKENS = new Set([
@@ -57,8 +52,12 @@ export function evaluateLocalBootstrapPreflight(input = {}) {
         failures.push("hosted_or_invalid_supabase_url_rejected");
       }
     }
-    for (const key of FORBIDDEN_ENV_KEYS) {
-      if (Object.hasOwn(env, key) && env[key] !== undefined && env[key] !== "") {
+    for (const [key, value] of Object.entries(env)) {
+      if (
+        FORBIDDEN_ENV_KEY_PATTERNS.some((pattern) => pattern.test(key)) &&
+        value !== undefined &&
+        value !== ""
+      ) {
         failures.push(`forbidden_credential_present:${key}`);
       }
     }
@@ -67,7 +66,7 @@ export function evaluateLocalBootstrapPreflight(input = {}) {
   const files = Array.isArray(input.environmentFiles) ? input.environmentFiles : null;
   if (!files) {
     failures.push("environment_file_inventory_required");
-  } else if (files.some((file) => typeof file === "string" && /^\.env(?:\.|$)/i.test(file) && file !== ".env.example")) {
+  } else if (files.some((file) => typeof file === "string" && /^\.env(?:\.|$)/i.test(file) && file.toLowerCase() !== ".env.example")) {
     failures.push("environment_secret_file_detected");
   }
 
