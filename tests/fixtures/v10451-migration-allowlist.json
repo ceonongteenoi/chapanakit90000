@@ -1,0 +1,37 @@
+{
+  "version": "V104.51",
+  "status": "postgres_runtime_only_not_supabase_e2e",
+  "policy": "deny_by_default",
+  "reviewed_runtime_workflow": ".github/workflows/v101-postgres-rls-runtime.yml",
+  "approved_for_full_supabase_e2e": [],
+  "postgres_runtime_candidate_migrations": [
+    "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql",
+    "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql",
+    "supabase/migrations/20261129155733_v67_legacy_compatibility_fields.sql",
+    "supabase/migrations/20261129155700_v67_member_relations_and_legacy_meta.sql",
+    "supabase/migrations/20261129155754_v67_member_funds_policy_tuning.sql",
+    "supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql",
+    "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql",
+    "supabase/migrations/20261223120000_v10360_treasurer_fund_assignments.sql",
+    "supabase/migrations/20261223140000_v10366_application_fund_links.sql",
+    "supabase/migrations/20261223150000_v10367_document_fund_scope.sql",
+    "supabase/migrations/20261224100000_v10368_atomic_application_submit.sql",
+    "supabase/migrations/20261224120000_v10369_application_submit_api.sql",
+    "supabase/migrations/20261224130000_v10377_restrict_direct_atomic_submit_rpc.sql"
+  ],
+  "blocked_migrations": [
+    "supabase/migrations/20261129150514_v67_seed_funds_profiles_and_indexes.sql",
+    "supabase/migrations/20261129152135_v67_import_synthetic_members_and_payments.sql",
+    "supabase/migrations/20261129152303_v67_import_synthetic_applications_and_claims.sql",
+    "supabase/migrations/20261129152333_v67_import_synthetic_expenses_and_levy_rounds.sql",
+    "supabase/migrations/20261208030018_backup_and_reset_test_records_20261208.sql",
+    "supabase/migrations/20261217074016_backup_legacy_kv_before_migration_20261217.sql"
+  ],
+  "constraints": [
+    "This list records the already-reviewed PostgreSQL runtime slice only; it is not an authorization to replay migrations in Supabase CLI.",
+    "No migration is approved for full local Supabase E2E until dependencies, platform-managed schemas, and synthetic bootstrap are reviewed.",
+    "Any new migration is denied by default until classified and reviewed.",
+    "Never run the blocked migrations in CI, disposable Supabase, Preview, or Production.",
+    "Never provide hosted Supabase credentials or real applicant data to tests."
+  ]
+}

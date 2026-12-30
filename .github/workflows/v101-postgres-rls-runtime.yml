@@ -62,6 +62,8 @@ on:
       - "docs/V10378-applicant-pii-storage-prototype.md"
       - "supabase/functions/application-submit/index.ts"
       - "tests/v10369-application-submit-api.test.mjs"
+      - "docs/V104.52-RETIRE-INSECURE-APPLICATION-SUBMIT.md"
+      - "tests/v10452-application-submit-fail-closed.test.mjs"
       - "tests/v10370-applicant-pii-crypto.test.mjs"
       - "tests/v10371-applicant-pii-keyring.test.mjs"
       - "supabase/functions/_shared/application-submit-envelope.mjs"
@@ -370,6 +372,9 @@ jobs:
 
       - name: Verify V103.69 authenticated application submit API contract
         run: node --test tests/v10369-application-submit-api.test.mjs
+
+      - name: Verify V104.52 application submit endpoint remains fail-closed
+        run: node --test tests/v10452-application-submit-fail-closed.test.mjs
 
       - name: Verify V103.70 applicant ID cryptographic primitives
         run: node --test tests/v10370-applicant-pii-crypto.test.mjs

@@ -3,7 +3,17 @@ set -euo pipefail
 
 # Disposable local Docker container only. No Supabase URL or project credentials are used.
 container="v10448-postgres-$RANDOM-$$"
-cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
+cleanup() {
+  status=$?
+  if [[ $status -ne 0 ]]; then
+    echo "V104.48 disposable PostgreSQL fixture failed; container diagnostics follow." >&2
+    docker logs "$container" >&2 || true
+    docker inspect --format='container_status={{.State.Status}} exit_code={{.State.ExitCode}} error={{.State.Error}}' "$container" >&2 || true
+  fi
+  docker rm -f "$container" >/dev/null 2>&1 || true
+  trap - EXIT
+  exit "$status"
+}
 trap cleanup EXIT
 
 docker run -d --name "$container" \
@@ -13,12 +23,14 @@ docker run -d --name "$container" \
   postgres:16-alpine >/dev/null
 
 for attempt in $(seq 1 40); do
-  if docker exec "$container" pg_isready -U v10448_test -d v10448_test >/dev/null 2>&1; then
+  # pg_isready can return success during the image's temporary init server,
+  # before POSTGRES_DB has been created. Require a real query against the target DB.
+  if docker exec "$container" psql -v ON_ERROR_STOP=1 -Atq -U v10448_test -d v10448_test -c "select 1" >/dev/null 2>&1; then
     break
   fi
   sleep 1
 done
-docker exec "$container" pg_isready -U v10448_test -d v10448_test >/dev/null
+docker exec "$container" psql -v ON_ERROR_STOP=1 -Atq -U v10448_test -d v10448_test -c "select 1" >/dev/null
 
 docker exec -i "$container" psql -v ON_ERROR_STOP=1 -U v10448_test -d v10448_test < tests/postgres/v10448-atomic-submit-fixture.sql
 docker exec -i "$container" psql -v ON_ERROR_STOP=1 -U v10448_test -d v10448_test < tests/postgres/v10449-signed-envelope-atomic-gate.sql
