@@ -1,0 +1,145 @@
+{
+  "version": "V104.55",
+  "status": "reviewed_static_inventory_no_replay_authorized",
+  "reviewed_candidate_count": 13,
+  "approved_for_full_supabase_e2e": [],
+  "classifications": [
+    {
+      "path": "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql",
+      "classification": "platform_dependent_seed_dml",
+      "requires": [
+        "auth.users",
+        "auth.uid",
+        "authenticated role",
+        "UUID generator"
+      ],
+      "data_operations": [
+        "insert four tambon seed rows"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql",
+      "classification": "platform_dependent",
+      "requires": [
+        "V67 core",
+        "auth.users trigger",
+        "extensions.digest",
+        "private profile helpers"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261129155733_v67_legacy_compatibility_fields.sql",
+      "classification": "ordered_ddl",
+      "requires": [
+        "V67 core",
+        "auth.users",
+        "authenticated role"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261129155700_v67_member_relations_and_legacy_meta.sql",
+      "classification": "ordered_ddl",
+      "requires": [
+        "V67 core",
+        "private profile and permission helpers"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261129155754_v67_member_funds_policy_tuning.sql",
+      "classification": "ordered_policy_ddl",
+      "requires": [
+        "member relations",
+        "app settings"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql",
+      "classification": "policy_only_ordered",
+      "requires": [
+        "V67 application table",
+        "private role and permission helpers"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql",
+      "classification": "policy_only_superseding",
+      "requires": [
+        "V67 application table",
+        "private role and permission helpers"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261223120000_v10360_treasurer_fund_assignments.sql",
+      "classification": "platform_dependent_function_ddl",
+      "requires": [
+        "profiles",
+        "funds",
+        "audit helper",
+        "auth.uid",
+        "Supabase roles"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261223140000_v10366_application_fund_links.sql",
+      "classification": "data_backfill",
+      "requires": [
+        "applications",
+        "funds",
+        "synthetic applicant_data.funds fixtures"
+      ],
+      "data_operations": [
+        "set F5 accepts_applications=false",
+        "backfill application fund links",
+        "record mapping issues"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261223150000_v10367_document_fund_scope.sql",
+      "classification": "data_backfill_ordered",
+      "requires": [
+        "V103.60",
+        "V103.66",
+        "member funds",
+        "documents",
+        "claims"
+      ],
+      "data_operations": [
+        "backfill document-to-fund links",
+        "record unresolved mapping issues"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261224100000_v10368_atomic_application_submit.sql",
+      "classification": "platform_dependent_function_ddl",
+      "requires": [
+        "Auth identity",
+        "profiles and permission helpers",
+        "application_funds",
+        "extensions.digest"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261224120000_v10369_application_submit_api.sql",
+      "classification": "data_dependent_security_blocker",
+      "requires": [
+        "existing application numbers",
+        "Auth identity",
+        "application and fund tables"
+      ],
+      "data_operations": [
+        "read existing application numbers to initialize sequence"
+      ],
+      "security_flags": [
+        "legacy RPC places applicant national ID in applicant JSON"
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261224130000_v10377_restrict_direct_atomic_submit_rpc.sql",
+      "classification": "privilege_hardening_ordered",
+      "requires": [
+        "exact low-level RPC signature",
+        "wrapper grants reviewed together"
+      ]
+    }
+  ]
+}
