@@ -61,6 +61,9 @@ on:
       - "docs/V104.58-NETWORK-ISOLATION-READINESS.md"
       - "tests/fixtures/v10458-network-isolation-policy.json"
       - "tests/v10458-network-isolation-readiness.test.mjs"
+      - "docs/V104.59-SUPABASE-CLI-VERSION-PIN.md"
+      - "tests/fixtures/v10459-supabase-cli-version-pin.json"
+      - "tests/v10459-supabase-cli-version-pin.test.mjs"
       - "docs/V104.55-MIGRATION-DEPENDENCY-INVENTORY.md"
       - "tests/fixtures/v10455-migration-dependency-inventory.json"
       - "tests/v10455-migration-dependency-review.test.mjs"
@@ -133,5 +136,6 @@ jobs:
           tests/v10456-synthetic-supabase-fixture.test.mjs
           tests/v10457-local-supabase-url-guard.test.mjs
           tests/v10458-network-isolation-readiness.test.mjs
+          tests/v10459-supabase-cli-version-pin.test.mjs
       - name: Run disposable PostgreSQL atomicity fixture
         run: bash tests/run-v10448-postgres-fixture.sh
