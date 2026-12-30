@@ -19,15 +19,14 @@ test('V104.46 keeps the existing applicant intake gate active', () => {
   assert.doesNotMatch(html, /allowedEntities=new Set\([^)]*['"]application['"]/);
 });
 
-test('V104.46 confirms the current Edge Function does not use secure PII envelope preparation', () => {
-  assert.match(api, /userDb\.auth\.getUser\(token\)/);
-  assert.match(api, /rpc\("v67_submit_application_by_legacy_keys"/);
-  assert.doesNotMatch(api, /secure-application-submit|prepareSecureApplicationSubmission/);
+test('V104.46 confirms the current Edge Function fails closed until secure PII envelope preparation is integrated', () => {
+  assert.match(api, /secure_submission_unavailable/);
+  assert.match(api, /return reply\(503,/);
+  assert.doesNotMatch(api, /createClient|auth\.getUser|\.rpc\(/);
   assert.match(secure, /encryptApplicantPiiWithKeyring/);
   assert.match(secure, /signSubmissionEnvelope/);
   assert.match(secure, /const \{ idc, \.\.\.publicApplicantData \} = applicantData/);
 });
-
 test('V104.46 guards against the current plaintext ID persistence path being mistaken for release-ready', () => {
   assert.match(sql, /v_applicant_data := jsonb_set\(p_applicant_data - 'funds', '\{idc\}', to_jsonb\(v_idc\), true\)/);
   assert.match(sql, /extensions\.digest\(v_idc, 'sha256'\)/);
