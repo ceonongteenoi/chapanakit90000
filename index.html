@@ -427,32 +427,58 @@ select.input{background-color:#fff}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="/config.js"></script>
 <script id="v100-preview-network-guard">
-/* V100 Preview safety boundary: permit Auth and read-only queries; reject remote mutations. */
+/* V100 Preview safety boundary.
+   Legacy staging branches retain their existing read-only/Auth policy.
+   This audit Preview and local UI mode are fully isolated from Supabase. */
 (function(){
   if(window.__V100_NETWORK_GUARD__) return;
   window.__V100_NETWORK_GUARD__ = true;
+  const projectHost = 'yskgbuytmmwhpdgdvgzz.supabase.co';
+  const host = String(window.location.hostname || '').toLowerCase();
+  const isolatedHost =
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '::1' ||
+    host.includes('-git-audit-v10452-retire-') ||
+    host.includes('-git-ops-v10463-isolated-preview-local-runbook-');
   const nativeFetch = window.fetch.bind(window);
-  const blocked = (message)=>Promise.reject(new Error('V100 Preview ปิดการเขียนข้อมูลระยะไกล: '+message));
+  const blocked = (message)=>Promise.reject(new Error('Isolated Preview: '+message));
+  window.__V100_ISOLATED_PREVIEW__ = isolatedHost;
   window.fetch = function(input, init){
     let rawUrl = '';
     try { rawUrl = typeof input === 'string' ? input : (input && input.url) || String(input); } catch(e) { rawUrl = String(input); }
     let url;
     try { url = new URL(rawUrl, window.location.href); } catch(e) { return nativeFetch(input, init); }
+    if(isolatedHost && url.hostname.toLowerCase() === projectHost)
+      return blocked('ปิดการเชื่อมต่อ Supabase ทั้งหมดในโหมดทดสอบนี้ (Auth / Read / Write / Storage / Functions)');
     const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     const path = url.pathname;
     const writes = ['POST','PUT','PATCH','DELETE'];
-    if(writes.includes(method) && /\/rest\/v1\//i.test(path))
+    if(writes.includes(method) && /\\/rest\\/v1\\//i.test(path))
       return blocked('ปิด PostgREST INSERT / UPDATE / DELETE ในรุ่นทดสอบ');
-    if(writes.includes(method) && /\/storage\/v1\/object\//i.test(path) && !/\/storage\/v1\/object\/sign\//i.test(path))
+    if(writes.includes(method) && /\\/storage\\/v1\\/object\\//i.test(path) && !/\\/storage\\/v1\\/object\\/sign\\//i.test(path))
       return blocked('ปิดการอัปโหลดหรือเปลี่ยนแปลงไฟล์ Storage ในรุ่นทดสอบ');
-    if(writes.includes(method) && /\/auth\/v1\/user(?:\/|$)/i.test(path))
+    if(writes.includes(method) && /\\/auth\\/v1\\/user(?:\\/|$)/i.test(path))
       return blocked('ปิดการแก้ไข Auth User / Metadata ในรุ่นทดสอบ');
-    if(writes.includes(method) && /\/functions\/v1\/(v70-sync|v67-user-admin)(\/|$)/i.test(path))
+    if(writes.includes(method) && /\\/functions\\/v1\\/(v70-sync|v67-user-admin)(\\/|$)/i.test(path))
       return blocked('ปิด Edge Function สำหรับซิงก์ธุรกรรมและจัดการบัญชี');
-    if(/\/api\/v71-duplicate-review(?:\/|$)/i.test(path))
+    if(/\\/api\\/v71-duplicate-review(?:\\/|$)/i.test(path))
       return blocked('ศูนย์ตรวจข้อมูลซ้ำใช้ข้อมูลเฉพาะในอุปกรณ์นี้');
     return nativeFetch(input, init);
   };
+  if(isolatedHost && window.WebSocket){
+    const NativeWebSocket = window.WebSocket;
+    const GuardedWebSocket = function(url, protocols){
+      let target = null;
+      try { target = new URL(typeof url === 'string' ? url : String(url), window.location.href); } catch(e) {}
+      if(target && target.hostname.toLowerCase() === projectHost)
+        throw new Error('Isolated Preview: ปิด Supabase Realtime ในโหมดทดสอบนี้');
+      return protocols === undefined ? new NativeWebSocket(url) : new NativeWebSocket(url, protocols);
+    };
+    GuardedWebSocket.prototype = NativeWebSocket.prototype;
+    Object.setPrototypeOf(GuardedWebSocket, NativeWebSocket);
+    window.WebSocket = GuardedWebSocket;
+  }
 })();
 </script>
 
