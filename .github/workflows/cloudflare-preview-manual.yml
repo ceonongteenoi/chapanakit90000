@@ -1,0 +1,48 @@
+name: Cloudflare Preview (non-production only)
+
+on:
+  push:
+    branches:
+      - audit/v10452-retire-insecure-submit-endpoint
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-preview-audit
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Deploy non-production Preview
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/audit/v10452-retire-insecure-submit-endpoint'
+    steps:
+      - name: Enforce non-production branch
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/audit/v10452-retire-insecure-submit-endpoint" ]; then
+            echo "Refused: this workflow only supports the approved non-production audit branch."
+            exit 1
+          fi
+
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Verify Preview credential is configured
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
+            echo "::error::Missing repository secret CLOUDFLARE_API_TOKEN. Add a user-owned Cloudflare API token in GitHub repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Deploy Cloudflare Worker Preview only
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: "49b62318f17c5b55db1efc807e602b31"
+          wranglerVersion: "4.173.1"
+          command: preview
