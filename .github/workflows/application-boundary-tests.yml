@@ -51,7 +51,7 @@ on:
       - "tests/v10453-secure-submission-adapter-contract.test.mjs"
       - "docs/V104.54-LOCAL-SUPABASE-E2E-RELEASE-GATE.md"
       - "tests/v10454-local-supabase-e2e-release-gate.test.mjs"
-      - ".github/workflows/application-boundary-tests.yml"
+      - ".github/workflows/application-boundary-tests.yml"\n      - "docs/V104.55-MIGRATION-DEPENDENCY-INVENTORY.md"\n      - "tests/fixtures/v10455-migration-dependency-inventory.json"\n      - "tests/v10455-migration-dependency-review.test.mjs"\n      - "supabase/migrations/20261129150434_v67_core_schema_and_rls.sql"\n      - "supabase/migrations/20261129150551_v67_security_scope_audit_and_auth_triggers.sql"\n      - "supabase/migrations/20261129155733_v67_legacy_compatibility_fields.sql"\n      - "supabase/migrations/20261129155700_v67_member_relations_and_legacy_meta.sql"\n      - "supabase/migrations/20261129155754_v67_member_funds_policy_tuning.sql"\n      - "supabase/migrations/20261217074621_restrict_application_reads_remove_exec_auditor_broad_access_20261217.sql"\n      - "supabase/migrations/20261217074639_tighten_application_read_to_admin_and_scoped_registrar_20261217.sql"\n      - "supabase/migrations/20261223120000_v10360_treasurer_fund_assignments.sql"\n      - "supabase/migrations/20261223140000_v10366_application_fund_links.sql"\n      - "supabase/migrations/20261223150000_v10367_document_fund_scope.sql"\n      - "supabase/migrations/20261224100000_v10368_atomic_application_submit.sql"\n      - "supabase/migrations/20261224120000_v10369_application_submit_api.sql"\n      - "supabase/migrations/20261224130000_v10377_restrict_direct_atomic_submit_rpc.sql"
   push:
     branches:
       - "audit/v10096-application-read-boundary"
@@ -103,6 +103,6 @@ jobs:
           tests/v10451-reviewed-migration-allowlist.test.mjs
           tests/v10452-application-submit-fail-closed.test.mjs
           tests/v10453-secure-submission-adapter-contract.test.mjs
-          tests/v10454-local-supabase-e2e-release-gate.test.mjs
+          tests/v10454-local-supabase-e2e-release-gate.test.mjs\n          tests/v10455-migration-dependency-review.test.mjs
       - name: Run disposable PostgreSQL atomicity fixture
         run: bash tests/run-v10448-postgres-fixture.sh
