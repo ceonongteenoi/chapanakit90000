@@ -26,7 +26,7 @@ test("V104.55 flags data migrations and the legacy national-ID submission path",
 
 test("V104.55 inventory covers the exact reviewed migration files", () => {
   for (const item of inventory.classifications) {
-    const sql = read("../" + item.path.replace(/^supabase\//, "../supabase/").replace(/^\.\.\//, ""));
+    const sql = read("../" + item.path);
     assert.ok(sql.length > 0, item.path);
   }
   assert.match(report, /No SQL was executed/i);
