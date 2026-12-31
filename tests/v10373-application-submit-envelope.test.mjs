@@ -49,6 +49,16 @@ test("canonical JSON string escaping matches JSON.stringify for quotes, slashes,
   const value = 'quote" slash/ backslash\\ newline\n tab\t ctrl\u0001';
   assert.equal(canonicalizeSubmissionJson({ value }), JSON.stringify({ value }));
 });
+test("canonical JSON rejects sparse arrays instead of emitting invalid JSON", () => {
+  const sparse = [];
+  sparse.length = 2;
+  sparse[1] = "present";
+  assert.throws(
+    () => canonicalizeSubmissionJson(sparse),
+    /arrays must not contain sparse elements/,
+  );
+});
+
 test("canonical JSON rejects unpaired UTF-16 surrogates in values and object keys", () => {
   assert.throws(() => canonicalizeSubmissionJson("\uD800"), /well-formed Unicode/);
   assert.throws(() => canonicalizeSubmissionJson("\uDC00"), /well-formed Unicode/);
