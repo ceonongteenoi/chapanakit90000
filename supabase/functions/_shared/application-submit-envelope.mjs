@@ -38,10 +38,29 @@ function decodeCanonicalBase64(value, label) {
   return bytes;
 }
 
+function assertWellFormedUnicode(value) {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(i + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) {
+        throw new Error("Submission envelope strings must contain well-formed Unicode");
+      }
+      i++;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      throw new Error("Submission envelope strings must contain well-formed Unicode");
+    }
+  }
+}
+
 /** RFC-8785-style canonical JSON for the restricted JSON data model used here. */
 export function canonicalizeSubmissionJson(value, depth = 0) {
   if (depth > 32) throw new Error("Submission envelope nesting exceeds the limit");
-  if (value === null || typeof value === "string" || typeof value === "boolean") {
+  if (value === null || typeof value === "boolean") {
+    return JSON.stringify(value);
+  }
+  if (typeof value === "string") {
+    assertWellFormedUnicode(value);
     return JSON.stringify(value);
   }
   if (typeof value === "number") {
@@ -54,7 +73,20 @@ export function canonicalizeSubmissionJson(value, depth = 0) {
     return "[" + value.map(item => canonicalizeSubmissionJson(item, depth + 1)).join(",") + "]";
   }
   if (!isPlainObject(value)) throw new Error("Submission envelope must contain only plain JSON objects");
-  const keys = Object.keys(value).sort();
+  // PostgreSQL's C collation compares UTF-8 bytes; use the same ordering here.
+  // This avoids UTF-16-vs-UTF-8 ordering drift for supplementary Unicode keys.
+  const compareUtf8Keys = (left, right) => {
+    const a = encoder.encode(left);
+    const b = encoder.encode(right);
+    const length = Math.min(a.length, b.length);
+    for (let i = 0; i < length; i++) {
+      if (a[i] !== b[i]) return a[i] - b[i];
+    }
+    return a.length - b.length;
+  };
+  const keys = Object.keys(value);
+  for (const key of keys) assertWellFormedUnicode(key);
+  keys.sort(compareUtf8Keys);
   return "{" + keys.map(key =>
     JSON.stringify(key) + ":" + canonicalizeSubmissionJson(value[key], depth + 1)
   ).join(",") + "}";

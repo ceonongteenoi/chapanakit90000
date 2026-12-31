@@ -83,6 +83,18 @@ begin
   raise exception 'unsupported canonical JSON value';
 end $canonical$;
 
+-- Prove the C-collation ordering used by SQL for BMP and supplementary keys.
+do $canonical_order$
+declare j jsonb; actual text; expected text;
+begin
+  j:=jsonb_build_object(chr(65536),2,chr(57344),1);
+  actual:=v10449_private.canonical_jsonb(j);
+  expected:='{'||to_json(chr(57344))::text||':1,'||to_json(chr(65536))::text||':2}';
+  if actual is distinct from expected then
+    raise exception 'canonical JSON Unicode key ordering mismatch';
+  end if;
+end $canonical_order$;
+
 create function v10449_fixture.verify_envelope(
   p_payload text,p_signature_hex text,p_key_version text,p_actor uuid,p_now bigint
 ) returns boolean
