@@ -2638,7 +2638,7 @@ function renderWiz(skipSync){
       '</div></div><input type="file" id="wizFile" accept="image/*" hidden data-onchange="wizFile"><input type="file" id="wizDocFile" accept="image/*,application/pdf" hidden data-onchange="wizDocFile">';
     foot='<span class="sm fa grow">'+(W.editId?'แก้ไขใบสมัคร '+(IDX.a.get(W.editId)||{no:''}).no:W.applicationType==='add-fund'?'สมัครเพิ่มกองทุนจากสมาชิกเดิม':W.cloneId?'ยื่นใหม่จากใบเดิม':'ใบสมัครใหม่')+'</span><button class="btn ghost" data-act="wizBack">เลือกวิธีใหม่</button><button class="btn" data-act="wizDraft">'+ic('doc')+' บันทึกฉบับร่าง</button><button class="btn primary" data-act="wizSubmit">'+ic('check')+' ยื่นใบสมัคร</button><button class="btn ok" data-act="wizNext">'+ic('scan')+' ยื่น + สแกนรายต่อไป</button>';
   }
-  if(st!==3)body+='<input type="file" id="wizFile" accept="image/*" hidden data-onchange="wizFile">';
+  if(st===1)body+='<input type="file" id="wizFile" accept="image/*" hidden data-onchange="wizFile">';
   openModal('รับสมัครสมาชิก · สแกนบัตรประชาชน',body,foot,'wide');
   if(st===2&&W.mode==='camera'&&!W.camErr)startCam();
   if(st===3){bindSig();idHint();wizRelayout()}
