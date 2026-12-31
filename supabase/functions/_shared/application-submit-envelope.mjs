@@ -54,7 +54,18 @@ export function canonicalizeSubmissionJson(value, depth = 0) {
     return "[" + value.map(item => canonicalizeSubmissionJson(item, depth + 1)).join(",") + "]";
   }
   if (!isPlainObject(value)) throw new Error("Submission envelope must contain only plain JSON objects");
-  const keys = Object.keys(value).sort();
+  // PostgreSQL's C collation compares UTF-8 bytes; use the same ordering here.
+  // This avoids UTF-16-vs-UTF-8 ordering drift for supplementary Unicode keys.
+  const compareUtf8Keys = (left, right) => {
+    const a = encoder.encode(left);
+    const b = encoder.encode(right);
+    const length = Math.min(a.length, b.length);
+    for (let i = 0; i < length; i++) {
+      if (a[i] !== b[i]) return a[i] - b[i];
+    }
+    return a.length - b.length;
+  };
+  const keys = Object.keys(value).sort(compareUtf8Keys);
   return "{" + keys.map(key =>
     JSON.stringify(key) + ":" + canonicalizeSubmissionJson(value[key], depth + 1)
   ).join(",") + "}";
