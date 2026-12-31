@@ -89,7 +89,7 @@ declare j jsonb; actual text; expected text;
 begin
   j:=jsonb_build_object(chr(65536),2,chr(57344),1);
   actual:=v10449_private.canonical_jsonb(j);
-  expected:='{'||to_json(chr(57344))::text||':1,'||to_json(chr(65536))::text||':2}';
+  expected:='{"value":"quote\" slash/ backslash\\ newline\n tab\t ctrl\u0001"}';
   if actual is distinct from expected then
     raise exception 'canonical JSON Unicode key ordering mismatch';
   end if;
@@ -100,7 +100,7 @@ do $canonical_strings$
 declare actual text; expected text;
 begin
   actual:=v10449_private.canonical_jsonb(
-    jsonb_build_object('value', E'quote" slash/ backslash\\\\ newline\\n tab\\t ctrl\\x01')
+    jsonb_build_object('value', E'quote" slash/ backslash\\ newline\n tab\t ctrl\x01')
   );
   expected:=$json${"value":"quote\" slash/ backslash\\\\ newline\\n tab\\t ctrl\\u0001"}$json$;
   if actual is distinct from expected then
