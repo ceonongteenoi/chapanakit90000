@@ -9,6 +9,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 const VERSION_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const HEX_64_RE = /^[a-f0-9]{64}$/;
 const DOMAIN = "chapanakit:application-submit:signature:v1:";
+const MAX_CANONICAL_PAYLOAD_BYTES = 131072;
 
 function decodeSigningKey(value) {
   if (typeof value !== "string" || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
@@ -23,6 +24,18 @@ function isPlainObject(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const prototype = Object.getPrototypeOf(value);
   return prototype === Object.prototype || prototype === null;
+}
+
+function decodeCanonicalBase64(value, label) {
+  if (typeof value !== "string" ||
+      !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
+    throw new Error(label + " must be valid base64");
+  }
+  const bytes = Uint8Array.from(atob(value), character => character.charCodeAt(0));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  if (btoa(binary) !== value) throw new Error(label + " must use canonical base64 encoding");
+  return bytes;
 }
 
 /** RFC-8785-style canonical JSON for the restricted JSON data model used here. */
@@ -88,8 +101,9 @@ export function validateSubmissionEnvelopePayload(payload, nowSeconds = Math.flo
 
   if (!isPlainObject(payload.applicantData)) throw new Error("Applicant data must be a JSON object");
   if (!isPlainObject(payload.applicantPii)) throw new Error("Encrypted applicant PII envelope is required");
-  if (typeof payload.applicantPii.ciphertextBase64 !== "string" ||
-      typeof payload.applicantPii.nonceBase64 !== "string" ||
+  const ciphertext = decodeCanonicalBase64(payload.applicantPii.ciphertextBase64, "Applicant ciphertext");
+  const nonce = decodeCanonicalBase64(payload.applicantPii.nonceBase64, "Applicant nonce");
+  if (nonce.length !== 12 || ciphertext.length < 16 ||
       !VERSION_RE.test(payload.applicantPii.encryptionKeyVersion || "") ||
       !/^\d{4}$/.test(payload.applicantPii.last4 || "")) {
     throw new Error("Encrypted applicant PII envelope is malformed");
@@ -124,6 +138,9 @@ async function hmacSignature(canonicalPayload, keyBytes) {
 export async function signSubmissionEnvelope(payload, signingKeyBase64, nowSeconds = Math.floor(Date.now() / 1000)) {
   const normalized = validateSubmissionEnvelopePayload({ ...payload }, nowSeconds);
   const canonicalPayload = canonicalizeSubmissionJson(normalized);
+  if (encoder.encode(canonicalPayload).byteLength > MAX_CANONICAL_PAYLOAD_BYTES) {
+    throw new Error("Submission envelope exceeds the 131072-byte limit");
+  }
   const signatureHex = await hmacSignature(canonicalPayload, decodeSigningKey(signingKeyBase64));
   return { canonicalPayload, signatureHex, signingKeyVersion: normalized.signingKeyVersion };
 }
@@ -132,7 +149,8 @@ export async function signSubmissionEnvelope(payload, signingKeyBase64, nowSecon
 export async function verifySubmissionEnvelopeSignature(
   canonicalPayload, signatureHex, signingKeyBase64,
 ) {
-  if (typeof canonicalPayload !== "string" || !HEX_64_RE.test(signatureHex || "")) return false;
+  if (typeof canonicalPayload !== "string" || !HEX_64_RE.test(signatureHex || "") ||
+      encoder.encode(canonicalPayload).byteLength > MAX_CANONICAL_PAYLOAD_BYTES) return false;
   const key = decodeSigningKey(signingKeyBase64);
   const expected = await hmacSignature(canonicalPayload, key);
   // Fixed-length hex comparison; this helper is not the database authorization boundary.
