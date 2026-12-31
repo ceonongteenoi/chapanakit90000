@@ -38,6 +38,21 @@ function decodeCanonicalBase64(value, label) {
   return bytes;
 }
 
+function assertWellFormedUnicode(value) {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(i + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) {
+        throw new Error("Submission envelope strings must contain well-formed Unicode");
+      }
+      i++;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      throw new Error("Submission envelope strings must contain well-formed Unicode");
+    }
+  }
+}
+
 /** RFC-8785-style canonical JSON for the restricted JSON data model used here. */
 export function canonicalizeSubmissionJson(value, depth = 0) {
   if (depth > 32) throw new Error("Submission envelope nesting exceeds the limit");
@@ -65,7 +80,9 @@ export function canonicalizeSubmissionJson(value, depth = 0) {
     }
     return a.length - b.length;
   };
-  const keys = Object.keys(value).sort(compareUtf8Keys);
+  const keys = Object.keys(value);
+  for (const key of keys) assertWellFormedUnicode(key);
+  keys.sort(compareUtf8Keys);
   return "{" + keys.map(key =>
     JSON.stringify(key) + ":" + canonicalizeSubmissionJson(value[key], depth + 1)
   ).join(",") + "}";
