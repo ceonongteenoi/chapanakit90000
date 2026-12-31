@@ -45,6 +45,13 @@ test("canonical JSON sorts object keys recursively and preserves array order", (
   );
 });
 
+test("canonical JSON rejects unpaired UTF-16 surrogates in values and object keys", () => {
+  assert.throws(() => canonicalizeSubmissionJson("\uD800"), /well-formed Unicode/);
+  assert.throws(() => canonicalizeSubmissionJson("\uDC00"), /well-formed Unicode/);
+  assert.throws(() => canonicalizeSubmissionJson({ ["\uD800"]: "valid" }), /well-formed Unicode/);
+  assert.throws(() => canonicalizeSubmissionJson({ value: "\uDC00" }), /well-formed Unicode/);
+});
+
 test("canonical JSON key ordering matches PostgreSQL C collation for supplementary Unicode", () => {
   const supplementary = "\u{10000}";
   const bmpPrivateUse = "\uE000";
