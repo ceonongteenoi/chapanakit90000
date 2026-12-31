@@ -52,7 +52,7 @@ end $$;
 -- Canonical JSON serializer for the restricted signed-envelope JSON model.
 -- Object keys use deterministic C ordering; numeric values must be safe integers.
 create function v10449_private.canonical_jsonb(value jsonb, depth integer default 0)
-returns text language plpgsql immutable set search_path = '' as $
+returns text language plpgsql immutable set search_path = '' as $canonical$
 declare kind text; result text; n numeric; item record;
 begin
   if depth > 32 then raise exception 'canonical JSON nesting exceeds limit'; end if;
@@ -81,7 +81,7 @@ begin
     return result;
   end if;
   raise exception 'unsupported canonical JSON value';
-end $;
+end $canonical$;
 
 create function v10449_fixture.verify_envelope(
   p_payload text,p_signature_hex text,p_key_version text,p_actor uuid,p_now bigint
