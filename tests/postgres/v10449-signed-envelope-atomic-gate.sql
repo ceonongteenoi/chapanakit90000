@@ -95,6 +95,18 @@ begin
   end if;
 end $canonical_order$;
 
+-- Match JavaScript JSON.stringify escaping for quotes, slashes, backslashes and controls.
+do $canonical_strings$
+declare actual text; expected text;
+begin
+  actual:=v10449_private.canonical_jsonb(
+    jsonb_build_object('value', E'quote" slash/ backslash\\ newline\n tab\t ctrl\x01')
+  );
+  expected:='{"value":"quote\" slash/ backslash\\ newline\n tab\t ctrl\u0001"}';
+  if actual is distinct from expected then
+    raise exception 'canonical JSON string escaping mismatch: %', actual;
+  end if;
+end $canonical_strings$;
 create function v10449_fixture.verify_envelope(
   p_payload text,p_signature_hex text,p_key_version text,p_actor uuid,p_now bigint
 ) returns boolean
