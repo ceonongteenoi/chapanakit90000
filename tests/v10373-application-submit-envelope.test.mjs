@@ -105,3 +105,30 @@ test("rejects malformed keys, signatures, and duplicate lookup versions", async 
   duplicate.lookupTokens.push({ keyVersion: "lookup-v1", tokenHex: "b".repeat(64) });
   assert.throws(() => validateSubmissionEnvelopePayload(duplicate, now), /malformed or duplicated/);
 });
+
+test("rejects malformed encrypted PII base64 and invalid AES-GCM lengths", () => {
+  const badCiphertext = base();
+  badCiphertext.applicantPii.ciphertextBase64 = "not-base64?";
+  assert.throws(() => validateSubmissionEnvelopePayload(badCiphertext, now), /valid base64/);
+
+  const shortCiphertext = base();
+  shortCiphertext.applicantPii.ciphertextBase64 = "AA==";
+  assert.throws(() => validateSubmissionEnvelopePayload(shortCiphertext, now), /malformed/);
+
+  const shortNonce = base();
+  shortNonce.applicantPii.nonceBase64 = "AAECAwQFBgcICQo=";
+  assert.throws(() => validateSubmissionEnvelopePayload(shortNonce, now), /malformed/);
+});
+
+test("enforces the database-aligned 131072-byte canonical envelope limit", async () => {
+  const oversized = base();
+  oversized.applicantData.notes = "x".repeat(131073);
+  await assert.rejects(
+    () => signSubmissionEnvelope(oversized, key, now),
+    /131072-byte limit/,
+  );
+  assert.equal(
+    await verifySubmissionEnvelopeSignature("x".repeat(131073), "a".repeat(64), key),
+    false,
+  );
+});
