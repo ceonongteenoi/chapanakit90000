@@ -49,6 +49,40 @@ begin
   return false;
 end $$;
 
+-- Canonical JSON serializer for the restricted signed-envelope JSON model.
+-- Object keys use deterministic C ordering; numeric values must be safe integers.
+create function v10449_private.canonical_jsonb(value jsonb, depth integer default 0)
+returns text language plpgsql immutable set search_path = '' as $canonical$
+declare kind text; result text; n numeric; item record;
+begin
+  if depth > 32 then raise exception 'canonical JSON nesting exceeds limit'; end if;
+  kind:=jsonb_typeof(value);
+  if kind='null' then return 'null'; end if;
+  if kind='boolean' then return value::text; end if;
+  if kind='string' then return to_json(value #>> '{}')::text; end if;
+  if kind='number' then
+    n:=(value::text)::numeric;
+    if n<>trunc(n) or abs(n)>9007199254740991 then
+      raise exception 'canonical JSON numbers must be safe integers';
+    end if;
+    return n::bigint::text;
+  end if;
+  if kind='array' then
+    select '['||coalesce(string_agg(v10449_private.canonical_jsonb(x,depth+1),',' order by ord),'')||']'
+      into result
+      from jsonb_array_elements(value) with ordinality as a(x,ord);
+    return result;
+  end if;
+  if kind='object' then
+    select '{'||coalesce(string_agg(to_json(k)::text||':'||
+      v10449_private.canonical_jsonb(v,depth+1),',' order by k collate "C"),'')||'}'
+      into result
+      from jsonb_each(value) as o(k,v);
+    return result;
+  end if;
+  raise exception 'unsupported canonical JSON value';
+end $canonical$;
+
 create function v10449_fixture.verify_envelope(
   p_payload text,p_signature_hex text,p_key_version text,p_actor uuid,p_now bigint
 ) returns boolean
@@ -66,6 +100,9 @@ begin
   select secret into k from v10449_fixture.signing_keys where key_version=p_key_version;
   if k is null then return false; end if;
   begin j:=p_payload::jsonb; exception when others then return false; end;
+  begin
+    if v10449_private.canonical_jsonb(j) is distinct from p_payload then return false; end if;
+  exception when others then return false; end;
 
   if j->>'protocol' is distinct from 'chapanakit.application-submit.v1'
      or j->>'signingKeyVersion' is distinct from p_key_version
@@ -139,6 +176,7 @@ grant usage on schema auth,v10448_fixture,v10449_fixture,v10449_private,public t
 grant execute on function auth.uid() to v10449_executor;
 grant execute on function v10449_private.constant_time_equal(bytea,bytea) to v10449_executor;
 grant execute on function v10449_private.contains_plaintext_national_id(jsonb) to v10449_executor;
+grant execute on function v10449_private.canonical_jsonb(jsonb,integer) to v10449_executor;
 grant execute on function v10449_fixture.verify_envelope(text,text,text,uuid,bigint) to v10449_executor;
 grant select on v10449_fixture.signing_keys to v10449_executor;
 grant select,insert on all tables in schema v10448_fixture to v10449_executor;
@@ -153,6 +191,7 @@ revoke create on schema v10449_fixture from v10449_executor;
 revoke all on v10449_fixture.signing_keys from public,authenticated;
 revoke all on function v10449_private.constant_time_equal(bytea,bytea) from public,authenticated;
 revoke all on function v10449_private.contains_plaintext_national_id(jsonb) from public,authenticated;
+revoke all on function v10449_private.canonical_jsonb(jsonb,integer) from public,authenticated;
 revoke all on function v10449_fixture.verify_envelope(text,text,text,uuid,bigint) from public,authenticated;
 revoke all on function v10448_fixture.submit(uuid,jsonb,text,uuid[],text,text,text,text,text,text,boolean) from public,authenticated;
 revoke all on function v10449_fixture.submit_signed(text,text,text,bigint) from public;
@@ -199,6 +238,16 @@ from v10449_fixture.test_vector;
 do $negative$
 declare p text; s text;
 begin
+  select payload,signature_hex into p,s from v10449_fixture.test_vector;
+  -- A valid signature over non-canonical JSON must be rejected before persistence.
+  p:=replace(p,',"applicantPii"',', "applicantPii"');
+  s:=encode(public.hmac(convert_to('chapanakit:application-submit:signature:v1:'||p,'UTF8'),
+    decode(repeat('5a',32),'hex'),'sha256'),'hex');
+  begin
+    perform v10449_fixture.submit_signed(p,s,'sign-test-v1',1800000000);
+    raise exception 'non-canonical signed payload accepted';
+  exception when insufficient_privilege then null; end;
+
   select payload,signature_hex into p,s from v10449_fixture.test_vector;
   -- A validly signed payload must still be rejected when plaintext ID appears nested.
   p:=replace(p,'"applicantData":{"first":"Signed","last":"Applicant"}',
