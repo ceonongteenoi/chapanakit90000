@@ -200,6 +200,17 @@ do $negative$
 declare p text; s text;
 begin
   select payload,signature_hex into p,s from v10449_fixture.test_vector;
+  -- A validly signed payload must still be rejected when plaintext ID appears nested.
+  p:=replace(p,'"applicantData":{"first":"Signed","last":"Applicant"}',
+    '"applicantData":{"first":"Signed","beneficiaries":[{"idc":"synthetic-plaintext"}],"last":"Applicant"}');
+  s:=encode(public.hmac(convert_to('chapanakit:application-submit:signature:v1:'||p,'UTF8'),
+    decode(repeat('5a',32),'hex'),'sha256'),'hex');
+  begin
+    perform v10449_fixture.submit_signed(p,s,'sign-test-v1',1800000000);
+    raise exception 'nested plaintext national ID accepted';
+  exception when insufficient_privilege then null; end;
+
+  select payload,signature_hex into p,s from v10449_fixture.test_vector;
   begin
     perform v10449_fixture.submit_signed(replace(p,'"Signed"','"Tampered"'),s,'sign-test-v1',1800000000);
     raise exception 'tampered payload accepted';
