@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ฌาปนกิจ 4 ตำบล · V100 Preview (Development Only)</title>
+<title>ฌาปนกิจ 4 ตำบล · V104.66 Preview (Development Only)</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
@@ -539,7 +539,7 @@ table.t{border-color:var(--ln)}table.t thead th{background:#EAF2F4;color:#315363
 
 
 
-<meta name="application-version" content="83"><meta name="application-build" content="v83-intake-types-2026-12-08">
+<meta name="application-version" content="104.66"><meta name="application-build" content="v104.66-preview-label-alignment-2026-12-31">
 <style id="v66-premium-corporate-final">
 :root,[data-theme="paper"],[data-theme="night"]{
  --bg:#F3F6FA!important;--bg2:#FFFFFF!important;--sf:#FFFFFF!important;--sf2:#F7F9FC!important;--sf3:#EAF0F6!important;
@@ -3181,7 +3181,7 @@ function render(){
   if(!sess){$('#app').hidden=true;$('#login').hidden=false;loginStats();return}
   $('#login').hidden=true;$('#app').hidden=false;document.body.classList.toggle('mm',sess.mode==='member');
   if(sess.mode==='member')ui.page='portal';
-  renderTop();renderNav();const pageHtml=(V[ui.page]||V.dashboard)();const previewNotice=sess.mode==='staff'?(APP_IS_PRODUCTION?'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>Production Recovery — โหมดอ่านอย่างเดียว</b><br>'+(S._legacyKvReadOnly?'กำลังแสดงข้อมูลเดิมจากคลัง KV โดยให้สิทธิ์เฉพาะ Admin และอ่านอย่างเดียว':'กำลังแสดงข้อมูลจากตาราง Supabase v67')+' การเพิ่ม แก้ไข ลบ อนุมัติ และบันทึกธุรกรรมยังถูกปิดไว้ ไม่มีการเขียนข้อมูลกลับฐานข้อมูล</div></div>':'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>V100 Preview / Development Only — ยังไม่ใช่ระบบ Production</b><br>ข้อมูลสมาชิกและธุรกรรมที่แสดงในหน้าจออาจมาจากข้อมูลในอุปกรณ์/ชุดข้อมูลเดิม ส่วนตาราง Supabase ที่เชื่อมอยู่เป็นการอ่านและตรวจสอบเท่านั้น การเพิ่ม แก้ไข ลบ และอัปโหลดขึ้นฐานข้อมูลกลางถูกปิดไว้ในรุ่นนี้ การแก้ไขที่ทดลองในหน้าจออาจบันทึกเฉพาะ Local Storage ของเบราว์เซอร์นี้ โปรดสำรองข้อมูลก่อนทดสอบ</div></div>'):' ';const mismatchNotice=sess.mode==='staff'&&sess.metadataRoleMismatch?'<div class="bn bad" role="alert" style="margin-bottom:12px"><b>พบข้อมูลบทบาทไม่ตรงกัน</b><br>Auth app_metadata: '+esc(sess.authRoleMetadata||'ไม่ระบุ')+' · v67_profiles: '+esc(sess.role)+' — ระบบใช้บทบาทจาก v67_profiles เป็นหลัก และบันทึกเหตุการณ์ไว้ใน Audit Log</div>':'';$('#view').innerHTML=previewNotice+mismatchNotice+pageHtml;post();
+  renderTop();renderNav();const pageHtml=(V[ui.page]||V.dashboard)();const previewNotice=sess.mode==='staff'?(APP_IS_PRODUCTION?'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>Production Recovery — โหมดอ่านอย่างเดียว</b><br>'+(S._legacyKvReadOnly?'กำลังแสดงข้อมูลเดิมจากคลัง KV โดยให้สิทธิ์เฉพาะ Admin และอ่านอย่างเดียว':'กำลังแสดงข้อมูลจากตาราง Supabase v67')+' การเพิ่ม แก้ไข ลบ อนุมัติ และบันทึกธุรกรรมยังถูกปิดไว้ ไม่มีการเขียนข้อมูลกลับฐานข้อมูล</div></div>':'<div class="bn warn v100-preview-banner" role="status" style="margin-bottom:12px"><div><b>V104.66 Preview / Development Only — ยังไม่ใช่ระบบ Production</b><br>ข้อมูลสมาชิกและธุรกรรมที่แสดงในหน้าจออาจมาจากข้อมูลในอุปกรณ์/ชุดข้อมูลเดิม ส่วนตาราง Supabase ที่เชื่อมอยู่เป็นการอ่านและตรวจสอบเท่านั้น การเพิ่ม แก้ไข ลบ และอัปโหลดขึ้นฐานข้อมูลกลางถูกปิดไว้ในรุ่นนี้ การแก้ไขที่ทดลองในหน้าจออาจบันทึกเฉพาะ Local Storage ของเบราว์เซอร์นี้ โปรดสำรองข้อมูลก่อนทดสอบ</div></div>'):' ';const mismatchNotice=sess.mode==='staff'&&sess.metadataRoleMismatch?'<div class="bn bad" role="alert" style="margin-bottom:12px"><b>พบข้อมูลบทบาทไม่ตรงกัน</b><br>Auth app_metadata: '+esc(sess.authRoleMetadata||'ไม่ระบุ')+' · v67_profiles: '+esc(sess.role)+' — ระบบใช้บทบาทจาก v67_profiles เป็นหลัก และบันทึกเหตุการณ์ไว้ใน Audit Log</div>':'';$('#view').innerHTML=previewNotice+mismatchNotice+pageHtml;post();
   if(ui.dw){if(ui.dw.t==='m')memberDrawer(ui.dw.id,ui.dw.tab);else if(ui.dw.t==='c')claimDrawer(ui.dw.id);else if(ui.dw.t==='a')appDrawer(ui.dw.id,ui.dw.tab)}}
 
 let dashboardAggregateLoadPromise=null;
@@ -6455,7 +6455,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
       ];
       const qa='<div class="card an" style="margin-bottom:14px"><div class="ch"><h3>V100 · ตรวจสิทธิ์อ่านเอกสาร</h3><span class="pill p-info">Frontend RBAC</span></div><p class="sm fa">สิทธิ์เริ่มต้นของแต่ละบทบาทเท่านั้น การอนุญาต/ปฏิเสธรายบัญชียังขึ้นกับ permission_overrides ใน v67_profiles</p><div class="tw"><table class="t"><thead><tr><th>Role</th><th>บทบาท</th><th>documents.read</th></tr></thead><tbody>'+roleRows.map(r=>'<tr><td class="mono">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table></div><div class="bn bad" style="margin-top:10px"><div><b>ข้อจำกัดด้าน Storage RLS ยังไม่ถูกแก้ในฐานข้อมูล</b><br>ไฟล์นี้เพิ่มการตรวจ documents.read ที่หน้าเว็บเท่านั้น ไม่ได้เปลี่ยน Storage Policy หรือ SQL ใด ๆ ห้ามเปิดสิทธิ์อ่านเอกสารใน Production จนกว่าจะตรวจและทดสอบ Policy ใน Staging แยกบทบาท/ตำบลครบถ้วน</div></div></div>';
       const status='<div class="card an" style="margin-bottom:14px"><div class="ch"><h3>V100 · Release Readiness</h3><span class="pill p-warn">ยังไม่พร้อม Production</span></div><div class="tw"><table class="t"><thead><tr><th>รายการตรวจ</th><th>สถานะ</th></tr></thead><tbody><tr><td>โครงสร้าง HTML / JavaScript syntax / ID ซ้ำ</td><td><span class="pill p-ok">ผ่าน Static Check</span></td></tr><tr><td>RBAC documents.read ทั้ง 7 บทบาท และ allow/deny override</td><td><span class="pill p-ok">ผ่าน Unit Check</span></td></tr><tr><td>ป้องกัน PostgREST / Storage / Edge Function mutation</td><td><span class="pill p-ok">ผ่าน Guard Test</span></td></tr><tr><td>แก้ชื่อผู้รับผลประโยชน์คำนำหน้าซ้ำ</td><td><span class="pill p-ok">ผ่าน Unit Check</span></td></tr><tr><td>Auth metadata เทียบ v67_profiles</td><td><span class="pill p-warn">เพิ่มตัวตรวจแล้ว · รอทดสอบบัญชีจริง</span></td></tr><tr><td>Storage RLS / เอกสารข้ามตำบล / Edge Functions</td><td><span class="pill p-bad">รอทดสอบ Staging · ห้ามใช้ SQL Proposal</span></td></tr><tr><td>CRUD สมาชิก / การเงิน / ใบเสร็จ / Sync หลายอุปกรณ์</td><td><span class="pill p-bad">ยังไม่ผ่าน End-to-End</span></td></tr><tr><td>Backup / Restore / Regression / CI / Preview</td><td><span class="pill p-warn">ยังต้องทดสอบและยืนยัน</span></td></tr><tr><td>Mobile / Desktop / พิมพ์ A4</td><td><span class="pill p-warn">ปรับ CSS แล้ว · รอ Visual QA</span></td></tr><tr><td>Production</td><td><span class="pill p-bad">ยังไม่ได้รับอนุมัติ</span></td></tr></tbody></table></div></div>';
-      const preview='<div class="bn warn"><div><b>V100 Preview / Development Only</b><br>ซิงก์ KV, Edge Function สำหรับเขียนข้อมูล, Auth User mutation และ Neon duplicate-review API ถูกปิดไว้ การอ่าน Auth/Profile เป็นการตรวจสอบเท่านั้น ไม่มีการแก้ Schema หรือ Policy</div></div>';
+      const preview='<div class="bn warn"><div><b>V104.66 Preview / Development Only</b><br>ซิงก์ KV, Edge Function สำหรับเขียนข้อมูล, Auth User mutation และ Neon duplicate-review API ถูกปิดไว้ การอ่าน Auth/Profile เป็นการตรวจสอบเท่านั้น ไม่มีการแก้ Schema หรือ Policy</div></div>';
       return preview+qa+status+html;
     };
   }
@@ -6488,7 +6488,7 @@ html[data-theme="night"] .demo{background:#172F4B!important;border-color:#7A6334
   };
   checks.pass=Object.entries(checks).filter(([k])=>k!=='roleResults'&&k!=='pass').every(([,v])=>v===true);
   window.__V100_QA__=checks;
-  window.__V100_RELEASE__={version:'V100 Preview',basedOn:'V99 Round 4',releaseMode:'Preview / Development Only',productionApproved:false,sqlExecuted:false,remoteWritesEnabled:false,createdAt:'2026-12-12'};
+  window.__V100_RELEASE__={version:'V104.66 Preview',basedOn:'V104.65',releaseMode:'Preview / Development Only',productionApproved:false,sqlExecuted:false,remoteWritesEnabled:false,createdAt:'2026-12-31'};
 })();
 </script>
 
