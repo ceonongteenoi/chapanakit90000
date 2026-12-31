@@ -70,6 +70,12 @@ export function canonicalizeSubmissionJson(value, depth = 0) {
     return JSON.stringify(value);
   }
   if (Array.isArray(value)) {
+    // Sparse arrays are not JSON values; reject holes rather than emitting invalid JSON.
+    for (let i = 0; i < value.length; i++) {
+      if (!Object.hasOwn(value, i)) {
+        throw new Error("Submission envelope arrays must not contain sparse elements");
+      }
+    }
     return "[" + value.map(item => canonicalizeSubmissionJson(item, depth + 1)).join(",") + "]";
   }
   if (!isPlainObject(value)) throw new Error("Submission envelope must contain only plain JSON objects");

@@ -107,6 +107,21 @@ begin
     raise exception 'canonical JSON string escaping mismatch: %', actual;
   end if;
 end $canonical_strings$;
+-- Match JavaScript safe-integer normalization, including negative zero and exponent notation.
+do $canonical_numbers$
+declare actual text; expected text;
+begin
+  actual:=v10449_private.canonical_jsonb(jsonb_build_object(
+    'max', '9007199254740991'::jsonb,
+    'negativeZero', '-0'::jsonb,
+    'positiveExponent', '1e3'::jsonb
+  ));
+  expected:='{"max":9007199254740991,"negativeZero":0,"positiveExponent":1000}';
+  if actual is distinct from expected then
+    raise exception 'canonical JSON number normalization mismatch: %', actual;
+  end if;
+end $canonical_numbers$;
+
 create function v10449_fixture.verify_envelope(
   p_payload text,p_signature_hex text,p_key_version text,p_actor uuid,p_now bigint
 ) returns boolean
