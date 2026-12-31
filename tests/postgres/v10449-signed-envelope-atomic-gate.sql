@@ -102,7 +102,7 @@ begin
   actual:=v10449_private.canonical_jsonb(
     jsonb_build_object('value', E'quote" slash/ backslash\\ newline\n tab\t ctrl\x01')
   );
-  expected:=$json${"value":"quote\" slash/ backslash\\\\ newline\\n tab\\t ctrl\\u0001"}$json$;
+  expected:='{"value":"quote\" slash/ backslash\\\\ newline\\n tab\\t ctrl\\u0001"}';
   if actual is distinct from expected then
     raise exception 'canonical JSON string escaping mismatch: %', actual;
   end if;
