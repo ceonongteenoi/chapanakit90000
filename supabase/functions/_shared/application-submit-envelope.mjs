@@ -56,7 +56,11 @@ function assertWellFormedUnicode(value) {
 /** RFC-8785-style canonical JSON for the restricted JSON data model used here. */
 export function canonicalizeSubmissionJson(value, depth = 0) {
   if (depth > 32) throw new Error("Submission envelope nesting exceeds the limit");
-  if (value === null || typeof value === "string" || typeof value === "boolean") {
+  if (value === null || typeof value === "boolean") {
+    return JSON.stringify(value);
+  }
+  if (typeof value === "string") {
+    assertWellFormedUnicode(value);
     return JSON.stringify(value);
   }
   if (typeof value === "number") {
