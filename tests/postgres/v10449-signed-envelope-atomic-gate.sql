@@ -240,7 +240,7 @@ declare p text; s text;
 begin
   select payload,signature_hex into p,s from v10449_fixture.test_vector;
   -- A valid signature over non-canonical JSON must be rejected before persistence.
-  p:=replace(p,'","applicantPii"', '", "applicantPii"');
+  p:=replace(p,',"applicantPii"',', "applicantPii"');
   s:=encode(public.hmac(convert_to('chapanakit:application-submit:signature:v1:'||p,'UTF8'),
     decode(repeat('5a',32),'hex'),'sha256'),'hex');
   begin
