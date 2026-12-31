@@ -45,6 +45,15 @@ test("canonical JSON sorts object keys recursively and preserves array order", (
   );
 });
 
+test("canonical JSON key ordering matches PostgreSQL C collation for supplementary Unicode", () => {
+  const supplementary = "\u{10000}";
+  const bmpPrivateUse = "\uE000";
+  assert.equal(
+    canonicalizeSubmissionJson({ [supplementary]: 2, [bmpPrivateUse]: 1 }),
+    `{"\uE000":1,"\u{10000}":2}`,
+  );
+});
+
 test("signs a canonical envelope and verifies with the matching server key", async () => {
   const signed = await signSubmissionEnvelope(base(), key, now);
   assert.equal(await verifySubmissionEnvelopeSignature(signed.canonicalPayload, signed.signatureHex, key), true);
