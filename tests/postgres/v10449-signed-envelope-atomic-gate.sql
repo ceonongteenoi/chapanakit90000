@@ -33,7 +33,7 @@ end $$;
 
 -- Recursively reject plaintext national-ID fields at any depth, including beneficiaries.
 create function v10449_private.contains_plaintext_national_id(value jsonb)
-returns boolean language plpgsql immutable set search_path = '' as $
+returns boolean language plpgsql immutable set search_path = '' as $$
 declare item record;
 begin
   if jsonb_typeof(value) = 'array' then
@@ -47,7 +47,7 @@ begin
     end loop;
   end if;
   return false;
-end $;
+end $$;
 
 create function v10449_fixture.verify_envelope(
   p_payload text,p_signature_hex text,p_key_version text,p_actor uuid,p_now bigint
