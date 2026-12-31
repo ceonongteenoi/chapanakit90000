@@ -30,6 +30,25 @@ begin
   return d=0;
 end $$;
 
+
+-- Recursively reject plaintext national-ID fields at any depth, including beneficiaries.
+create function v10449_private.contains_plaintext_national_id(value jsonb)
+returns boolean language plpgsql immutable set search_path = '' as $$
+declare item record;
+begin
+  if jsonb_typeof(value) = 'array' then
+    for item in select x from jsonb_array_elements(value) as t(x) loop
+      if v10449_private.contains_plaintext_national_id(item.x) then return true; end if;
+    end loop;
+  elsif jsonb_typeof(value) = 'object' then
+    if value ?| array['idc','national_id','nationalId','id_card','idCard'] then return true; end if;
+    for item in select v from jsonb_each(value) as t(k,v) loop
+      if v10449_private.contains_plaintext_national_id(item.v) then return true; end if;
+    end loop;
+  end if;
+  return false;
+end $$;
+
 create function v10449_fixture.verify_envelope(
   p_payload text,p_signature_hex text,p_key_version text,p_actor uuid,p_now bigint
 ) returns boolean
@@ -54,7 +73,7 @@ begin
      or (j->>'requestId') is null
      or (j->>'tambonId') is null
      or jsonb_typeof(j->'applicantData') is distinct from 'object'
-     or (j->'applicantData') ?| array['idc','national_id','nationalId','id_card','idCard']
+     or v10449_private.contains_plaintext_national_id(j->'applicantData')
      or jsonb_typeof(j->'applicantPii') is distinct from 'object'
      or jsonb_typeof(j->'fundIds') is distinct from 'array'
      or jsonb_typeof(j->'lookupTokens') is distinct from 'array' then return false; end if;
@@ -119,6 +138,7 @@ end $$;
 grant usage on schema auth,v10448_fixture,v10449_fixture,v10449_private,public to v10449_executor;
 grant execute on function auth.uid() to v10449_executor;
 grant execute on function v10449_private.constant_time_equal(bytea,bytea) to v10449_executor;
+grant execute on function v10449_private.contains_plaintext_national_id(jsonb) to v10449_executor;
 grant execute on function v10449_fixture.verify_envelope(text,text,text,uuid,bigint) to v10449_executor;
 grant select on v10449_fixture.signing_keys to v10449_executor;
 grant select,insert on all tables in schema v10448_fixture to v10449_executor;
@@ -132,6 +152,7 @@ revoke create on schema v10449_fixture from v10449_executor;
 
 revoke all on v10449_fixture.signing_keys from public,authenticated;
 revoke all on function v10449_private.constant_time_equal(bytea,bytea) from public,authenticated;
+revoke all on function v10449_private.contains_plaintext_national_id(jsonb) from public,authenticated;
 revoke all on function v10449_fixture.verify_envelope(text,text,text,uuid,bigint) from public,authenticated;
 revoke all on function v10448_fixture.submit(uuid,jsonb,text,uuid[],text,text,text,text,text,text,boolean) from public,authenticated;
 revoke all on function v10449_fixture.submit_signed(text,text,text,bigint) from public;
@@ -178,6 +199,17 @@ from v10449_fixture.test_vector;
 do $negative$
 declare p text; s text;
 begin
+  select payload,signature_hex into p,s from v10449_fixture.test_vector;
+  -- A validly signed payload must still be rejected when plaintext ID appears nested.
+  p:=replace(p,'"applicantData":{"first":"Signed","last":"Applicant"}',
+    '"applicantData":{"first":"Signed","beneficiaries":[{"idc":"synthetic-plaintext"}],"last":"Applicant"}');
+  s:=encode(public.hmac(convert_to('chapanakit:application-submit:signature:v1:'||p,'UTF8'),
+    decode(repeat('5a',32),'hex'),'sha256'),'hex');
+  begin
+    perform v10449_fixture.submit_signed(p,s,'sign-test-v1',1800000000);
+    raise exception 'nested plaintext national ID accepted';
+  exception when insufficient_privilege then null; end;
+
   select payload,signature_hex into p,s from v10449_fixture.test_vector;
   begin
     perform v10449_fixture.submit_signed(replace(p,'"Signed"','"Tampered"'),s,'sign-test-v1',1800000000);
