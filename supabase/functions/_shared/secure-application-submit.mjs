@@ -52,10 +52,12 @@ export async function prepareSecureApplicationSubmission(input) {
   // Validate and clone the entire caller input before destructuring any fields.
   // This prevents top-level or nested accessors from running before validation.
   const canonicalInput = canonicalizeSubmissionJson(input);
-  if (new TextEncoder().encode(canonicalInput).byteLength > 131072) {
+  const canonicalInputBytes = new TextEncoder().encode(canonicalInput).byteLength;
+  if (canonicalInputBytes > 131072) {
     throw new Error("Secure preparation input exceeds the 131072-byte envelope limit");
   }
   input = JSON.parse(canonicalInput);
+  if (!isObject(input)) throw new Error("Secure preparation input must be a JSON object");
   const {
     applicantData, actorId, requestId, tambonId, fundIds, keyring,
     signingKeyBase64, nowSeconds = Math.floor(Date.now() / 1000),
