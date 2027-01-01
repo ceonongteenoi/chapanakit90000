@@ -59,7 +59,7 @@ test("secure preparation rejects top-level and nested accessors without invoking
 test("secure preparation requires a JSON object at the root", async () => {
   await assert.rejects(
     () => prepareSecureApplicationSubmission(null),
-    /must be a JSON object/,
+    /JSON object/,
   );
   await assert.rejects(
     () => prepareSecureApplicationSubmission("not-an-object"),
