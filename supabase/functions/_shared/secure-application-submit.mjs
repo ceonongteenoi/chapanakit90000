@@ -3,7 +3,7 @@
  * Preparation only: this module does not call Supabase or persist data.
  */
 import { encryptApplicantPiiWithKeyring } from "./applicant-pii-keyring.mjs";
-import { signSubmissionEnvelope } from "./application-submit-envelope.mjs";
+import { canonicalizeSubmissionJson, signSubmissionEnvelope } from "./application-submit-envelope.mjs";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const VERSION_RE = /^[A-Za-z0-9_-]{1,24}$/;
@@ -48,10 +48,14 @@ function isObject(value) {
  * HMAC lookup tokens, and sign a canonical envelope with a separate key.
  * Beneficiary identity fields are rejected until their own encrypted path exists.
  */
-export async function prepareSecureApplicationSubmission({
-  applicantData, actorId, requestId, tambonId, fundIds, keyring,
-  signingKeyBase64, nowSeconds = Math.floor(Date.now() / 1000),
-}) {
+export async function prepareSecureApplicationSubmission(input) {
+  // Validate and clone the entire caller input before destructuring any fields.
+  // This prevents top-level or nested accessors from running before validation.
+  input = JSON.parse(canonicalizeSubmissionJson(input));
+  const {
+    applicantData, actorId, requestId, tambonId, fundIds, keyring,
+    signingKeyBase64, nowSeconds = Math.floor(Date.now() / 1000),
+  } = input;
   if (!isObject(applicantData)) throw new Error("Applicant data must be an object");
   if (typeof applicantData.idc !== "string" || !applicantData.idc.trim()) {
     throw new Error("Applicant national ID is required for secure processing");
