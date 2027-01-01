@@ -37,6 +37,25 @@ test("prepares a signed envelope without plaintext applicant ID", async () => {
   ), true);
 });
 
+test("secure preparation rejects top-level and nested accessors without invoking them", async () => {
+  let getterCalls = 0;
+  const topLevel = args();
+  Object.defineProperty(topLevel, "applicantData", {
+    enumerable: true,
+    get() { getterCalls++; return args().applicantData; },
+  });
+  await assert.rejects(() => prepareSecureApplicationSubmission(topLevel), /data properties/);
+  assert.equal(getterCalls, 0);
+
+  const nested = args();
+  Object.defineProperty(nested.applicantData, "first", {
+    enumerable: true,
+    get() { getterCalls++; return "Synthetic"; },
+  });
+  await assert.rejects(() => prepareSecureApplicationSubmission(nested), /data properties/);
+  assert.equal(getterCalls, 0);
+});
+
 test("fresh encryption uses a new nonce for repeated identical requests", async () => {
   const first = await prepareSecureApplicationSubmission(args());
   const second = await prepareSecureApplicationSubmission(args());
