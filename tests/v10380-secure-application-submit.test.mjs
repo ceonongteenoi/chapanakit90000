@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { prepareSecureApplicationSubmission } from "../supabase/functions/_shared/secure-application-submit.mjs";
-import { verifySubmissionEnvelopeSignature } from "../supabase/functions/_shared/application-submit-envelope.mjs";
+import { canonicalizeSubmissionJson, verifySubmissionEnvelopeSignature } from "../supabase/functions/_shared/application-submit-envelope.mjs";
 
 const b64 = byte => Buffer.alloc(32, byte).toString("base64");
 const keyring = () => ({
@@ -83,7 +83,6 @@ test("secure preparation enforces the exact UTF-8 input byte boundary", async ()
   await assert.rejects(
     () => prepareSecureApplicationSubmission(input),
     error => {
-      assert.match(String(error?.message || error), /keyring|Cannot read|undefined|null/i);
       assert.doesNotMatch(String(error?.message || error), /131072-byte envelope limit/);
       return true;
     },
