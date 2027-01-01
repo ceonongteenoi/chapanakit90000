@@ -81,6 +81,10 @@ test("canonical JSON rejects getters, symbol keys, hidden properties, and array 
   extraArray.note = "not JSON";
   assert.throws(() => canonicalizeSubmissionJson(extraArray), /extra properties/);
 
+  const nonIndexArray = [1];
+  nonIndexArray["4294967295"] = "not an array index";
+  assert.throws(() => canonicalizeSubmissionJson(nonIndexArray), /extra properties/);
+
   const accessorArray = [1];
   Object.defineProperty(accessorArray, "0", { enumerable: true, get() { return 1; } });
   assert.throws(() => canonicalizeSubmissionJson(accessorArray), /data properties/);
