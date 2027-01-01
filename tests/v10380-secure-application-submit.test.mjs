@@ -71,6 +71,31 @@ test("secure preparation requires a JSON object at the root", async () => {
   );
 });
 
+test("secure preparation enforces the exact UTF-8 input byte boundary", async () => {
+  const input = args();
+  input.applicantData.notes = "";
+  const baseBytes = new TextEncoder().encode(canonicalizeSubmissionJson(input)).byteLength;
+  input.applicantData.notes = "a".repeat(131072 - baseBytes);
+  assert.equal(new TextEncoder().encode(canonicalizeSubmissionJson(input)).byteLength, 131072);
+
+  // A null keyring forces a later-stage failure; reaching it proves the exact cap passed preflight.
+  input.keyring = null;
+  await assert.rejects(
+    () => prepareSecureApplicationSubmission(input),
+    error => {
+      assert.match(String(error?.message || error), /keyring|Cannot read|undefined|null/i);
+      assert.doesNotMatch(String(error?.message || error), /131072-byte envelope limit/);
+      return true;
+    },
+  );
+
+  input.applicantData.notes += "a";
+  await assert.rejects(
+    () => prepareSecureApplicationSubmission(input),
+    /131072-byte envelope limit/,
+  );
+});
+
 test("secure preparation applies the size cap to UTF-8 bytes", async () => {
   const input = args();
   input.applicantData.notes = "ก".repeat(44000);
