@@ -76,7 +76,7 @@ export function canonicalizeSubmissionJson(value, depth = 0) {
   if (Array.isArray(value)) {
     const ownKeys = Reflect.ownKeys(value);
     if (ownKeys.some(key => typeof key !== "string" ||
-        (key !== "length" && !/^(0|[1-9]\\d*)$/.test(key)))) {
+        (key !== "length" && !/^(0|[1-9]\d*)$/.test(key)))) {
       throw new Error("Submission envelope arrays must not contain extra properties");
     }
     const items = [];
