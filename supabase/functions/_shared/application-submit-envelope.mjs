@@ -144,6 +144,9 @@ function assertNoPlaintextNationalId(value, depth = 0) {
 }
 
 export function validateSubmissionEnvelopePayload(payload, nowSeconds = Math.floor(Date.now() / 1000)) {
+  // Validate the complete input as JSON data before reading or normalizing fields.
+  // This also deep-clones it, so validation never invokes caller-defined accessors.
+  payload = JSON.parse(canonicalizeSubmissionJson(payload));
   if (!isPlainObject(payload)) throw new Error("Submission payload must be a JSON object");
   if (payload.protocol !== "chapanakit.application-submit.v1") throw new Error("Unsupported submission protocol");
   if (!VERSION_RE.test(payload.signingKeyVersion || "")) throw new Error("Invalid signing key version");
@@ -203,7 +206,7 @@ async function hmacSignature(canonicalPayload, keyBytes) {
 
 /** Build canonical bytes and HMAC signature. Call only in a trusted server runtime. */
 export async function signSubmissionEnvelope(payload, signingKeyBase64, nowSeconds = Math.floor(Date.now() / 1000)) {
-  const normalized = validateSubmissionEnvelopePayload({ ...payload }, nowSeconds);
+  const normalized = validateSubmissionEnvelopePayload(payload, nowSeconds);
   const canonicalPayload = canonicalizeSubmissionJson(normalized);
   if (encoder.encode(canonicalPayload).byteLength > MAX_CANONICAL_PAYLOAD_BYTES) {
     throw new Error("Submission envelope exceeds the 131072-byte limit");
