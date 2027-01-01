@@ -53,7 +53,11 @@ function assertWellFormedUnicode(value) {
   }
 }
 
-/** RFC-8785-style canonical JSON for the restricted JSON data model used here. */
+/**
+ * RFC-8785-style canonical JSON for parsed JSON data only.
+ * Callers must pass values produced by JSON.parse (not arbitrary objects or proxies).
+ * The descriptor checks below reject accessors and properties JSON cannot represent.
+ */
 export function canonicalizeSubmissionJson(value, depth = 0) {
   if (depth > 32) throw new Error("Submission envelope nesting exceeds the limit");
   if (value === null || typeof value === "boolean") {
@@ -70,15 +74,40 @@ export function canonicalizeSubmissionJson(value, depth = 0) {
     return JSON.stringify(value);
   }
   if (Array.isArray(value)) {
-    // Sparse arrays are not JSON values; reject holes rather than emitting invalid JSON.
+    const ownKeys = Reflect.ownKeys(value);
+    if (ownKeys.some(key => {
+      if (key === "length") return false;
+      if (typeof key !== "string" || !/^(0|[1-9]\d*)$/.test(key)) return true;
+      const index = Number(key);
+      return !Number.isSafeInteger(index) || index > 0xfffffffe ||
+        index >= value.length || String(index) !== key;
+    })) {
+      throw new Error("Submission envelope arrays must not contain extra properties");
+    }
+    const items = [];
     for (let i = 0; i < value.length; i++) {
-      if (!Object.hasOwn(value, i)) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, String(i));
+      if (!descriptor) {
         throw new Error("Submission envelope arrays must not contain sparse elements");
       }
+      if (!descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+        throw new Error("Submission envelope arrays must contain only data properties");
+      }
+      items.push(canonicalizeSubmissionJson(descriptor.value, depth + 1));
     }
-    return "[" + value.map(item => canonicalizeSubmissionJson(item, depth + 1)).join(",") + "]";
+    return "[" + items.join(",") + "]";
   }
   if (!isPlainObject(value)) throw new Error("Submission envelope must contain only plain JSON objects");
+  const ownKeys = Reflect.ownKeys(value);
+  if (ownKeys.some(key => typeof key !== "string")) {
+    throw new Error("Submission envelope objects must not contain symbol properties");
+  }
+  for (const key of ownKeys) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) {
+      throw new Error("Submission envelope objects must contain only enumerable data properties");
+    }
+  }
   // PostgreSQL's C collation compares UTF-8 bytes; use the same ordering here.
   // This avoids UTF-16-vs-UTF-8 ordering drift for supplementary Unicode keys.
   const compareUtf8Keys = (left, right) => {
@@ -94,7 +123,7 @@ export function canonicalizeSubmissionJson(value, depth = 0) {
   for (const key of keys) assertWellFormedUnicode(key);
   keys.sort(compareUtf8Keys);
   return "{" + keys.map(key =>
-    JSON.stringify(key) + ":" + canonicalizeSubmissionJson(value[key], depth + 1)
+    JSON.stringify(key) + ":" + canonicalizeSubmissionJson(Object.getOwnPropertyDescriptor(value, key).value, depth + 1)
   ).join(",") + "}";
 }
 
