@@ -88,6 +88,7 @@ test("secure preparation enforces the exact UTF-8 input byte boundary", async ()
     },
   );
 
+  input.keyring = keyring();
   input.applicantData.notes += "a";
   await assert.rejects(
     () => prepareSecureApplicationSubmission(input),
