@@ -56,6 +56,16 @@ test("secure preparation rejects top-level and nested accessors without invoking
   assert.equal(getterCalls, 0);
 });
 
+test("secure preparation rejects oversized input before keyring encryption", async () => {
+  const input = args();
+  input.applicantData.notes = "x".repeat(132000);
+  input.keyring = null;
+  await assert.rejects(
+    () => prepareSecureApplicationSubmission(input),
+    /exceeds the 131072-byte envelope limit/,
+  );
+});
+
 test("fresh encryption uses a new nonce for repeated identical requests", async () => {
   const first = await prepareSecureApplicationSubmission(args());
   const second = await prepareSecureApplicationSubmission(args());
