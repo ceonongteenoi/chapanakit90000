@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { prepareSecureApplicationSubmission } from "../supabase/functions/_shared/secure-application-submit.mjs";
-import { verifySubmissionEnvelopeSignature } from "../supabase/functions/_shared/application-submit-envelope.mjs";
+import { canonicalizeSubmissionJson, verifySubmissionEnvelopeSignature } from "../supabase/functions/_shared/application-submit-envelope.mjs";
 
 const b64 = byte => Buffer.alloc(32, byte).toString("base64");
 const keyring = () => ({
@@ -68,6 +68,31 @@ test("secure preparation requires a JSON object at the root", async () => {
   await assert.rejects(
     () => prepareSecureApplicationSubmission([]),
     /must be a JSON object/,
+  );
+});
+
+test("secure preparation enforces the exact UTF-8 input byte boundary", async () => {
+  const input = args();
+  input.applicantData.notes = "";
+  const baseBytes = new TextEncoder().encode(canonicalizeSubmissionJson(input)).byteLength;
+  input.applicantData.notes = "a".repeat(131072 - baseBytes);
+  assert.equal(new TextEncoder().encode(canonicalizeSubmissionJson(input)).byteLength, 131072);
+
+  // A null keyring forces a later-stage failure; reaching it proves the exact cap passed preflight.
+  input.keyring = null;
+  await assert.rejects(
+    () => prepareSecureApplicationSubmission(input),
+    error => {
+      assert.doesNotMatch(String(error?.message || error), /131072-byte envelope limit/);
+      return true;
+    },
+  );
+
+  input.keyring = keyring();
+  input.applicantData.notes += "a";
+  await assert.rejects(
+    () => prepareSecureApplicationSubmission(input),
+    /131072-byte envelope limit/,
   );
 });
 
