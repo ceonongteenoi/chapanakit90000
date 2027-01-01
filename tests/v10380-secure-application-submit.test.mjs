@@ -56,6 +56,40 @@ test("secure preparation rejects top-level and nested accessors without invoking
   assert.equal(getterCalls, 0);
 });
 
+test("secure preparation requires a JSON object at the root", async () => {
+  await assert.rejects(
+    () => prepareSecureApplicationSubmission(null),
+    /JSON object/,
+  );
+  await assert.rejects(
+    () => prepareSecureApplicationSubmission("not-an-object"),
+    /must be a JSON object/,
+  );
+  await assert.rejects(
+    () => prepareSecureApplicationSubmission([]),
+    /must be a JSON object/,
+  );
+});
+
+test("secure preparation applies the size cap to UTF-8 bytes", async () => {
+  const input = args();
+  input.applicantData.notes = "ก".repeat(44000);
+  await assert.rejects(
+    () => prepareSecureApplicationSubmission(input),
+    /exceeds the 131072-byte envelope limit/,
+  );
+});
+
+test("secure preparation rejects oversized input before keyring encryption", async () => {
+  const input = args();
+  input.applicantData.notes = "x".repeat(132000);
+  input.keyring = null;
+  await assert.rejects(
+    () => prepareSecureApplicationSubmission(input),
+    /exceeds the 131072-byte envelope limit/,
+  );
+});
+
 test("fresh encryption uses a new nonce for repeated identical requests", async () => {
   const first = await prepareSecureApplicationSubmission(args());
   const second = await prepareSecureApplicationSubmission(args());
