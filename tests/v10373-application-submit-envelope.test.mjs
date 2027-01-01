@@ -59,6 +59,22 @@ test("canonical JSON rejects sparse arrays instead of emitting invalid JSON", ()
   );
 });
 
+test("envelope validation rejects nested accessors before reading or normalizing fields", async () => {
+  let getterCalls = 0;
+  const malicious = base();
+  Object.defineProperty(malicious.applicantData, "first", {
+    enumerable: true,
+    get() { getterCalls++; return "Synthetic"; },
+  });
+  assert.throws(() => validateSubmissionEnvelopePayload(malicious, now), /data properties/);
+  assert.equal(getterCalls, 0);
+  await assert.rejects(
+    signSubmissionEnvelope(malicious, key, now),
+    /data properties/,
+  );
+  assert.equal(getterCalls, 0);
+});
+
 test("canonical JSON rejects getters, symbol keys, hidden properties, and array extras", () => {
   let getterCalls = 0;
   const getterObject = {};
