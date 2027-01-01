@@ -59,6 +59,33 @@ test("canonical JSON rejects sparse arrays instead of emitting invalid JSON", ()
   );
 });
 
+test("canonical JSON rejects getters, symbol keys, hidden properties, and array extras", () => {
+  let getterCalls = 0;
+  const getterObject = {};
+  Object.defineProperty(getterObject, "value", {
+    enumerable: true,
+    get() { getterCalls++; return "mutable"; },
+  });
+  assert.throws(() => canonicalizeSubmissionJson(getterObject), /data properties/);
+  assert.equal(getterCalls, 0);
+
+  const symbolObject = { value: 1 };
+  symbolObject[Symbol("hidden")] = 2;
+  assert.throws(() => canonicalizeSubmissionJson(symbolObject), /symbol properties/);
+
+  const hiddenObject = { value: 1 };
+  Object.defineProperty(hiddenObject, "hidden", { value: 2, enumerable: false });
+  assert.throws(() => canonicalizeSubmissionJson(hiddenObject), /data properties/);
+
+  const extraArray = [1, 2];
+  extraArray.note = "not JSON";
+  assert.throws(() => canonicalizeSubmissionJson(extraArray), /extra properties/);
+
+  const accessorArray = [1];
+  Object.defineProperty(accessorArray, "0", { enumerable: true, get() { return 1; } });
+  assert.throws(() => canonicalizeSubmissionJson(accessorArray), /data properties/);
+});
+
 test("canonical JSON normalizes safe integer representations consistently", () => {
   assert.equal(
     canonicalizeSubmissionJson({
