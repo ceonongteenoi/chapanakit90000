@@ -75,8 +75,13 @@ export function canonicalizeSubmissionJson(value, depth = 0) {
   }
   if (Array.isArray(value)) {
     const ownKeys = Reflect.ownKeys(value);
-    if (ownKeys.some(key => typeof key !== "string" ||
-        (key !== "length" && !/^(0|[1-9]\d*)$/.test(key)))) {
+    if (ownKeys.some(key => {
+      if (key === "length") return false;
+      if (typeof key !== "string" || !/^(0|[1-9]\d*)$/.test(key)) return true;
+      const index = Number(key);
+      return !Number.isSafeInteger(index) || index > 0xfffffffe ||
+        index >= value.length || String(index) !== key;
+    })) {
       throw new Error("Submission envelope arrays must not contain extra properties");
     }
     const items = [];
