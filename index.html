@@ -2998,9 +2998,9 @@ function claimBoard(){
        return '<div class="kd" draggable="true" data-drag="claim" data-id="'+c.id+'" style="--kc2:'+col[2]+'" data-act="claimView" data-id="'+c.id+'"><div class="tt">'+esc(m?m.fullname:'—')+'</div><div class="mm mono">'+c.no+' · '+thD(c.deathDate)+'</div><div class="mm">'+esc(S.settings.causes[c.cause].name.split(' (')[0])+'</div>'+
        '<div class="ff"><span class="pill '+(ev.verdict==='covered'?'p-ok':'p-bad')+'">'+money0(c.approved!=null?c.approved:ev.amt)+'</span><span class="pill p-mute">'+Object.values(c.docs).filter(Boolean).length+'/5</span>'+
        (nx&&can(nx==='verified'?'claim.verify':nx==='approved'?'claim.approve':'claim.pay')?'<button class="btn t" style="margin-left:auto" data-act="claimAdvance" data-id="'+c.id+'" data-to="'+nx+'">▸</button>':'')+'</div></div>'}).join(''):'<div class="empty xs" style="padding:20px">ว่าง</div>')+'</div>'}).join('')+'</div>'}
-V.claims=function(){return head('เรื่องเคลมฌาปนกิจ','ลากการ์ดเพื่อเลื่อนขั้นตามสิทธิ์ · บนมือถือใช้ปุ่ม ▸ · ทุกขั้นบันทึกใน Timeline',
+V.claims=function(){return '<section class="v10494-claims">'+head('เรื่องเคลมฌาปนกิจ','ลากการ์ดเพื่อเลื่อนขั้นตามสิทธิ์ · บนมือถือใช้ปุ่ม ▸ · ทุกขั้นบันทึกใน Timeline',
   (can('claim.create')?'<button class="btn primary s" data-act="claimNew">'+ic('plus')+' ยื่นเรื่องเคลม</button>':'')+'<button class="btn s ghost" data-act="claimsExport">'+ic('down')+' CSV</button>')+
-  '<div class="tb"><input class="input search" placeholder="ค้นหา เลขที่เคลม / ชื่อผู้เสียชีวิต" value="'+esc(ui.c.q)+'" data-oninput="cSearch"></div><div id="cBoard">'+claimBoard()+'</div>'};
+  '<div class="tb"><input class="input search" placeholder="ค้นหา เลขที่เคลม / ชื่อผู้เสียชีวิต" value="'+esc(ui.c.q)+'" data-oninput="cSearch"></div><div id="cBoard">'+claimBoard()+'</div></section>'};
 function claimDrawer(id){
   const c=IDX.c.get(id);if(!c)return;const m=IDX.m.get(c.memberId);ui.dw={t:'c',id};
   const ev=evaluate(m,c.deathDate,c.cause,c.fundId),dn=Object.values(c.docs).filter(Boolean).length;
