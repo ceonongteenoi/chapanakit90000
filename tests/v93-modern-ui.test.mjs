@@ -93,3 +93,15 @@ test('V104.94 claims workflow board has scoped responsive horizontal lanes', () 
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10494-claims \.kb\{grid-template-columns:repeat\(5,minmax\(245px,1fr\)\)/);
   assert.match(css, /#view \.v10494-claims \.kd \.ff \.btn\{min-width:36px;min-height:36px\}/);
 });
+
+
+test('V104.95 reports and audit use scoped responsive workspaces', () => {
+  assert.match(html, /<section class="v10495-reports">/);
+  assert.match(html, /<section class="v10495-audit">/);
+  assert.match(html, /data-act="reportExport"/);
+  assert.match(html, /data-act="auditExport"/);
+  assert.match(css, /#view \.v10495-reports \.tw table\.t\{min-width:720px/);
+  assert.match(css, /#view \.v10495-audit \.tw table\.t\{min-width:980px/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10495-reports>\.tb,#view \.v10495-audit>\.tb\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
