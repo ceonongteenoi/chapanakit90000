@@ -27,3 +27,12 @@ test('visual layer only adds presentation styles and does not contain executable
   assert.match(css, /\.v70-menu-card/);
   assert.match(css, /\.v70-mobile-dock/);
 });
+
+
+test('V104.88 form controls and mobile layouts retain accessible responsive affordances', () => {
+  assert.match(css, /\.field:focus-within label/);
+  assert.match(css, /\.chk input\{accent-color:var\(--ui-accent\)\}/);
+  assert.match(css, /@media\(max-width:820px\)[\s\S]*?\.fg:not\(\.c2\):not\(\.c3\)/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?\.btn\{min-height:44px\}/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});
