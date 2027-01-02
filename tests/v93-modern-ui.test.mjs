@@ -74,3 +74,13 @@ test('V104.92 Financial Control Center has a scoped responsive layout', () => {
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10492-finance \.tw table\.t\{min-width:720px/);
   assert.match(css, /#view \.v10492-finance \.kpi \.vl\{font-size:clamp/);
 });
+
+
+test('V104.93 finance ledger and receipt navigation use a scoped responsive workspace', () => {
+  assert.match(html, /<section class="v10493-finance">/);
+  assert.match(html, /id="fBody"/);
+  assert.match(css, /#view \.v10493-finance #fBody>\.tb\{display:grid/);
+  assert.match(css, /@media\(max-width:820px\)[\s\S]*?#view \.v10493-finance #fBody>\.tb\{grid-template-columns:repeat\(2/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10493-finance #fBody>\.tb\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /#view \.v10493-finance \.tw table\.t\{min-width:850px/);
+});
