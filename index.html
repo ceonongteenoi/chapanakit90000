@@ -3154,7 +3154,7 @@ V.portal=function(){
     body='<div class="bn warn"><div><b>ประวัติใบสมัครยังไม่พร้อมให้แสดง</b><br>ระบบยกเลิกการอ่านใบสมัครจากข้อมูลในเบราว์เซอร์เพื่อป้องกันการเปิดเผยข้อมูลส่วนบุคคล การดูสถานะและเอกสารใบสมัครต้องผ่านบริการ Supabase ที่ตรวจสิทธิ์และบันทึก Audit ซึ่งยังไม่ได้เปิดใช้งาน</div></div>';
   } else body=nt.length?nt.map(n=>'<div class="sect"><div class="row"><span class="pill p-info">แจ้ง</span><span class="grow">'+esc(n.text)+'</span><span class="xs fa">'+thT(n.at)+'</span></div></div>').join(''):'<div class="empty">'+ic('bell')+'<div>ยังไม่มีประกาศถึงท่าน</div></div>';
   return '<section class="v10497-member-portal">'+head('พอร์ทัลสมาชิก · '+m.fullname,'ข้อมูลของท่านถูกปิดบังตาม PDPA','<button class="btn s" data-act="memberCard" data-id="'+m.id+'">'+ic('card')+' พิมพ์บัตรสมาชิก</button>')+
-   '<div class="tabs" style="max-width:720px;margin-bottom:13px">'+tabs.map(t=>'<button class="'+(ui.pt===t[0]?'on':'')+'" data-act="pTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+body+'</section>';
+   '<div class="tabs" style="max-width:720px;margin-bottom:13px">'+tabs.map(t=>'<button class="'+(ui.pt===t[0]?'on':'')+'" data-act="pTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+body+'</section>';};
 /* ===== shell ===== */
 const NAV=[{g:'งานประจำวัน'},{p:'dashboard',i:'dash',t:'ภาพรวม'},{p:'executive',i:'chart',t:'Executive Center',perm:'report.export'},
  {p:'applications',i:'inbox',t:'รับสมัคร/ใบสมัคร',perm:'app.view',hot:true},
