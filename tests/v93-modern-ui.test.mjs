@@ -46,3 +46,13 @@ test('V104.89 dashboard mobile cards and activity remain readable at narrow widt
   assert.match(css, /\.card \.grid\.g4\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important\}/);
   assert.match(css, /@media\(max-width:380px\)/);
 });
+
+
+test('V104.90 member register keeps filters usable and table navigation readable', () => {
+  assert.match(css, /#view #mTable table\.t\{min-width:980px/);
+  assert.match(css, /#view #mTable \.t th:first-child\{position:sticky;left:0/);
+  assert.match(css, /#view #mTable \.t td:first-child\{position:sticky;left:0/);
+  assert.match(css, /@media\(max-width:820px\)[\s\S]*?\.tb\{display:grid;grid-template-columns:repeat\(2/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?\.tb\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(css, /#view #mBulk \.bulk\{display:flex/);
+});
