@@ -56,3 +56,12 @@ test('V104.90 member register keeps filters usable and table navigation readable
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?\.tb\{grid-template-columns:minmax\(0,1fr\)\}/);
   assert.match(css, /#view #mBulk \.bulk\{display:flex/);
 });
+
+
+test('V104.91 application paper preview remains usable on tablet and phone widths', () => {
+  assert.match(css, /#ppV \.ppck\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /#ppStage\.ppdesk\{min-width:0;max-width:100%;overscroll-behavior:contain/);
+  assert.match(css, /@media\(max-width:820px\)[\s\S]*?#ppStage\.ppdesk\{max-height:58vh/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#ppV \.ppck\{grid-template-columns:minmax\(0,1fr\);gap:6px\}/);
+  assert.match(css, /#ppT \.chip\{flex:1 1 auto/);
+});

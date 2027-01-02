@@ -257,3 +257,38 @@ a{transition:color .18s ease}
 @media(prefers-reduced-motion:reduce){
   #view #mTable .t tbody tr{transition:none!important}
 }
+
+
+/* V104.91 — application paper preview responsive workspace. */
+#ppV{min-width:0;gap:9px}
+#ppV>.pill{flex:none}
+#ppV>label{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#ppV>label .input{min-height:36px;border-radius:9px}
+#ppV .ppck{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:7px}
+#ppV .ppck>div{min-width:0;overflow-wrap:anywhere}
+#ppT{align-items:center;gap:7px}
+#ppT .chip,#ppT .btn{min-height:38px}
+#ppStage.ppdesk{min-width:0;max-width:100%;overscroll-behavior:contain;scrollbar-gutter:stable;touch-action:pan-x pan-y}
+#ppStage .pgw{max-width:none;flex:none}
+#ppStage .ap{transform-origin:top left}
+@media(max-width:820px){
+  #ppV .ppck{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ppV .ppck>div{font-size:12px;padding:8px}
+  #ppT{padding-bottom:3px}
+  #ppStage.ppdesk{max-height:58vh;padding:12px 8px}
+}
+@media(max-width:520px){
+  #ppV{align-items:flex-start}
+  #ppV>.xs{flex-basis:100%;min-width:0}
+  #ppV>label{width:100%;justify-content:space-between;font-size:11px}
+  #ppV .ppck{grid-template-columns:minmax(0,1fr);gap:6px}
+  #ppV .ppck>div{font-size:12px;line-height:1.45}
+  #ppT{gap:6px}
+  #ppT .chip{flex:1 1 auto;padding:7px 9px;font-size:11px}
+  #ppT .btn{min-width:40px;padding-inline:10px}
+  #ppStage.ppdesk{max-height:54vh;padding:10px 6px;border-radius:11px}
+  #ppStage .pgw{margin-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  #ppStage .pgw{scroll-behavior:auto}
+}
