@@ -443,3 +443,46 @@ a{transition:color .18s ease}
 @media(prefers-reduced-motion:reduce){
  #view .v10495-reports .tw,#view .v10495-audit .tw{scroll-behavior:auto}
 }
+
+
+/* V104.96 — responsive settings workspace and administration panels. */
+#view .v10496-settings{display:flex;flex-direction:column;gap:12px;min-width:0}
+#view .v10496-settings>.tabs{width:100%;max-width:760px!important;display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+#view .v10496-settings>.tabs button{flex:0 0 auto;min-height:42px;white-space:nowrap}
+#view .v10496-settings .sect{min-width:0}
+#view .v10496-settings .fg{min-width:0}
+#view .v10496-settings .fg .field{min-width:0}
+#view .v10496-settings .fg .input{width:100%;min-width:0;min-height:42px}
+#view .v10496-settings .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#view .v10496-settings .chk{min-width:0;line-height:1.55;overflow-wrap:anywhere}
+#view .v10496-settings .tw{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-gutter:stable}
+#view .v10496-settings .tw table.t{min-width:680px}
+#view .v10496-settings .grid.g2{gap:10px}
+#view .v10496-settings .grid.g2>.sect{min-width:0}
+#view .v10496-settings .btn{min-height:40px}
+#view .v10496-settings .kv{display:grid;grid-template-columns:minmax(120px,.7fr) minmax(0,1.3fr);gap:8px}
+#view .v10496-settings .kv dd{min-width:0;overflow-wrap:anywhere}
+@media(max-width:820px){
+ #view .v10496-settings .fg{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .v10496-settings .fg .s2{grid-column:1/-1}
+ #view .v10496-settings .grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .v10496-settings .checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ #view .v10496-settings{gap:10px}
+ #view .v10496-settings>.tabs{max-width:100%!important;padding:4px}
+ #view .v10496-settings>.tabs button{min-height:42px;padding:8px 11px;font-size:11px}
+ #view .v10496-settings .fg,#view .v10496-settings .grid.g2,#view .v10496-settings .checks{grid-template-columns:minmax(0,1fr)}
+ #view .v10496-settings .fg .s2{grid-column:auto}
+ #view .v10496-settings .sect{padding:12px}
+ #view .v10496-settings .sect h4{line-height:1.5;overflow-wrap:anywhere}
+ #view .v10496-settings .btn{width:100%;min-height:42px}
+ #view .v10496-settings .tw{border-radius:11px}
+ #view .v10496-settings .tw table.t{min-width:640px;font-size:12px}
+ #view .v10496-settings .tw table.t th,#view .v10496-settings .tw table.t td{padding:9px}
+ #view .v10496-settings .kv{grid-template-columns:minmax(0,1fr);gap:3px}
+ #view .v10496-settings .kv dd{margin:0 0 7px}
+}
+@media(prefers-reduced-motion:reduce){
+ #view .v10496-settings>.tabs,#view .v10496-settings .tw{scroll-behavior:auto}
+}

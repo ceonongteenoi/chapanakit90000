@@ -40,7 +40,7 @@ test('V104.43 tambon rename only checks and moves member/fund records',()=>{
 
 test('V104.43 diagnostics do not count applicant records or applicant documents',()=>{
   const start=source.indexOf('const kb=(JSON.stringify(S).length/1024).toFixed(0);');
-  const end=source.indexOf("return head('ตั้งค่าระบบ'",start);
+  const end=source.indexOf("head('ตั้งค่าระบบ'",start);
   const block=source.slice(start,end);
   assert.ok(start>=0&&end>start);
   assert.doesNotMatch(block,/S\.apps|ใบสมัคร \+S\.apps/);

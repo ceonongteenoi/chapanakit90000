@@ -105,3 +105,13 @@ test('V104.95 reports and audit use scoped responsive workspaces', () => {
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10495-reports>\.tb,#view \.v10495-audit>\.tb\{grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test('V104.96 settings workspace has scoped responsive navigation and form controls', () => {
+  assert.match(html, /<section class="v10496-settings">/);
+  assert.match(html, /data-act="sTab"/);
+  assert.match(css, /#view \.v10496-settings>\.tabs\{width:100%;max-width:760px!important;display:flex/);
+  assert.match(css, /#view \.v10496-settings \.checks\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10496-settings \.fg,#view \.v10496-settings \.grid\.g2,#view \.v10496-settings \.checks\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
