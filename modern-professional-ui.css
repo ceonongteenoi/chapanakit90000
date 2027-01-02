@@ -656,3 +656,20 @@ a{transition:color .18s ease}
 @media(max-width:520px){#login .lart{padding:22px 16px;gap:14px}#login .flame{width:52px;height:52px}#login .lart h1{font-size:clamp(25px,8vw,34px)}#login .lstats{gap:10px}#login .lpts{padding-left:18px;font-size:13px}#login .lpan{padding:14px 10px}#login .lcard{padding:18px 15px;border-radius:16px}#login .tabs{gap:4px}#login .tabs button{padding:8px 5px;font-size:13px;white-space:normal}#login .lcard .field label{font-size:13px}#login .lcard .input{font-size:16px}}
 @media(max-height:680px) and (min-width:901px){#login .lcard{max-height:calc(100vh - 24px)}#login .lart{padding-top:20px;padding-bottom:20px;gap:12px}#login .flame{width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){#login .flame{animation:none}}
+
+
+/* V105.04 — responsive member detail drawer. */
+.dw:has(.v10504-member-drawer-header){width:min(640px,100%);max-width:100%;min-width:0}
+.dw:has(.v10504-member-drawer-header) .dh{align-items:center;gap:12px}
+.dw:has(.v10504-member-drawer-header) .dh .grow{min-width:0}
+.dw:has(.v10504-member-drawer-header) .dh h3{overflow-wrap:anywhere}
+.dw:has(.v10504-member-drawer-header)>.tabs{display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;white-space:nowrap}
+.dw:has(.v10504-member-drawer-header)>.tabs button{flex:0 0 auto;min-height:42px;padding:9px 12px}
+.dw:has(.v10504-member-drawer-header) .db{min-width:0;overscroll-behavior:contain}
+.dw:has(.v10504-member-drawer-header) .db .kv{grid-template-columns:minmax(110px,34%) minmax(0,1fr);gap:8px 12px}
+.dw:has(.v10504-member-drawer-header) .db .kv dd{min-width:0;overflow-wrap:anywhere}
+.dw:has(.v10504-member-drawer-header) .db .tw{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.dw:has(.v10504-member-drawer-header) .df{gap:7px}
+.dw:has(.v10504-member-drawer-header) .df .btn{min-height:42px}
+@media(max-width:640px){.dw:has(.v10504-member-drawer-header){width:100%;border-left:0}.dw:has(.v10504-member-drawer-header) .dh{padding:12px;gap:9px}.dw:has(.v10504-member-drawer-header)>.tabs{margin:8px 10px 0!important;padding-bottom:3px}.dw:has(.v10504-member-drawer-header)>.tabs button{min-height:44px;padding:9px 11px}.dw:has(.v10504-member-drawer-header) .db{padding:11px}.dw:has(.v10504-member-drawer-header) .db .kv{grid-template-columns:minmax(94px,32%) minmax(0,1fr);font-size:13px;gap:7px 9px}.dw:has(.v10504-member-drawer-header) .db .grid.g3{grid-template-columns:1fr}.dw:has(.v10504-member-drawer-header) .df{padding:9px 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.dw:has(.v10504-member-drawer-header) .df .btn{width:100%;min-width:0;white-space:normal;padding:8px 6px;font-size:12px}}
+@media(max-width:380px){.dw:has(.v10504-member-drawer-header) .db .kv{grid-template-columns:1fr;gap:3px}.dw:has(.v10504-member-drawer-header) .db .kv dd{margin-bottom:7px}.dw:has(.v10504-member-drawer-header) .df{grid-template-columns:1fr}}
