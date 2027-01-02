@@ -183,3 +183,15 @@ test('V105.02 permission matrix has scoped responsive table navigation', () => {
   assert.match(css, /#view \.v10502-permission-workspace #permT\{width:100%;min-width:760px/);
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10502-permission-workspace #permT\{min-width:680px/);
 });
+
+
+test('V105.03 login and member access layout is responsive and scoped', () => {
+  assert.match(html, /<div id="login" class="login">/);
+  assert.match(html, /id="staffForm"/);
+  assert.match(html, /id="memberForm"/);
+  assert.match(html, /id="memberActivateForm"/);
+  assert.match(css, /#login\{min-width:0;grid-template-columns:minmax\(0,1\.05fr\)/);
+  assert.match(css, /@media\(max-width:900px\)\{#login\{/);
+  assert.match(css, /@media\(max-width:520px\)\{#login \.lart/);
+  assert.match(css, /#login \.lcard form\[hidden\]\{display:none!important\}/);
+});
