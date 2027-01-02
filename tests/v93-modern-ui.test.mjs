@@ -84,3 +84,12 @@ test('V104.93 finance ledger and receipt navigation use a scoped responsive work
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10493-finance #fBody>\.tb\{grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /#view \.v10493-finance \.tw table\.t\{min-width:850px/);
 });
+
+
+test('V104.94 claims workflow board has scoped responsive horizontal lanes', () => {
+  assert.match(html, /<section class="v10494-claims">/);
+  assert.match(html, /id="cBoard"/);
+  assert.match(css, /#view \.v10494-claims \.kb\{display:grid;grid-template-columns:repeat\(5,minmax\(220px,1fr\)\)/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10494-claims \.kb\{grid-template-columns:repeat\(5,minmax\(245px,1fr\)\)/);
+  assert.match(css, /#view \.v10494-claims \.kd \.ff \.btn\{min-width:36px;min-height:36px\}/);
+});
