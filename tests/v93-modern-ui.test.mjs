@@ -195,3 +195,14 @@ test('V105.03 login and member access layout is responsive and scoped', () => {
   assert.match(css, /@media\(max-width:520px\)\{#login \.lart/);
   assert.match(css, /#login \.lcard form\[hidden\]\{display:none!important\}/);
 });
+
+
+test('V105.04 member detail drawer has scoped responsive tabs, data, and actions', () => {
+  assert.match(html, /class="dh v10504-member-drawer-header"/);
+  assert.match(html, /function memberDrawer\(id,tab\)/);
+  assert.match(html, /\['info','ข้อมูลส่วนตัว'\]/);
+  assert.match(html, /data-act="drawerTab"/);
+  assert.match(css, /\.dw:has\(\.v10504-member-drawer-header\)\{width:min\(640px,100%\)/);
+  assert.match(css, /@media\(max-width:640px\)\{\.dw:has\(\.v10504-member-drawer-header\)/);
+  assert.match(css, /@media\(max-width:380px\)\{\.dw:has\(\.v10504-member-drawer-header\)/);
+});
