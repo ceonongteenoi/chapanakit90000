@@ -146,3 +146,15 @@ test('V104.99 admin correction workspace has scoped responsive layout', () => {
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10499-admin-correction \.grid\.g3,#view \.v10499-admin-correction \.grid\.g2\{grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test('V105.00 member import workspace has scoped responsive layout', () => {
+  assert.match(html, /<section class="v10500-import-workspace">/);
+  assert.match(html, /v10500ImportRender=V\.import/);
+  assert.match(html, /data-act="imRun"/);
+  assert.match(html, /data-act="imTpl"/);
+  assert.match(html, /need\('backup\.manage'\)/);
+  assert.match(css, /#view \.v10500-import-workspace #imOut \.tw\{max-width:100%;overflow-x:auto/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10500-import-workspace \.btn\{width:100%;min-height:44px\}/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});

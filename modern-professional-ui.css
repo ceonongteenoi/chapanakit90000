@@ -592,3 +592,18 @@ a{transition:color .18s ease}
 @media(prefers-reduced-motion:reduce){
  #view .v10499-admin-correction .tw{scroll-behavior:auto}
 }
+
+
+/* V105.00 — responsive member import workspace. */
+#view .v10500-import-workspace{min-width:0;display:flex;flex-direction:column;gap:12px}
+#view .v10500-import-workspace .card{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#view .v10500-import-workspace .input{max-width:100%;min-width:0}
+#view .v10500-import-workspace textarea.input{width:100%;min-height:112px;resize:vertical}
+#view .v10500-import-workspace input[type=file]{width:100%;min-height:44px;padding:9px}
+#view .v10500-import-workspace #imOut{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#view .v10500-import-workspace #imOut .tw{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#view .v10500-import-workspace #imOut table{min-width:680px}
+#view .v10500-import-workspace .btn{min-height:40px}
+@media(max-width:820px){#view .v10500-import-workspace .row.wrap{align-items:stretch}#view .v10500-import-workspace .card{padding:14px}}
+@media(max-width:520px){#view .v10500-import-workspace{gap:10px}#view .v10500-import-workspace .card{padding:12px}#view .v10500-import-workspace .btn{width:100%;min-height:44px}#view .v10500-import-workspace .row{align-items:stretch}#view .v10500-import-workspace #imOut table{min-width:620px;font-size:12px}#view .v10500-import-workspace #imOut th,#view .v10500-import-workspace #imOut td{padding:8px}}
+@media(prefers-reduced-motion:reduce){#view .v10500-import-workspace #imOut .tw{scroll-behavior:auto}}
