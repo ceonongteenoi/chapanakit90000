@@ -555,3 +555,40 @@ a{transition:color .18s ease}
 @media(prefers-reduced-motion:reduce){
  #view .v10498-application-inbox #auditedApplicationsRoot .tw{scroll-behavior:auto}
 }
+
+
+/* V104.99 — responsive admin correction workspace. */
+#view .v10499-admin-correction{display:flex;flex-direction:column;gap:12px;min-width:0}
+#view .v10499-admin-correction .card,#view .v10499-admin-correction .sect{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#view .v10499-admin-correction .grid{min-width:0;gap:10px}
+#view .v10499-admin-correction .grid>*{min-width:0}
+#view .v10499-admin-correction .field{min-width:0}
+#view .v10499-admin-correction .input{width:100%;min-width:0;min-height:42px}
+#view .v10499-admin-correction .tw{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-gutter:stable}
+#view .v10499-admin-correction .tw table{min-width:760px}
+#view .v10499-admin-correction .btn{min-height:40px}
+#view .v10499-admin-correction .kv{display:grid;grid-template-columns:minmax(120px,.7fr) minmax(0,1.3fr);gap:8px}
+#view .v10499-admin-correction .kv dd{min-width:0;overflow-wrap:anywhere}
+@media(max-width:820px){
+ #view .v10499-admin-correction .grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .v10499-admin-correction .grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .v10499-admin-correction .tw table{min-width:720px}
+}
+@media(max-width:520px){
+ #view .v10499-admin-correction{gap:10px}
+ #view .v10499-admin-correction .grid.g3,#view .v10499-admin-correction .grid.g2{grid-template-columns:minmax(0,1fr)}
+ #view .v10499-admin-correction .card{padding:12px}
+ #view .v10499-admin-correction .ch{align-items:flex-start;flex-wrap:wrap;gap:7px}
+ #view .v10499-admin-correction .ch h3{min-width:0;overflow-wrap:anywhere}
+ #view .v10499-admin-correction .btn{width:100%;min-height:44px}
+ #view .v10499-admin-correction .row{align-items:stretch}
+ #view .v10499-admin-correction .row>*{min-width:0}
+ #view .v10499-admin-correction .kv{grid-template-columns:minmax(0,1fr);gap:3px}
+ #view .v10499-admin-correction .kv dd{margin:0 0 7px}
+ #view .v10499-admin-correction .tw{border-radius:11px}
+ #view .v10499-admin-correction .tw table{min-width:680px;font-size:12px}
+ #view .v10499-admin-correction .tw th,#view .v10499-admin-correction .tw td{padding:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ #view .v10499-admin-correction .tw{scroll-behavior:auto}
+}
