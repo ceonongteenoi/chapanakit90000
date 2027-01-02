@@ -2953,9 +2953,9 @@ function ledgerRows(){const f=ui.f;let r=ledgerAll(),q=searchKey(f.q);if(f.kind)
   if(f.voidState==='active')r=r.filter(x=>!x.voided);if(f.voidState==='void')r=r.filter(x=>!!x.voided);
   if(q)r=r.filter(x=>searchKey([x.no,x.who,x.label,x.method,(IDX.f.get(x.fundId)||{}).name,x.date].join(' ')).includes(q));return r}
 V.finance=function(){const tabs=[['ledger','สมุดรายวัน'],['arrears','ค้างชำระ'],['levy','เรียกเก็บต่อศพ'],['funds','สรุปกองทุน']];
-  return head('การเงินกองทุน','รายรับ–รายจ่ายตรวจสอบย้อนหลังได้ · ห้ามลบรายการ ยกเลิกต้องระบุเหตุผล',
+  return '<section class="v10493-finance">'+head('การเงินกองทุน','รายรับ–รายจ่ายตรวจสอบย้อนหลังได้ · ห้ามลบรายการ ยกเลิกต้องระบุเหตุผล',
    (can('fin.receive')?'<button class="btn primary s" data-act="payNew">'+ic('plus')+' รับชำระ</button>':'')+(can('fin.expense')?'<button class="btn s" data-act="expNew">'+ic('plus')+' บันทึกรายจ่าย</button>':'')+'<button class="btn s ghost" data-act="ledgerExport">'+ic('down')+' CSV</button>')+
-   '<div class="tabs" style="max-width:640px;margin-bottom:13px">'+tabs.map(t=>'<button class="'+(ui.f.tab===t[0]?'on':'')+'" data-act="fTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="fBody">'+fBody()+'</div>'};
+   '<div class="tabs" style="max-width:640px;margin-bottom:13px">'+tabs.map(t=>'<button class="'+(ui.f.tab===t[0]?'on':'')+'" data-act="fTab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="fBody">'+fBody()+'</div></section>'};
 const fBody=()=>ui.f.tab==='ledger'?ledgerView():ui.f.tab==='arrears'?arrearsView():ui.f.tab==='levy'?levyView():fundsView();
 function ledgerView(){const f=ui.f;
   return (S.settings.closed?'<div class="bn info">'+ic('shield')+'<div>ปิดงวดบัญชีถึง <b>'+S.settings.closed+'</b> แล้ว — รายการก่อนงวดนั้นถูกล็อก</div></div>':'')+
