@@ -36,3 +36,13 @@ test('V104.88 form controls and mobile layouts retain accessible responsive affo
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?\.btn\{min-height:44px\}/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
+
+
+test('V104.89 dashboard mobile cards and activity remain readable at narrow widths', () => {
+  assert.match(css, /\.v70-home \.v70-menu-card\{height:auto!important;min-height:88px!important/);
+  assert.match(css, /\.v70-home \.v70-menu-title\{font-size:10px!important/);
+  assert.match(css, /\.v70-home \.v70-activity-row\{min-height:44px!important/);
+  assert.match(css, /\.v70-home \.v70-ai-panel\{min-height:126px!important/);
+  assert.match(css, /\.card \.grid\.g4\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important\}/);
+  assert.match(css, /@media\(max-width:380px\)/);
+});
