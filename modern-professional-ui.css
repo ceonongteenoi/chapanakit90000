@@ -607,3 +607,19 @@ a{transition:color .18s ease}
 @media(max-width:820px){#view .v10500-import-workspace .row.wrap{align-items:stretch}#view .v10500-import-workspace .card{padding:14px}}
 @media(max-width:520px){#view .v10500-import-workspace{gap:10px}#view .v10500-import-workspace .card{padding:12px}#view .v10500-import-workspace .btn{width:100%;min-height:44px}#view .v10500-import-workspace .row{align-items:stretch}#view .v10500-import-workspace #imOut table{min-width:620px;font-size:12px}#view .v10500-import-workspace #imOut th,#view .v10500-import-workspace #imOut td{padding:8px}}
 @media(prefers-reduced-motion:reduce){#view .v10500-import-workspace #imOut .tw{scroll-behavior:auto}}
+
+
+/* V105.01 — responsive staff administration workspace. */
+#view .v10501-staff-admin{display:flex;flex-direction:column;gap:12px;min-width:0}
+#view .v10501-staff-admin>.card,#view .v10501-staff-admin .card{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#view .v10501-staff-admin form{min-width:0}
+#view .v10501-staff-admin .g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#view .v10501-staff-admin .field{min-width:0}
+#view .v10501-staff-admin .input{width:100%;min-width:0;max-width:100%;min-height:42px}
+#view .v10501-staff-admin #uaList,#view .v10501-staff-admin #taPanel{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#view .v10501-staff-admin #uaList .tw,#view .v10501-staff-admin #taPanel .tw{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#view .v10501-staff-admin #uaList table,#view .v10501-staff-admin #taPanel table{min-width:680px}
+#view .v10501-staff-admin .btn{min-height:40px}
+@media(max-width:820px){#view .v10501-staff-admin .g2{grid-template-columns:repeat(2,minmax(0,1fr))}#view .v10501-staff-admin .card{padding:14px}}
+@media(max-width:520px){#view .v10501-staff-admin{gap:10px}#view .v10501-staff-admin .g2{grid-template-columns:minmax(0,1fr)}#view .v10501-staff-admin .card{padding:12px}#view .v10501-staff-admin .btn{min-height:44px}#view .v10501-staff-admin #uaList table,#view .v10501-staff-admin #taPanel table{min-width:620px;font-size:12px}#view .v10501-staff-admin #uaList th,#view .v10501-staff-admin #uaList td,#view .v10501-staff-admin #taPanel th,#view .v10501-staff-admin #taPanel td{padding:8px}#view .v10501-staff-admin .row.wrap{align-items:stretch}#view .v10501-staff-admin .row.wrap>.grow{min-width:0}}
+@media(prefers-reduced-motion:reduce){#view .v10501-staff-admin #uaList .tw,#view .v10501-staff-admin #taPanel .tw{scroll-behavior:auto}}
