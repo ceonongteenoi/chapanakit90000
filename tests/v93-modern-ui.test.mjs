@@ -134,3 +134,15 @@ test('V104.98 audited application inbox has scoped responsive root and controls'
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10498-application-inbox #auditedApplicationsRoot \.toolbar/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test('V104.99 admin correction workspace has scoped responsive layout', () => {
+  assert.match(html, /<section class="v10499-admin-correction">/);
+  assert.match(html, /v10499AdminCorrectionRender=V\.adminCorrection/);
+  assert.match(html, /data-act="adminCorrectionPreview"/);
+  assert.match(html, /data-act="adminCorrectionSubmit"/);
+  assert.match(css, /#view \.v10499-admin-correction \.tw\{max-width:100%;overflow-x:auto/);
+  assert.match(css, /@media\(max-width:820px\)[\s\S]*?#view \.v10499-admin-correction \.grid\.g3\{grid-template-columns:repeat\(2/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10499-admin-correction \.grid\.g3,#view \.v10499-admin-correction \.grid\.g2\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
