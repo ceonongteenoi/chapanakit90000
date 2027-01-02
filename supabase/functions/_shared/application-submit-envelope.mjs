@@ -10,6 +10,7 @@ const VERSION_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const HEX_64_RE = /^[a-f0-9]{64}$/;
 const DOMAIN = "chapanakit:application-submit:signature:v1:";
 const MAX_CANONICAL_PAYLOAD_BYTES = 131072;
+const isCanonicalUuid = value => typeof value === "string" && UUID_RE.test(value);
 
 function decodeSigningKey(value) {
   if (typeof value !== "string" || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
@@ -148,10 +149,13 @@ export function validateSubmissionEnvelopePayload(payload, nowSeconds = Math.flo
   // This also deep-clones it, so validation never invokes caller-defined accessors.
   payload = JSON.parse(canonicalizeSubmissionJson(payload));
   if (!isPlainObject(payload)) throw new Error("Submission payload must be a JSON object");
+  if (!Number.isSafeInteger(nowSeconds) || nowSeconds < 0) {
+    throw new Error("Submission validation clock must be a non-negative safe integer");
+  }
   if (payload.protocol !== "chapanakit.application-submit.v1") throw new Error("Unsupported submission protocol");
   if (!VERSION_RE.test(payload.signingKeyVersion || "")) throw new Error("Invalid signing key version");
   for (const field of ["actorId", "requestId", "tambonId"]) {
-    if (!UUID_RE.test(payload[field] || "")) throw new Error(`Invalid ${field}`);
+    if (!isCanonicalUuid(payload[field])) throw new Error(`Invalid ${field}`);
     payload[field] = payload[field].toLowerCase();
   }
   if (!Number.isSafeInteger(payload.issuedAt) || !Number.isSafeInteger(payload.expiresAt) ||
@@ -163,7 +167,7 @@ export function validateSubmissionEnvelopePayload(payload, nowSeconds = Math.flo
     throw new Error("Submission must contain one to ten canonical fund IDs");
   }
   const funds = payload.fundIds.map(id => {
-    if (!UUID_RE.test(id || "")) throw new Error("Invalid canonical fund ID");
+    if (!isCanonicalUuid(id)) throw new Error("Invalid canonical fund ID");
     return id.toLowerCase();
   });
   if (new Set(funds).size !== funds.length) throw new Error("Duplicate canonical fund IDs are not allowed");
