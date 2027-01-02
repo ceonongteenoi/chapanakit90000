@@ -125,3 +125,12 @@ test('V104.97 member portal has scoped responsive tabs, cards, and tables', () =
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10497-member-portal \.grid\.g2\{grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test('V104.98 audited application inbox has scoped responsive root and controls', () => {
+  assert.match(html, /<section class="v10498-application-inbox">/);
+  assert.match(html, /id="auditedApplicationsRoot" aria-live="polite"/);
+  assert.match(css, /#view \.v10498-application-inbox #auditedApplicationsRoot\{min-width:0/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10498-application-inbox #auditedApplicationsRoot \.toolbar/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
