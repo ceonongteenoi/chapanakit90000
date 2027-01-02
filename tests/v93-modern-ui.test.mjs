@@ -115,3 +115,22 @@ test('V104.96 settings workspace has scoped responsive navigation and form contr
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10496-settings \.fg,#view \.v10496-settings \.grid\.g2,#view \.v10496-settings \.checks\{grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test('V104.97 member portal has scoped responsive tabs, cards, and tables', () => {
+  assert.match(html, /<section class="v10497-member-portal">/);
+  assert.match(html, /data-act="pTab"/);
+  assert.match(css, /#view \.v10497-member-portal>\.tabs\{display:flex/);
+  assert.match(css, /#view \.v10497-member-portal \.tw table\.t\{min-width:680px/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10497-member-portal \.grid\.g2\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
+
+test('V104.98 audited application inbox has scoped responsive root and controls', () => {
+  assert.match(html, /<section class="v10498-application-inbox">/);
+  assert.match(html, /id="auditedApplicationsRoot" aria-live="polite"/);
+  assert.match(css, /#view \.v10498-application-inbox #auditedApplicationsRoot\{min-width:0/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10498-application-inbox #auditedApplicationsRoot \.toolbar/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
