@@ -46,3 +46,31 @@ test('V104.89 dashboard mobile cards and activity remain readable at narrow widt
   assert.match(css, /\.card \.grid\.g4\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important\}/);
   assert.match(css, /@media\(max-width:380px\)/);
 });
+
+
+test('V104.90 member register keeps filters usable and table navigation readable', () => {
+  assert.match(css, /#view #mTable table\.t\{min-width:980px/);
+  assert.match(css, /#view #mTable \.t th:first-child\{position:sticky;left:0/);
+  assert.match(css, /#view #mTable \.t td:first-child\{position:sticky;left:0/);
+  assert.match(css, /@media\(max-width:820px\)[\s\S]*?\.tb\{display:grid;grid-template-columns:repeat\(2/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?\.tb\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(css, /#view #mBulk \.bulk\{display:flex/);
+});
+
+
+test('V104.91 application paper preview remains usable on tablet and phone widths', () => {
+  assert.match(css, /#ppV \.ppck\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /#ppStage\.ppdesk\{min-width:0;max-width:100%;overscroll-behavior:contain/);
+  assert.match(css, /@media\(max-width:820px\)[\s\S]*?#ppStage\.ppdesk\{max-height:58vh/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#ppV \.ppck\{grid-template-columns:minmax\(0,1fr\);gap:6px\}/);
+  assert.match(css, /#ppT \.chip\{flex:1 1 auto/);
+});
+
+
+test('V104.92 Financial Control Center has a scoped responsive layout', () => {
+  assert.match(html, /<section class="v10492-finance">/);
+  assert.match(css, /#view \.v10492-finance \.tw\{max-width:100%;overflow-x:auto/);
+  assert.match(css, /@media\(max-width:820px\)[\s\S]*?#view \.v10492-finance \.grid\.g4\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10492-finance \.tw table\.t\{min-width:720px/);
+  assert.match(css, /#view \.v10492-finance \.kpi \.vl\{font-size:clamp/);
+});
