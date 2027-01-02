@@ -623,3 +623,18 @@ a{transition:color .18s ease}
 @media(max-width:820px){#view .v10501-staff-admin .g2{grid-template-columns:repeat(2,minmax(0,1fr))}#view .v10501-staff-admin .card{padding:14px}}
 @media(max-width:520px){#view .v10501-staff-admin{gap:10px}#view .v10501-staff-admin .g2{grid-template-columns:minmax(0,1fr)}#view .v10501-staff-admin .card{padding:12px}#view .v10501-staff-admin .btn{min-height:44px}#view .v10501-staff-admin #uaList table,#view .v10501-staff-admin #taPanel table{min-width:620px;font-size:12px}#view .v10501-staff-admin #uaList th,#view .v10501-staff-admin #uaList td,#view .v10501-staff-admin #taPanel th,#view .v10501-staff-admin #taPanel td{padding:8px}#view .v10501-staff-admin .row.wrap{align-items:stretch}#view .v10501-staff-admin .row.wrap>.grow{min-width:0}}
 @media(prefers-reduced-motion:reduce){#view .v10501-staff-admin #uaList .tw,#view .v10501-staff-admin #taPanel .tw{scroll-behavior:auto}}
+
+
+/* V105.02 — responsive permission matrix workspace. */
+#view .v10502-permission-workspace{min-width:0;max-width:100%}
+#view .v10502-permission-workspace .card{min-width:0;max-width:100%;overflow:hidden}
+#view .v10502-permission-workspace #permT{width:100%;min-width:760px;border-collapse:separate;border-spacing:0}
+#view .v10502-permission-workspace .card:has(#permT){overflow-x:auto;overscroll-behavior-x:contain}
+#view .v10502-permission-workspace #permT th,#view .v10502-permission-workspace #permT td{padding:9px 10px;vertical-align:middle}
+#view .v10502-permission-workspace #permT td:first-child{min-width:210px;max-width:320px;white-space:normal;overflow-wrap:anywhere}
+#view .v10502-permission-workspace #permT td:not(:first-child){min-width:76px;text-align:center}
+#view .v10502-permission-workspace #permT input[type=checkbox]{width:19px;height:19px;min-width:19px;accent-color:var(--ac);cursor:pointer}
+#view .v10502-permission-workspace .btn{min-height:40px}
+@media(max-width:820px){#view .v10502-permission-workspace #permT{min-width:720px}#view .v10502-permission-workspace .card{padding:12px}}
+@media(max-width:520px){#view .v10502-permission-workspace #permT{min-width:680px;font-size:12px}#view .v10502-permission-workspace #permT td{padding:8px 7px}#view .v10502-permission-workspace #permT td:first-child{min-width:190px}#view .v10502-permission-workspace #permT td:not(:first-child){min-width:68px}#view .v10502-permission-workspace #permT input[type=checkbox]{width:20px;height:20px}#view .v10502-permission-workspace .btn{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#view .v10502-permission-workspace *{scroll-behavior:auto}}
