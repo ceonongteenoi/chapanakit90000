@@ -521,3 +521,37 @@ a{transition:color .18s ease}
 @media(prefers-reduced-motion:reduce){
  #view .v10497-member-portal>.tabs,#view .v10497-member-portal .tw{scroll-behavior:auto}
 }
+
+
+/* V104.98 — responsive audited application inbox. */
+#view .v10498-application-inbox{display:flex;flex-direction:column;gap:12px;min-width:0}
+#view .v10498-application-inbox #auditedApplicationsRoot{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#view .v10498-application-inbox #auditedApplicationsRoot .tw{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-gutter:stable}
+#view .v10498-application-inbox #auditedApplicationsRoot table{max-width:100%}
+#view .v10498-application-inbox #auditedApplicationsRoot input,
+#view .v10498-application-inbox #auditedApplicationsRoot select,
+#view .v10498-application-inbox #auditedApplicationsRoot button{min-height:40px;max-width:100%}
+#view .v10498-application-inbox #auditedApplicationsRoot .toolbar,
+#view .v10498-application-inbox #auditedApplicationsRoot .filters{min-width:0;flex-wrap:wrap}
+#view .v10498-application-inbox #auditedApplicationsRoot .card,
+#view .v10498-application-inbox #auditedApplicationsRoot .sect{min-width:0;overflow-wrap:anywhere}
+@media(max-width:820px){
+ #view .v10498-application-inbox #auditedApplicationsRoot .toolbar,
+ #view .v10498-application-inbox #auditedApplicationsRoot .filters{gap:8px}
+ #view .v10498-application-inbox #auditedApplicationsRoot .toolbar>*,
+ #view .v10498-application-inbox #auditedApplicationsRoot .filters>*{min-width:0}
+}
+@media(max-width:520px){
+ #view .v10498-application-inbox{gap:10px}
+ #view .v10498-application-inbox #auditedApplicationsRoot .toolbar,
+ #view .v10498-application-inbox #auditedApplicationsRoot .filters{display:flex;flex-direction:column;align-items:stretch}
+ #view .v10498-application-inbox #auditedApplicationsRoot .toolbar>*,
+ #view .v10498-application-inbox #auditedApplicationsRoot .filters>*,
+ #view .v10498-application-inbox #auditedApplicationsRoot button{width:100%}
+ #view .v10498-application-inbox #auditedApplicationsRoot .tw table{min-width:680px;font-size:12px}
+ #view .v10498-application-inbox #auditedApplicationsRoot .tw th,
+ #view .v10498-application-inbox #auditedApplicationsRoot .tw td{padding:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ #view .v10498-application-inbox #auditedApplicationsRoot .tw{scroll-behavior:auto}
+}
