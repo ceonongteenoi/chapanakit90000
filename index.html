@@ -6941,6 +6941,9 @@ V.adminCorrection=function(){
     (ADMIN_CORRECTION.result?'<div class="bn ok"><b>คำสั่งสำเร็จ</b><br>สถานะ: '+esc(ADMIN_CORRECTION.result.status||'completed')+' · Operation Key: '+esc(ADMIN_CORRECTION.result.operation_key||ADMIN_CORRECTION.operationKey)+'</div>':'')+
     (ADMIN_CORRECTION.error?'<div class="bn bad" style="margin-top:10px">'+esc(ADMIN_CORRECTION.error)+'</div>':'');
 };
+// V104.99 — keep the Admin correction workspace responsive without changing its actions.
+const v10499AdminCorrectionRender=V.adminCorrection;
+V.adminCorrection=function(){return '<section class="v10499-admin-correction">'+v10499AdminCorrectionRender()+'</section>'};
 A.adminCorrectionLoad=adminCorrectionLoad;
 A.adminCorrectionSelect=d=>{
   if(ADMIN_CORRECTION.attempted)return toast('คำสั่งนี้เคยถูกส่งแล้ว ไม่สามารถเปลี่ยนรายการระหว่างรอการตรวจสอบผลได้','warn');
