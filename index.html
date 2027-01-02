@@ -3113,7 +3113,7 @@ V.settings=function(){
      '<div class="sect" style="border-color:var(--bad)"><h4 style="color:var(--bad)">'+ic('alert')+' เขตอันตราย</h4><p class="sm mu">ล้างข้อมูลทั้งหมดแล้วสร้างชุดสาธิตใหม่ (เลิกทำได้ 1 ครั้ง)</p><button class="btn danger" data-act="resetDemo">'+ic('trash')+' รีเซ็ตเป็นข้อมูลสาธิต</button></div></div>'+
      '<div class="sect"><h4>'+ic('gap')+' เวอร์ชันและ schema</h4><dl class="kv sm"><dt>เวอร์ชันระบบ</dt><dd class="mono">V74 Multi-Fund (schema '+S.version+')</dd><dt>สร้างเมื่อ</dt><dd>'+thT(S.createdAt)+'</dd><dt>การย้ายข้อมูล</dt><dd>ข้อมูลใบสมัครเดิมถูกกักกันจาก browser state และไม่ถูกนำเข้าใน local archive</dd></dl></div>';
   }
-  return '<section class="v10496-settings">'+head('ตั้งค่าระบบ','กติกา · นโยบายรับสมัคร · กองทุน · ผู้ใช้ · สำรองและตรวจระบบ','')+'<div class="tabs" style="max-width:760px;margin-bottom:13px">'+tabs.map(x=>'<button class="'+(t===x[0]?'on':'')+'" data-act="sTab" data-t="'+x[1]+'">'+x[1]+'</button>').join('')+'</div>'+body+'</section>'};
+  return '<section class="v10496-settings">'+head('ตั้งค่าระบบ','กติกา · นโยบายรับสมัคร · กองทุน · ผู้ใช้ · สำรองและตรวจระบบ','')+'<div class="tabs" style="max-width:760px;margin-bottom:13px">'+tabs.map(x=>'<button class="'+(t===x[0]?'on':'')+'" data-act="sTab" data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+body+'</section>'};
 V.gap=function(){
   const cats=[...new Set(GAPS.map(g=>g.c))],list=GAPS.filter(g=>(!ui.g.cat||g.c===ui.g.cat)&&(!ui.g.ver||String(g.v)===ui.g.ver));
   const SC={'วิกฤต':'var(--bad)','สูง':'var(--saf)','กลาง':'var(--warn)','ต่ำ':'var(--info)'};
