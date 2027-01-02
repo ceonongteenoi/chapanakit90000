@@ -171,3 +171,15 @@ test('V105.01 staff administration workspace has scoped responsive layout', () =
   assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10501-staff-admin \.g2\{grid-template-columns:minmax\(0,1fr\)\}/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test('V105.02 permission matrix has scoped responsive table navigation', () => {
+  assert.match(html, /<section class="v10502-permission-workspace">/);
+  assert.match(html, /v10502PermissionRender=V\.perms/);
+  assert.match(html, /id="permT"/);
+  assert.match(html, /data-act="permSave"/);
+  assert.match(html, /data-act="roleNew"/);
+  assert.match(html, /if\(!can\('users\.manage'\)\)/);
+  assert.match(css, /#view \.v10502-permission-workspace #permT\{width:100%;min-width:760px/);
+  assert.match(css, /@media\(max-width:520px\)[\s\S]*?#view \.v10502-permission-workspace #permT\{min-width:680px/);
+});
