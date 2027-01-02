@@ -115,6 +115,22 @@ test("rejects a submission clock that would overflow the envelope expiry", async
   await assert.rejects(() => prepareSecureApplicationSubmission(input), /Invalid submission clock/);
 });
 
+test("rejects non-string UUID identity and fund values", async () => {
+  for (const field of ["actorId", "requestId", "tambonId"]) {
+    const input = args();
+    input[field] = { toString: "11111111-1111-4111-8111-111111111111" };
+    await assert.rejects(() => prepareSecureApplicationSubmission(input), new RegExp("Invalid " + field));
+  }
+
+  const numericFund = args();
+  numericFund.fundIds = [11111111];
+  await assert.rejects(() => prepareSecureApplicationSubmission(numericFund), /canonical fund IDs/);
+
+  const objectFund = args();
+  objectFund.fundIds = [{ toString: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }];
+  await assert.rejects(() => prepareSecureApplicationSubmission(objectFund), /canonical fund IDs/);
+});
+
 test("rejects signing key reuse with encryption or lookup keys", async () => {
   const input = args();
   input.signingKeyBase64 = b64(0x11);
