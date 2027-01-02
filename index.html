@@ -2889,8 +2889,8 @@ async function mountAuditedApplicationsPage(){
 }
 V.applications=function(){
   ui.dw=null;
-  return head('รับสมัครสมาชิก / ใบสมัคร','รายการและรายละเอียดอ่านผ่าน API ที่ตรวจสอบสิทธิ์และบันทึก Audit · โหมดอ่านอย่างเดียว','')+
-    '<div id="auditedApplicationsRoot" aria-live="polite"><div class="bn info">กำลังเตรียมระบบอ่านใบสมัครแบบตรวจสอบสิทธิ์…</div></div>';
+  return '<section class="v10498-application-inbox">'+head('รับสมัครสมาชิก / ใบสมัคร','รายการและรายละเอียดอ่านผ่าน API ที่ตรวจสอบสิทธิ์และบันทึก Audit · โหมดอ่านอย่างเดียว','')+
+    '<div id="auditedApplicationsRoot" aria-live="polite"><div class="bn info">กำลังเตรียมระบบอ่านใบสมัครแบบตรวจสอบสิทธิ์…</div></div></section>';
 };
 const apBody=()=>ui.ap.tab==='queue'?queueView():ui.ap.tab==='stats'?statsView():archiveView();
 function queueView(){ return '<div class="bn warn">หน้าคิวแบบเดิมถูกปิดแล้ว กรุณาใช้กล่องใบสมัครที่ผ่านระบบตรวจสอบสิทธิ์</div>'; }
