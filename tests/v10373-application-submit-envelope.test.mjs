@@ -175,6 +175,25 @@ test("rejects actor, request, fund, and tambon substitution after signing", asyn
   ), false);
 });
 
+test("envelope validator rejects non-string UUIDs and invalid validation clocks", () => {
+  for (const field of ["actorId", "requestId", "tambonId"]) {
+    const payload = base();
+    payload[field] = 11111111;
+    assert.throws(() => validateSubmissionEnvelopePayload(payload, now), new RegExp("Invalid " + field));
+  }
+
+  const numericFund = base();
+  numericFund.fundIds = [123456];
+  assert.throws(() => validateSubmissionEnvelopePayload(numericFund, now), /Invalid canonical fund ID/);
+
+  for (const invalidClock of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1, "1800000000", null]) {
+    assert.throws(
+      () => validateSubmissionEnvelopePayload(base(), invalidClock),
+      /non-negative safe integer/,
+    );
+  }
+});
+
 test("fails closed for expired, overlong, future, duplicate-fund, and plaintext-ID payloads", async () => {
   const expired = base(); expired.expiresAt = now - 1;
   assert.throws(() => validateSubmissionEnvelopePayload(expired, now), /timestamps/);
