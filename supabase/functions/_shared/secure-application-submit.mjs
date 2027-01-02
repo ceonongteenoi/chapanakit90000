@@ -7,6 +7,7 @@ import { canonicalizeSubmissionJson, signSubmissionEnvelope } from "./applicatio
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const VERSION_RE = /^[A-Za-z0-9_-]{1,24}$/;
+const isCanonicalUuid = value => typeof value === "string" && UUID_RE.test(value);
 
 function decode32(value, label) {
   if (typeof value !== "string" ||
@@ -67,10 +68,10 @@ export async function prepareSecureApplicationSubmission(input) {
     throw new Error("Applicant national ID is required for secure processing");
   }
   for (const [label, value] of [["actorId", actorId], ["requestId", requestId], ["tambonId", tambonId]]) {
-    if (!UUID_RE.test(value || "")) throw new Error("Invalid " + label);
+    if (!isCanonicalUuid(value)) throw new Error("Invalid " + label);
   }
   if (!Array.isArray(fundIds) || fundIds.length < 1 || fundIds.length > 10 ||
-      fundIds.some(id => !UUID_RE.test(id || "")) || new Set(fundIds).size !== fundIds.length) {
+      fundIds.some(id => !isCanonicalUuid(id)) || new Set(fundIds).size !== fundIds.length) {
     throw new Error("One to ten unique canonical fund IDs are required");
   }
   if (!Number.isSafeInteger(nowSeconds) || nowSeconds < 0 || nowSeconds > Number.MAX_SAFE_INTEGER - 120) {
