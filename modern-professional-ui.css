@@ -379,3 +379,34 @@ a{transition:color .18s ease}
 @media(prefers-reduced-motion:reduce){
   #view .v10493-finance .tw{scroll-behavior:auto}
 }
+
+
+/* V104.94 — responsive claims workflow board. */
+#view .v10494-claims{display:flex;flex-direction:column;gap:12px;min-width:0}
+#view .v10494-claims>.tb{display:flex;gap:8px;min-width:0}
+#view .v10494-claims>.tb .input{width:100%;min-width:0;min-height:42px}
+#view .v10494-claims #cBoard{min-width:0;width:100%}
+#view .v10494-claims .kb{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:10px;align-items:start;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:8px}
+#view .v10494-claims .kc{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#view .v10494-claims .kc h4{position:sticky;top:0;z-index:1}
+#view .v10494-claims .kd{min-width:0;overflow-wrap:anywhere;cursor:pointer}
+#view .v10494-claims .kd .tt{overflow-wrap:anywhere;line-height:1.45}
+#view .v10494-claims .kd .mm{overflow-wrap:anywhere}
+#view .v10494-claims .kd .ff{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#view .v10494-claims .kd .ff .btn{min-width:36px;min-height:36px}
+#view .v10494-claims .row.wrap{row-gap:7px}
+@media(max-width:900px){
+  #view .v10494-claims .kb{grid-template-columns:repeat(5,minmax(205px,1fr));gap:8px}
+}
+@media(max-width:520px){
+  #view .v10494-claims{gap:10px}
+  #view .v10494-claims>.tb{display:block}
+  #view .v10494-claims .kb{grid-template-columns:repeat(5,minmax(245px,1fr));gap:8px;scroll-snap-type:x proximity}
+  #view .v10494-claims .kc{scroll-snap-align:start}
+  #view .v10494-claims .kd{padding:12px}
+  #view .v10494-claims .kd .ff .btn{min-width:42px;min-height:42px}
+  #view .v10494-claims .row.wrap .pill{line-height:1.6}
+}
+@media(prefers-reduced-motion:reduce){
+  #view .v10494-claims .kb{scroll-behavior:auto}
+}
