@@ -73,7 +73,9 @@ export async function prepareSecureApplicationSubmission(input) {
       fundIds.some(id => !UUID_RE.test(id || "")) || new Set(fundIds).size !== fundIds.length) {
     throw new Error("One to ten unique canonical fund IDs are required");
   }
-  if (!Number.isSafeInteger(nowSeconds)) throw new Error("Invalid submission clock");
+  if (!Number.isSafeInteger(nowSeconds) || nowSeconds < 0 || nowSeconds > Number.MAX_SAFE_INTEGER - 120) {
+    throw new Error("Invalid submission clock");
+  }
 
   assertIndependentSigningKey(signingKeyBase64, keyring);
   const { idc, ...publicApplicantData } = applicantData;

@@ -103,6 +103,18 @@ test("rejects beneficiary plaintext ID instead of silently persisting it", async
   await assert.rejects(() => prepareSecureApplicationSubmission(input), /Plaintext national ID/);
 });
 
+test("rejects negative submission clock values", async () => {
+  const input = args();
+  input.nowSeconds = -1;
+  await assert.rejects(() => prepareSecureApplicationSubmission(input), /Invalid submission clock/);
+});
+
+test("rejects a submission clock that would overflow the envelope expiry", async () => {
+  const input = args();
+  input.nowSeconds = Number.MAX_SAFE_INTEGER - 119;
+  await assert.rejects(() => prepareSecureApplicationSubmission(input), /Invalid submission clock/);
+});
+
 test("rejects signing key reuse with encryption or lookup keys", async () => {
   const input = args();
   input.signingKeyBase64 = b64(0x11);
